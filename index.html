@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -605,52 +605,7 @@
         </div>
       </div>
     </div>
-<div id="tab-vtcs" class="hidden">
-      <div id="vtcs-no-unido">
-        <div class="box">
-          <h3 style="color:var(--gold)">🏢 Empresas de Transporte (VTCs)</h3>
-          <p style="font-size:12px;color:var(--muted);line-height:1.5">Únete a una VTC o funda la tuya propia. Comparte caja común, haz convoyes con tu etiqueta y compite en el ranking de empresas.</p>
-          <button type="button" class="btn btn-gold" onclick="toggleFundarVtcBox()">🏗️ Fundar nueva VTC (150.000 R$)</button>
-        </div>
-
-        <div id="box-fundar-vtc" class="box hidden" style="margin-top:10px;border-color:var(--gold)">
-          <h3 style="margin-top:0">Fundar VTC</h3>
-          <label class="lbl">Nombre de la empresa</label><input id="vtc-in-nombre" placeholder="Ej: Transportes Ibéricos S.L.">
-          <label class="lbl">Etiqueta / Tag (2 a 5 letras)</label><input id="vtc-in-tag" placeholder="Ej: [TIB]" style="text-transform:uppercase" maxlength="5">
-          <label class="lbl">Descripción o lema</label><textarea id="vtc-in-desc" rows="2" placeholder="Rutas por toda Europa..."></textarea>
-          <button type="button" class="btn btn-green" style="margin-top:8px" onclick="fundarVtc()">Registrar VTC oficial</button>
-        </div>
-
-        <div class="box" style="margin-top:10px">
-          <h3>📋 Listado de VTCs registradas</h3>
-          <div id="lista-todas-vtcs" style="font-size:12px;color:var(--muted)">Cargando VTCs...</div>
-        </div>
-      </div>
-
-      <div id="vtcs-unido" class="hidden">
-        <div class="box" style="border-color:var(--gold)">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <h3 id="mi-vtc-titulo" style="margin:0;color:var(--gold)">-</h3>
-            <button type="button" class="btn btn-red btn-sm" onclick="salirVtc()">🚪 Abandonar VTC</button>
-          </div>
-          <p id="mi-vtc-desc" style="font-size:12px;color:var(--muted);margin:6px 0"></p>
-          <div class="stat-grid" style="margin-top:8px">
-            <div class="stat-card"><small>Caja Común</small><b id="mi-vtc-caja" style="color:var(--green)">0 R$</b></div>
-            <div class="stat-card"><small>Tu Rol</small><b id="mi-vtc-rol" style="color:var(--cyan)">Miembro</b></div>
-          </div>
-          <div style="margin-top:10px;display:flex;gap:6px">
-            <input id="donar-vtc-cant" type="number" min="10" placeholder="Cantidad R$ a donar" style="margin-top:0">
-            <button type="button" class="btn btn-gold btn-sm" style="margin-top:0" onclick="donarAcajaVtc()">Donar a Caja</button>
-          </div>
-        </div>
-
-        <div class="box">
-          <h3>👥 Compañeros de empresa</h3>
-          <div id="mi-vtc-miembros" style="font-size:12px;color:var(--muted)">Cargando miembros...</div>
-        </div>
-      </div>
-    </div>
-    <div id="tab-admin" class="hidden">
+<div id="tab-admin" class="hidden">
       <div class="adm-tabs">
         <button type="button" class="active" onclick="verAdminTab('resumen', this)">📊 Resumen</button>
         <button type="button" onclick="verAdminTab('flota', this)">🚛 Flota</button>
