@@ -114,6 +114,8 @@
   .ap-cat-base { border-radius:4px; }
   .ap-cat-area { border-radius:3px; opacity:.85; }
   .ap-cat-gas { border-radius:50%; }
+.ap-cat-empresa { border-radius:4px; background:rgba(168,85,247,0.34); color:#e9d5ff; border-color:rgba(192,132,252,0.72); }
+  .ap-cat-taller { border-radius:50%; background:rgba(56,189,248,0.34); color:#bae6fd; border-color:rgba(56,189,248,0.75); }
   .ap-route-pin { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:14px; font-size:11px; font-weight:900; white-space:nowrap; box-shadow:0 3px 10px rgba(0,0,0,0.85); transform:translate(-50%,-125%); }
   .ap-dest-pin { background:#facc15; color:#060910; border:2px solid #fff; box-shadow:0 0 14px rgba(250,204,21,0.9),0 3px 10px rgba(0,0,0,0.85); }
   .ap-dest-err { background:#ef4444; color:#fff; border:2px solid #fecaca; box-shadow:0 0 14px rgba(239,68,68,0.9),0 3px 10px rgba(0,0,0,0.85); }
@@ -357,6 +359,7 @@
   <div class="pill">Base: <b id="ui-ubic">-</b></div>
   <div class="pill">Camión: <b id="ui-camion">RENAULT_T</b></div>
   <div class="pill" title="Entregas limpias consecutivas">🔥 Racha: <b id="ui-racha">0</b></div>
+<div class="pill" title="Desgaste del camión actual (≥50% penaliza -15%)">🔧 Desgaste: <b id="ui-desgaste">0%</b></div>
   <button id="btn-admin-millon" type="button" class="pill hidden" style="background:#7c3aed;color:#fff;cursor:pointer" onclick="adminMillon()">🧪 +1M <span class="ui-moneda">R$</span></button>
   <button type="button" class="btn btn-cyan btn-sm" style="margin:0 0 0 auto;font-weight:900;box-shadow:0 0 12px rgba(56,189,248,0.55);letter-spacing:.03em" onclick="abrirModal('modal-instrucciones')">📖 INSTRUCCIONES</button>
   <button type="button" class="pill" style="cursor:pointer" onclick="salir()">Salir</button>
@@ -384,6 +387,8 @@
       <button type="button" class="map-chip" onclick="aplicarFiltroMapa('calientes', this)">🔥 Calientes</button>
       <button type="button" class="map-chip" onclick="aplicarFiltroMapa('emergencias', this)">🚨 Urgentes ×3</button>
       <button type="button" class="map-chip" onclick="aplicarFiltroMapa('gas', this)">⛽ Gasolineras</button>
+<button type="button" class="map-chip" onclick="aplicarFiltroMapa('empresa', this)">🏢 Empresas</button>
+      <button type="button" class="map-chip" onclick="aplicarFiltroMapa('taller', this)">🔧 Talleres</button>
       <button id="btn-seguir" type="button" class="map-chip" onclick="toggleSeguirCamion()">🎯 Seguir mi camión</button>
       <span id="map-count" class="map-count">📍 0 nodos</span>
     </div>
@@ -758,9 +763,9 @@ let CFG = {
   dueno_area_pct: 0.15, dueno_area_tope: 500, piloto_area_pct: 0.10, piloto_area_tope: 400,
   dueno_base_pct: 0.20, dueno_base_tope: 1200, piloto_base_pct: 0.15, piloto_base_tope: 800,
   dueno_puerto_pct: 0.25, dueno_puerto_tope: 2200, piloto_puerto_pct: 0.20, piloto_puerto_tope: 1400,
-  precio_gasolinera: 35000, precio_area: 45000, precio_base: 220000, precio_puerto: 550000,
-  precio_gasolinera_eur: 1.50, precio_area_eur: 2.00, precio_base_eur: 6.00, precio_puerto_eur: 12.00,
-  icon_size_puerto: 26, icon_size_base: 20, icon_size_area: 14, icon_size_gas: 16,
+precio_gasolinera: 35000, precio_area: 45000, precio_empresa: 65000, precio_taller: 90000, precio_base: 220000, precio_puerto: 550000,
+  precio_gasolinera_eur: 1.50, precio_area_eur: 2.00, precio_empresa_eur: 2.50, precio_taller_eur: 3.50, precio_base_eur: 6.00, precio_puerto_eur: 12.00,
+  icon_size_puerto: 26, icon_size_base: 20, icon_size_area: 14, icon_size_gas: 16, icon_size_empresa: 15, icon_size_taller: 17,
   notam_activo: false, notam_texto: '', notam_tipo: 'info',
   mantenimiento: false, mantenimiento_msg: 'Servidor en mantenimiento.',
   catalogo_version: 1,
@@ -1232,6 +1237,8 @@ function precioNodo(cat) {
   const c = (cat || '').toUpperCase();
   if (c === 'GASOLINERA') return Number(CFG.precio_gasolinera || 35000);
   if (c === 'AREA') return Number(CFG.precio_area || 45000);
+  if (c === 'EMPRESA') return Number(CFG.precio_empresa || 65000);
+  if (c === 'TALLER') return Number(CFG.precio_taller || 90000);
   if (c === 'BASE') return Number(CFG.precio_base || 220000);
   return Number(CFG.precio_puerto || 550000);
 }
@@ -1240,6 +1247,8 @@ function precioNodoEur(cat) {
   const c = (cat || '').toUpperCase();
   if (c === 'GASOLINERA') return Number(CFG.precio_gasolinera_eur ?? 1.50);
   if (c === 'AREA') return Number(CFG.precio_area_eur ?? 2.00);
+  if (c === 'EMPRESA') return Number(CFG.precio_empresa_eur ?? 2.50);
+  if (c === 'TALLER') return Number(CFG.precio_taller_eur ?? 3.50);
   if (c === 'BASE') return Number(CFG.precio_base_eur ?? 6.00);
   return Number(CFG.precio_puerto_eur ?? 12.00);
 }
@@ -1356,6 +1365,12 @@ async function cargarPerfil() {
   const rachaActual = Number(perfil.racha_limpia || 0);
   const multRacha = 1 + Math.min(0.50, rachaActual * 0.05);
   document.getElementById('ui-racha').textContent = rachaActual + (rachaActual > 0 ? ' (×' + multRacha.toFixed(2) + ')' : '');
+const desgVal = Number((perfil.hangares && perfil.hangares[perfil.camion_actual] && perfil.hangares[perfil.camion_actual].desgaste) || 0);
+  const elDesg = document.getElementById('ui-desgaste');
+  if (elDesg) {
+    elDesg.textContent = desgVal.toFixed(1).replace('.0', '') + '%';
+    elDesg.style.color = desgVal >= 50 ? 'var(--red)' : desgVal >= 25 ? 'var(--gold)' : 'var(--green)';
+  }
   document.getElementById('btn-admin-millon').classList.toggle('hidden', !perfil.es_admin);
   document.getElementById('tab-btn-admin').classList.toggle('hidden', !perfil.es_admin);
 
@@ -1550,6 +1565,8 @@ function iconoNodo(a) {
 
   let clsCat = 'ap-cat-base', letra = 'B', baseSz = Number(CFG.icon_size_base || 20);
   if (cat === 'GASOLINERA') { clsCat = 'ap-cat-gas'; letra = 'G'; baseSz = Number(CFG.icon_size_gas || 16); }
+  else if (cat === 'EMPRESA') { clsCat = 'ap-cat-empresa'; letra = 'E'; baseSz = Number(CFG.icon_size_empresa || 15); }
+  else if (cat === 'TALLER') { clsCat = 'ap-cat-taller'; letra = 'T'; baseSz = Number(CFG.icon_size_taller || 17); }
   else if (cat === 'PUERTO') { clsCat = 'ap-cat-puerto'; letra = 'P'; baseSz = Number(CFG.icon_size_puerto || 26); }
   else if (cat === 'AREA') { clsCat = 'ap-cat-area'; letra = 'A'; baseSz = Number(CFG.icon_size_area || 14); }
 
@@ -1574,8 +1591,7 @@ function cargarNodosZona() {
     const a = nodosCache[i];
     if (a.x == null || a.y == null) continue;
     const cat = String(a.cat || '').toUpperCase();
-    // Cuando estamos muy alejados, priorizar Puertos y Ciudades (a menos que se filtre gasolineras/mías/dueño)
-    if (z <= 2 && filtroMapa === 'todos' && (cat === 'AREA' || cat === 'GASOLINERA') && !a.dueno_id && !a.es_caliente && !a.es_emergencia) continue;
+    if (z <= 3 && filtroMapa === 'todos' && (cat === 'AREA' || cat === 'GASOLINERA' || cat === 'EMPRESA' || cat === 'TALLER') && !a.dueno_id && !a.es_caliente && !a.es_emergencia) continue;
 
     const ll = etsToLatLng(a.x, a.y);
     if (ll[0] < s || ll[0] > n || ll[1] < w || ll[1] > e) continue;
@@ -1584,10 +1600,31 @@ function cargarNodosZona() {
     if (filtroMapa === 'calientes' && !a.es_caliente) continue;
     if (filtroMapa === 'emergencias' && !a.es_emergencia) continue;
     if (filtroMapa === 'gas' && cat !== 'GASOLINERA') continue;
+    if (filtroMapa === 'empresa' && cat !== 'EMPRESA') continue;
+    if (filtroMapa === 'taller' && cat !== 'TALLER') continue;
     filtrados.push({ a: a, ll: ll });
   }
 
-  function pesoCat(c) { const u = String(c || '').toUpperCase(); return u === 'PUERTO' ? 3 : u === 'BASE' ? 2 : u === 'GASOLINERA' ? 1 : 0; }
+  function pesoCat(c) { const u = String(c || '').toUpperCase(); return u === 'PUERTO' ? 4 : u === 'BASE' ? 3 : u === 'TALLER' ? 2 : (u === 'EMPRESA' || u === 'GASOLINERA') ? 1 : 0; }
+  filtrados.sort(function(p1, p2) {
+    const a = p1.a, b2 = p2.a;
+    return ((b2.es_emergencia ? 30 : 0) + (b2.es_caliente ? 20 : 0) + (b2.dueno_id ? 10 : 0) + pesoCat(b2.cat)) -
+           ((a.es_emergencia ? 30 : 0) + (a.es_caliente ? 20 : 0) + (a.dueno_id ? 10 : 0) + pesoCat(a.cat));
+  });
+
+  const maxNodos = z <= 2 ? 150 : z <= 4 ? 240 : 350;
+  capaNodos.clearLayers();
+  filtrados.slice(0, maxNodos).forEach(function(item) {
+    const a = item.a;
+    const m = L.marker(item.ll, { icon: iconoNodo(a), zIndexOffset: pesoCat(a.cat) * 10 });
+    m.bindTooltip((a.es_emergencia ? '🚨 URGENTE ×3 | ' : '') + esc(a.nombre) + ' (' + esc(a.cat) + ')');
+    m.on('click', function() { if (!modoPinMapa) abrirFichaNodo(a.codigo); });
+    m.addTo(capaNodos);
+  });
+
+  const cnt = document.getElementById('map-count');
+  if (cnt) cnt.textContent = '📍 ' + filtrados.length + ' nodos' + (filtrados.length > maxNodos ? ' (' + maxNodos + ' en mapa)' : '');
+}  function pesoCat(c) { const u = String(c || '').toUpperCase(); return u === 'PUERTO' ? 3 : u === 'BASE' ? 2 : u === 'GASOLINERA' ? 1 : 0; }
   filtrados.sort(function(p1, p2) {
     const a = p1.a, b2 = p2.a;
     return ((b2.es_emergencia ? 30 : 0) + (b2.es_caliente ? 20 : 0) + (b2.dueno_id ? 10 : 0) + pesoCat(b2.cat)) -
@@ -1812,7 +1849,7 @@ function generarDespacho(forzar) {
     const a = nodosCache[i];
     if (!a || a.x == null || a.y == null || a.codigo === refAp.codigo) continue;
     const cat = String(a.cat || '').toUpperCase();
-    if (cat !== 'BASE' && cat !== 'PUERTO' && !a.dueno_id && !a.es_emergencia) continue;
+    if (cat !== 'BASE' && cat !== 'PUERTO' && cat !== 'EMPRESA' && !a.dueno_id && !a.es_emergencia) continue;
     const km = Math.round(distKmEts(refAp.x, refAp.y, a.x, a.y));
     if (km < 40 || km > maxR) continue;
     candidatos.push({ ap: a, km: km });
@@ -1828,6 +1865,7 @@ function generarDespacho(forzar) {
   pick(candidatos.filter(function(x) { return x.ap.dueno_id && x.ap.dueno_id !== perfil.id; }).sort(function(a, b) { return a.km - b.km; }), '👑 Privada');
   const ideales = candidatos.filter(function(x) { return x.km >= 150 && x.km <= 850; }).sort(function(a, b) { return a.km - b.km; });
   pick(ideales.length ? ideales : candidatos, '🚛 Ruta');
+pick(candidatos.filter(function(x) { return x.ap.cat === 'EMPRESA' && x.km >= 80 && x.km <= 700; }), '🏢 Empresa');
 
   if (!elegidos.length) { box.innerHTML = '<span style="color:var(--muted)">Usa el buscador o pincha cualquier ciudad del mapa.</span>'; return; }
   box.innerHTML = elegidos.map(function(m) {
@@ -2105,7 +2143,7 @@ async function procesarEntrega(v) {
     const box = document.getElementById('cobro-log'), msg = document.getElementById('cobro-msg');
     box.classList.remove('hidden');
     if (error) {
-      msg.innerHTML = '🏁 Entrega: <b>' + v.km + ' km</b> ' + calificarEntrega(v.dano, v.multas) + '<br><span style="color:var(--red)">' + esc(error.message) + '</span>';
+      msg.innerHTML = '🏁 Entrega: <b>' + v.km + ' km</b> ' + calificarEntrega(v.dano, v.multas) + '<br><span style="color:var(--red)">' + esc(error.message) + '</span>' + (data.desgaste != null ? '<br><small style="color:var(--muted)">🔧 Desgaste camión: <b>' + data.desgaste + '%</b>' + (data.pen_desgaste ? ' <span style="color:var(--red)">(-' + data.pen_desgaste + ' ' + M() + ' por falta de taller)</span>' : '') + '</small>' : '');
       toast(error.message, 'err');
     } else {
       const premio = (data && data.premio) ? data.premio : 0;
