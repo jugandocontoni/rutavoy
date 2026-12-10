@@ -977,8 +977,53 @@ function calcularRutasAlternativas(x1, y1, x2, y2) {
   return rutas;
 }
 
+let radarPropioChannel = null, ultimoSyncCambioTs = 0;
+
+async function sincronizarRutaRemota(destCod, rIdx) {
+  if (!perfil || !sb) return;
+  ultimoSyncCambioTs = Date.now();
+  const cod = destCod ? String(destCod).toUpperCase().trim() : null;
+  const idx = Number(rIdx || 0);
+  try {
+    const { data, error } = await sb.from('rt_radar')
+      .update({ destino_codigo: cod, ruta_idx: idx })
+      .eq('piloto_id', perfil.id)
+      .select('piloto_id');
+    if (!error && (!data || data.length === 0)) {
+      const def = nodosMap[perfil.ubicacion] || nodosMap['ES_MADRID'] || { x: -61000, y: 46000 };
+      const px = (ultimaTelemetria && ultimaTelemetria.x != null) ? Number(ultimaTelemetria.x) : Number(def.x || 0);
+      const py = (ultimaTelemetria && (ultimaTelemetria.z != null || ultimaTelemetria.y != null)) ? Number(ultimaTelemetria.z != null ? ultimaTelemetria.z : ultimaTelemetria.y) : Number(def.y || 0);
+      await sb.from('rt_radar').upsert({
+        piloto_id: perfil.id, apodo: perfil.apodo, camion: perfil.camion_actual,
+        x: px, y: py, vel: 0, hdg: 0, destino_codigo: cod, ruta_idx: idx,
+        actualizado_at: new Date().toISOString()
+      });
+    }
+  } catch (_) {}
+}
+
+function suscribirRadarPropioRealtime() {
+  if (radarPropioChannel || !perfil || !sb) return;
+  radarPropioChannel = sb.channel('rt-radar-propio-' + perfil.id)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'rt_radar', filter: 'piloto_id=eq.' + perfil.id }, function(payload) {
+      if (Date.now() - ultimoSyncCambioTs < 1500) return;
+      const row = payload.new || {};
+      const nuevoDest = row.destino_codigo ? String(row.destino_codigo).toUpperCase().trim() : '';
+      const nuevaRuta = Number(row.ruta_idx || 0);
+      if (nuevoDest !== destinoManualCod || nuevaRuta !== rutaElegidaIdx) {
+        destinoManualCod = nuevoDest;
+        rutaElegidaIdx = nuevaRuta;
+        rutaCalcClave = '';
+        const inp = document.getElementById('inp-dest-manual');
+        if (inp) inp.value = destinoManualCod;
+        leerSimulador();
+      }
+    }).subscribe();
+}
+
 function seleccionarRutaGps(idx) {
   rutaElegidaIdx = idx;
+  sincronizarRutaRemota(destinoManualCod || null, idx);
   leerSimulador();
 }
 let cobrando = false, ultimoRadarTs = 0, ultimoRadarX = null, ultimoRadarY = null;
@@ -1284,7 +1329,7 @@ cargarGrafoRutas();
     await sincronizarEstadosNodos();
     await cargarMonumentosYPostales();
     if (leafletListo && typeof L !== 'undefined') { initMapa(); cargarNodosZona(); renderMonumentosMapa(); cargarRadarGlobal(); }
-    cargarMisNodos(); generarDespacho(false); suscribirSoporteRealtime(); contarSoportePendiente(); suscribirChatRealtime();
+    cargarMisNodos(); generarDespacho(false); suscribirSoporteRealtime(); contarSoportePendiente(); suscribirChatRealtime(); suscribirRadarPropioRealtime();
     if (perfil.es_admin) { llenarFormsAdminConfig(); poblarSelectFlotaAdmin(); }
     if (!simInterval) simInterval = setInterval(leerSimulador, 2000);
     if (!radarInterval) radarInterval = setInterval(cargarRadarGlobal, 15000);
@@ -1634,9 +1679,11 @@ function abrirStripeCamionModal(id) {
 
 function fijarDestinoManual(codigo) {
   destinoManualCod = String(codigo || '').toUpperCase().trim();
+  rutaElegidaIdx = 0;
   const inp = document.getElementById('inp-dest-manual'); if (inp) inp.value = destinoManualCod;
   cerrarModal('modal-nodo');
   toast('🎯 Destino fijado en ' + (nodosMap[destinoManualCod] ? nodosMap[destinoManualCod].nombre : destinoManualCod), 'ok');
+  sincronizarRutaRemota(destinoManualCod, 0);
   leerSimulador();
 }
 
@@ -1647,15 +1694,20 @@ function fijarDestinoInput() {
   if (!dest) dest = nodosCache.find(function(n) { return n.nombre.toUpperCase() === q || n.codigo.endsWith('_' + q) || n.nombre.toUpperCase().includes(q); });
   if (!dest) return toast('No se encontró "' + q + '" en tu mapa', 'err');
   destinoManualCod = dest.codigo;
+  rutaElegidaIdx = 0;
   inp.value = dest.codigo;
   toast('🎯 Destino fijado: ' + dest.nombre, 'ok');
+  sincronizarRutaRemota(destinoManualCod, 0);
   leerSimulador();
 }
 
 function quitarDestinoManual() {
-  destinoManualCod = ''; const inp = document.getElementById('inp-dest-manual'); if (inp) inp.value = ''; leerSimulador();
+  destinoManualCod = '';
+  rutaElegidaIdx = 0;
+  const inp = document.getElementById('inp-dest-manual'); if (inp) inp.value = '';
+  sincronizarRutaRemota(null, 0);
+  leerSimulador();
 }
-
 function subirFotoNodo(inp, codigo) {
   if (!inp.files || !inp.files[0]) return;
   const st = document.getElementById('nodo-foto-status'); if (st) st.textContent = '⏳ Comprimiendo a WebP (<10 KB)...';
@@ -1845,9 +1897,22 @@ async function leerSimulador() {
     try {
       const res = await fetch(HL + '/telemetry', { signal: AbortSignal.timeout(1100) });
       d = await res.json();
-    } catch (_) {
+} catch (_) {
       const { data: rad } = await sb.from('rt_radar').select('*').eq('piloto_id', perfil.id).maybeSingle();
-      if (rad) d = { conectado: true, en_ruta: true, camion: rad.camion || perfil.camion_actual, x: rad.x, z: rad.y, vel: rad.vel || 0, hdg: rad.hdg || 0, _remoto: true };
+      if (rad) {
+        d = { conectado: true, en_ruta: Number(rad.vel || 0) > 2 || !!rad.destino_codigo, camion: rad.camion || perfil.camion_actual, x: rad.x, z: rad.y, vel: rad.vel || 0, hdg: rad.hdg || 0, _remoto: true };
+        if (Date.now() - ultimoSyncCambioTs > 3000) {
+          const rDest = rad.destino_codigo ? String(rad.destino_codigo).toUpperCase().trim() : '';
+          const rIdx = Number(rad.ruta_idx || 0);
+          if (rDest !== destinoManualCod || rIdx !== rutaElegidaIdx) {
+            destinoManualCod = rDest;
+            rutaElegidaIdx = rIdx;
+            rutaCalcClave = '';
+            const inp = document.getElementById('inp-dest-manual');
+            if (inp) inp.value = destinoManualCod;
+          }
+        }
+      }
     }
 
     if (!d || !d.conectado) {
@@ -1925,9 +1990,10 @@ async function leerSimulador() {
 
 if (!d._remoto && !document.hidden && Date.now() - ultimoRadarTs > intervaloRadar) {
         ultimoRadarTs = Date.now(); ultimoRadarX = posX; ultimoRadarY = posY;
-        sb.from('rt_radar').upsert({
+sb.from('rt_radar').upsert({
           piloto_id: perfil.id, apodo: perfil.apodo, camion: d.camion || perfil.camion_actual,
-          x: posX, y: posY, vel: d.vel || 0, hdg: d.hdg || 0, destino_codigo: dest ? dest.codigo : null,
+          x: posX, y: posY, vel: d.vel || 0, hdg: d.hdg || 0,
+          destino_codigo: dest ? dest.codigo : null, ruta_idx: rutaElegidaIdx,
           actualizado_at: new Date().toISOString()
         }).then(function(r) {
           if (r && r.error) console.warn('Error enviando radar:', r.error.message);
