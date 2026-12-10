@@ -1622,9 +1622,7 @@ function cargarNodosZona() {
     m.addTo(capaNodos);
   });
 
-  const cnt = document.getElementById('map-count');
-  if (cnt) cnt.textContent = '📍 ' + filtrados.length + ' nodos' + (filtrados.length > maxNodos ? ' (' + maxNodos + ' en mapa)' : '');
-}  function pesoCat(c) { const u = String(c || '').toUpperCase(); return u === 'PUERTO' ? 3 : u === 'BASE' ? 2 : u === 'GASOLINERA' ? 1 : 0; }
+ function pesoCat(c) { const u = String(c || '').toUpperCase(); return u === 'PUERTO' ? 3 : u === 'BASE' ? 2 : u === 'GASOLINERA' ? 1 : 0; }
   filtrados.sort(function(p1, p2) {
     const a = p1.a, b2 = p2.a;
     return ((b2.es_emergencia ? 30 : 0) + (b2.es_caliente ? 20 : 0) + (b2.dueno_id ? 10 : 0) + pesoCat(b2.cat)) -
