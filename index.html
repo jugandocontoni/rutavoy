@@ -782,6 +782,205 @@ let FLOTA_ALL = FLOTA.slice();
 let sb = null, perfil = null, fotosFlota = {}, leafletListo = false;
 let map = null, capaNodos = null, capaRadar = null;
 let miMarker = null, lineaSalida = null, lineaDestino = null, markerOrigen = null, markerDestino = null;
+let capaRutasGps = null, grafoRutas = null, grafoAdj = null, grafoValido = null;
+let rutasCalculadas = [], rutaElegidaIdx = 0, rutaCalcClave = '';
+
+class MinHeapGps {
+  constructor() { this.a = []; }
+  push(item) {
+    this.a.push(item);
+    let i = this.a.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (this.a[p][0] <= this.a[i][0]) break;
+      const t = this.a[p]; this.a[p] = this.a[i]; this.a[i] = t; i = p;
+    }
+  }
+  pop() {
+    const top = this.a[0], last = this.a.pop();
+    if (this.a.length) {
+      this.a[0] = last;
+      let i = 0, n = this.a.length;
+      while (true) {
+        let l = (i << 1) + 1, r = l + 1, s = i;
+        if (l < n && this.a[l][0] < this.a[s][0]) s = l;
+        if (r < n && this.a[r][0] < this.a[s][0]) s = r;
+        if (s === i) break;
+        const t = this.a[i]; this.a[i] = this.a[s]; this.a[s] = t; i = s;
+      }
+    }
+    return top;
+  }
+}
+
+async function cargarGrafoRutas() {
+  if (grafoRutas) return;
+  try {
+    const ver = Number(CFG.catalogo_version || 1);
+    const cached = await idbLeer('rt_grafo_v1');
+    let data = (cached && Number(cached.ver || 1) === ver && cached.data && cached.data.n) ? cached.data : null;
+    if (!data) {
+      const res = await fetch('rutas_ets2.json');
+      if (!res.ok) return;
+      data = await res.json();
+      if (data && data.n) await idbGuardar('rt_grafo_v1', { ver: ver, data: data });
+    }
+    if (!data || !data.n || !data.e) return;
+
+    const N = data.n.length, adj = new Array(N);
+    for (let i = 0; i < N; i++) adj[i] = [];
+    for (let ei = 0; ei < data.e.length; ei++) {
+      const ed = data.e[ei], u = ed[0], v = ed[1];
+      adj[u].push([v, ei]);
+      adj[v].push([u, ei]);
+    }
+
+    // Marcar solo red principal conectada (>= 25 cruces) para no encallar en islotes sueltos
+    const valido = new Uint8Array(N), vis = new Uint8Array(N);
+    for (let i = 0; i < N; i++) {
+      if (vis[i] || adj[i].length === 0) continue;
+      const comp = [i]; vis[i] = 1;
+      for (let q = 0; q < comp.length; q++) {
+        const cur = comp[q], list = adj[cur];
+        for (let j = 0; j < list.length; j++) {
+          const nb = list[j][0];
+          if (!vis[nb]) { vis[nb] = 1; comp.push(nb); }
+        }
+      }
+      if (comp.length >= 25) {
+        for (let k = 0; k < comp.length; k++) valido[comp[k]] = 1;
+      }
+    }
+
+    grafoRutas = data;
+    grafoAdj = adj;
+    grafoValido = valido;
+    rutaCalcClave = '';
+    toast('🧭 Red GPS de carreteras cargada (' + N.toLocaleString('es-ES') + ' cruces)', 'ok');
+  } catch (err) {
+    console.warn('GPS no disponible:', err);
+  }
+}
+
+function nodoGpsMasCercano(x, y) {
+  if (!grafoRutas || !grafoValido) return -1;
+  const nodes = grafoRutas.n;
+  let best = -1, minD2 = Infinity;
+  for (let i = 0; i < nodes.length; i++) {
+    if (!grafoValido[i]) continue;
+    const dx = nodes[i][0] - x, dy = nodes[i][1] - y;
+    const d2 = dx * dx + dy * dy;
+    if (d2 < minD2) { minD2 = d2; best = i; }
+  }
+  return best;
+}
+
+function calcularRutaAStar(startIdx, goalIdx, penSet) {
+  const nodes = grafoRutas.n, edges = grafoRutas.e, adj = grafoAdj, N = nodes.length;
+  const gx = nodes[goalIdx][0], gy = nodes[goalIdx][1];
+  const gScore = new Float64Array(N); gScore.fill(Infinity);
+  const prevNode = new Int32Array(N); prevNode.fill(-1);
+  const prevEdge = new Int32Array(N); prevEdge.fill(-1);
+  const closed = new Uint8Array(N);
+  const heap = new MinHeapGps();
+
+  gScore[startIdx] = 0;
+  heap.push([(Math.hypot(gx - nodes[startIdx][0], gy - nodes[startIdx][1]) * 19) / 1000, startIdx]);
+
+  while (heap.a.length > 0) {
+    const top = heap.pop(), u = top[1];
+    if (u === goalIdx) break;
+    if (closed[u]) continue;
+    closed[u] = 1;
+
+    const list = adj[u], gu = gScore[u];
+    for (let i = 0; i < list.length; i++) {
+      const v = list[i][0], ei = list[i][1];
+      if (closed[v]) continue;
+      const ed = edges[ei];
+      let w = ed[2] * (ed[3] ? 1.15 : 1.0);
+      if (penSet && penSet.has(ei)) w *= 2.6;
+      const alt = gu + w;
+      if (alt < gScore[v]) {
+        gScore[v] = alt;
+        prevNode[v] = u;
+        prevEdge[v] = ei;
+        const h = (Math.hypot(gx - nodes[v][0], gy - nodes[v][1]) * 19) / 1000;
+        heap.push([alt + h, v]);
+      }
+    }
+  }
+
+  if (prevNode[goalIdx] === -1 && startIdx !== goalIdx) return null;
+
+  const edgeSeq = [], nodeSeq = [];
+  let cur = goalIdx;
+  while (cur !== startIdx && cur !== -1) {
+    edgeSeq.push(prevEdge[cur]);
+    nodeSeq.push(cur);
+    cur = prevNode[cur];
+  }
+  edgeSeq.reverse();
+  nodeSeq.reverse();
+
+  const latLngs = [];
+  let totalKm = 0, ferries = 0, prevU = startIdx;
+  for (let i = 0; i < edgeSeq.length; i++) {
+    const ei = edgeSeq[i], ed = edges[ei], pts = ed[4];
+    totalKm += ed[2];
+    if (ed[3]) ferries++;
+    const forward = (ed[0] === prevU);
+    if (forward) {
+      for (let k = (i === 0 ? 0 : 2); k < pts.length; k += 2) latLngs.push(etsToLatLng(pts[k], pts[k + 1]));
+    } else {
+      for (let k = pts.length - (i === 0 ? 2 : 4); k >= 0; k -= 2) latLngs.push(etsToLatLng(pts[k], pts[k + 1]));
+    }
+    prevU = nodeSeq[i];
+  }
+
+  return { km: Math.max(1, Math.round(totalKm)), ferries: ferries, edges: edgeSeq, latLngs: latLngs };
+}
+
+function calcularRutasAlternativas(x1, y1, x2, y2) {
+  if (!grafoRutas) return [];
+  const s = nodoGpsMasCercano(x1, y1), g = nodoGpsMasCercano(x2, y2);
+  if (s === -1 || g === -1 || s === g) return [];
+
+  const r1 = calcularRutaAStar(s, g, null);
+  if (!r1) return [];
+  const rutas = [r1];
+
+  const pen = new Set();
+  const marcarMedio = function(edList) {
+    const ini = Math.floor(edList.length * 0.12), fin = Math.ceil(edList.length * 0.88);
+    for (let i = ini; i < fin; i++) pen.add(edList[i]);
+  };
+
+  marcarMedio(r1.edges);
+  const r2 = calcularRutaAStar(s, g, pen);
+  if (r2 && r2.km <= r1.km * 1.48) {
+    const set1 = new Set(r1.edges);
+    let dif = 0;
+    for (let i = 0; i < r2.edges.length; i++) if (!set1.has(r2.edges[i])) dif++;
+    if (dif > Math.max(4, r2.edges.length * 0.12)) {
+      rutas.push(r2);
+      marcarMedio(r2.edges);
+      const r3 = calcularRutaAStar(s, g, pen);
+      if (r3 && r3.km <= r1.km * 1.55) {
+        const set2 = new Set(r2.edges);
+        let dif3 = 0;
+        for (let i = 0; i < r3.edges.length; i++) if (!set1.has(r3.edges[i]) && !set2.has(r3.edges[i])) dif3++;
+        if (dif3 > Math.max(4, r3.edges.length * 0.12)) rutas.push(r3);
+      }
+    }
+  }
+  return rutas;
+}
+
+function seleccionarRutaGps(idx) {
+  rutaElegidaIdx = idx;
+  leerSimulador();
+}
 let cobrando = false, ultimoRadarTs = 0, ultimoRadarX = null, ultimoRadarY = null;
 let centradoInicial = false, simInterval = null, radarInterval = null, audioCtx = null;
 let soporteChannel = null, intentosLoginFallidos = 0, bloqueoLoginHasta = 0, timerBloqueoLogin = null;
@@ -1079,6 +1278,7 @@ async function iniciarApp() {
     document.getElementById('auth-overlay').classList.add('hidden');
     await cargarFlotaDb();
     await cargarCacheNodos(false);
+cargarGrafoRutas();
     try { await sb.rpc('rt_rotar_calientes'); } catch (_) {}
     try { await sb.rpc('rt_rotar_emergencias'); } catch (_) {}
     await sincronizarEstadosNodos();
@@ -1264,7 +1464,7 @@ function initMapa() {
     bounds: [[-256, 0], [0, 256]],
     errorTileUrl: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
   }).addTo(map);
-
+  capaRutasGps = L.layerGroup().addTo(map);
   capaNodos = L.layerGroup().addTo(map);
   capaMonumentos = L.layerGroup().addTo(map);
   capaRadar = L.layerGroup().addTo(map);
@@ -1589,6 +1789,8 @@ function limpiarLineasRuta() {
   if (map && lineaDestino) { map.removeLayer(lineaDestino); lineaDestino = null; }
   if (map && markerOrigen) { map.removeLayer(markerOrigen); markerOrigen = null; }
   if (map && markerDestino) { map.removeLayer(markerDestino); markerDestino = null; }
+  if (capaRutasGps) capaRutasGps.clearLayers();
+rutasCalculadas = []; rutaCalcClave = ''; rutaElegidaIdx = 0;
 }
 
 function iconoPinRuta(texto, cls) {
@@ -1734,6 +1936,7 @@ if (!d._remoto && !document.hidden && Date.now() - ultimoRadarTs > intervaloRada
 
       if (lineaSalida) { map.removeLayer(lineaSalida); lineaSalida = null; }
       if (lineaDestino) { map.removeLayer(lineaDestino); lineaDestino = null; }
+      if (capaRutasGps) capaRutasGps.clearLayers();
 
       if (enRuta && origenViaje && origenViaje.x != null) {
         const llOrig = etsToLatLng(origenViaje.x, origenViaje.y);
@@ -1745,12 +1948,38 @@ if (!d._remoto && !document.hidden && Date.now() - ultimoRadarTs > intervaloRada
 
       if (dest && dest.x != null) {
         const llDest = etsToLatLng(dest.x, dest.y);
-        const kmRestantes = Math.round(distKmEts(posX, posY, dest.x, dest.y));
-        const kmTotales = Math.max(10, Math.round(distKmEts(refX, refY, dest.x, dest.y)));
+        const claveGps = dest.codigo + ':' + Math.round(posX / 350) + ',' + Math.round(posY / 350) + ':' + (grafoRutas ? 1 : 0);
+        if (claveGps !== rutaCalcClave) {
+          rutaCalcClave = claveGps;
+          rutasCalculadas = grafoRutas ? calcularRutasAlternativas(posX, posY, dest.x, dest.y) : [];
+          if (rutaElegidaIdx >= rutasCalculadas.length) rutaElegidaIdx = 0;
+        }
+
+        const rutaAct = rutasCalculadas[rutaElegidaIdx] || null;
+        const kmRestantes = rutaAct ? rutaAct.km : Math.round(distKmEts(posX, posY, dest.x, dest.y));
+        const kmYaHechos = (enRuta && refX != null) ? Math.round(distKmEts(refX, refY, posX, posY)) : 0;
+        const kmTotales = Math.max(10, rutaAct ? (kmYaHechos + rutaAct.km) : Math.round(distKmEts(refX, refY, dest.x, dest.y)));
         const est = calcularEstimacionViaje(kmTotales, infoFlota, dest, d.masa_t);
         const rutaRoja = est.sinCombustible || est.excesoPeso || !coincideNave;
 
-        lineaDestino = L.polyline([ll, llDest], { color: rutaRoja ? '#ef4444' : '#facc15', weight: 2.5, dashArray: '8, 8', opacity: 0.95 }).addTo(map);
+        if (rutasCalculadas.length > 0 && capaRutasGps) {
+          // Primero dibujar rutas alternativas (clicables)
+          rutasCalculadas.forEach(function(r, idx) {
+            if (idx === rutaElegidaIdx) return;
+            const pAlt = L.polyline([ll].concat(r.latLngs).concat([llDest]), {
+              color: idx === 1 ? '#38bdf8' : '#a855f7', weight: 3.5, opacity: 0.50, dashArray: '6, 6'
+            }).addTo(capaRutasGps);
+            pAlt.bindTooltip('🔀 Ruta ' + (idx + 1) + ': ' + r.km + ' km' + (r.ferries ? ' (⛴️)' : '') + ' — Clic para elegir');
+            pAlt.on('click', function() { seleccionarRutaGps(idx); });
+          });
+          // Después dibujar la ruta seleccionada encima bien visible
+          const pSel = L.polyline([ll].concat(rutaAct.latLngs).concat([llDest]), {
+            color: rutaRoja ? '#ef4444' : '#facc15', weight: 4.5, opacity: 0.95
+          }).addTo(capaRutasGps);
+          pSel.bindTooltip('⭐ Ruta ' + (rutaElegidaIdx + 1) + ': ' + rutaAct.km + ' km');
+        } else {
+          lineaDestino = L.polyline([ll, llDest], { color: rutaRoja ? '#ef4444' : '#facc15', weight: 2.5, dashArray: '8, 8', opacity: 0.95 }).addTo(map);
+        }
         const pinTexto = !coincideNave ? '⛔ ' + esc(dest.nombre) + ' (CAMIÓN ERRÓNEO)' : est.excesoPeso ? '⛔ ' + esc(dest.nombre) + ' (EXCESO PESO)' : est.sinCombustible ? '⛽⛔ ' + esc(dest.nombre) + ' (NO LLEGA)' : '🎯 ' + esc(dest.nombre) + ' (+' + est.totalPro.toLocaleString('es-ES') + ' ' + M() + ')';
         const destPinIcon = iconoPinRuta(pinTexto, rutaRoja ? 'ap-dest-err' : 'ap-dest-pin');
         if (!markerDestino) { markerDestino = L.marker(llDest, { icon: destPinIcon, zIndexOffset: 1000 }).addTo(map); markerDestino.on('click', function() { abrirFichaNodo(dest.codigo); }); }
@@ -1760,7 +1989,11 @@ if (!d._remoto && !document.hidden && Date.now() - ultimoRadarTs > intervaloRada
           '<br><small style="color:var(--muted)">Ruta ~<b>' + kmTotales + ' km</b> | Restante: <b>' + kmRestantes + ' km</b> | ⛽ Máx: <b>' + est.maxKM + ' km</b></small>' +
           (est.excesoPeso ? '<div class="aviso-comb">⛔ CARGA DEMASIADO PESADA (' + d.masa_t + 't) para este chasis (máx ' + infoFlota.pesoMaxT + 't).</div>' : '') +
           (est.sinCombustible ? '<div class="aviso-comb">⛔ RUTA SUPERA AUTONOMÍA (' + est.maxKM + ' km).</div>' : '') +
-          '<div class="calc-box">' +
+      (rutasCalculadas.length > 0 ? '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">' + rutasCalculadas.map(function(r, idx) {
+            const act = idx === rutaElegidaIdx;
+            return '<button type="button" class="btn btn-sm ' + (act ? 'btn-gold' : 'btn-dark') + '" onclick="seleccionarRutaGps(' + idx + ')">' + (idx === 0 ? '⭐ Ruta 1' : '🔀 Ruta ' + (idx + 1)) + ': ' + r.km + ' km' + (r.ferries ? ' ⛴️' : '') + '</button>';
+          }).join('') + '</div>' : '') +    
+'<div class="calc-box">' +
             '<div class="calc-row"><span>Tarifa base ×' + infoFlota.mult.toFixed(1) + '</span><b>' + est.pagoBase.toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
             '<div class="calc-row"><span>🧈 Guante Blanco (0% daño, 0 multas)</span><b>+' + est.propinaVip.toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
             '<div class="calc-row"><span>🧭 Realista (≤' + CFG.realista_vel_max + ' km/h)</span><b>+' + est.bonusRealista.toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
@@ -2016,7 +2249,7 @@ function buscarPilotosAutocompletado(txt) {
 function abrirConfirmEnvio() {
   const apodo = document.getElementById('env-apodo').value.trim(), cant = parseInt(document.getElementById('env-cant').value, 10);
   if (!apodo || !cant || cant <= 0) return toast('Completa apodo y cantidad válida', 'warn');
-  document.getElementById('transf-texto').innerHTML = 'Vas a enviar <b>' + cant.toLocaleString('es-ES') + ' ' + M() + '</b> al usuario <b>' + esc(apodo) + '</b>. ¿Estás de acuerdo?';
+document.getElementById('transf-texto').innerHTML = 'Vas a enviar <b>' + cant.toLocaleString('es-ES') + ' ' + M() + '</b> al usuario <b>' + esc(apodo) + '</b>.<br><small style="color:var(--gold)">Tasa bancaria del 5%: el destinatario recibirá <b>' + Math.floor(cant * 0.95).toLocaleString('es-ES') + ' ' + M() + '</b>.</small> ¿Estás de acuerdo?';
   document.getElementById('modal-transf').classList.remove('hidden');
 }
 
