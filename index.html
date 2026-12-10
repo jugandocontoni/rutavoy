@@ -1629,16 +1629,6 @@ function cargarNodosZona() {
            ((a.es_emergencia ? 30 : 0) + (a.es_caliente ? 20 : 0) + (a.dueno_id ? 10 : 0) + pesoCat(a.cat));
   });
 
-  const maxNodos = z <= 2 ? 150 : z <= 4 ? 220 : 320;
-  capaNodos.clearLayers();
-  filtrados.slice(0, maxNodos).forEach(function(item) {
-    const a = item.a;
-    const m = L.marker(item.ll, { icon: iconoNodo(a), zIndexOffset: pesoCat(a.cat) * 10 });
-    m.bindTooltip((a.es_emergencia ? '🚨 URGENTE ×3 | ' : '') + esc(a.nombre) + ' (' + esc(a.cat) + ')');
-    m.on('click', function() { if (!modoPinMapa) abrirFichaNodo(a.codigo); });
-    m.addTo(capaNodos);
-  });
-
   const cnt = document.getElementById('map-count');
   if (cnt) cnt.textContent = '📍 ' + filtrados.length + ' nodos' + (filtrados.length > maxNodos ? ' (' + maxNodos + ' en mapa)' : '');
 }
