@@ -1093,6 +1093,30 @@ async function sincronizarRutaRemota(destCod, rIdx) {
         x: px, y: py, vel: 0, hdg: 0, destino_codigo: cod, ruta_idx: idx,
         actualizado_at: new Date().toISOString()
       });
+  const deltaKm = (d.en_ruta && lastPos) ? distKmEts(lastPos.x, lastPos.z, posX, posY) : 0;
+    lastPos = {x: posX, z: posY};
+
+    // Llamada al motor de supervivencia cada 5km o si repostamos
+    if (d.en_ruta || d.litros_repostados > 0) {
+        sb.rpc('rt_actualizar_estado_viaje', { 
+            p_delta_km: deltaKm, 
+            p_litros_repostados: d.litros_repostados || 0,
+            p_x: posX, p_y: posY
+        }).then(function(res) {
+            if (res.data) {
+                document.getElementById('ui-energia').textContent = res.data.energia + '%';
+                document.getElementById('ui-hambre').textContent = res.data.hambre + '%';
+                document.getElementById('ui-cafe').textContent = res.data.cafe + '%';
+                
+                if (res.data.aviso) {
+                    toast(res.data.aviso, 'warn');
+                    hablarAsistenteGps(res.data.aviso);
+                }
+                if (res.data.repost_coste > 0) {
+                    toast('⛽ Repostaje: -' + res.data.repost_coste + ' R$', 'info');
+                }
+            }
+        });
     }
   } catch (_) {}
 }
@@ -3021,6 +3045,16 @@ function soltarPTT() {
 
 window.addEventListener('keydown', function(e) { if (e.code === 'Space' && canalVozActual && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') { e.preventDefault(); iniciarPTT(); } });
 window.addEventListener('keyup', function(e) { if (e.code === 'Space' && canalVozActual && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') { e.preventDefault(); soltarPTT(); } });
+
+function hablarAsistenteGps(texto) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(texto);
+  utterance.lang = 'es-ES';
+  utterance.rate = 1.0;
+  utterance.pitch = 1.0;
+  window.speechSynthesis.speak(utterance);
+}
 
 function abrirLegal(sec) {
   const b = document.getElementById('legal-body'); if (!b) return;
