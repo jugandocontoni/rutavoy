@@ -1074,50 +1074,52 @@ function calcularRutasAlternativas(x1, y1, x2, y2) {
 
 let radarPropioChannel = null, ultimoSyncCambioTs = 0;
 
+
 async function sincronizarRutaRemota(destCod, rIdx) {
   if (!perfil || !sb) return;
+
   ultimoSyncCambioTs = Date.now();
+
   const cod = destCod ? String(destCod).toUpperCase().trim() : null;
   const idx = Number(rIdx || 0);
+
   try {
     const { data, error } = await sb.from('rt_radar')
       .update({ destino_codigo: cod, ruta_idx: idx })
       .eq('piloto_id', perfil.id)
       .select('piloto_id');
+
     if (!error && (!data || data.length === 0)) {
-      const def = nodosMap[perfil.ubicacion] || nodosMap['ES_MADRID'] || { x: -61000, y: 46000 };
-      const px = (ultimaTelemetria && ultimaTelemetria.x != null) ? Number(ultimaTelemetria.x) : Number(def.x || 0);
-      const py = (ultimaTelemetria && (ultimaTelemetria.z != null || ultimaTelemetria.y != null)) ? Number(ultimaTelemetria.z != null ? ultimaTelemetria.z : ultimaTelemetria.y) : Number(def.y || 0);
+      const def = nodosMap[perfil.ubicacion] ||
+        nodosMap['ES_MADRID'] ||
+        { x: -61000, y: 46000 };
+
+      const px = (ultimaTelemetria && ultimaTelemetria.x != null)
+        ? Number(ultimaTelemetria.x)
+        : Number(def.x || 0);
+
+      const py = (ultimaTelemetria &&
+        (ultimaTelemetria.z != null || ultimaTelemetria.y != null))
+        ? Number(ultimaTelemetria.z != null
+            ? ultimaTelemetria.z
+            : ultimaTelemetria.y)
+        : Number(def.y || 0);
+
       await sb.from('rt_radar').upsert({
-        piloto_id: perfil.id, apodo: perfil.apodo, camion: perfil.camion_actual,
-        x: px, y: py, vel: 0, hdg: 0, destino_codigo: cod, ruta_idx: idx,
+        piloto_id: perfil.id,
+        apodo: perfil.apodo,
+        camion: perfil.camion_actual,
+        x: px,
+        y: py,
+        vel: 0,
+        hdg: 0,
+        destino_codigo: cod,
+        ruta_idx: idx,
         actualizado_at: new Date().toISOString()
       });
-  const deltaKm = (d.en_ruta && lastPos) ? distKmEts(lastPos.x, lastPos.z, posX, posY) : 0;
-    lastPos = {x: posX, z: posY};
+    }
 
-    // Llamada al motor de supervivencia cada 5km o si repostamos
-    if (d.en_ruta || d.litros_repostados > 0) {
-        sb.rpc('rt_actualizar_estado_viaje', { 
-            p_delta_km: deltaKm, 
-            p_litros_repostados: d.litros_repostados || 0,
-            p_x: posX, p_y: posY
-        }).then(function(res) {
-            if (res.data) {
-                document.getElementById('ui-energia').textContent = res.data.energia + '%';
-                document.getElementById('ui-hambre').textContent = res.data.hambre + '%';
-                document.getElementById('ui-cafe').textContent = res.data.cafe + '%';
-                
-                if (res.data.aviso) {
-                    toast(res.data.aviso, 'warn');
-                    hablarAsistenteGps(res.data.aviso);
-                }
-                if (res.data.repost_coste > 0) {
-                    toast('⛽ Repostaje: -' + res.data.repost_coste + ' R$', 'info');
-                }
-            }
-        });
- catch (_) {}
+  } catch (_) {}
 }
 
 function suscribirRadarPropioRealtime() {
