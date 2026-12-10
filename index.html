@@ -3043,6 +3043,50 @@ function abrirLegal(sec) {
 })();
 
 cargarLibrerias();
+function calcularPlazasUsuario() {
+  if (!perfil) return { usadas: 0, totales: 1 };
+  let extra = 0;
+  nodosCache.forEach(function(a) {
+    if (a.dueno_id === perfil.id && (a.cat === 'BASE' || a.cat === 'PUERTO')) {
+      const nv = Number(a.nivel || 1);
+      extra += (nv >= 3 ? 10 : nv === 2 ? 6 : 3);
+    }
+  });
+  return { usadas: Array.isArray(perfil.camiones) ? perfil.camiones.length : 0, totales: 1 + extra };
+}
+
+async function ampliarBase(codigo) {
+  const { data, error } = await sb.rpc('rt_ampliar_base', { p_codigo: codigo });
+  if (error) return toast(error.message, 'err');
+  toast('🏗️ Base ampliada a Nivel ' + data.nivel + ' (' + data.plazas + ' plazas)', 'ok');
+  await cargarPerfil();
+  await sincronizarEstadosNodos();
+  abrirFichaNodo(codigo);
+}
+
+async function publicarAlquilerJugador(camionId) {
+  const base = document.getElementById('alq-base-sel').value;
+  const precio = parseInt(document.getElementById('alq-precio-inp').value, 10);
+  const { error } = await sb.rpc('rt_publicar_alquiler_camion', { p_camion_id: camionId, p_base_codigo: base, p_precio_dia: precio });
+  if (error) return toast(error.message, 'err');
+  toast('🔑 Camión puesto en alquiler 24h en tu Base', 'ok');
+  abrirFichaCamion(camionId);
+}
+
+async function retirarAlquilerJugador(alqId, camionId) {
+  const { error } = await sb.rpc('rt_retirar_alquiler_camion', { p_id: alqId });
+  if (error) return toast(error.message, 'err');
+  toast('❌ Retirado de alquiler', 'info');
+  abrirFichaCamion(camionId);
+}
+
+async function tomarAlquilerJugador(alqId) {
+  const { data, error } = await sb.rpc('rt_tomar_alquiler_jugador', { p_id: alqId });
+  if (error) return toast(error.message, 'err');
+  toast('🚛 ¡Has alquilado ' + data.camion + ' por 24h!', 'ok');
+  cerrarModal('modal-nodo');
+  await cargarPerfil();
+}
 </script>
 </body>
 </html>
