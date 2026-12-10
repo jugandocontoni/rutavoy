@@ -1888,7 +1888,7 @@ async function comprobarMonumentosCercanos(d, coincideNave) {
     }
   }
 }
-
+let ultimoPollMovilTs = 0, ultimoRadMovil = null;
 async function leerSimulador() {
   if (!perfil) return;
   const st = document.getElementById('sim-status'), rutaEl = document.getElementById('ruta-est');
@@ -1898,7 +1898,12 @@ async function leerSimulador() {
       const res = await fetch(HL + '/telemetry', { signal: AbortSignal.timeout(1100) });
       d = await res.json();
 } catch (_) {
-      const { data: rad } = await sb.from('rt_radar').select('*').eq('piloto_id', perfil.id).maybeSingle();
+      let rad = ultimoRadMovil;
+      if (!rad || Date.now() - ultimoPollMovilTs >= 10000) {
+        ultimoPollMovilTs = Date.now();
+        const resRad = await sb.from('rt_radar').select('*').eq('piloto_id', perfil.id).maybeSingle();
+        if (resRad && resRad.data) { rad = resRad.data; ultimoRadMovil = rad; }
+      }
       if (rad) {
         d = { conectado: true, en_ruta: Number(rad.vel || 0) > 2 || !!rad.destino_codigo, camion: rad.camion || perfil.camion_actual, x: rad.x, z: rad.y, vel: rad.vel || 0, hdg: rad.hdg || 0, _remoto: true };
         if (Date.now() - ultimoSyncCambioTs > 3000) {
@@ -1914,7 +1919,6 @@ async function leerSimulador() {
         }
       }
     }
-
     if (!d || !d.conectado) {
       st.innerHTML = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
         ? '🟡 Puente activo — Esperando a ETS2...'
@@ -2611,6 +2615,7 @@ function suscribirSoporteRealtime() {
   if (soporteChannel || !perfil) return;
   soporteChannel = sb.channel('rt-soporte-live').on('postgres_changes', { event: '*', schema: 'public', table: 'rt_soporte' }, function(payload) {
     const row = payload.new || {};
+if (row && row.x != null) ultimoRadMovil = row;
     if (payload.eventType === 'INSERT' && perfil.es_admin && row.piloto_id !== perfil.id) { reproducirSonidoNotif(); toast('💬 Nuevo ticket de ' + row.piloto_apodo, 'warn'); }
     else if (payload.eventType === 'UPDATE' && !perfil.es_admin && row.piloto_id === perfil.id && row.respuesta && !row.leido_piloto) { reproducirSonidoNotif(); toast('💬 Soporte ha respondido', 'ok'); }
     contarSoportePendiente();
