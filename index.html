@@ -1721,12 +1721,14 @@ async function leerSimulador() {
       const esManual = !dest && !!destinoManualCod;
       if (!dest && destinoManualCod) dest = nodosMap[destinoManualCod] || null;
 
-      if (!d._remoto && !document.hidden && Date.now() - ultimoRadarTs > intervaloRadar) {
+if (!d._remoto && !document.hidden && Date.now() - ultimoRadarTs > intervaloRadar) {
         ultimoRadarTs = Date.now(); ultimoRadarX = posX; ultimoRadarY = posY;
         sb.from('rt_radar').upsert({
           piloto_id: perfil.id, apodo: perfil.apodo, camion: d.camion || perfil.camion_actual,
           x: posX, y: posY, vel: d.vel || 0, hdg: d.hdg || 0, destino_codigo: dest ? dest.codigo : null,
           actualizado_at: new Date().toISOString()
+        }).then(function(r) {
+          if (r && r.error) console.warn('Error enviando radar:', r.error.message);
         });
       }
 
