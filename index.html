@@ -314,7 +314,7 @@
 <div id="modal-stripe" class="overlay hidden"><div class="modal" id="stripe-body"></div></div>
 <div id="modal-piloto" class="overlay hidden"><div class="modal" style="max-width:480px" id="ficha-piloto-body"></div></div>
 <div id="modal-instrucciones" class="overlay hidden" style="z-index:100002">
-  <div class="modal" style="max-width:540px">
+  <div class="modal" style="max-width:580px;max-height:88vh;overflow-y:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <h3 style="margin:0;color:var(--gold);font-size:18px">📖 Manual del Transportista — RUTAVOY</h3>
       <button type="button" class="btn btn-dark btn-sm" onclick="cerrarModal('modal-instrucciones')">✖</button>
@@ -323,52 +323,65 @@
     <!-- CAJA DE DESCARGA RÁPIDA -->
     <div class="box" style="background:rgba(250,204,21,0.08);border:1.5px solid var(--gold);text-align:center;padding:14px;margin-bottom:12px">
       <div style="font-weight:900;font-size:14px;margin-bottom:6px;color:#fff">📦 Conector Oficial para ETS2</div>
-      <p style="font-size:12px;color:#cbd5e1;margin:0 0 10px">Descarga el conector ligero con el plugin DLL y el ejecutable sin instalaciones complejas.</p>
+      <p style="font-size:12px;color:#cbd5e1;margin:0 0 10px">Descarga el conector actualizado con detección automática de viajes, repostajes y talleres.</p>
       <a href="RUTAVOY.zip" download class="btn btn-gold" style="text-decoration:none;font-size:14px;font-weight:900;padding:12px;box-shadow:0 4px 15px rgba(250,204,21,0.35)">
         📥 DESCARGAR CONECTOR OFICIAL (.ZIP)
       </a>
     </div>
 
-    <div style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.5;color:#e2e8f0">
-      
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.55;color:#e2e8f0">
+
       <!-- PASO 1 -->
       <div class="box">
-        <h4 style="margin:0 0 6px;color:var(--cyan)">1️⃣ Conexión con el juego (Solo una vez)</h4>
+        <h4 style="margin:0 0 6px;color:var(--cyan)">1️⃣ Conexión con Euro Truck Simulator 2 (Solo una vez)</h4>
         <ol style="margin:0;padding-left:18px">
-          <li>Descarga el ZIP con el botón amarillo de arriba.</li>
-          <li>Copia <code>scs-telemetry.dll</code> dentro de: <br>
+          <li>Descarga el ZIP con el botón amarillo de arriba y descomprímelo.</li>
+          <li>Copia <code>scs-telemetry.dll</code> dentro de la carpeta de plugins de tu juego:<br>
             <small style="color:var(--muted)"><code>...\Euro Truck Simulator 2\bin\win_x64\plugins\</code></small>
           </li>
-          <li>Abre <b>RUTAVOY_Puente.exe</b> y déjalo abierto en segundo plano mientras juegas.</li>
-          <li>Al entrar a ETS2, dale a <b>"Aceptar"</b> en el aviso de SDK avanzado.</li>
+          <li>Ejecuta <b>puente_rutavoy.exe</b> y déjalo abierto en segundo plano mientras conduces.</li>
+          <li>Al entrar a ETS2, pulsa <b>"Aceptar"</b> en el aviso de SDK avanzado.</li>
         </ol>
       </div>
 
       <!-- PASO 2 -->
       <div class="box">
-        <h4 style="margin:0 0 6px;color:var(--green)">2️⃣ Cómo hacer viajes y cobrar R$</h4>
+        <h4 style="margin:0 0 6px;color:var(--green)">2️⃣ Cómo hacer viajes, ganar más R$ y cuidar tu camión</h4>
         <ul style="margin:0;padding-left:18px">
-          <li><b>Camión en juego:</b> Arrancas con un <b>Renault T (Licencia Aprendiz)</b>. En ETS2 puedes elegir cargas con ese camión en <i>Trabajos Rápidos</i> sin gastar dinero del juego.</li>
-          <li><b>🧈 Guante Blanco (0% daño):</b> Si entregas sin rozar la carga ni recibir multas, sumas propina VIP y aumentas tu <b>🔥 Racha Limpia</b> (hasta un +50% extra permanente).</li>
-          <li><b>🧭 Modo Realista (≤ 92 km/h):</b> Si no superas los 92 km/h durante la ruta, cobras un <b>+20% extra</b>.</li>
-          <li><b>🚛 Bonus Convoy (+15%):</b> Haz ruta cerca de otros camioneros o viajad al mismo destino para ganar un 15% adicional.</li>
+          <li><b>Primeros pasos:</b> Arrancas con un <b>Renault T (Licencia Aprendiz)</b>. Puedes elegir cargas con ese camión en <i>Trabajos Rápidos</i> de ETS2 sin gastar dinero del juego.</li>
+          <li><b>🧭 Copiloto GPS por voz:</b> Fija una ruta desde <b>Cargas / Destino</b> y el copiloto te guiará por voz en ruta (hitos de distancia, alertas de velocidad, reserva y descarga).</li>
+          <li><b>🧈 Guante Blanco (0% daño):</b> Entregar sin rozar la carga ni recibir multas suma propina VIP y sube tu <b>🔥 Racha Limpia</b> (hasta un <b>+50% extra</b>).</li>
+          <li><b>🚦 Modo Realista (≤ 92 km/h):</b> Si no pasas de 92 km/h en todo el trayecto, cobras un <b>+20% adicional</b>.</li>
+          <li><b>🚛 Convoy y Cargas Calientes:</b> Viaja cerca de otros pilotos (<b>+15%</b>) o acepta destinos calientes/urgentes para multiplicar tus ganancias.</li>
+          <li><b>⛽ Gasoil, Dietas y Talleres:</b> Al repostar en ETS2 se descuentan los litros automáticamente. Cuando pares el camión podrás tomar café/comida o pasar por un <b>Taller</b> para dejar el desgaste a 0%.</li>
         </ul>
       </div>
 
       <!-- PASO 3 -->
       <div class="box">
-        <h4 style="margin:0 0 6px;color:var(--gold)">3️⃣ Exploración, Propiedades y Radio CB</h4>
+        <h4 style="margin:0 0 6px;color:var(--gold)">3️⃣ Imperio de Propiedades y Comisiones Reales</h4>
         <ul style="margin:0;padding-left:18px">
-          <li><b>📸 Miradores (Postales):</b> Pasa a menos de 95 km/h cerca de los miradores morados del mapa para sellar postales en tu Pasaporte y ganar R$ al instante.</li>
-          <li><b>🏭 Compra de Nodos:</b> Compra gasolineras, áreas de servicio o puertos en el mapa para cobrar tasas pasivas cada vez que otros pilotos entreguen allí.</li>
-          <li><b>🤝 Mercado P2P:</b> Al completar 5 viajes oficiales desbloqueas el comercio libre de camiones y nodos con otros jugadores.</li>
-          <li><b>📻 Radio CB Canal 19:</b> Mantén pulsado <b>ESPACIO</b> en la pestaña Radio CB para hablar por voz con otros camioneros en carretera.</li>
+          <li><b>🏭 Empresas, Bases y Puertos:</b> Cómpralos en el mapa y cobra tasas automáticas cada vez que otros camioneros carguen (<b>12%</b>) o entreguen (<b>15%–25%</b>) en tus instalaciones.</li>
+          <li><b>⛽ Gasolineras (25% comisión):</b> Recibes el <b>25%</b> del importe cada vez que un jugador reposte en tu estación de servicio.</li>
+          <li><b>☕ Áreas de Servicio (50% comisión):</b> Recibes el <b>50%</b> cada vez que un piloto pare a tomar café, comer o descansar en tu área.</li>
+          <li><b>🔧 Talleres (40% comisión):</b> Recibes el <b>40%</b> cada vez que otro camionero repare su camión en tu taller.</li>
+          <li><b>⏳ Regla de Actividad (3 meses):</b> Para evitar propiedades abandonadas, si un jugador pasa <b>3 meses sin conectarse</b>, sus propiedades compradas se venden automáticamente al sistema ingresándole el <b>70% de su valor</b> en su saldo. En cuentas VIP, si pasan 3 meses sin renovar, sus concesiones VIP se liberan sin reembolso.</li>
+        </ul>
+      </div>
+
+      <!-- PASO 4 -->
+      <div class="box">
+        <h4 style="margin:0 0 6px;color:#c084fc">4️⃣ Radio CB en Vivo, VTCs y Mercado P2P</h4>
+        <ul style="margin:0;padding-left:18px">
+          <li><b>📻 Radio CB Canal 19:</b> Entra en la pestaña <b>Radio CB</b>, elige tu micrófono en el desplegable y mantén pulsado <b>ESPACIO</b> para hablar por voz en directo con otros transportistas.</li>
+          <li><b>🏢 Empresas Virtuales (VTC):</b> Únete a una VTC o funda la tuya propia para compartir rutas y competir en el ranking.</li>
+          <li><b>🤝 Mercado P2P y Miradores:</b> Al completar 5 viajes desbloqueas la compra-venta libre de camiones y nodos entre jugadores. Además, pasa a menos de 95 km/h por los miradores morados para sellar postales y ganar R$ extra.</li>
         </ul>
       </div>
 
     </div>
 
-    <button type="button" class="btn btn-dark" style="margin-top:12px" onclick="cerrarModal('modal-instrucciones')">Entendido, cerrar guía</button>
+    <button type="button" class="btn btn-gold" style="width:100%;margin-top:12px;font-weight:800" onclick="cerrarModal('modal-instrucciones')">Entendido, ¡a la carretera!</button>
   </div>
 </div>
 <div id="modal-soporte" class="overlay hidden">
@@ -845,6 +858,7 @@
 <script src="js/hud_mapa.js?v=20261211154241"></script>
 </body>
 </html>
+
 
 
 
