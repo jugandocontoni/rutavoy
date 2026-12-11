@@ -193,3 +193,32 @@ window._rtInitUI = function() {
     }
   }, 2000);
 })();
+
+/* ===== PARADA RÁPIDA EN CUALQUIER ÁREA DE DESCANSO (CAMIÓN PARADO) ===== */
+(function() {
+  setInterval(function() {
+    const sim = document.getElementById('sim-status');
+    if (!sim) return;
+    const boxPadre = sim.parentElement;
+    if (!boxPadre) return;
+
+    let panel = document.getElementById('panel-descanso-rapido');
+    const vel = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) ? Number(ultimaTelemetria.vel_kmh || 0) : 0;
+
+    if (vel < 3) {
+      if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'panel-descanso-rapido';
+        panel.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:5px;flex-wrap:wrap;';
+        panel.innerHTML =
+          '<button type="button" class="btn btn-dark btn-sm" style="flex:1;font-size:11px" onclick="consumirEnArea(\'RUTA_LIBRE\',\'cafe\')">☕ Café (25 ' + M() + ')</button>' +
+          '<button type="button" class="btn btn-dark btn-sm" style="flex:1;font-size:11px" onclick="consumirEnArea(\'RUTA_LIBRE\',\'comida\')">🍔 Comida (80 ' + M() + ')</button>' +
+          '<button type="button" class="btn btn-cyan btn-sm" style="flex:1;font-size:11px" onclick="consumirEnArea(\'RUTA_LIBRE\',\'descanso\')">🛏️ Dormir (150 ' + M() + ')</button>';
+        boxPadre.appendChild(panel);
+      }
+      panel.style.display = 'flex';
+    } else if (panel) {
+      panel.style.display = 'none';
+    }
+  }, 1500);
+})();
