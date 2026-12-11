@@ -931,7 +931,7 @@ function obtenerNodoCercano(x, y, soloCiudades) {
 async function abrirFichaNodo(codigo) {
   const code = String(codigo || '').toUpperCase().trim();
   const [{ data: a, error }, { data: ofData }] = await Promise.all([
-    sb.from('rt_nodos').select('*').eq('codigo', code).single(),
+    sb.from('rt_nodos').select('*').limit(10000).eq('codigo', code).single(),
     sb.from('rt_ofertas').select('*').eq('tipo', 'nodo').eq('codigo', code).eq('estado', 'activa').limit(1)
   ]);
   if (error || !a) return toast('No se pudo cargar la ficha de ' + code, 'err');
@@ -1795,7 +1795,7 @@ async function admEliminarCamion(hard) {
 
 async function admCargarNodo() {
   const code = document.getElementById('adm-ap-cod').value.trim().toUpperCase(); if (!code) return;
-  const { data: a } = await sb.from('rt_nodos').select('*').eq('codigo', code).maybeSingle();
+  const { data: a } = await sb.from('rt_nodos').select('*').limit(10000).eq('codigo', code).maybeSingle();
   if (!a) return toast('No encontrado (puedes crearlo)', 'info');
   document.getElementById('adm-ap-nombre').value = a.nombre; document.getElementById('adm-ap-pais').value = a.pais;
   document.getElementById('adm-ap-cat').value = a.cat; document.getElementById('adm-ap-det').value = a.detalle;
@@ -2284,4 +2284,5 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
