@@ -275,3 +275,22 @@ window._rtInitUI = function() {
     }
   }, 800);
 })();
+
+/* ===== AUTO-DESBLOQUEO DE VOZ AL PRIMER CLIC EN LA WEB ===== */
+(function() {
+  let vozDesbloqueada = false;
+
+  function desbloquearAudio() {
+    if (vozDesbloqueada || !window.rtVozActiva) return;
+    vozDesbloqueada = true;
+    if ('speechSynthesis' in window) {
+      // Despertar el motor de voz del navegador en el primer toque
+      const u = new SpeechSynthesisUtterance('');
+      u.volume = 0;
+      window.speechSynthesis.speak(u);
+    }
+  }
+
+  document.addEventListener('pointerdown', desbloquearAudio, { once: true });
+  document.addEventListener('keydown', desbloquearAudio, { once: true });
+})();
