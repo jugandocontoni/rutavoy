@@ -20,7 +20,7 @@
 .rv-filtros-ocultos { display: none !important; }
 .rv-filtros-abiertos {
   position: fixed !important;
-  top: 94px !important;
+  top: 132px !important;
   left: 52px !important;
   z-index: 1450 !important;
   display: flex !important;
@@ -38,7 +38,7 @@
 
 #rv-top-indices {
   position: fixed !important;
-  top: 52px !important;
+  top: 90px !important;
   left: 52px !important;
   z-index: 1400 !important;
   display: flex !important;
@@ -48,7 +48,7 @@
 
 #rv-dropdown-indice {
   position: fixed !important;
-  top: 94px !important;
+  top: 132px !important;
   left: 52px !important;
   z-index: 1460 !important;
   display: grid !important;
@@ -115,3 +115,4 @@ body.en-tab-no-mapa #rv-hud-viaje, #gps-drawer-bar { display: none !important; }
   #rv-top-indices { left: 46px !important; top: 50px !important; gap: 4px !important; }
   #rv-hud-viaje { font-size: 10.5px !important; padding: 5px 8px !important; gap: 4px !important; }
 }
+
