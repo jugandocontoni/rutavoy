@@ -154,48 +154,7 @@
       recordatorioCercano = false;
     }
 
-    // Guiado tipo Google Maps en cruces/desvíos próximos de la ruta amarilla (si existe mapa Leaflet)
-    if (typeof map !== 'undefined' && map && ultimaTelemetria.viaje_activo) {
-      let ptsRuta = null;
-      map.eachLayer(function(l) {
-        if (l instanceof L.Polyline && !(l instanceof L.Polygon) && l.options && (l.options.color === '#f59e0b' || l.options.color === '#eab308' || l.options.color === '#38bdf8')) {
-          const ll = l.getLatLngs();
-          if (Array.isArray(ll) && ll.length > 3) ptsRuta = ll;
-        }
-      });
-
-      if (ptsRuta && typeof latLngToEts === 'function') {
-        for (let i = 1; i < ptsRuta.length - 1; i++) {
-          const pPrev = latLngToEts(ptsRuta[i - 1].lat, ptsRuta[i - 1].lng);
-          const pAct = latLngToEts(ptsRuta[i].lat, ptsRuta[i].lng);
-          const pSig = latLngToEts(ptsRuta[i + 1].lat, ptsRuta[i + 1].lng);
-
-          const distAlCruceKm = Math.round((Math.hypot(pAct.x - v.px, pAct.y - v.pz) * 19) / 1000);
-          if (distAlCruceKm >= 2 && distAlCruceKm <= 12) {
-            const v1x = pAct.x - pPrev.x, v1z = pAct.y - pPrev.y;
-            const v2x = pSig.x - pAct.x, v2z = pSig.y - pAct.y;
-            const ang1 = Math.atan2(v1z, v1x);
-            const ang2 = Math.atan2(v2z, v2x);
-            let diff = (ang2 - ang1) * (180 / Math.PI);
-            while (diff > 180) diff -= 360;
-            while (diff < -180) diff += 360;
-
-            if (Math.abs(diff) > 38) {
-              const claveCruce = i + '_' + (distAlCruceKm <= 4 ? 'cerca' : 'lejos');
-              if (ultimoCruceAnunciado !== claveCruce) {
-                ultimoCruceAnunciado = claveCruce;
-                const giro = diff > 0 ? 'gira a la derecha' : 'gira a la izquierda';
-                window.rtHablarAhora(v.nombre + ', en ' + distAlCruceKm + ' kilómetros ' + giro + ' en el próximo enlace.', true);
-              }
-              break;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  setInterval(revisarNecesidadesYCruces, 3000);
+    setInterval(revisarNecesidadesYCruces, 3000);
 })();
 
 /* ===== ENTREGA AUTÓNOMA MANDADA POR RUTAVOY (IGNORA DESTINO ETS2) ===== */
@@ -383,3 +342,4 @@
     }
   }, 1500);
 })();
+
