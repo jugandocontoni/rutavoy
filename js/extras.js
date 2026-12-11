@@ -682,3 +682,61 @@ window._rtInitUI = function() {
     saldoAnterior = actual;
   }, 800);
 })();
+
+/* ===== CAJA REGISTRADORA DEFINITIVA (¡CHA-CHING!) ===== */
+(function() {
+  let ctx = null;
+  function despertar() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  }
+
+  window.sonarCajaYa = function() {
+    const c = despertar();
+    if (!c) return;
+    const t = c.currentTime;
+    const o1 = c.createOscillator(), g1 = c.createGain();
+    o1.type = 'triangle';
+    o1.frequency.setValueAtTime(1200, t);
+    o1.frequency.exponentialRampToValueAtTime(1950, t + 0.08);
+    g1.gain.setValueAtTime(0.6, t);
+    g1.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+    o1.connect(g1); g1.connect(c.destination);
+    o1.start(t); o1.stop(t + 0.11);
+
+    [2637, 5274].forEach((f, i) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, t + 0.09);
+      g.gain.setValueAtTime(i === 0 ? 0.65 : 0.3, t + 0.09);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
+      o.connect(g); g.connect(c.destination);
+      o.start(t + 0.09); o.stop(t + 1.2);
+    });
+  };
+
+  // Sonar inmediatamente si pulsa el botón +1M R$ (que sí tiene clic directo del usuario)
+  document.addEventListener('click', function(e) {
+    despertar();
+    const b = e.target && e.target.closest('button');
+    if (b && (b.textContent || '').includes('+1M')) {
+      setTimeout(window.sonarCajaYa, 250);
+    }
+  }, true);
+
+  // Vigilar subida de saldo en la cabecera (ej. al entregar viaje)
+  let ultimoSaldoTxt = '';
+  setInterval(function() {
+    const pill = Array.from(document.querySelectorAll('header .pill')).find(p => (p.textContent || '').includes('Saldo:'));
+    if (!pill) return;
+    const num = Number((pill.textContent || '').replace(/[^\d.-]/g, ''));
+    if (ultimoSaldoTxt !== '' && !isNaN(num) && num > Number(ultimoSaldoTxt)) {
+      window.sonarCajaYa();
+    }
+    if (!isNaN(num)) ultimoSaldoTxt = String(num);
+  }, 600);
+})();
