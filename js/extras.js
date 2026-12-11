@@ -912,15 +912,23 @@ window._rtInitUI = function() {
 /* ===== CONTROL ÚNICO E INFALIBLE PARA ÍNDICE DEL MAPA ===== */
 (function() {
   window._rvFiltrosVisibles = false;
+  window._rvBarraFiltrosEl = null;
 
   function obtenerBarraFiltros() {
+    if (window._rvBarraFiltrosEl && document.body.contains(window._rvBarraFiltrosEl)) {
+      return window._rvBarraFiltrosEl;
+    }
     const mf = document.querySelector('.map-filters');
-    if (mf) return mf;
+    if (mf) { window._rvBarraFiltrosEl = mf; return mf; }
     const btnRef = Array.from(document.querySelectorAll('button')).find(x => {
       const t = (x.textContent || '');
-      return (t.includes('Gasolineras') || t.includes('Seguir') || t.includes('Siguiendo')) && !x.closest('#rv-top-indices');
+      return (t.includes('Gasolineras') || t.includes('Seguir') || t.includes('Siguiendo') || t.includes('Cerrar filtros')) && !x.closest('#rv-top-indices');
     });
-    return btnRef ? btnRef.parentElement : null;
+    if (btnRef && btnRef.parentElement) {
+      window._rvBarraFiltrosEl = btnRef.parentElement;
+      return window._rvBarraFiltrosEl;
+    }
+    return null;
   }
 
   function aplicarEstadoFiltros() {
@@ -930,8 +938,12 @@ window._rtInitUI = function() {
     if (window._rvFiltrosVisibles) {
       bf.classList.remove('rv-filtros-ocultos', 'hidden');
       bf.classList.add('rv-filtros-abiertos');
-      bf.style.setProperty('display', 'grid', 'important'); if (!bf.dataset.wheelOk) { bf.dataset.wheelOk='1'; bf.addEventListener('wheel', function(ev){ ev.stopPropagation(); }, {passive:true}); }
+      bf.style.setProperty('display', 'grid', 'important');
       bf.style.setProperty('z-index', '10005', 'important');
+      if (!bf.dataset.wheelOk) {
+        bf.dataset.wheelOk = '1';
+        bf.addEventListener('wheel', function(ev) { ev.stopPropagation(); }, { passive: true });
+      }
     } else {
       bf.classList.remove('rv-filtros-abiertos');
       bf.classList.add('rv-filtros-ocultos');
@@ -939,9 +951,10 @@ window._rtInitUI = function() {
     }
   }
 
-  setInterval(aplicarEstadoFiltros, 300);
+  setInterval(aplicarEstadoFiltros, 250);
 
   document.addEventListener('click', function(e) {
+    // 1. Botón dorado ÍNDICE DEL MAPA
     if (e.target && e.target.closest('#btn-menu-filtros')) {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -952,7 +965,18 @@ window._rtInitUI = function() {
       return;
     }
 
-    if (window._rvFiltrosVisibles && !e.target.closest('.rv-filtros-abiertos')) {
+    // 2. Botón rojo X Cerrar filtros (captura directa con prioridad máxima)
+    if (e.target && (e.target.closest('.btn-x-cerrar') || (e.target.textContent || '').includes('Cerrar filtros'))) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window._rvFiltrosVisibles = false;
+      aplicarEstadoFiltros();
+      return;
+    }
+
+    // 3. Clic fuera del panel mientras está abierto
+    const bf = obtenerBarraFiltros();
+    if (window._rvFiltrosVisibles && bf && !bf.contains(e.target)) {
       window._rvFiltrosVisibles = false;
       aplicarEstadoFiltros();
     }
@@ -1093,5 +1117,6 @@ window._rtInitUI = function() {
 
   setInterval(iniciarAlertaRegistrosAdmin, 1500);
 })();
+
 
 
