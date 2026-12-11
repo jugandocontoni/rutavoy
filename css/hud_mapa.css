@@ -137,3 +137,10 @@ body.en-tab-no-mapa aside.sidebar {
   transform: translateX(0) !important;
   z-index: 1500 !important;
 }
+
+@keyframes rvPulsoAlerta {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(239,68,68,0.8)); }
+  50% { transform: scale(1.22); filter: drop-shadow(0 0 10px rgba(239,68,68,1)); }
+}
+.rv-ico-emergencia svg { animation: rvPulsoAlerta 1.1s infinite ease-in-out; }
+.rv-ico-caliente svg { filter: drop-shadow(0 0 6px rgba(249,115,22,0.9)); }
