@@ -200,3 +200,30 @@
     procesarTodo();
   }, 2000);
 })();
+
+/* ===== TIENDA DE COMIDA Y DESCANSO EN FICHAS DE NODOS ===== */
+(function() {
+  setInterval(function() {
+    const body = document.getElementById('ficha-nodo-body');
+    if (!body || body.querySelector('#box-servicios-area')) return;
+    const txt = body.textContent || '';
+    if (txt.includes('AREA') || txt.includes('GASOLINERA') || txt.includes('BASE')) {
+      const m = body.innerHTML.match(/['"]([A-Z]{2}_[A-Z0-9_]+)['"]/);
+      if (m && m[1]) {
+        const cod = m[1];
+        const div = document.createElement('div');
+        div.id = 'box-servicios-area';
+        div.className = 'box';
+        div.style.marginTop = '10px';
+        div.style.borderColor = 'var(--cyan)';
+        div.innerHTML = '<h4 style="margin:0 0 6px;color:var(--cyan)">☕ Área de Servicio y Cafetería</h4>' +
+          '<div class="buy-row">' +
+          '<button type="button" class="btn btn-dark btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'cafe\')">☕ Café (25 ' + M() + ')</button>' +
+          '<button type="button" class="btn btn-dark btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'comida\')">🍔 Comida (80 ' + M() + ')</button>' +
+          '<button type="button" class="btn btn-cyan btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'descanso\')">🛏️ Dormir (150 ' + M() + ')</button>' +
+          '</div>';
+        body.appendChild(div);
+      }
+    }
+  }, 800);
+})();
