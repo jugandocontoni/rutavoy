@@ -21,11 +21,51 @@ window.rtHablarAhora = function(texto, forzar) {
   } catch (_) {}
 };
 
+window.rtBuscarNodoCercano = function(categorias, maxKm) {
+  try {
+    if (typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria || typeof nodosMap === 'undefined') return null;
+    const gx = Number(ultimaTelemetria.x), gz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
+    if (isNaN(gx) || isNaN(gz)) return null;
+    let mejor = null, minD = maxKm || 1.5;
+    Object.values(nodosMap).forEach(function(n) {
+      const cat = String(n.cat || '').toUpperCase();
+      if (categorias.includes(cat)) {
+        const d = distKmEts(gx, gz, Number(n.x), Number(n.y));
+        if (d < minD) { minD = d; mejor = n; }
+      }
+    });
+    return mejor;
+  } catch (_) { return null; }
+};
+
 window.consumirEnArea = async function(codNodo, tipo) {
   if (!perfil || !sb) return;
-  const { data, error } = await sb.rpc('rt_consumir_area', { p_nodo_codigo: codNodo, p_tipo: tipo });
+  let codReal = codNodo;
+  if (!codReal || codReal === 'RUTA_LIBRE') {
+    const cercano = window.rtBuscarNodoCercano(['AREA', 'GASOLINERA', 'BASE', 'PUERTO'], 1.8);
+    if (cercano) codReal = cercano.codigo;
+  }
+  const { data, error } = await sb.rpc('rt_consumir_area', { p_nodo_codigo: codReal, p_tipo: tipo });
   if (error) return toast(error.message, 'err');
   const txt = { cafe: 'Café tomado', comida: 'Menú completado', descanso: 'Descanso completado' };
+  const extraDueno = (data && Number(data.comision) > 0) ? ' (50% al dueño del área)' : '';
+  toast('✅ ' + (txt[tipo] || 'Listo') + ' (-' + data.coste + ' ' + M() + ')' + extraDueno, 'ok');
+  window.rtHablarAhora((txt[tipo] || 'Servicio completado') + '. Listo para continuar.', true);
+  if (typeof cargarPerfil === 'function') await cargarPerfil();
+};
+
+window.repararEnTaller = async function(pctManual) {
+  if (!perfil || !sb) return;
+  const taller = window.rtBuscarNodoCercano(['TALLER', 'BASE'], 1.8);
+  const codTaller = taller ? taller.codigo : null;
+  const { data, error } = await sb.rpc('rt_reparar_taller', { p_nodo_codigo: codTaller, p_pct_reparado: pctManual || 10 });
+  if (error) return toast(error.message, 'err');
+  const nomT = taller ? (taller.nombre || taller.codigo) : 'Taller en ruta';
+  const extraDueno = (data && Number(data.comision) > 0) ? ' • Comisión pagada al dueño' : '';
+  toast('🔧 Reparado en ' + nomT + ' (-' + data.coste + ' ' + M() + ')' + extraDueno, 'warn');
+  window.rtHablarAhora('reparación completada en ' + nomT + '.', true);
+  if (typeof cargarPerfil === 'function') await cargarPerfil();
+};
   toast('✅ ' + (txt[tipo] || 'Listo') + ' (-' + data.coste + ' ' + M() + ')', 'ok');
   window.rtHablarAhora((txt[tipo] || 'Servicio completado') + '. Listo para continuar.', true);
   if (typeof cargarPerfil === 'function') await cargarPerfil();
@@ -1411,3 +1451,44 @@ window._rtInitUI = function() {
   }, 4000);
 })();
 
+
+
+/* ===== DETECCIÓN AUTOMÁTICA DE REPARACIÓN EN TALLER + BOTÓN EN PARADA ===== */
+(function() {
+  let maxDanoCamion = 0;
+
+  setInterval(function() {
+    if (typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
+    const danoAct = Number(ultimaTelemetria.dano_camion ?? ultimaTelemetria.dano_carga ?? 0);
+    const vel = Number(ultimaTelemetria.vel_kmh || 0);
+
+    if (danoAct > maxDanoCamion) {
+      maxDanoCamion = danoAct;
+    } else if (maxDanoCamion >= 2 && (maxDanoCamion - danoAct) >= 2 && vel < 3) {
+      const reparadoPct = Math.round(maxDanoCamion - danoAct);
+      maxDanoCamion = danoAct;
+      if (typeof window.repararEnTaller === 'function') {
+        window.repararEnTaller(reparadoPct);
+      }
+    }
+
+    // Mostrar botón 🔧 Taller en el panel de parada si hay un taller cerca (< 1.8 km)
+    const panel = document.getElementById('panel-descanso-rapido');
+    if (panel && vel < 3) {
+      const tallerCerca = (typeof window.rtBuscarNodoCercano === 'function') ? window.rtBuscarNodoCercano(['TALLER'], 1.8) : null;
+      let btnT = document.getElementById('btn-parada-taller');
+      if (tallerCerca && !btnT) {
+        btnT = document.createElement('button');
+        btnT.id = 'btn-parada-taller';
+        btnT.type = 'button';
+        btnT.className = 'btn btn-gold btn-sm';
+        btnT.style.cssText = 'flex:1;font-size:11px';
+        btnT.textContent = '🔧 Taller';
+        btnT.onclick = function() { window.repararEnTaller(10); };
+        panel.appendChild(btnT);
+      } else if (!tallerCerca && btnT) {
+        btnT.remove();
+      }
+    }
+  }, 2000);
+})();
