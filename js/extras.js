@@ -276,29 +276,32 @@ window._rtInitUI = function() {
   }, 800);
 })();
 
-/* ===== AUTO-DESBLOQUEO Y SALUDO CON VIAJE PENDIENTE TRAS F5 ===== */
+/* ===== SALUDO AUTOMÁTICO Y AL PRIMER CLIC TRAS F5 ===== */
 (function() {
-  let vozDesbloqueada = false;
+  let saludoPendiente = true;
 
-  function desbloquearYSaludar() {
-    if (vozDesbloqueada || !window.rtVozActiva) return;
-    vozDesbloqueada = true;
+  function intentarSaludar() {
+    if (!saludoPendiente || !window.rtVozActiva) return;
+    if (typeof perfil === 'undefined' || !perfil) return; // Esperar a que cargue el perfil
 
     let c = null;
     try { c = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
-    if (!c && typeof perfil !== 'undefined' && perfil && perfil.ruta_activa) c = perfil.ruta_activa;
+    if (!c && perfil.ruta_activa) c = perfil.ruta_activa;
 
-    const nom = (typeof perfil !== 'undefined' && perfil && perfil.apodo) ? perfil.apodo.split('_')[0] : 'Toni';
-
-    if (c && c.destinoNom && c.pago) {
-      window.rtHablarAhora('Hola ' + nom + ', tienes un viaje preparado hacia ' + c.destinoNom + ' y listo para entregar por la cantidad de ' + c.pago + ' créditos. Adelante y buena ruta.', true);
-    } else if ('speechSynthesis' in window) {
-      const u = new SpeechSynthesisUtterance('');
-      u.volume = 0;
+    const nom = (perfil.apodo || 'Toni').split('_')[0];
+    if (c && c.destinoNom && c.pago && 'speechSynthesis' in window) {
+      const msg = 'Hola ' + nom + ', tienes un viaje preparado hacia ' + c.destinoNom + ' y listo para entregar por la cantidad de ' + c.pago + ' créditos. Adelante y buena ruta.';
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(msg);
+      u.lang = 'es-ES';
+      u.rate = 1.03;
+      u.onstart = function() { saludoPendiente = false; };
       window.speechSynthesis.speak(u);
     }
   }
 
-  document.addEventListener('pointerdown', desbloquearYSaludar, { once: true });
-  document.addEventListener('keydown', desbloquearYSaludar, { once: true });
+  // Reintentar cada segundo hasta que el navegador permita hablar (o al hacer el primer clic)
+  setInterval(intentarSaludar, 1200);
+  document.addEventListener('pointerdown', intentarSaludar);
+  document.addEventListener('keydown', intentarSaludar);
 })();
