@@ -178,7 +178,7 @@
           p_carga: ultimaTelemetria.carga || 'Mercancía RUTAVOY', p_masa_t: Number(ultimaTelemetria.peso_t || 15),
           p_origen_txt: c.origenNom, p_destino_txt: c.destinoNom
         });
-        if (!error) {
+        if (!error && (!data || data.ok !== false)) {
           localStorage.removeItem('rt_contrato_activo'); localStorage.removeItem('rt_origen_fijo'); localStorage.removeItem('rt_destino_fijo');
           fetch('http://127.0.0', { method: 'POST' }).catch(() => {});
           if (typeof cargarPerfil === 'function') await cargarPerfil();
@@ -192,10 +192,11 @@
           destinoManualCod = '';
           if (window.rtHablarAhora) window.rtHablarAhora('Entrega completada en ' + c.destinoNom + '. Has cobrado ' + base + ' créditos de tarifa base, más ' + bonos + ' en bonos. Total ingresado: ' + tot + ' créditos.', true);
           toast('💰 +' + tot + ' ' + M(), 'ok');
-        } else { toast('⚠️ Supabase: ' + error.message, 'err'); }
+        } else { const mot = (error && error.message) || (data && (data.error || data.mensaje || data.msg)) || "Viaje no válido"; toast("⚠️ No cobrado: " + mot, "err"); if (window.rtHablarAhora) window.rtHablarAhora("Atención, el viaje no se ha podido cobrar: " + mot, true); }
       } finally { setTimeout(() => { cobrando = false; }, 10000); }
     }
   }, 1500);
 })();
+
 
 
