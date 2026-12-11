@@ -254,3 +254,84 @@
     }
   }, 3000);
 })();
+
+/* ===== CHECKLIST PRE-VIAJE POR VOZ DEL COPILOTO ===== */
+(function() {
+  let todoListoAnunciado = false;
+
+  function evaluarChecklistPreViaje() {
+    const nombre = (perfil && perfil.apodo) ? perfil.apodo.split('_')[0] : 'conductor';
+    const faltan = [];
+
+    const conectado = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.conectado);
+    const conCarga = (conectado && ultimaTelemetria.viaje_activo);
+    const destCod = (typeof destinoManualCod !== 'undefined') ? destinoManualCod : '';
+    const destObj = (destCod && typeof nodosMap !== 'undefined') ? nodosMap[destCod] : null;
+    const destNombre = destObj ? (destObj.nombre || destCod) : destCod;
+
+    if (!conectado) faltan.push('conectar el puente con el simulador');
+    else if (!conCarga) faltan.push('enganchar un remolque en el juego');
+
+    if (!destNombre) faltan.push('fijar un destino en el mapa');
+
+    if (conectado && Number(ultimaTelemetria.comb_l || 0) < 150) {
+      faltan.push('repostar combustible porque vas en reserva');
+    }
+
+    if (perfil) {
+      const e = Number(perfil.energia ?? 100);
+      const h = Number(perfil.hambre ?? 100);
+      const s = Number(perfil.sed ?? 100);
+      if (e < 40 || h < 40 || s < 40) {
+        faltan.push('pasar por un área de servicio para comer, beber o descansar');
+      }
+      if (Number(perfil.desgaste || 0) > 40) {
+        faltan.push('reparar el camión en un taller');
+      }
+    }
+
+    return { nombre: nombre, faltan: faltan, destNombre: destNombre, listo: faltan.length === 0 };
+  }
+
+  // Reemplazar el clic del botón Voz GPS para que haga el chequeo nada más activarlo
+  setInterval(function() {
+    const bVoz = document.getElementById('btn-toggle-voz');
+    if (bVoz && !bVoz.dataset.checklistHook) {
+      bVoz.dataset.checklistHook = '1';
+      bVoz.onclick = function() {
+        window.rtVozActiva = !window.rtVozActiva;
+        localStorage.setItem('rt_voz_gps', window.rtVozActiva ? '1' : '0');
+        bVoz.className = 'btn btn-sm ' + (window.rtVozActiva ? 'btn-cyan' : 'btn-dark');
+        bVoz.innerHTML = window.rtVozActiva ? '🔊 Voz GPS: ON' : '🔇 Voz GPS: OFF';
+
+        if (window.rtVozActiva) {
+          const chk = evaluarChecklistPreViaje();
+          if (chk.listo) {
+            todoListoAnunciado = true;
+            window.rtHablarAhora('Hola ' + chk.nombre + '. Tienes todo perfecto. Puedes comenzar tu viaje a ' + chk.destNombre + '. Buena ruta.', true);
+          } else {
+            todoListoAnunciado = false;
+            const listaTxt = chk.faltan.join(', y ');
+            window.rtHablarAhora('Hola ' + chk.nombre + ', ¿preparado para tu viaje? Te falta aún hacer esto: ' + listaTxt + '.', true);
+          }
+          toast('🔊 Copiloto activado', 'ok');
+        } else {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+          toast('🔇 Copiloto silenciado', 'info');
+        }
+      };
+    }
+
+    // Vigilar mientras estés parado: en cuanto completes lo que faltaba, te avisa automáticamente
+    if (window.rtVozActiva && typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) {
+      const vel = Number(ultimaTelemetria.vel_kmh || 0);
+      const chk = evaluarChecklistPreViaje();
+      if (!chk.listo) {
+        todoListoAnunciado = false;
+      } else if (chk.listo && !todoListoAnunciado && vel < 5) {
+        todoListoAnunciado = true;
+        window.rtHablarAhora(chk.nombre + ', tienes todo perfecto. Puedes comenzar tu viaje a ' + chk.destNombre + '.', true);
+      }
+    }
+  }, 1500);
+})();
