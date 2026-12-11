@@ -58,7 +58,7 @@ window.repararEnTaller = async function(pctManual) {
   if (!perfil || !sb) return;
   const taller = window.rtBuscarNodoCercano(['TALLER', 'BASE'], 1.8);
   const codTaller = taller ? taller.codigo : null;
-  const { data, error } = await sb.rpc('rt_reparar_taller', { p_nodo_codigo: codTaller, p_pct_reparado: pctManual || 10 });
+  const { data, error } = await sb.rpc('rt_reparar_taller', { p_nodo_codigo: codTaller, p_pct_reparado: pctManual || null });
   if (error) return toast(error.message, 'err');
   const nomT = taller ? (taller.nombre || taller.codigo) : 'Taller en ruta';
   const extraDueno = (data && Number(data.comision) > 0) ? ' • Comisión pagada al dueño' : '';
@@ -1484,7 +1484,7 @@ window._rtInitUI = function() {
         btnT.className = 'btn btn-gold btn-sm';
         btnT.style.cssText = 'flex:1;font-size:11px';
         btnT.textContent = '🔧 Taller';
-        btnT.onclick = function() { window.repararEnTaller(10); };
+        btnT.onclick = function() { window.repararEnTaller(null); };
         panel.appendChild(btnT);
       } else if (!tallerCerca && btnT) {
         btnT.remove();
@@ -1494,25 +1494,47 @@ window._rtInitUI = function() {
 })();
 
 
-/* ===== SINCRONIZAR DESGASTE ARRIBA/ABAJO Y BOTÓN SOPORTE ===== */
+
+/* ===== SINCRONIZAR DESGASTE REAL (hud-desg), SOPORTE Y CLIC EN SIN DESTINO ===== */
 (function() {
+  // Hacer clicable "Sin destino" en la barra inferior para abrir Cargas / Destino
+  document.addEventListener('click', function(e) {
+    const destEl = e.target && e.target.closest('#hud-dest');
+    if (destEl && (destEl.textContent || '').includes('Sin destino')) {
+      const btnCargas = document.getElementById('btn-abrir-cargas');
+      if (btnCargas) btnCargas.click();
+    }
+  });
+
   setInterval(function() {
-    // Subir cualquier burbuja flotante de soporte para que no pise la barra inferior
+    // 1. Subir burbuja flotante de soporte para que nunca tape la barra inferior
     document.querySelectorAll('a, button, div').forEach(function(el) {
       if ((el.textContent || '').trim() === 'Soporte' && el.getBoundingClientRect().bottom > window.innerHeight - 42) {
         el.style.setProperty('bottom', '52px', 'important');
       }
     });
 
-    // Sincronizar el desgaste del HUD inferior con el desgaste real de perfil si es mayor
-    const elTop = document.getElementById('ui-desgaste');
-    const elBot = document.getElementById('hud-desgaste');
-    if (elTop && elBot) {
-      const topVal = parseFloat((elTop.textContent || '0').replace(',', '.')) || 0;
-      const botVal = parseFloat((elBot.textContent || '0').replace(',', '.')) || 0;
-      if (topVal > botVal) {
-        elBot.textContent = topVal.toFixed(1) + '%';
+    // 2. Sincronizar perfil.desgaste con hangares[camion_actual].desgaste para HUD inferior y Copiloto GPS
+    if (typeof perfil !== 'undefined' && perfil) {
+      const desgHang = Number((perfil.hangares && perfil.hangares[perfil.camion_actual] && perfil.hangares[perfil.camion_actual].desgaste) || 0);
+      perfil.desgaste = desgHang;
+      const elBot = document.getElementById('hud-desg');
+      if (elBot) {
+        elBot.textContent = desgHang.toFixed(1).replace('.0', '') + '%';
+        elBot.style.color = desgHang >= 50 ? '#ef4444' : desgHang >= 25 ? '#fbbf24' : '#4ade80';
       }
     }
-  }, 1000);
+
+    // 3. Dar aspecto interactivo a "Sin destino"
+    const hd = document.getElementById('hud-dest');
+    if (hd) {
+      if ((hd.textContent || '').includes('Sin destino')) {
+        hd.style.cursor = 'pointer';
+        hd.title = 'Pulsa para elegir carga o destino';
+      } else {
+        hd.style.cursor = 'default';
+        hd.title = '';
+      }
+    }
+  }, 800);
 })();
