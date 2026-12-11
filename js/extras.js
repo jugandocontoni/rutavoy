@@ -183,7 +183,20 @@ window._rtInitUI = function() {
     if (litros === 0) litrosYaCobrados = 0;
     else if (litros > 1 && litros > litrosYaCobrados && vel > 5) {
       const aCobrar = Number((litros - litrosYaCobrados).toFixed(2)); litrosYaCobrados = litros;
-      const { data, error } = await sb.rpc('rt_repostar', { p_litros: aCobrar, p_nodo_codigo: null });
+      let codGas = null;
+      try {
+        const gx = Number(ultimaTelemetria.x), gz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
+        if (!isNaN(gx) && !isNaN(gz) && typeof nodosMap !== 'undefined') {
+          let minD = 1.5;
+          Object.values(nodosMap).forEach(function(n) {
+            if (String(n.cat || '').toUpperCase() === 'GASOLINERA') {
+              const d = distKmEts(gx, gz, Number(n.x), Number(n.y));
+              if (d < minD) { minD = d; codGas = n.codigo; }
+            }
+          });
+        }
+      } catch (_) {}
+      const { data, error } = await sb.rpc('rt_repostar', { p_litros: aCobrar, p_nodo_codigo: codGas });
       if (!error && data && data.ok) { toast('⛽ Repostaje: ' + aCobrar + ' L (-' + data.coste + ' ' + M() + ')', 'warn'); if (typeof cargarPerfil === 'function') await cargarPerfil(); }
     }
 
@@ -1397,3 +1410,4 @@ window._rtInitUI = function() {
     }
   }, 4000);
 })();
+
