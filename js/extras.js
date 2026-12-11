@@ -766,3 +766,72 @@ window._rtInitUI = function() {
   }, 600);
 })();
 
+
+/* ===== TIMBRE MECÁNICO CORTO (ESTILO TELÉFONO ANTIGUO / CAMPANA) ===== */
+(function() {
+  let ctx = null;
+  let ultimoSonido = 0;
+
+  function despertar() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  }
+
+  window.sonarCajaYa = function() {
+    if (Date.now() - ultimoSonido < 1500) return; // Evitar que suene 2 veces seguidas
+    ultimoSonido = Date.now();
+
+    const c = despertar();
+    if (!c) return;
+    const t = c.currentTime;
+
+    // 14 golpes rápidos del martillo sobre la campana de bronce (duración total ~0.55s)
+    const golpes = 14;
+    const intervalo = 0.036; // ~28 golpes por segundo, idéntico al timbre antiguo
+    for (let i = 0; i < golpes; i++) {
+      const inicio = t + i * intervalo;
+      const env = 1 - (i / (golpes + 3)); // Decaimiento natural al final
+
+      // Dos frecuencias metálicas de campana de latón (1760 Hz y 2637 Hz)
+      [1760, 2637].forEach((freq, idx) => {
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, inicio);
+
+        const vol = (idx === 0 ? 0.45 : 0.25) * env;
+        gain.gain.setValueAtTime(0.001, inicio);
+        gain.gain.linearRampToValueAtTime(vol, inicio + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.001, inicio + 0.08);
+
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(inicio);
+        osc.stop(inicio + 0.085);
+      });
+    }
+  };
+
+  document.addEventListener('click', function(e) {
+    despertar();
+    const b = e.target && e.target.closest('button');
+    if (b && (b.textContent || '').includes('+1M')) {
+      setTimeout(window.sonarCajaYa, 200);
+    }
+  }, true);
+
+  let ultimoSaldoTxt = '';
+  setInterval(function() {
+    const pill = Array.from(document.querySelectorAll('header .pill')).find(p => (p.textContent || '').includes('Saldo:'));
+    if (!pill) return;
+    const num = Number((pill.textContent || '').replace(/[^\d.-]/g, ''));
+    if (ultimoSaldoTxt !== '' && !isNaN(num) && num > Number(ultimoSaldoTxt)) {
+      window.sonarCajaYa();
+    }
+    if (!isNaN(num)) ultimoSaldoTxt = String(num);
+  }, 600);
+})();
