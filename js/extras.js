@@ -903,3 +903,44 @@ window._rtInitUI = function() {
     });
   }, 900);
 })();
+
+/* ===== REEMPLAZAR COMPRA EN EUROS DE FICHAS POR BOTÓN VIP ===== */
+(function() {
+  setInterval(function() {
+    const ficha = document.getElementById('ficha-nodo-body');
+    if (!ficha) return;
+
+    // 1. Ocultar cualquier botón de compra con € o PayPal
+    ficha.querySelectorAll('button, a').forEach(function(el) {
+      const txt = (el.textContent || '') + ' ' + (el.getAttribute('onclick') || '');
+      if (txt.includes('€') || txt.toLowerCase().includes('paypal') || txt.toLowerCase().includes('euro')) {
+        el.style.display = 'none';
+      }
+    });
+
+    // 2. Limpiar textos sueltos con precios en € dentro de la ficha
+    ficha.querySelectorAll('p, div, span, small').forEach(function(el) {
+      if (el.children.length === 0 && (el.textContent || '').includes('€')) {
+        el.textContent = el.textContent.replace(/[\d.,]+\s*€/g, '').replace(/\(\s*o\s*\)/gi, '').trim();
+      }
+    });
+
+    // 3. Añadir botón directo "👑 Hacerse VIP" si el nodo está en venta y aún no está el botón
+    if (!ficha.querySelector('#btn-ficha-vip') && (ficha.textContent || '').includes('Comprar')) {
+      const btnVip = document.createElement('button');
+      btnVip.id = 'btn-ficha-vip';
+      btnVip.type = 'button';
+      btnVip.className = 'btn btn-gold btn-sm';
+      btnVip.style.cssText = 'width:100%;margin-top:8px;font-weight:800;';
+      btnVip.innerHTML = '👑 Hacerse VIP (Pack Imperio y +15% ingresos)';
+      btnVip.onclick = function() {
+        if (window.abrirModalVip) window.abrirModalVip();
+        else {
+          const bTop = document.getElementById('btn-abrir-vip');
+          if (bTop) bTop.click();
+        }
+      };
+      ficha.appendChild(btnVip);
+    }
+  }, 400);
+})();
