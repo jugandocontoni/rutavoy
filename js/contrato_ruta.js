@@ -154,3 +154,65 @@
     }
   }, 600);
 })();
+
+/* ===== COBRO GARANTIZADO DE CONTRATO (AL PARAR O AL DESENGANCHAR CON T) ===== */
+(function() {
+  let cobrandoContrato = false;
+
+  setInterval(async function() {
+    if (cobrandoContrato || !perfil || !sb || typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
+
+    let contrato = null;
+    try { contrato = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
+    if (!contrato || !contrato.destinoCod || typeof nodosMap === 'undefined' || !nodosMap[contrato.destinoCod]) return;
+
+    const dest = nodosMap[contrato.destinoCod];
+    const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
+    const vel = Number(ultimaTelemetria.vel_kmh || 0);
+    if (isNaN(px) || isNaN(pz) || dest.x == null) return;
+
+    const distKm = distKmEts(px, pz, dest.x, dest.y);
+
+    // Cobrar si estamos en el destino (< 3.5 km) y casi parados (< 5 km/h) O si acaba de desenganchar (viaje_listo o !viaje_activo)
+    const enDestino = distKm <= 3.5;
+    const listoParaCobrar = enDestino && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo);
+
+    if (listoParaCobrar) {
+      cobrandoContrato = true;
+      try {
+        const { data, error } = await sb.rpc('rt_registrar_viaje', {
+          p_origen: contrato.origenCod,
+          p_destino: contrato.destinoCod,
+          p_km: Math.max(25, Number(contrato.km || 30)),
+          p_dano: Number(ultimaTelemetria.dano_carga || 0),
+          p_vel_max: Number(ultimaTelemetria.vel_max_viaje || 85),
+          p_carga: ultimaTelemetria.carga || 'Mercancía RUTAVOY',
+          p_peso_t: Number(ultimaTelemetria.peso_t || 15)
+        });
+
+        if (!error) {
+          localStorage.removeItem('rt_contrato_activo');
+          localStorage.removeItem('rt_origen_fijo');
+          localStorage.removeItem('rt_destino_fijo');
+          fetch('http://127.0.0', { method: 'POST' }).catch(() => {});
+
+          const box = document.getElementById('cobro-log');
+          const msg = document.getElementById('cobro-msg');
+          if (box) box.classList.remove('hidden');
+          if (msg) msg.textContent = '✅ Contrato cobrado: ' + contrato.origenNom + ' ➔ ' + contrato.destinoNom + ' (+' + contrato.pago + ' ' + M() + ')';
+          const elEst = document.getElementById('ruta-est');
+          if (elEst) elEst.textContent = '';
+          destinoManualCod = '';
+
+          if (window.rtHablarAhora) window.rtHablarAhora('Entrega completada en ' + contrato.destinoNom + '. Has cobrado ' + contrato.pago + ' créditos.', true);
+          toast('💰 ¡Contrato cobrado! +' + contrato.pago + ' ' + M(), 'ok');
+          if (typeof cargarPerfil === 'function') await cargarPerfil();
+        } else {
+          toast('⚠️ Supabase rechazó el cobro: ' + error.message, 'err');
+        }
+      } finally {
+        setTimeout(function() { cobrandoContrato = false; }, 10000);
+      }
+    }
+  }, 1500);
+})();
