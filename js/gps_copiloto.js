@@ -197,3 +197,60 @@
 
   setInterval(revisarNecesidadesYCruces, 3000);
 })();
+
+/* ===== ENTREGA AUTÓNOMA MANDADA POR RUTAVOY (IGNORA DESTINO ETS2) ===== */
+(function() {
+  let cobroAutonomoEnCurso = false;
+
+  setInterval(async function() {
+    if (cobroAutonomoEnCurso || !perfil || !sb || typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
+    if (!ultimaTelemetria.viaje_activo) return;
+    if (typeof destinoManualCod === 'undefined' || !destinoManualCod || typeof nodosMap === 'undefined' || !nodosMap[destinoManualCod]) return;
+
+    const dest = nodosMap[destinoManualCod];
+    const vel = Number(ultimaTelemetria.vel_kmh || 0);
+    const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
+    if (isNaN(px) || isNaN(pz) || dest.x == null) return;
+
+    // Distancia al destino fijado en RUTAVOY (en km reales)
+    const distDestinoKm = distKmEts(px, pz, dest.x, dest.y);
+
+    // Calcular km reales desde el origen fijado en RUTAVOY
+    const codOrigen = localStorage.getItem('rt_origen_fijo') || (origenViaje && origenViaje.codigo) || perfil.ubicacion;
+    const orig = nodosMap[codOrigen];
+    const kmRuta = orig ? Math.round(distKmEts(orig.x, orig.y, dest.x, dest.y)) : Math.round(Number(ultimaTelemetria.km_viaje || 0) * 19);
+
+    // Si estamos dentro del destino fijado en RUTAVOY (< 3.5 km) y casi parados (< 4 km/h) tras hacer ruta (>= 25 km)
+    if (distDestinoKm <= 3.5 && vel < 4 && kmRuta >= 25) {
+      cobroAutonomoEnCurso = true;
+      try {
+        toast('🏁 Llegada a ' + (dest.nombre || destinoManualCod) + '. Procesando pago en RUTAVOY...', 'info');
+        const { data, error } = await sb.rpc('rt_registrar_viaje', {
+          p_origen: codOrigen,
+          p_destino: destinoManualCod,
+          p_km: kmRuta,
+          p_dano: Number(ultimaTelemetria.dano_carga || 0),
+          p_vel_max: Number(ultimaTelemetria.vel_max_viaje || 85),
+          p_carga: ultimaTelemetria.carga || 'Mercancía RUTAVOY',
+          p_peso_t: Number(ultimaTelemetria.peso_t || 15)
+        });
+
+        if (!error && data) {
+          localStorage.removeItem('rt_origen_fijo');
+          fetch('http://127.0.0', { method: 'POST' }).catch(() => {});
+          const box = document.getElementById('cobro-log');
+          const msg = document.getElementById('cobro-msg');
+          if (box) box.classList.remove('hidden');
+          if (msg) msg.textContent = '✅ Entrega oficial en ' + (dest.nombre || destinoManualCod) + ' (' + kmRuta + ' km) cobrada con éxito.';
+          if (window.rtHablarAhora) window.rtHablarAhora('Entrega completada en ' + (dest.nombre || destinoManualCod) + '. Pago ingresado en tu cuenta.', true);
+          if (typeof cargarPerfil === 'function') await cargarPerfil();
+          destinoManualCod = '';
+        } else if (error) {
+          toast('⚠️ Error al cobrar ruta RUTAVOY: ' + error.message, 'err');
+        }
+      } finally {
+        setTimeout(function() { cobroAutonomoEnCurso = false; }, 15000);
+      }
+    }
+  }, 3000);
+})();
