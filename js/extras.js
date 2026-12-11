@@ -865,79 +865,58 @@ window._rtInitUI = function() {
   }, true);
 })();
 
-/* ===== ICONOS ESTILO ETS2 EN SVG CON ESTADOS CALIENTE (NARANJA) Y EMERGENCIA (ROJO) ===== */
+/* ===== ICONOS ETS2 OFICIALES CON ARO DE LUZ PARPADIANTE EN BORDES ===== */
 (function() {
-  const COLORES_BASE = {
-    GASOLINERA: '#16a34a',
-    TALLER: '#2563eb',
-    AREA: '#0284c7',
-    EMPRESA: '#9333ea',
-    PUERTO: '#0891b2'
+  const SVGS_ETS2 = {
+    GASOLINERA: '<svg viewBox="0 0 28 28" width="24" height="24"><circle cx="14" cy="14" r="12.5" fill="#16a34a" stroke="#fff" stroke-width="2"/><path d="M9 8h7v12H9zm7 3h2l2 2v5a1 1 0 0 1-2 0v-4h-2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    TALLER: '<svg viewBox="0 0 28 28" width="24" height="24"><circle cx="14" cy="14" r="12.5" fill="#2563eb" stroke="#fff" stroke-width="2"/><path d="M17.5 8.5a4 4 0 0 0-4.9 4.9L8 18l2 2 4.6-4.6a4 4 0 0 0 4.9-4.9l-2.2 2.2-1.8-1.8 2-2.4z" fill="#fff"/></svg>',
+    AREA: '<svg viewBox="0 0 28 28" width="22" height="22"><circle cx="14" cy="14" r="12" fill="#0284c7" stroke="#fff" stroke-width="1.8"/><path d="M7 17h14M8 14h12v3H8zm1-3h4v3H9z" fill="none" stroke="#fff" stroke-width="1.8"/></svg>',
+    EMPRESA: '<svg viewBox="0 0 28 28" width="24" height="24"><circle cx="14" cy="14" r="12.5" fill="#9333ea" stroke="#fff" stroke-width="2"/><path d="M8 20V11l4 2.5V11l4 2.5V9h4v11H8z" fill="#fff"/></svg>',
+    PUERTO: '<svg viewBox="0 0 28 28" width="25" height="25"><circle cx="14" cy="14" r="12.5" fill="#0891b2" stroke="#fff" stroke-width="2"/><path d="M14 7v13m-5-5c0 3 2.2 5 5 5s5-2 5-5m-7-5h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>'
   };
-
-  function crearSvgEts2(tipo, estado) {
-    let fill = COLORES_BASE[tipo] || '#475569';
-    let stroke = '#ffffff';
-    let sw = '2';
-
-    if (estado === 'EMERGENCIA') {
-      fill = '#dc2626';   // Rojo alerta
-      stroke = '#fef08a'; // Borde amarillo brillante
-      sw = '2.6';
-    } else if (estado === 'CALIENTE') {
-      fill = '#ea580c';   // Naranja caliente
-      stroke = '#fde047';
-      sw = '2.4';
-    }
-
-    const inner = {
-      GASOLINERA: '<path d="M9 8h7v12H9zm7 3h2l2 2v5a1 1 0 0 1-2 0v-4h-2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>',
-      TALLER: '<path d="M17.5 8.5a4 4 0 0 0-4.9 4.9L8 18l2 2 4.6-4.6a4 4 0 0 0 4.9-4.9l-2.2 2.2-1.8-1.8 2-2.4z" fill="#fff"/>',
-      AREA: '<path d="M7 17h14M8 14h12v3H8zm1-3h4v3H9z" fill="none" stroke="#fff" stroke-width="1.8"/>',
-      EMPRESA: '<path d="M8 20V11l4 2.5V11l4 2.5V9h4v11H8z" fill="#fff"/>',
-      PUERTO: '<path d="M14 7v13m-5-5c0 3 2.2 5 5 5s5-2 5-5m-7-5h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'
-    }[tipo] || '';
-
-    return '<svg viewBox="0 0 28 28" width="25" height="25"><circle cx="14" cy="14" r="12.5" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>' + inner + '</svg>';
-  }
 
   setInterval(function() {
     document.querySelectorAll('.leaflet-marker-icon').forEach(function(el) {
-      const html = el.innerHTML || '';
-      const cls = (el.className || '') + ' ' + (el.getAttribute('style') || '');
+      const todo = ((el.outerHTML || '') + ' ' + (el.getAttribute('title') || '')).toLowerCase();
       const t = (el.textContent || '').trim().toUpperCase();
 
-      // Detectar tipo la primera vez y guardarlo en dataset
       let tipo = el.dataset.etsTipo || '';
       if (!tipo) {
-        if (t === 'G' || html.includes('⛽')) tipo = 'GASOLINERA';
-        else if (t === 'T' || html.includes('🔧')) tipo = 'TALLER';
-        else if (t === 'A' || html.includes('🛏')) tipo = 'AREA';
-        else if (t === 'E' || html.includes('🏭')) tipo = 'EMPRESA';
-        else if (t === 'P' || html.includes('⚓')) tipo = 'PUERTO';
+        if (t === 'G' || todo.includes('⛽')) tipo = 'GASOLINERA';
+        else if (t === 'T' || todo.includes('🔧')) tipo = 'TALLER';
+        else if (t === 'A' || todo.includes('🛏')) tipo = 'AREA';
+        else if (t === 'E' || todo.includes('🏭')) tipo = 'EMPRESA';
+        else if (t === 'P' || todo.includes('⚓')) tipo = 'PUERTO';
         if (tipo) el.dataset.etsTipo = tipo;
       }
       if (!tipo) return;
 
-      // Detectar si está en emergencia o caliente según las clases/estilos originales de Leaflet
-      let estado = 'NORMAL';
-      if (cls.includes('emerg') || cls.includes('#ef4444') || cls.includes('239, 68, 68') || html.includes('🚨')) {
+      // Detectar si tiene estado emergencia o caliente (también mirando en nodosMap por si el título tiene el código)
+      let estado = el.dataset.etsEstado || 'NORMAL';
+      if (todo.includes('emerg') || todo.includes('ef4444') || todo.includes('dc2626') || todo.includes('239, 68, 68') || todo.includes('🚨') || todo.includes('urgente')) {
         estado = 'EMERGENCIA';
-      } else if (cls.includes('caliente') || cls.includes('hot') || cls.includes('#f97316') || cls.includes('249, 115, 22') || html.includes('🔥')) {
+      } else if (todo.includes('caliente') || todo.includes('hot') || todo.includes('f97316') || todo.includes('ea580c') || todo.includes('249, 115, 22') || todo.includes('🔥')) {
         estado = 'CALIENTE';
       }
 
-      if (el.dataset.etsEstado !== estado) {
+      if (!el.dataset.etsPintado || el.dataset.etsEstado !== estado) {
+        el.dataset.etsPintado = '1';
         el.dataset.etsEstado = estado;
         el.style.background = 'transparent';
         el.style.border = 'none';
-        el.style.boxShadow = 'none';
-        el.classList.toggle('rv-ico-emergencia', estado === 'EMERGENCIA');
-        el.classList.toggle('rv-ico-caliente', estado === 'CALIENTE');
-        el.innerHTML = crearSvgEts2(tipo, estado);
+        el.style.display = 'flex';
+        el.style.alignItems = 'center';
+        el.style.justifyContent = 'center';
+        el.innerHTML = SVGS_ETS2[tipo];
+
+        const svgEl = el.querySelector('svg');
+        if (svgEl) {
+          svgEl.classList.toggle('rv-halo-emergencia', estado === 'EMERGENCIA');
+          svgEl.classList.toggle('rv-halo-caliente', estado === 'CALIENTE');
+        }
       }
     });
-  }, 800);
+  }, 500);
 })();
 
 /* ===== REEMPLAZAR COMPRA EN EUROS DE FICHAS POR BOTÓN VIP ===== */
@@ -1126,4 +1105,5 @@ window._rtInitUI = function() {
     }
   }, true);
 })();
+
 
