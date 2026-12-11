@@ -312,7 +312,15 @@ let cobrando = false, ultimoRadarTs = 0, ultimoRadarX = null, ultimoRadarY = nul
 let centradoInicial = false, simInterval = null, radarInterval = null, audioCtx = null;
 let soporteChannel = null, intentosLoginFallidos = 0, bloqueoLoginHasta = 0, timerBloqueoLogin = null;
 let nodosCache = [], nodosMap = {}, filtroMapa = 'todos', seguirCamion = false;
-let origenViaje = null, claveOrigenBuscada = '', destinoManualCod = '', despachoClave = '';
+let {
+  let cFijo = null;
+  try { cFijo = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
+  if (cFijo && cFijo.origenCod && nodosMap[cFijo.origenCod]) {
+    origenViaje = nodosMap[cFijo.origenCod];
+  } else {
+    origenViaje = null, claveOrigenBuscada = '', destinoManualCod = '', despachoClave = '';
+  }
+}
 let ultimaTelemetria = null, modoPinMapa = false, admAvFotoData = '', admApFotoData = '', admApFotoActual = '';
 let configCargadaTs = 0, pilotoAutocompTimer = null, ofertasP2PCache = [];
 let ultimoViajeProcesadoId = '';
@@ -1271,7 +1279,15 @@ async function leerSimulador() {
       if (clave !== claveOrigenBuscada) {
         claveOrigenBuscada = clave;
         const ap = obtenerNodoCercano(refX, refY, true) || obtenerNodoCercano(refX, refY, false);
-        if (ap) origenViaje = ap;
+        if (ap) {
+  let cFijo = null;
+  try { cFijo = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
+  if (cFijo && cFijo.origenCod && nodosMap[cFijo.origenCod]) {
+    origenViaje = nodosMap[cFijo.origenCod];
+  } else {
+    origenViaje = ap;
+  }
+}
         generarDespacho(false);
       }
     }
@@ -1404,7 +1420,15 @@ async function procesarEntrega(v) {
     await fetch(HL + '/limpiar_vuelo').catch(function() {});
     destinoManualCod = '';
     const inpDest = document.getElementById('inp-dest-manual'); if (inpDest) inpDest.value = '';
-    origenViaje = null; claveOrigenBuscada = ''; limpiarLineasRuta();
+    {
+  let cFijo = null;
+  try { cFijo = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
+  if (cFijo && cFijo.origenCod && nodosMap[cFijo.origenCod]) {
+    origenViaje = nodosMap[cFijo.origenCod];
+  } else {
+    origenViaje = null;
+  }
+} claveOrigenBuscada = ''; limpiarLineasRuta();
     const box = document.getElementById('cobro-log'), msg = document.getElementById('cobro-msg');
     box.classList.remove('hidden');
     if (error) {
@@ -2284,5 +2308,6 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 

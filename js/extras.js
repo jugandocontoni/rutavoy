@@ -144,8 +144,8 @@ window._rtInitUI = function() {
     if (c && c.destinoCod && typeof nodosMap !== 'undefined' && nodosMap[c.destinoCod]) {
       const orig = nodosMap[c.origenCod] || { x: ultimaTelemetria.x, y: ultimaTelemetria.z }, dest = nodosMap[c.destinoCod];
       if (nodosMap[c.origenCod]) origenViaje = nodosMap[c.origenCod];
-      const elEst = document.getElementById('ruta-est'), fijo = '🔒 Contrato: ' + c.origenNom + ' ➔ ' + c.destinoNom + ' (' + c.km + ' km) • Pago: ' + c.pago + ' ' + M();
-      if (elEst && !elEst.dataset.bloqueado) { elEst.dataset.bloqueado = "1"; }
+      
+      
 
       const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y), vel = Number(ultimaTelemetria.vel_kmh || 0);
       if (!cobrando && !isNaN(px) && !isNaN(pz) && distKmEts(px, pz, dest.x, dest.y) <= 1.0 && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
@@ -167,7 +167,7 @@ window._rtInitUI = function() {
             const box = document.getElementById('cobro-log'), msg = document.getElementById('cobro-msg');
             if (box) box.classList.remove('hidden');
             if (msg) msg.innerHTML = '✅ <b>' + c.origenNom + ' ➔ ' + c.destinoNom + '</b> • Total: <b style="color:var(--green)">+' + tot + ' ' + M() + '</b>';
-            if (elEst) elEst.textContent = ''; destinoManualCod = '';
+             destinoManualCod = '';
             if (typeof limpiarLineasRuta === 'function') limpiarLineasRuta();
             window.rtHablarAhora('entrega completada en ' + c.destinoNom + '. Base ' + base + ' créditos, total ingresado ' + tot + ' créditos.', true);
             toast('💰 +' + tot + ' ' + M(), 'ok');
@@ -222,4 +222,5 @@ window._rtInitUI = function() {
     }
   }, 1500);
 })();
+
 
