@@ -553,3 +553,70 @@ window._rtInitUI = function() {
     topDiv.appendChild(bVoz);
   }, 800);
 })();
+
+/* ===== BLINDAJE ABSOLUTO DE ORIGEN REAL (IGNORANDO PUEBLOS DE PASO) ===== */
+(function() {
+  function obtenerCiudadRealMasCercana(px, pz) {
+    if (!Array.isArray(nodosCache) || px == null || pz == null) return null;
+    let mejor = null, minD = Infinity;
+    nodosCache.forEach(function(n) {
+      // Solo ciudades reales o empresas (nunca AREA de paso como Mengíbar)
+      if (n.categoria === 'AREA' || n.x == null || n.y == null) return;
+      const d = Math.hypot(Number(n.x) - Number(px), Number(n.y) - Number(pz));
+      if (d < minD) { minD = d; mejor = n; }
+    });
+    return mejor;
+  }
+
+  // Interceptar el clic en "Fijar" ANTES que nadie y congelar origen + destino
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest('button');
+    if (!btn) return;
+    const txt = btn.textContent || '';
+
+    if (txt.includes('Quitar')) {
+      localStorage.removeItem('rt_contrato_activo');
+      if (typeof sb !== 'undefined' && sb) sb.rpc('rt_guardar_ruta_activa', { p_ruta: null });
+      return;
+    }
+
+    if (txt.includes('Fijar')) {
+      setTimeout(function() {
+        const px = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null) ? ultimaTelemetria.x : null;
+        const pz = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && (ultimaTelemetria.z ?? ultimaTelemetria.y) != null) ? (ultimaTelemetria.z ?? ultimaTelemetria.y) : null;
+        const origReal = (px != null && pz != null) ? obtenerCiudadRealMasCercana(px, pz) : (typeof origenViaje !== 'undefined' ? origenViaje : null);
+        const destCod = (typeof destinoManualCod !== 'undefined') ? destinoManualCod : '';
+        const destObj = (destCod && typeof nodosMap !== 'undefined') ? nodosMap[destCod] : null;
+
+        if (origReal && destObj && origReal.codigo !== destObj.codigo) {
+          origenViaje = origReal;
+          const km = Math.max(25, Math.round(distKmEts(origReal.x, origReal.y, destObj.x, destObj.y)));
+          const pago = Math.min(Number(CFG.tope_base || 24000), Math.round((Number(CFG.tarifa_fija || 120) + km * Number(CFG.tarifa_km || 2.4)) * Number(CFG.mult_evento || 1)));
+          const contrato = {
+            origenCod: origReal.codigo,
+            origenNom: origReal.nombre || origReal.codigo,
+            destinoCod: destObj.codigo,
+            destinoNom: destObj.nombre || destObj.codigo,
+            km: km,
+            pago: pago
+          };
+          localStorage.setItem('rt_contrato_activo', JSON.stringify(contrato));
+          if (typeof sb !== 'undefined' && sb) sb.rpc('rt_guardar_ruta_activa', { p_ruta: contrato });
+          toast('🔒 Ruta blindada: ' + contrato.origenNom + ' ➔ ' + contrato.destinoNom + ' (' + pago + ' R$)', 'ok');
+        }
+      }, 300);
+    }
+  }, true);
+
+  // Vigilar cada segundo que NADIE pise origenViaje mientras haya contrato activo
+  setInterval(function() {
+    let c = null;
+    try { c = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
+    if (c && c.origenCod && typeof nodosMap !== 'undefined' && nodosMap[c.origenCod]) {
+      origenViaje = nodosMap[c.origenCod];
+      if (c.destinoCod && typeof destinoManualCod !== 'undefined' && !destinoManualCod) {
+        destinoManualCod = c.destinoCod;
+      }
+    }
+  }, 800);
+})();
