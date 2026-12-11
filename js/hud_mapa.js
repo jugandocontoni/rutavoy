@@ -5,8 +5,7 @@ window._rtBarraFiltros = function() {
 };
 
 window._rtCrearMenusMapa = function() {
-  const app = document.getElementById('app-screen');
-  if (!app || app.classList.contains('hidden')) return;
+  if (typeof perfil === "undefined" || !perfil) return;
 
   const bf = window._rtBarraFiltros();
   if (bf && !bf.classList.contains('rv-filtros-abiertos') && !bf.classList.contains('rv-filtros-ocultos')) {
@@ -60,8 +59,7 @@ window._rtCrearMenusMapa = function() {
 (function() {
   function actualizarHud() {
     if (window._rtCrearMenusMapa) window._rtCrearMenusMapa();
-    const app = document.getElementById('app-screen');
-    if (!app || app.classList.contains('hidden')) return;
+    if (typeof perfil === "undefined" || !perfil) return;
 
     if (!document.getElementById('rv-hud-viaje')) {
       const hud = document.createElement('div');
@@ -111,3 +109,4 @@ window._rtCrearMenusMapa = function() {
 
   setInterval(actualizarHud, 1200);
 })();
+
