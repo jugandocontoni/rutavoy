@@ -1568,3 +1568,68 @@ window._rtInitUI = function() {
     }
   }, 4000);
 })();
+
+
+/* ===== BOTONES RÁPIDOS EN BARRA SUPERIOR: VOZ GPS + SEGUIR CAMIÓN ===== */
+(function() {
+  setInterval(function() {
+    const topDiv = document.getElementById('rv-top-indices');
+    if (!topDiv) return;
+
+    // Permitir que la barra superior se adapte sin recortar botones
+    topDiv.style.setProperty('display', 'flex', 'important');
+    topDiv.style.setProperty('flex-wrap', 'wrap', 'important');
+    topDiv.style.setProperty('gap', '6px', 'important');
+    topDiv.style.setProperty('max-width', 'calc(100vw - 75px)', 'important');
+
+    // 1. Botón Voz GPS ON/OFF
+    let bVoz = document.getElementById('btn-voz-top');
+    if (!bVoz) {
+      const viejo = document.getElementById('btn-toggle-voz');
+      if (viejo) viejo.remove();
+      bVoz = document.createElement('button');
+      bVoz.id = 'btn-voz-top';
+      bVoz.type = 'button';
+      bVoz.style.cssText = 'font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,0.6);';
+      bVoz.onclick = function() {
+        window.rtVozActiva = !window.rtVozActiva;
+        localStorage.setItem('rt_voz_gps', window.rtVozActiva ? '1' : '0');
+        bVoz.className = 'btn btn-sm ' + (window.rtVozActiva ? 'btn-cyan' : 'btn-dark');
+        bVoz.innerHTML = window.rtVozActiva ? '🔊 Voz GPS: ON' : '🔇 Voz GPS: OFF';
+        if (window.rtVozActiva && typeof window.rtHablarAhora === 'function') {
+          window.rtHablarAhora('asistente de voz activado y listo en ruta.', true);
+        } else if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      };
+      topDiv.appendChild(bVoz);
+    }
+    bVoz.className = 'btn btn-sm ' + (window.rtVozActiva ? 'btn-cyan' : 'btn-dark');
+    bVoz.innerHTML = window.rtVozActiva ? '🔊 Voz GPS: ON' : '🔇 Voz GPS: OFF';
+
+    // 2. Botón Seguir Camión sincronizado en tiempo real
+    let bSeg = document.getElementById('btn-seguir-top');
+    if (!bSeg) {
+      bSeg = document.createElement('button');
+      bSeg.id = 'btn-seguir-top';
+      bSeg.type = 'button';
+      bSeg.style.cssText = 'font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,0.6);';
+      bSeg.onclick = function() {
+        if (typeof toggleSeguirCamion === 'function') {
+          toggleSeguirCamion();
+        } else {
+          const orig = Array.from(document.querySelectorAll('button')).find(x => {
+            const t = (x.textContent || '');
+            return (t.includes('Seguir mi camión') || t.includes('Siguiendo')) && !x.closest('#rv-top-indices');
+          });
+          if (orig) orig.click();
+        }
+      };
+      topDiv.appendChild(bSeg);
+    }
+    const activoSeg = (typeof seguirCamion !== 'undefined' && !!seguirCamion);
+    bSeg.className = 'btn btn-sm ' + (activoSeg ? 'btn-green' : 'btn-dark');
+    bSeg.style.border = activoSeg ? '1px solid #4ade80' : '1px solid #475569';
+    bSeg.innerHTML = activoSeg ? '🎯 Siguiendo' : '🎯 Seguir camión';
+  }, 500);
+})();
