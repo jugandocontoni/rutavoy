@@ -156,7 +156,8 @@
 })();
 
 
-/* ===== COBRO EXACTO ===== */
+
+/* ===== COBRO EXACTO CON DESGLOSE OFICIAL DE SUPABASE ===== */
 (function() {
   let cobrando = false;
   setInterval(async function() {
@@ -167,36 +168,48 @@
     const dest = nodosMap[c.destinoCod];
     const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y), vel = Number(ultimaTelemetria.vel_kmh || 0);
     if (isNaN(px) || isNaN(pz) || dest.x == null) return;
+
     if (distKmEts(px, pz, dest.x, dest.y) <= 1.0 && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
       cobrando = true;
-      const antes = Number(perfil.saldo || 0), dano = Number(ultimaTelemetria.dano_carga || 0), vmax = Number(ultimaTelemetria.vel_max_viaje || 85);
+      const dano = Number(ultimaTelemetria.dano_carga || 0), vmax = Math.round(Number(ultimaTelemetria.vel_max_viaje || 85));
       try {
         const { data, error } = await sb.rpc('rt_registrar_viaje', {
           p_x_ini: Number(orig.x), p_y_ini: Number(orig.y), p_x_fin: Number(dest.x), p_y_fin: Number(dest.y),
-          p_km: Math.round(Math.max(25, Number(c.km || 30))), Number(c.km || 30)), p_dano: dano, p_multas: 0, p_vel_max: Math.round(Number(vmax || 0)),
+          p_km: Math.round(Math.max(25, Number(c.km || 30))), p_dano: dano, p_multas: 0, p_vel_max: vmax,
           p_camion: ultimaTelemetria.camion || perfil.camion_actual || 'RENAULT_T',
           p_carga: ultimaTelemetria.carga || 'Mercancía RUTAVOY', p_masa_t: Number(ultimaTelemetria.peso_t || 15),
           p_origen_txt: c.origenNom, p_destino_txt: c.destinoNom
         });
-        if (!error && (!data || data.ok !== false)) {
+        if (!error && data && data.ok) {
           localStorage.removeItem('rt_contrato_activo'); localStorage.removeItem('rt_origen_fijo'); localStorage.removeItem('rt_destino_fijo');
           fetch('http://127.0.0', { method: 'POST' }).catch(() => {});
           if (typeof cargarPerfil === 'function') await cargarPerfil();
-          const tot = Math.round((data && (data.pago_total || data.total || data.pago)) || (Number(perfil.saldo || antes) - antes) || c.pago);
-          const base = Math.round((data && (data.pago_base || data.base)) || c.pago);
-          const bonos = Math.max(0, tot - base);
+
+          const base = Number(data.pago_base || c.pago);
+          const tot = Number(data.premio || base);
+          const partes = [];
+          if (Number(data.propina_vip || 0) > 0) partes.push(data.propina_vip + ' de guante blanco');
+          if (Number(data.bonus_realista || 0) > 0) partes.push(data.bonus_realista + ' por conducción realista');
+          if (Number(data.bonus_racha || 0) > 0) partes.push(data.bonus_racha + ' por racha limpia');
+          if (Number(data.bonus_convoy || 0) > 0) partes.push(data.bonus_convoy + ' por convoy');
+          if (Number(data.bonus_emergencia || 0) > 0) partes.push(data.bonus_emergencia + ' por emergencia');
+
           const box = document.getElementById('cobro-log'), msg = document.getElementById('cobro-msg');
           if (box) box.classList.remove('hidden');
-          if (msg) msg.innerHTML = '✅ <b>' + c.origenNom + ' ➔ ' + c.destinoNom + '</b><br>• Base: <b>' + base + ' ' + M() + '</b> | Bonos: <b>+' + bonos + ' ' + M() + '</b><br>• Total: <b style="color:var(--green)">+' + tot + ' ' + M() + '</b>';
+          if (msg) msg.innerHTML = '✅ <b>' + c.origenNom + ' ➔ ' + c.destinoNom + '</b><br>• Tarifa base: <b>' + base + ' ' + M() + '</b><br>• Bonos: <b>' + (partes.join(', ') || 'ninguno') + '</b><br>• Total ingresado: <b style="color:var(--green)">+' + tot + ' ' + M() + '</b>';
           if (document.getElementById('ruta-est')) document.getElementById('ruta-est').textContent = '';
           destinoManualCod = '';
-          if (window.rtHablarAhora) window.rtHablarAhora('Entrega completada en ' + c.destinoNom + '. Has cobrado ' + base + ' créditos de tarifa base, más ' + bonos + ' en bonos. Total ingresado: ' + tot + ' créditos.', true);
-          toast('💰 +' + tot + ' ' + M(), 'ok');
-        } else { const mot = (error && error.message) || (data && (data.error || data.mensaje || data.msg)) || "Viaje no válido"; toast("⚠️ No cobrado: " + mot, "err"); if (window.rtHablarAhora) window.rtHablarAhora("Atención, el viaje no se ha podido cobrar: " + mot, true); }
+          if (typeof limpiarLineasRuta === 'function') limpiarLineasRuta();
+
+          const vozDetalle = partes.length > 0 ? 'más ' + partes.join(', ') : 'sin bonos adicionales';
+          if (window.rtHablarAhora) window.rtHablarAhora('Entrega completada en ' + c.destinoNom + '. Has cobrado ' + base + ' créditos de tarifa base, ' + vozDetalle + '. Total ingresado en tu cuenta: ' + tot + ' créditos.', true);
+          toast('💰 +' + tot + ' ' + M() + ' cobrados', 'ok');
+        } else {
+          const mot = (error && error.message) || 'Viaje rechazado';
+          toast('⚠️ ' + mot, 'err');
+          if (window.rtHablarAhora) window.rtHablarAhora('Atención, el viaje no se ha podido cobrar: ' + mot, true);
+        }
       } finally { setTimeout(() => { cobrando = false; }, 10000); }
     }
   }, 1500);
 })();
-
-
-
