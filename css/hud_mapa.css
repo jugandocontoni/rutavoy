@@ -116,3 +116,15 @@ body.en-tab-no-mapa #rv-hud-viaje, #gps-drawer-bar { display: none !important; }
   #rv-hud-viaje { font-size: 10.5px !important; padding: 5px 8px !important; gap: 4px !important; }
 }
 
+
+.rv-filtros-abiertos {
+  width: 240px !important;
+  max-width: 85vw !important;
+  right: auto !important;
+}
+#rv-hud-viaje {
+  right: 118px !important;
+}
+@media (max-width: 768px) {
+  #rv-hud-viaje { right: 8px !important; bottom: 52px !important; }
+}

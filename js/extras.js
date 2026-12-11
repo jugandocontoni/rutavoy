@@ -430,3 +430,27 @@ window._rtInitUI = function() {
     set('hud-se', Math.round(perfil.sed ?? 100) + '%');
   }, 1000);
 })();
+
+/* ===== CIERRE AUTOMÁTICO DE DESPLEGABLES AL TOCAR FUERA O ELEGIR OPCIÓN ===== */
+(function() {
+  document.addEventListener('click', function(e) {
+    const bf = document.querySelector('.rv-filtros-abiertos');
+    if (bf && !e.target.closest('#btn-menu-filtros')) {
+      // Si pincha fuera del menú O pulsa un botón de filtro dentro (salvo Voz GPS), cerrar menú
+      if (!bf.contains(e.target) || (e.target.closest('button') && e.target.id !== 'btn-toggle-voz')) {
+        setTimeout(function() {
+          bf.classList.remove('rv-filtros-abiertos');
+          bf.classList.add('rv-filtros-ocultos');
+        }, 120);
+      }
+    }
+    const drop = document.getElementById('rv-dropdown-indice');
+    if (drop && !drop.classList.contains('hidden') && !drop.contains(e.target) && !e.target.closest('#btn-menu-indice')) {
+      drop.classList.add('hidden');
+    }
+    const sbPanel = document.querySelector('aside.sidebar.rv-drawer-open');
+    if (sbPanel && !sbPanel.contains(e.target) && !e.target.closest('#btn-abrir-cargas')) {
+      sbPanel.classList.remove('rv-drawer-open');
+    }
+  }, true);
+})();
