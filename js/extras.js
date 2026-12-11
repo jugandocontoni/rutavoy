@@ -865,13 +865,15 @@ window._rtInitUI = function() {
   }, true);
 })();
 
-/* ===== ICONOS ETS2 EN GASOLINERAS/TALLERES/ÁREAS + LETRA 'E' SEMITRANSPARENTE EN EMPRESAS ===== */
+
+
+/* ===== ICONOS ETS2 SOLO EN GASOLINERAS, TALLERES, ÁREAS Y PUERTOS ===== */
 (function() {
   const SVGS_ETS2 = {
     GASOLINERA: '<svg viewBox="0 0 28 28" width="24" height="24"><circle cx="14" cy="14" r="12.5" fill="#16a34a" stroke="#fff" stroke-width="2"/><path d="M9 8h7v12H9zm7 3h2l2 2v5a1 1 0 0 1-2 0v-4h-2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
     TALLER: '<svg viewBox="0 0 28 28" width="24" height="24"><circle cx="14" cy="14" r="12.5" fill="#2563eb" stroke="#fff" stroke-width="2"/><path d="M17.5 8.5a4 4 0 0 0-4.9 4.9L8 18l2 2 4.6-4.6a4 4 0 0 0 4.9-4.9l-2.2 2.2-1.8-1.8 2-2.4z" fill="#fff"/></svg>',
-    AREA: '<svg viewBox="0 0 28 28" width="21" height="21"><circle cx="14" cy="14" r="12" fill="#0284c7" stroke="#fff" stroke-width="1.8"/><path d="M7 17h14M8 14h12v3H8zm1-3h4v3H9z" fill="none" stroke="#fff" stroke-width="1.8"/></svg>',
-    PUERTO: '<svg viewBox="0 0 28 28" width="25" height="25"><circle cx="14" cy="14" r="12.5" fill="#0891b2" stroke="#fff" stroke-width="2"/><path d="M14 7v13m-5-5c0 3 2.2 5 5 5s5-2 5-5m-7-5h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>'
+    AREA: '<svg viewBox="0 0 28 28" width="20" height="20"><circle cx="14" cy="14" r="12" fill="#0284c7" stroke="#fff" stroke-width="1.8"/><path d="M7 17h14M8 14h12v3H8zm1-3h4v3H9z" fill="none" stroke="#fff" stroke-width="1.8"/></svg>',
+    PUERTO: '<svg viewBox="0 0 28 28" width="24" height="24"><circle cx="14" cy="14" r="12.5" fill="#0891b2" stroke="#fff" stroke-width="2"/><path d="M14 7v13m-5-5c0 3 2.2 5 5 5s5-2 5-5m-7-5h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>'
   };
 
   setInterval(function() {
@@ -880,13 +882,11 @@ window._rtInitUI = function() {
       const todo = ((el.outerHTML || '') + ' ' + (el.getAttribute('title') || '')).toLowerCase();
       const t = (el.textContent || '').trim().toUpperCase();
 
-      // Si es Empresa (letra E), conservar su diseño original (morado, naranja caliente o rojo urgente) un poco más grande y semitransparente
       if (t === 'E' || todo.includes('🏭')) {
         el.dataset.etsPintado = '1';
         const inner = el.firstElementChild || el;
-        inner.style.transform = 'scale(1.22)';
-        inner.style.opacity = '0.84';
-        inner.style.fontWeight = '900';
+        inner.style.transform = 'scale(1.18)';
+        inner.style.opacity = '0.85';
         return;
       }
 
@@ -906,235 +906,5 @@ window._rtInitUI = function() {
         el.innerHTML = SVGS_ETS2[tipo];
       }
     });
-  }, 600);
+  }, 500);
 })();
-
-/* ===== REEMPLAZAR COMPRA EN EUROS DE FICHAS POR BOTÓN VIP ===== */
-(function() {
-  setInterval(function() {
-    const ficha = document.getElementById('ficha-nodo-body');
-    if (!ficha) return;
-
-    // 1. Ocultar cualquier botón de compra con € o PayPal
-    ficha.querySelectorAll('button, a').forEach(function(el) {
-      const txt = (el.textContent || '') + ' ' + (el.getAttribute('onclick') || '');
-      if (txt.includes('€') || txt.toLowerCase().includes('paypal') || txt.toLowerCase().includes('euro')) {
-        el.style.display = 'none';
-      }
-    });
-
-    // 2. Limpiar textos sueltos con precios en € dentro de la ficha
-    ficha.querySelectorAll('p, div, span, small').forEach(function(el) {
-      if (el.children.length === 0 && (el.textContent || '').includes('€')) {
-        el.textContent = el.textContent.replace(/[\d.,]+\s*€/g, '').replace(/\(\s*o\s*\)/gi, '').trim();
-      }
-    });
-
-    // 3. Añadir botón directo "👑 Hacerse VIP" si el nodo está en venta y aún no está el botón
-    if (!ficha.querySelector('#btn-ficha-vip') && (ficha.textContent || '').includes('Comprar')) {
-      const btnVip = document.createElement('button');
-      btnVip.id = 'btn-ficha-vip';
-      btnVip.type = 'button';
-      btnVip.className = 'btn btn-gold btn-sm';
-      btnVip.style.cssText = 'width:100%;margin-top:8px;font-weight:800;';
-      btnVip.innerHTML = '👑 Hacerse VIP (Pack Imperio y +15% ingresos)';
-      btnVip.onclick = function() {
-        if (window.abrirModalVip) window.abrirModalVip();
-        else {
-          const bTop = document.getElementById('btn-abrir-vip');
-          if (bTop) bTop.click();
-        }
-      };
-      ficha.appendChild(btnVip);
-    }
-  }, 400);
-})();
-
-/* ===== QUITAR BOTÓN MORADO RAYO (⚡) Y LIMPIAR BARRA '/' EN FICHAS ===== */
-(function() {
-  setInterval(function() {
-    const ficha = document.getElementById('ficha-nodo-body');
-    if (!ficha) return;
-
-    // 1. Ocultar el botón morado del rayo (⚡) de compra rápida en euros y expandir el de R$
-    ficha.querySelectorAll('button').forEach(function(b) {
-      const t = (b.textContent || '').trim();
-      const oc = b.getAttribute('onclick') || '';
-      if (t === '⚡' || oc.toLowerCase().includes('eur') || oc.toLowerCase().includes('stripe') || oc.toLowerCase().includes('checkout')) {
-        b.style.display = 'none';
-      }
-      if (t.startsWith('Comprar (')) {
-        b.style.width = '100%';
-        b.style.flex = '1 1 100%';
-      }
-    });
-
-    // 2. Limpiar la barra "/" suelta en "Valor oficial: 45.000 R$ /"
-    ficha.querySelectorAll('p, div, span').forEach(function(el) {
-      if (el.children.length <= 1 && (el.innerHTML || '').includes('R$ /')) {
-        el.innerHTML = el.innerHTML.replace(/R\$\s*\//g, 'R$');
-      }
-    });
-  }, 300);
-})();
-
-/* ===== ASEGURAR QUE EL MODAL VIP SALTE POR ENCIMA DE CUALQUIER FICHA ===== */
-(function() {
-  document.addEventListener('click', function(e) {
-    const btn = e.target && e.target.closest('#btn-ficha-vip, #btn-abrir-vip');
-    if (!btn) return;
-    e.preventDefault();
-    e.stopPropagation();
-
-    // Cerrar el modal de ficha de nodo si estaba abierto
-    document.querySelectorAll('.modal, [id*="modal"]').forEach(function(mod) {
-      if (mod.id !== 'modal-vip-proximamente' && !mod.classList.contains('hidden')) {
-        mod.classList.add('hidden');
-      }
-    });
-
-    if (typeof window.abrirModalVip === 'function') {
-      window.abrirModalVip();
-    }
-
-    const mVip = document.getElementById('modal-vip-proximamente');
-    if (mVip) {
-      mVip.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.82);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px;';
-      mVip.classList.remove('hidden');
-    }
-  }, true);
-})();
-
-/* ===== ASEGURAR QUE EL MODAL VIP SALTE POR ENCIMA DE CUALQUIER FICHA ===== */
-(function() {
-  document.addEventListener('click', function(e) {
-    const btn = e.target && e.target.closest('#btn-ficha-vip, #btn-abrir-vip');
-    if (!btn) return;
-    e.preventDefault();
-    e.stopPropagation();
-
-    // Cerrar el modal de ficha de nodo si estaba abierto
-    document.querySelectorAll('.modal, [id*="modal"]').forEach(function(mod) {
-      if (mod.id !== 'modal-vip-proximamente' && !mod.classList.contains('hidden')) {
-        mod.classList.add('hidden');
-      }
-    });
-
-    if (typeof window.abrirModalVip === 'function') {
-      window.abrirModalVip();
-    }
-
-    const mVip = document.getElementById('modal-vip-proximamente');
-    if (mVip) {
-      mVip.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.82);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px;';
-      mVip.classList.remove('hidden');
-    }
-  }, true);
-})();
-
-/* ===== FILTRO QUIRÚRGICO DE FICHA: SOLO QUITA EL RAYO (⚡) Y DEJA COMPRAR EN R$ ===== */
-(function() {
-  setInterval(function() {
-    const ficha = document.getElementById('ficha-nodo-body');
-    if (!ficha) return;
-
-    ficha.querySelectorAll('button').forEach(function(b) {
-      const t = (b.textContent || '').trim();
-      // Si es el botón de comprar en R$ o fijar destino, asegurar que sea 100% visible
-      if (t.includes('R$') || t.includes('Fijar')) {
-        b.style.display = '';
-        if (t.includes('Comprar')) {
-          b.style.width = '100%';
-          b.style.flex = '1 1 100%';
-        }
-        return;
-      }
-      // Ocultar únicamente el botón morado del rayo (⚡)
-      if (t === '⚡') {
-        b.style.display = 'none';
-      }
-    });
-
-    // Limpiar la barra "/" suelta en "Valor oficial: 35.000 R$ /"
-    ficha.querySelectorAll('p, div, span').forEach(function(el) {
-      if (el.children.length <= 1 && (el.innerHTML || '').includes('R$ /')) {
-        el.innerHTML = el.innerHTML.replace(/R\$\s*\//g, 'R$');
-      }
-    });
-
-    // Añadir botón directo "👑 Hacerse VIP"
-    if (!ficha.querySelector('#btn-ficha-vip')) {
-      const btnVip = document.createElement('button');
-      btnVip.id = 'btn-ficha-vip';
-      btnVip.type = 'button';
-      btnVip.className = 'btn btn-gold btn-sm';
-      btnVip.style.cssText = 'width:100%;margin-top:8px;font-weight:800;';
-      btnVip.innerHTML = '👑 Hacerse VIP (Pack Imperio y +15% ingresos)';
-      ficha.appendChild(btnVip);
-    }
-  }, 300);
-
-  // Abrir ventana VIP al frente cerrando la ficha
-  document.addEventListener('click', function(e) {
-    const btn = e.target && e.target.closest('#btn-ficha-vip, #btn-abrir-vip');
-    if (!btn) return;
-    e.preventDefault();
-    e.stopPropagation();
-
-    document.querySelectorAll('.modal, [id*="modal"]').forEach(function(mod) {
-      if (mod.id !== 'modal-vip-proximamente' && !mod.classList.contains('hidden')) {
-        mod.classList.add('hidden');
-      }
-    });
-
-    if (typeof window.abrirModalVip === 'function') window.abrirModalVip();
-    const mVip = document.getElementById('modal-vip-proximamente');
-    if (mVip) {
-      mVip.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.82);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px;';
-      mVip.classList.remove('hidden');
-    }
-  }, true);
-})();
-
-
-
-
-
-
-/* ===== ILUMINAR TAMBIÉN PUNTOS PEQUEÑOS EN ZOOM ALEJADO ===== */
-(function() {
-  setInterval(function() {
-    if (typeof map === 'undefined' || !map || typeof nodosCache === 'undefined' || typeof etsToLatLng !== 'function') return;
-
-    const alertas = [];
-    nodosCache.forEach(function(n) {
-      if ((n.es_emergencia || n.es_caliente) && n.x != null && n.y != null) {
-        const ll = etsToLatLng(n.x, n.y);
-        alertas.push({ lat: ll[0], lng: ll[1], tipo: n.es_emergencia ? 'EMERGENCIA' : 'CALIENTE' });
-      }
-    });
-    if (!alertas.length) return;
-
-    map.eachLayer(function(layer) {
-      if (!layer || typeof layer.getLatLng !== 'function') return;
-      const el = layer._icon || layer._path;
-      if (!el) return;
-
-      const pos = layer.getLatLng();
-      let estado = null;
-      for (let i = 0; i < alertas.length; i++) {
-        if (Math.abs(pos.lat - alertas[i].lat) < 0.0025 && Math.abs(pos.lng - alertas[i].lng) < 0.0025) {
-          estado = alertas[i].tipo;
-          if (estado === 'EMERGENCIA') break;
-        }
-      }
-
-      if (estado) {
-        el.classList.toggle('rv-halo-emergencia', estado === 'EMERGENCIA');
-        el.classList.toggle('rv-halo-caliente', estado === 'CALIENTE');
-      }
-    });
-  }, 900);
-})();
-
-
