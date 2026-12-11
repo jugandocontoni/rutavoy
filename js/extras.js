@@ -930,7 +930,7 @@ window._rtInitUI = function() {
     if (window._rvFiltrosVisibles) {
       bf.classList.remove('rv-filtros-ocultos', 'hidden');
       bf.classList.add('rv-filtros-abiertos');
-      bf.style.setProperty('display', 'flex', 'important');
+      bf.style.setProperty('display', 'grid', 'important'); if (!bf.dataset.wheelOk) { bf.dataset.wheelOk='1'; bf.addEventListener('wheel', function(ev){ ev.stopPropagation(); }, {passive:true}); }
       bf.style.setProperty('z-index', '10005', 'important');
     } else {
       bf.classList.remove('rv-filtros-abiertos');
@@ -1093,4 +1093,5 @@ window._rtInitUI = function() {
 
   setInterval(iniciarAlertaRegistrosAdmin, 1500);
 })();
+
 
