@@ -961,3 +961,46 @@ window._rtInitUI = function() {
     }
   }, true);
 })();
+
+/* ===== CONTROL ÚNICO E INFALIBLE PARA ÍNDICE DEL MAPA ===== */
+(function() {
+  window._rvFiltrosVisibles = false;
+
+  function aplicarEstadoFiltros() {
+    const bSeguir = Array.from(document.querySelectorAll('button')).find(x => {
+      const t = (x.textContent || '');
+      return (t.includes('Seguir') || t.includes('Siguiendo')) && !x.closest('#rv-top-indices');
+    });
+    const bf = bSeguir ? bSeguir.parentElement : document.querySelector('.map-filters');
+    if (!bf) return;
+
+    if (window._rvFiltrosVisibles) {
+      bf.classList.remove('rv-filtros-ocultos');
+      bf.classList.add('rv-filtros-abiertos');
+      bf.style.setProperty('display', 'flex', 'important');
+    } else {
+      bf.classList.remove('rv-filtros-abiertos');
+      bf.classList.add('rv-filtros-ocultos');
+      bf.style.setProperty('display', 'none', 'important');
+    }
+  }
+
+  setInterval(aplicarEstadoFiltros, 250);
+
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.closest('#btn-menu-filtros')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window._rvFiltrosVisibles = !window._rvFiltrosVisibles;
+      const drop = document.getElementById('rv-dropdown-indice');
+      if (drop) drop.classList.add('hidden');
+      aplicarEstadoFiltros();
+      return;
+    }
+
+    if (window._rvFiltrosVisibles && !e.target.closest('.rv-filtros-abiertos')) {
+      window._rvFiltrosVisibles = false;
+      aplicarEstadoFiltros();
+    }
+  }, true);
+})();
