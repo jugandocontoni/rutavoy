@@ -561,7 +561,7 @@ window._rtInitUI = function() {
     let mejor = null, minD = Infinity;
     nodosCache.forEach(function(n) {
       // Solo ciudades reales o empresas (nunca AREA de paso como Mengíbar)
-      if ((n.tipo === 'AREA' || n.categoria === 'AREA') || n.x == null || n.y == null) return;
+      if ((n.cat === 'AREA' || n.categoria === 'AREA') || n.x == null || n.y == null) return;
       const d = Math.hypot(Number(n.x) - Number(px), Number(n.y) - Number(pz));
       if (d < minD) { minD = d; mejor = n; }
     });
@@ -621,3 +621,56 @@ window._rtInitUI = function() {
   }, 800);
 })();
 
+
+
+/* ===== SONIDO REALISTA DE CAJA REGISTRADORA AL COBRAR (¡CHA-CHING!) ===== */
+window.rtSonarCajaRegistradora = function() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const ahora = ctx.currentTime;
+
+    // 1. Golpe mecánico inicial ("Cha-")
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.type = 'triangle';
+    osc1.frequency.setValueAtTime(1150, ahora);
+    osc1.frequency.exponentialRampToValueAtTime(1850, ahora + 0.07);
+    gain1.gain.setValueAtTime(0.28, ahora);
+    gain1.gain.exponentialRampToValueAtTime(0.001, ahora + 0.09);
+    osc1.connect(gain1);
+    gain1.connect(ctx.destination);
+    osc1.start(ahora);
+    osc1.stop(ahora + 0.09);
+
+    // 2. Campanilla metálica brillante ("-ching!") con dos armónicos
+    [2637.02, 5274.04].forEach(function(freq, idx) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ahora + 0.08);
+      gain.gain.setValueAtTime(idx === 0 ? 0.35 : 0.16, ahora + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0008, ahora + 0.95);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ahora + 0.08);
+      osc.stop(ahora + 0.95);
+    });
+  } catch (_) {}
+};
+
+// Disparar la caja registradora automáticamente cada vez que aparezca la caja verde de cobro (#cobro-log)
+(function() {
+  let ultimoCobroSonado = '';
+  setInterval(function() {
+    const box = document.getElementById('cobro-log');
+    const msg = document.getElementById('cobro-msg');
+    if (box && !box.classList.contains('hidden') && msg && msg.textContent.trim()) {
+      if (msg.textContent !== ultimoCobroSonado) {
+        ultimoCobroSonado = msg.textContent;
+        window.rtSonarCajaRegistradora();
+      }
+    }
+  }, 500);
+})();
