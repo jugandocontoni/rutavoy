@@ -91,7 +91,7 @@ window._rtInitUI = function() {
   document.addEventListener('click', function(e) {
     const btn = e.target && e.target.closest('button');
     if (!btn) return;
-    if ((btn.textContent || '').includes('Quitar')) localStorage.removeItem('rt_contrato_activo');
+    if ((btn.textContent || '').includes('Quitar')) localStorage.removeItem('rt_contrato_activo'); if (sb) sb.rpc('rt_guardar_ruta_activa', { p_ruta: null });
     else if ((btn.textContent || '').includes('Fijar')) {
       setTimeout(function() {
         if (typeof origenViaje !== 'undefined' && origenViaje && typeof destinoManualCod !== 'undefined' && destinoManualCod && nodosMap[destinoManualCod]) {
@@ -163,7 +163,7 @@ window._rtInitUI = function() {
             p_origen_txt: c.origenNom, p_destino_txt: c.destinoNom
           });
           if (!error && data && data.ok) {
-            localStorage.removeItem('rt_contrato_activo');
+            localStorage.removeItem('rt_contrato_activo'); if (sb) sb.rpc('rt_guardar_ruta_activa', { p_ruta: null });
             fetch('http://127.0.0', { method: 'POST' }).catch(() => {});
             if (typeof cargarPerfil === 'function') await cargarPerfil();
             const base = Number(data.pago_base || c.pago), tot = Number(data.premio || base);
@@ -227,4 +227,49 @@ window._rtInitUI = function() {
 })();
 
 
+
+
+/* ===== SINCRONIZACIÓN DE RUTA ACTIVA EN SUPABASE (PERSISTENTE TRAS F5 Y MÓVIL) ===== */
+(function() {
+  let rutaRestauradaDeNube = false;
+
+  // Guardar en Supabase cada vez que se fije o quite una ruta
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest('button');
+    if (!btn) return;
+    const txt = btn.textContent || '';
+    if (txt.includes('Quitar')) {
+      rutaRestauradaDeNube = false;
+      if (sb) sb.rpc('rt_guardar_ruta_activa', { p_ruta: null });
+    } else if (txt.includes('Fijar')) {
+      setTimeout(function() {
+        try {
+          const c = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null');
+          if (c && sb) sb.rpc('rt_guardar_ruta_activa', { p_ruta: c });
+        } catch (_) {}
+      }, 400);
+    }
+  }, true);
+
+  // Restaurar automáticamente desde perfil.ruta_activa al entrar o pulsar F5
+  setInterval(function() {
+    if (!perfil || !perfil.ruta_activa || rutaRestauradaDeNube) return;
+    if (typeof nodosMap === 'undefined' || Object.keys(nodosMap).length === 0) return;
+
+    const c = perfil.ruta_activa;
+    if (c && c.destinoCod && nodosMap[c.destinoCod]) {
+      rutaRestauradaDeNube = true;
+      localStorage.setItem('rt_contrato_activo', JSON.stringify(c));
+      if (c.origenCod && nodosMap[c.origenCod]) origenViaje = nodosMap[c.origenCod];
+      destinoManualCod = c.destinoCod;
+
+      const inp = document.getElementById('inp-dest-manual');
+      if (inp) inp.value = c.destinoCod;
+
+      // Forzar el pintado de la ruta amarilla en el mapa
+      if (typeof fijarDestinoInput === 'function') fijarDestinoInput();
+      toast('☁️ Ruta restaurada desde la nube: ' + c.origenNom + ' ➔ ' + c.destinoNom, 'info');
+    }
+  }, 1200);
+})();
 
