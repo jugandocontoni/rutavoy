@@ -512,7 +512,12 @@ window._rtInitUI = function() {
   document.addEventListener('click', function(e) {
     const btn = e.target && e.target.closest('button');
     if (!btn) return;
-    if (btn.closest('#rv-dropdown-indice') || btn.closest('.rv-filtros-abiertos') || (btn.textContent || '').includes('Fijar')) {
+    if (btn.closest('#rv-dropdown-indice')) {
+      setTimeout(function() {
+        const drop = document.getElementById('rv-dropdown-indice');
+        if (drop) drop.classList.add('hidden');
+      }, 80);
+    } else if (btn.closest('.rv-filtros-abiertos') || (btn.textContent || '').includes('Fijar')) {
       setTimeout(window.rtCerrarTodoMapa, 150);
     }
   });
@@ -835,3 +840,4 @@ window._rtInitUI = function() {
     if (!isNaN(num)) ultimoSaldoTxt = String(num);
   }, 600);
 })();
+
