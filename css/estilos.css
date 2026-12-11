@@ -122,3 +122,159 @@ header {
     padding-bottom: 30px !important;
   }
 }
+
+/* ===== MODO GPS PANTALLA COMPLETA EN MÓVIL (TIPO WAZE / GOOGLE MAPS) ===== */
+@media (max-width: 950px) {
+  body, html {
+    overflow: hidden !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+  }
+
+  header {
+    padding: 5px 8px !important;
+    gap: 4px !important;
+    z-index: 1200 !important;
+    position: relative !important;
+  }
+  header .pill {
+    font-size: 10px !important;
+    padding: 2px 6px !important;
+  }
+
+  .tabs {
+    padding: 4px 6px !important;
+    z-index: 1200 !important;
+    position: relative !important;
+    background: var(--bg, #0b0f17) !important;
+  }
+
+  /* Contenedor principal ocupa el 100% restante */
+  #app-main, .main-grid, main {
+    position: relative !important;
+    display: block !important;
+    width: 100vw !important;
+    height: calc(100dvh - 82px) !important;
+    overflow: hidden !important;
+  }
+
+  /* Si estamos en otra pestaña distinta a Mapa o Radio, permitir scroll normal */
+  #app-main.tab-no-mapa {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding-bottom: 40px !important;
+  }
+
+  /* Mapa al 100% real de la pantalla */
+  #tab-mapa, #map, .map-wrap, .mapa-panel {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    min-height: unset !important;
+    z-index: 1 !important;
+  }
+
+  /* Filtros superiores del mapa compactos y deslizables */
+  .map-filters, .filtros-mapa {
+    position: absolute !important;
+    top: 8px !important;
+    left: 44px !important;
+    right: 8px !important;
+    z-index: 800 !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    gap: 4px !important;
+    padding: 4px !important;
+    background: rgba(11, 15, 23, 0.82) !important;
+    backdrop-filter: blur(6px) !important;
+    border-radius: 10px !important;
+    scrollbar-width: none;
+  }
+  .map-filters::-webkit-scrollbar, .filtros-mapa::-webkit-scrollbar { display: none; }
+  .map-filters button, .filtros-mapa button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    font-size: 11px !important;
+    padding: 4px 8px !important;
+  }
+
+  /* Cajón inferior tipo GPS (Bottom Sheet) */
+  .sidebar, .panel-derecho, .side-panel {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 76dvh !important;
+    max-height: 76dvh !important;
+    z-index: 1100 !important;
+    background: rgba(15, 22, 34, 0.96) !important;
+    backdrop-filter: blur(10px) !important;
+    border-top: 2px solid var(--gold, #f59e0b) !important;
+    border-radius: 18px 18px 0 0 !important;
+    box-shadow: 0 -8px 25px rgba(0, 0, 0, 0.65) !important;
+    transform: translateY(calc(100% - 48px)) !important;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 0 12px 32px 12px !important;
+  }
+
+  /* Estado desplegado del cajón */
+  .sidebar.gps-abierto, .panel-derecho.gps-abierto, .side-panel.gps-abierto {
+    transform: translateY(0) !important;
+  }
+
+  /* Barra tirador superior del cajón GPS */
+  #gps-drawer-bar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 20 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    height: 48px !important;
+    background: rgba(15, 22, 34, 0.98) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    margin: 0 -12px 10px -12px !important;
+    padding: 0 14px !important;
+    cursor: pointer !important;
+    user-select: none !important;
+  }
+}
+
+/* En móvil horizontal (Landscape): el panel se abre a la derecha sin tapar el GPS */
+@media (max-width: 950px) and (orientation: landscape) {
+  #app-main, .main-grid, main {
+    height: calc(100dvh - 64px) !important;
+  }
+  .sidebar, .panel-derecho, .side-panel {
+    left: auto !important;
+    right: 0 !important;
+    top: 64px !important;
+    bottom: 0 !important;
+    width: 340px !important;
+    max-width: 52vw !important;
+    height: calc(100dvh - 64px) !important;
+    max-height: none !important;
+    border-top: none !important;
+    border-left: 2px solid var(--gold, #f59e0b) !important;
+    border-radius: 14px 0 0 14px !important;
+    transform: translateX(calc(100% - 44px)) !important;
+  }
+  .sidebar.gps-abierto, .panel-derecho.gps-abierto, .side-panel.gps-abierto {
+    transform: translateX(0) !important;
+  }
+  #gps-drawer-bar {
+    height: 42px !important;
+  }
+}
+
+/* En PC ocultar la barra tirador móvil */
+@media (min-width: 951px) {
+  #gps-drawer-bar { display: none !important; }
+}

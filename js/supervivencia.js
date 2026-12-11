@@ -181,3 +181,61 @@
     procesarDesgasteSupervivencia();
   }, 2500);
 })();
+
+/* ===== CONTROLADOR CAJÓN GPS MÓVIL ===== */
+(function() {
+  function initGpsDrawer() {
+    const sidebar = document.querySelector('.sidebar, .panel-derecho, .side-panel');
+    if (!sidebar || document.getElementById('gps-drawer-bar')) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'gps-drawer-bar';
+    bar.innerHTML =
+      '<div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;color:var(--gold,#f59e0b)">' +
+        '<span>☰</span><span id="gps-drawer-titulo">📋 Cargas, Ruta y ETS2</span>' +
+      '</div>' +
+      '<div style="display:flex;align-items:center;gap:6px">' +
+        '<button type="button" id="btn-gps-centrar" class="btn btn-dark btn-sm" style="padding:4px 8px;font-size:11px">🎯 Centrar</button>' +
+        '<span id="gps-drawer-flecha" style="font-size:14px;color:#94a3b8;padding:0 4px">▲</span>' +
+      '</div>';
+
+    sidebar.insertBefore(bar, sidebar.firstChild);
+
+    bar.addEventListener('click', function(e) {
+      if (e.target && e.target.id === 'btn-gps-centrar') {
+        e.stopPropagation();
+        if (typeof seguirCamion !== 'undefined') seguirCamion = true;
+        if (typeof map !== 'undefined' && map && typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null) {
+          const ll = etsToLatLng(ultimaTelemetria.x, ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0);
+          map.setView(ll, Math.max(map.getZoom(), 4));
+        }
+        toast('🎯 Centrado en tu camión', 'info');
+        return;
+      }
+      const abierto = sidebar.classList.toggle('gps-abierto');
+      const flecha = document.getElementById('gps-drawer-flecha');
+      if (flecha) flecha.textContent = abierto ? '▼' : '▲';
+    });
+
+    // Cerrar automáticamente el cajón al pulsar "Fijar" una carga en móvil
+    sidebar.addEventListener('click', function(e) {
+      const btn = e.target && e.target.closest('button');
+      if (btn && (btn.textContent || '').includes('Fijar')) {
+        setTimeout(function() {
+          sidebar.classList.remove('gps-abierto');
+          const flecha = document.getElementById('gps-drawer-flecha');
+          if (flecha) flecha.textContent = '▲';
+        }, 250);
+      }
+    });
+  }
+
+  // Reajustar baldosas del mapa al girar el móvil entre vertical y horizontal
+  window.addEventListener('orientationchange', function() {
+    setTimeout(function() {
+      if (typeof map !== 'undefined' && map) map.invalidateSize();
+    }, 300);
+  });
+
+  setInterval(initGpsDrawer, 1500);
+})();
