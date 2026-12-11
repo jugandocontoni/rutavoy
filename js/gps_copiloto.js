@@ -180,7 +180,7 @@
     const kmRuta = orig ? Math.round(distKmEts(orig.x, orig.y, dest.x, dest.y)) : Math.round(Number(ultimaTelemetria.km_viaje || 0) * 19);
 
     // Si estamos dentro del destino fijado en RUTAVOY (< 3.5 km) y casi parados (< 4 km/h) tras hacer ruta (>= 25 km)
-    if (distDestinoKm <= 3.5 && vel < 4 && kmRuta >= 25) {
+    if (distDestinoKm <= 1.0 && vel < 4 && kmRuta >= 25) {
       cobroAutonomoEnCurso = true;
       try {
         toast('🏁 Llegada a ' + (dest.nombre || destinoManualCod) + '. Procesando pago en RUTAVOY...', 'info');
@@ -412,3 +412,4 @@
     }
   }, 400);
 })();
+

@@ -174,7 +174,7 @@
     const distKm = distKmEts(px, pz, dest.x, dest.y);
 
     // Cobrar si estamos en el destino (< 3.5 km) y casi parados (< 5 km/h) O si acaba de desenganchar (viaje_listo o !viaje_activo)
-    const enDestino = distKm <= 3.5;
+    const enDestino = distKm <= 1.0;
     const listoParaCobrar = enDestino && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo);
 
     if (listoParaCobrar) {
@@ -216,3 +216,4 @@
     }
   }, 1500);
 })();
+
