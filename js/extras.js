@@ -1120,3 +1120,74 @@ window._rtInitUI = function() {
 
 
 
+
+/* ===== VÚMETRO VISUAL Y DIAGNÓSTICO DE MICRÓFONO EN RADIO CB ===== */
+(function() {
+  let vumeterCtx = null;
+  let vumeterAnalyser = null;
+  let vumeterData = null;
+  let vumeterLoop = null;
+
+  setInterval(function() {
+    const panelVoz = document.getElementById('panel-voz-activa');
+    const btnPtt = document.getElementById('btn-ptt');
+    if (!panelVoz || !btnPtt) return;
+
+    if (!document.getElementById('rv-cb-vumetro-box')) {
+      const box = document.createElement('div');
+      box.id = 'rv-cb-vumetro-box';
+      box.style.cssText = 'margin-top:8px;padding:6px 10px;background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:8px;font-size:11px;color:#cbd5e1;';
+      box.innerHTML =
+        '<div style="display:flex;justify-content:space-between;margin-bottom:4px">' +
+          '<span id="rv-mic-nombre">🎤 Micro: detectando...</span>' +
+          '<span id="rv-mic-estado" style="color:#94a3b8">En espera (Pulsa Espacio)</span>' +
+        '</div>' +
+        '<div style="width:100%;height:7px;background:#1e293b;border-radius:4px;overflow:hidden">' +
+          '<div id="rv-mic-barra" style="width:0%;height:100%;background:linear-gradient(90deg,#22c55e,#eab308,#ef4444);transition:width 0.06s linear"></div>' +
+        '</div>';
+      btnPtt.insertAdjacentElement('afterend', box);
+    }
+
+    if (typeof streamMicrofono !== 'undefined' && streamMicrofono) {
+      const track = streamMicrofono.getAudioTracks()[0];
+      const lbl = document.getElementById('rv-mic-nombre');
+      if (lbl && track) lbl.textContent = '🎤 ' + (track.label || 'Micrófono activo');
+
+      if (!vumeterLoop) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          vumeterCtx = new AC();
+          const src = vumeterCtx.createMediaStreamSource(streamMicrofono);
+          vumeterAnalyser = vumeterCtx.createAnalyser();
+          vumeterAnalyser.fftSize = 256;
+          src.connect(vumeterAnalyser);
+          vumeterData = new Uint8Array(vumeterAnalyser.frequencyBinCount);
+
+          vumeterLoop = setInterval(function() {
+            const barra = document.getElementById('rv-mic-barra');
+            const est = document.getElementById('rv-mic-estado');
+            if (!barra || !vumeterAnalyser) return;
+            if (vumeterCtx.state === 'suspended') vumeterCtx.resume();
+
+            const activo = (typeof pttActivo !== 'undefined' && pttActivo);
+            if (!activo) {
+              barra.style.width = '0%';
+              if (est) { est.textContent = 'En espera (Pulsa Espacio)'; est.style.color = '#94a3b8'; }
+              return;
+            }
+
+            vumeterAnalyser.getByteFrequencyData(vumeterData);
+            let sum = 0;
+            for (let i = 0; i < vumeterData.length; i++) sum += vumeterData[i];
+            const nivel = Math.min(100, Math.round((sum / vumeterData.length) * 2.2));
+            barra.style.width = nivel + '%';
+            if (est) {
+              est.textContent = nivel > 4 ? '🔴 AL AIRE (' + nivel + '%)' : '🔴 AL AIRE (Sin voz)';
+              est.style.color = nivel > 4 ? '#4ade80' : '#f87171';
+            }
+          }, 70);
+        } catch (_) {}
+      }
+    }
+  }, 500);
+})();
