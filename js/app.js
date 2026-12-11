@@ -946,7 +946,7 @@ async function abrirFichaNodo(codigo) {
   const precio = precioNodo(a.cat), precioEur = precioNodoEur(a.cat);
   let bloqueCompra = '';
   if (!a.dueno_id) {
-    bloqueCompra = '<div class="buy-row" style="margin-top:8px"><button type="button" class="btn btn-gold" style="flex:1;margin-top:0" onclick="comprarNodo(' + argEnc(a.codigo) + ')">Comprar (' + precio.toLocaleString('es-ES') + ' ' + M() + ')</button><button type="button" class="btn btn-stripe" style="flex:1;margin-top:0" onclick="cerrarModal(\'modal-nodo\');abrirStripeNodoModal(' + argEnc(a.codigo) + ')">⚡ ' + formatEur(precioEur) + '</button></div>';
+    bloqueCompra = '<div class="buy-row" style="margin-top:8px"><button type="button" class="btn btn-gold" style="flex:1;margin-top:0" onclick="comprarNodo(' + argEnc(a.codigo) + ')">Comprar (' + precio.toLocaleString('es-ES') + ' ' + M() + ')</button></div>';
   } else {
     bloqueCompra = '<p style="color:var(--gold);font-size:13px">🏢 Propiedad de ' + linkPiloto(a.dueno_apodo || 'Conductor') + '</p>';
     if (esMio) {
@@ -961,7 +961,7 @@ async function abrirFichaNodo(codigo) {
   }
 
   const btnDestino = '<button type="button" class="btn btn-cyan" onclick="fijarDestinoManual(' + argEnc(a.codigo) + ')">🎯 Fijar como destino</button>';
-  document.getElementById('ficha-nodo-body').innerHTML = fotoHtml + '<h3 style="margin-top:0;color:var(--gold)">' + esc(a.nombre) + ' <small style="color:var(--muted)">(' + esc(a.codigo) + ')</small></h3><p id="nodo-foto-status" style="font-size:12px;color:var(--cyan);margin:4px 0"></p><p style="font-size:13px;color:var(--muted);line-height:1.6">País: <b>' + esc(a.pais || '-') + '</b><br>Categoría: <b>' + esc(a.cat) + '</b><br>Detalle: <b>' + esc(a.detalle || '-') + '</b><br>Valor oficial: <b style="color:var(--gold)">' + precio.toLocaleString('es-ES') + ' ' + M() + ' / ' + formatEur(precioEur) + '</b><br>Visitas: <b>' + Number(a.visitas || 0).toLocaleString('es-ES') + '</b>' + (a.es_caliente ? '<br><span style="color:#f97316">🔥 Zona Caliente (+30% bonus)</span>' : '') + '</p>' + btnDestino + bloqueCompra + btnFoto + '<button type="button" class="btn btn-dark" onclick="cerrarModal(\'modal-nodo\')">Cerrar</button>';
+  document.getElementById('ficha-nodo-body').innerHTML = fotoHtml + '<h3 style="margin-top:0;color:var(--gold)">' + esc(a.nombre) + ' <small style="color:var(--muted)">(' + esc(a.codigo) + ')</small></h3><p id="nodo-foto-status" style="font-size:12px;color:var(--cyan);margin:4px 0"></p><p style="font-size:13px;color:var(--muted);line-height:1.6">País: <b>' + esc(a.pais || '-') + '</b><br>Categoría: <b>' + esc(a.cat) + '</b><br>Detalle: <b>' + esc(a.detalle || '-') + '</b><br>Valor oficial: <b style="color:var(--gold)">' + precio.toLocaleString('es-ES') + ' ' + M() + '</b><br>Visitas: <b>' + Number(a.visitas || 0).toLocaleString('es-ES') + '</b>' + (a.es_caliente ? '<br><span style="color:#f97316">🔥 Zona Caliente (+30% bonus)</span>' : '') + '</p>' + btnDestino + bloqueCompra + btnFoto + '<button type="button" class="btn btn-dark" onclick="cerrarModal(\'modal-nodo\')">Cerrar</button>';
   document.getElementById('modal-nodo').classList.remove('hidden');
   cargarNodosZona(); cargarMisNodos();
 }
@@ -1482,7 +1482,7 @@ async function abrirFichaCamion(id) {
   else if (est.tipo === 'alquiler') estadoTexto = '⏳ <b style="color:var(--gold)">Alquilado:</b> quedan <b>' + est.restante + '</b>';
 
   const bloqueAcciones = est.activo ? (uso ? '<div class="btn btn-green" style="cursor:default">✅ Camión actualmente en uso</div>' : '<button type="button" class="btn btn-gold" onclick="usarCamion(' + argEnc(f.id) + ');cerrarModal(\'modal-camion\')">Subir a este camión</button>') : '';
-  const bloqueAlquiler = est.esPropiedad ? '' : '<div class="box" style="margin-top:10px"><div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px">📋 Alquiler y Compra (' + M() + ')</div><div class="grid2"><button type="button" class="btn btn-dark btn-sm" onclick="alquilarCamion(\'' + f.id + '\',1)">Alquilar 24h (' + Number(f.p_alq_dia).toLocaleString('es-ES') + ')</button><button type="button" class="btn btn-dark btn-sm" onclick="alquilarCamion(\'' + f.id + '\',7)">Alquilar 7d (' + Number(f.p_alq_sem).toLocaleString('es-ES') + ')</button></div>' + (f.p > 0 ? '<div style="margin-top:6px;display:flex;gap:6px"><button type="button" class="btn btn-gold btn-sm" style="flex:2;margin-top:0" onclick="comprarCamion(\'' + f.id + '\')">Comprar (' + Number(f.p).toLocaleString('es-ES') + ' ' + M() + ')</button><button type="button" class="btn btn-stripe btn-sm" style="flex:1;margin-top:0" onclick="cerrarModal(\'modal-camion\');abrirStripeCamionModal(\'' + f.id + '\')">⚡ ' + formatEur(f.eur) + '</button></div>' : '') + '</div>';
+  const bloqueAlquiler = est.esPropiedad ? '' : '<div class="box" style="margin-top:10px"><div style="font-size:12px;font-weight:800;color:var(--gold);margin-bottom:6px">📋 Alquiler y Compra (' + M() + ')</div><div class="grid2"><button type="button" class="btn btn-dark btn-sm" onclick="alquilarCamion(\'' + f.id + '\',1)">Alquilar 24h (' + Number(f.p_alq_dia).toLocaleString('es-ES') + ')</button><button type="button" class="btn btn-dark btn-sm" onclick="alquilarCamion(\'' + f.id + '\',7)">Alquilar 7d (' + Number(f.p_alq_sem).toLocaleString('es-ES') + ')</button></div>' + (f.p > 0 ? '<div style="margin-top:6px;display:flex;gap:6px"><button type="button" class="btn btn-gold btn-sm" style="flex:2;margin-top:0" onclick="comprarCamion(\'' + f.id + '\')">Comprar (' + Number(f.p).toLocaleString('es-ES') + ' ' + M() + ')</button></div>' : '') + '</div>';
 
   document.getElementById('ficha-camion-body').innerHTML = foto + '<h3 style="margin-top:0;color:var(--gold)">' + esc(f.n) + '</h3><p style="font-size:12.5px;color:var(--muted);line-height:1.5">' + esc(f.chasis) + ' • ×' + f.m.toFixed(1) + ' • ⛽ ' + f.maxKM + ' km<br>⚡ ' + esc(f.potencia) + ' • ⚖️ Carga máx: ' + f.pesoMaxT + ' toneladas</p>' + (f.desc ? '<p style="font-size:12px">' + esc(f.desc) + '</p>' : '') + '<div style="font-size:12px;margin:8px 0">' + estadoTexto + '</div>' + bloqueAcciones + bloqueAlquiler + '<button type="button" class="btn btn-dark" style="margin-top:8px" onclick="cerrarModal(\'modal-camion\')">Cerrar</button>';
   document.getElementById('modal-camion').classList.remove('hidden');
@@ -2284,6 +2284,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
