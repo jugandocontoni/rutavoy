@@ -155,7 +155,7 @@
   }, 600);
 })();
 
-/* ===== COBRO GARANTIZADO DE CONTRATO CON DESGLOSE DE BONOS POR VOZ ===== */
+/* ===== COBRO GARANTIZADO DE CONTRATO CON PARÁMETROS EXACTOS Y VOZ ===== */
 (function() {
   let cobrandoContrato = false;
 
@@ -166,6 +166,7 @@
     try { contrato = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
     if (!contrato || !contrato.destinoCod || typeof nodosMap === 'undefined' || !nodosMap[contrato.destinoCod]) return;
 
+    const orig = nodosMap[contrato.origenCod] || { x: ultimaTelemetria.x, y: ultimaTelemetria.z };
     const dest = nodosMap[contrato.destinoCod];
     const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
     const vel = Number(ultimaTelemetria.vel_kmh || 0);
@@ -183,13 +184,19 @@
 
       try {
         const { data, error } = await sb.rpc('rt_registrar_viaje', {
-          p_origen: contrato.origenCod,
-          p_destino: contrato.destinoCod,
+          p_x_ini: Number(orig.x),
+          p_y_ini: Number(orig.y),
+          p_x_fin: Number(dest.x),
+          p_y_fin: Number(dest.y),
           p_km: Math.max(25, Number(contrato.km || 30)),
           p_dano: dano,
+          p_multas: 0,
           p_vel_max: velMax,
+          p_camion: ultimaTelemetria.camion || perfil.camion_actual || 'RENAULT_T',
           p_carga: ultimaTelemetria.carga || 'Mercancía RUTAVOY',
-          p_peso_t: Number(ultimaTelemetria.peso_t || 15)
+          p_masa_t: Number(ultimaTelemetria.peso_t || 15),
+          p_origen_txt: contrato.origenNom,
+          p_destino_txt: contrato.destinoNom
         });
 
         if (!error) {
@@ -197,6 +204,7 @@
           localStorage.removeItem('rt_origen_fijo');
           localStorage.removeItem('rt_destino_fijo');
           fetch('http://127.0.0', { method: 'POST' }).catch(() => {});
+          fetch('http://127.0.0').catch(() => {});
 
           if (typeof cargarPerfil === 'function') await cargarPerfil();
           const saldoDespues = Number(perfil.saldo || saldoAntes);
@@ -204,7 +212,6 @@
           const baseTarifa = Math.round((data && (data.pago_base || data.base)) || contrato.pago);
           const extraBonos = Math.max(0, totalReal - baseTarifa);
 
-          // Construir desglose detallado de bonos conseguidos
           const listaBonos = [];
           if (dano <= Number(CFG.vip_dano_max ?? 0.5)) listaBonos.push('entrega impecable sin daños');
           if (velMax <= Number(CFG.realista_vel_max ?? 92)) listaBonos.push('conducción realista');
@@ -239,7 +246,7 @@
           }
           toast('💰 +' + totalReal + ' ' + M() + ' (Base ' + baseTarifa + ' + Bonos ' + extraBonos + ')', 'ok');
         } else {
-          toast('⚠️ Supabase rechazó el cobro: ' + error.message, 'err');
+          toast('⚠️ Supabase: ' + error.message, 'err');
         }
       } finally {
         setTimeout(function() { cobrandoContrato = false; }, 10000);
