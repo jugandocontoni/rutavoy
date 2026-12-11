@@ -173,7 +173,7 @@
       try {
         const { data, error } = await sb.rpc('rt_registrar_viaje', {
           p_x_ini: Number(orig.x), p_y_ini: Number(orig.y), p_x_fin: Number(dest.x), p_y_fin: Number(dest.y),
-          p_km: Math.max(25, Number(c.km || 30)), p_dano: dano, p_multas: 0, p_vel_max: vmax,
+          p_km: Math.max(25, Number(c.km || 30)), p_dano: dano, p_multas: 0, p_vel_max: Math.round(vmax),
           p_camion: ultimaTelemetria.camion || perfil.camion_actual || 'RENAULT_T',
           p_carga: ultimaTelemetria.carga || 'Mercancía RUTAVOY', p_masa_t: Number(ultimaTelemetria.peso_t || 15),
           p_origen_txt: c.origenNom, p_destino_txt: c.destinoNom
@@ -197,3 +197,4 @@
     }
   }, 1500);
 })();
+
