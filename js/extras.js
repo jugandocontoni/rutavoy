@@ -1128,3 +1128,39 @@ window._rtInitUI = function() {
 
 
 
+
+/* ===== ILUMINAR TAMBIÉN PUNTOS PEQUEÑOS EN ZOOM ALEJADO ===== */
+(function() {
+  setInterval(function() {
+    if (typeof map === 'undefined' || !map || typeof nodosCache === 'undefined' || typeof etsToLatLng !== 'function') return;
+
+    const alertas = [];
+    nodosCache.forEach(function(n) {
+      if ((n.es_emergencia || n.es_caliente) && n.x != null && n.y != null) {
+        const ll = etsToLatLng(n.x, n.y);
+        alertas.push({ lat: ll[0], lng: ll[1], tipo: n.es_emergencia ? 'EMERGENCIA' : 'CALIENTE' });
+      }
+    });
+    if (!alertas.length) return;
+
+    map.eachLayer(function(layer) {
+      if (!layer || typeof layer.getLatLng !== 'function') return;
+      const el = layer._icon || layer._path;
+      if (!el) return;
+
+      const pos = layer.getLatLng();
+      let estado = null;
+      for (let i = 0; i < alertas.length; i++) {
+        if (Math.abs(pos.lat - alertas[i].lat) < 0.0025 && Math.abs(pos.lng - alertas[i].lng) < 0.0025) {
+          estado = alertas[i].tipo;
+          if (estado === 'EMERGENCIA') break;
+        }
+      }
+
+      if (estado) {
+        el.classList.toggle('rv-halo-emergencia', estado === 'EMERGENCIA');
+        el.classList.toggle('rv-halo-caliente', estado === 'CALIENTE');
+      }
+    });
+  }, 900);
+})();
