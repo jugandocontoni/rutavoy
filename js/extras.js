@@ -864,3 +864,42 @@ window._rtInitUI = function() {
     }, 200); // Se ejecuta DESPUÉS del antiguo setTimeout(150) para ganar siempre
   }, true);
 })();
+
+/* ===== ICONOS ESTILO ETS2 EN SVG LIGERO (0 CONSUMO DE SUPABASE) ===== */
+(function() {
+  const SVGS_ETS2 = {
+    GASOLINERA: '<svg viewBox="0 0 28 28" width="24" height="24"><circle cx="14" cy="14" r="13" fill="#16a34a" stroke="#fff" stroke-width="2"/><path d="M9 8h7v12H9zm7 3h2l2 2v5a1 1 0 0 1-2 0v-4h-2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    TALLER: '<svg viewBox="0 0 28 28" width="24" height="24"><circle cx="14" cy="14" r="13" fill="#2563eb" stroke="#fff" stroke-width="2"/><path d="M17.5 8.5a4 4 0 0 0-4.9 4.9L8 18l2 2 4.6-4.6a4 4 0 0 0 4.9-4.9l-2.2 2.2-1.8-1.8 2-2.4z" fill="#fff"/></svg>',
+    AREA: '<svg viewBox="0 0 28 28" width="22" height="22"><circle cx="14" cy="14" r="12" fill="#0284c7" stroke="#fff" stroke-width="1.8"/><path d="M7 17h14M8 14h12v3H8zm1-3h4v3H9z" fill="none" stroke="#fff" stroke-width="1.8"/></svg>',
+    EMPRESA: '<svg viewBox="0 0 28 28" width="24" height="24"><circle cx="14" cy="14" r="13" fill="#9333ea" stroke="#fff" stroke-width="2"/><path d="M8 20V11l4 2.5V11l4 2.5V9h4v11H8z" fill="#fff"/></svg>',
+    PUERTO: '<svg viewBox="0 0 28 28" width="25" height="25"><circle cx="14" cy="14" r="13" fill="#0891b2" stroke="#fff" stroke-width="2"/><path d="M14 7v13m-5-5c0 3 2.2 5 5 5s5-2 5-5m-7-5h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>'
+  };
+
+  setInterval(function() {
+    // 1. Limpiar cualquier mención residual a euros (€) dentro de la ficha de un nodo
+    const ficha = document.getElementById('ficha-nodo-body');
+    if (ficha && ficha.innerHTML.includes('€')) {
+      ficha.innerHTML = ficha.innerHTML.replace(/\(\s*o\s*[\d.,]+\s*€\s*\)/gi, '').replace(/[\d.,]+\s*€/g, '');
+    }
+
+    // 2. Sustituir los marcadores de texto del mapa por los iconos SVG estilo ETS2
+    document.querySelectorAll('.leaflet-marker-icon').forEach(function(el) {
+      if (el.dataset.etsIconApplied) return;
+      const t = (el.textContent || '').trim().toUpperCase();
+      let svg = null;
+      if (t === 'G' || el.innerHTML.includes('⛽')) svg = SVGS_ETS2.GASOLINERA;
+      else if (t === 'T' || el.innerHTML.includes('🔧')) svg = SVGS_ETS2.TALLER;
+      else if (t === 'A' || el.innerHTML.includes('🛏')) svg = SVGS_ETS2.AREA;
+      else if (t === 'E' || el.innerHTML.includes('🏭')) svg = SVGS_ETS2.EMPRESA;
+      else if (t === 'P' || el.innerHTML.includes('⚓')) svg = SVGS_ETS2.PUERTO;
+
+      if (svg) {
+        el.dataset.etsIconApplied = '1';
+        el.style.background = 'transparent';
+        el.style.border = 'none';
+        el.style.boxShadow = 'none';
+        el.innerHTML = svg;
+      }
+    });
+  }, 900);
+})();
