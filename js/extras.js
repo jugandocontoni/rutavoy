@@ -1004,3 +1004,138 @@ window._rtInitUI = function() {
     }
   }, true);
 })();
+
+/* ===== DISTINTIVO ADMIN, ESTADÍSTICAS DE REGISTROS Y AVISO DE VOZ ===== */
+(function() {
+  let adminVozIniciada = false;
+
+  // 1. Pintar etiqueta dorada (Admin) en la cabecera cuando el usuario es administrador
+  setInterval(function() {
+    if (typeof perfil === 'undefined' || !perfil || !perfil.es_admin) return;
+    const pillCond = Array.from(document.querySelectorAll('header .pill')).find(p => (p.textContent || '').includes('Conductor:'));
+    if (pillCond && !pillCond.dataset.adminBadge) {
+      pillCond.dataset.adminBadge = '1';
+      pillCond.innerHTML = '👑 Conductor: <b style="color:#fbbf24">' + (perfil.apodo || 'Admin') + '</b> <span style="background:#f59e0b;color:#090d16;font-weight:900;font-size:10px;padding:1px 6px;border-radius:6px;margin-left:4px;">(Admin)</span>';
+    }
+  }, 800);
+
+  // 2. Sistema de Estadísticas de Registros dentro de la ficha Admin
+  async function cargarEstadisticasRegistros() {
+    const cont = document.getElementById('rv-admin-stats-body');
+    if (!cont || typeof sb === 'undefined' || !sb) return;
+    cont.innerHTML = '<span style="color:#94a3b8;font-size:12px">Cargando registros...</span>';
+
+    const [{ count: totalPilotos }, { data: ultimos, error }] = await Promise.all([
+      sb.from('rt_pilotos').select('*', { count: 'exact', head: true }),
+      sb.from('rt_pilotos').select('apodo,created_at,ubicacion,viajes_totales,es_admin').order('created_at', { ascending: false }).limit(40)
+    ]);
+
+    if (error || !ultimos) {
+      cont.innerHTML = '<span style="color:#f87171;font-size:12px">No se pudieron cargar las estadísticas.</span>';
+      return;
+    }
+
+    const ahora = new Date();
+    const inicioHoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate()).getTime();
+    const hace7Dias = ahora.getTime() - (7 * 24 * 60 * 60 * 1000);
+
+    let hoy = 0, semana = 0;
+    ultimos.forEach(function(u) {
+      const t = u.created_at ? new Date(u.created_at).getTime() : 0;
+      if (t >= inicioHoy) hoy++;
+      if (t >= hace7Dias) semana++;
+    });
+
+    let html =
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;text-align:center">' +
+        '<div style="background:rgba(15,23,42,0.9);border:1px solid #334155;border-radius:10px;padding:8px"><div style="font-size:11px;color:#94a3b8">Total Pilotos</div><div style="font-size:18px;font-weight:900;color:#38bdf8">' + (totalPilotos || ultimos.length) + '</div></div>' +
+        '<div style="background:rgba(15,23,42,0.9);border:1px solid #334155;border-radius:10px;padding:8px"><div style="font-size:11px;color:#94a3b8">Nuevos Hoy</div><div style="font-size:18px;font-weight:900;color:#4ade80">+' + hoy + '</div></div>' +
+        '<div style="background:rgba(15,23,42,0.9);border:1px solid #334155;border-radius:10px;padding:8px"><div style="font-size:11px;color:#94a3b8">Últimos 7 días</div><div style="font-size:18px;font-weight:900;color:#fbbf24">+' + semana + '</div></div>' +
+      '</div>' +
+      '<div style="max-height:190px;overflow-y:auto;border:1px solid #1e293b;border-radius:8px;padding:6px;background:rgba(9,13,22,0.75);font-size:12px">';
+
+    ultimos.forEach(function(u) {
+      const fecha = u.created_at ? new Date(u.created_at).toLocaleString('es-ES', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : '—';
+      const badge = u.es_admin ? ' <span style="color:#fbbf24;font-weight:800">(Admin)</span>' : '';
+      html += '<div style="display:flex;justify-content:space-between;padding:4px 6px;border-bottom:1px solid rgba(255,255,255,0.06)">' +
+        '<span>🚛 <b>' + (u.apodo || 'Piloto') + '</b>' + badge + '</span>' +
+        '<span style="color:#94a3b8">' + fecha + ' • ' + (u.viajes_totales || 0) + ' viajes</span>' +
+      '</div>';
+    });
+    html += '</div>';
+    cont.innerHTML = html;
+  }
+
+  // Inyectar la tarjeta de estadísticas dentro del panel Admin
+  setInterval(function() {
+    if (typeof perfil === 'undefined' || !perfil || !perfil.es_admin) return;
+    const panelAdmin = document.getElementById('tab-admin') || document.querySelector('[id*="admin"]');
+    if (!panelAdmin || panelAdmin.classList.contains('hidden') || document.getElementById('rv-admin-stats-card')) return;
+
+    const card = document.createElement('div');
+    card.id = 'rv-admin-stats-card';
+    card.style.cssText = 'background:rgba(15,23,42,0.95);border:1px solid #f59e0b;border-radius:12px;padding:12px;margin-bottom:14px;';
+    card.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+        '<b style="color:#fbbf24;font-size:14px">📊 Estadísticas de Registros Nuevos</b>' +
+        '<button type="button" id="btn-refrescar-stats-admin" class="btn btn-dark btn-sm">🔄 Actualizar</button>' +
+      '</div>' +
+      '<div id="rv-admin-stats-body"></div>';
+
+    const btnCerrar = panelAdmin.querySelector('#btn-x-sidebar');
+    if (btnCerrar && btnCerrar.nextSibling) panelAdmin.insertBefore(card, btnCerrar.nextSibling);
+    else panelAdmin.insertBefore(card, panelAdmin.firstChild);
+
+    document.getElementById('btn-refrescar-stats-admin').onclick = cargarEstadisticasRegistros;
+    cargarEstadisticasRegistros();
+  }, 900);
+
+  // 3. Aviso de Voz para Admin (al entrar si hubo registros offline + en tiempo real)
+  async function iniciarAlertaRegistrosAdmin() {
+    if (adminVozIniciada || typeof perfil === 'undefined' || !perfil || !perfil.es_admin || typeof sb === 'undefined' || !sb) return;
+    adminVozIniciada = true;
+
+    const KEY_ULTIMO = 'rv_admin_ultimo_reg_' + perfil.id;
+    const ultimoVisto = localStorage.getItem(KEY_ULTIMO);
+
+    // Comprobar registros ocurridos mientras estabas fuera
+    const { data: recientes } = await sb
+      .from('rt_pilotos')
+      .select('apodo,created_at')
+      .order('created_at', { ascending: false })
+      .limit(10);
+
+    if (recientes && recientes.length > 0) {
+      const masRecienteFecha = recientes[0].created_at;
+      if (ultimoVisto) {
+        const nuevosOffline = recientes.filter(r => r.created_at && r.created_at > ultimoVisto && r.apodo !== perfil.apodo);
+        if (nuevosOffline.length > 0) {
+          const nombres = nuevosOffline.slice(0, 3).map(n => n.apodo).join(', ');
+          const msg = nuevosOffline.length === 1
+            ? 'Atención administrador: tienes 1 registro nuevo mientras estabas fuera, el piloto ' + nombres + '.'
+            : 'Atención administrador: tienes ' + nuevosOffline.length + ' registros nuevos desde tu última conexión, incluyendo a ' + nombres + '.';
+          setTimeout(function() {
+            if (typeof toast === 'function') toast('🆕 ' + msg, 'ok');
+            if (typeof window.rtHablarAhora === 'function') window.rtHablarAhora(msg, true);
+          }, 2200);
+        }
+      }
+      if (masRecienteFecha) localStorage.setItem(KEY_ULTIMO, masRecienteFecha);
+    }
+
+    // Suscripción en tiempo real (0 gasto extra de API) para avisar al instante si alguien se registra estando tú conectado
+    sb.channel('rv-admin-nuevos-pilotos')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'rt_pilotos' }, function(payload) {
+        const nuevo = payload && payload.new;
+        if (!nuevo || !nuevo.apodo) return;
+        if (nuevo.created_at) localStorage.setItem(KEY_ULTIMO, nuevo.created_at);
+        const msgVivo = 'Atención administrador: nuevo usuario registrado en Ruta Voy, ' + nuevo.apodo + '.';
+        if (typeof toast === 'function') toast('🆕 Nuevo registro: ' + nuevo.apodo, 'ok');
+        if (typeof window.rtHablarAhora === 'function') window.rtHablarAhora(msgVivo, true);
+        if (document.getElementById('rv-admin-stats-body')) cargarEstadisticasRegistros();
+      })
+      .subscribe();
+  }
+
+  setInterval(iniciarAlertaRegistrosAdmin, 1500);
+})();
