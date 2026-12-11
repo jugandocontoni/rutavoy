@@ -944,3 +944,31 @@ window._rtInitUI = function() {
     }
   }, 400);
 })();
+
+/* ===== QUITAR BOTÓN MORADO RAYO (⚡) Y LIMPIAR BARRA '/' EN FICHAS ===== */
+(function() {
+  setInterval(function() {
+    const ficha = document.getElementById('ficha-nodo-body');
+    if (!ficha) return;
+
+    // 1. Ocultar el botón morado del rayo (⚡) de compra rápida en euros y expandir el de R$
+    ficha.querySelectorAll('button').forEach(function(b) {
+      const t = (b.textContent || '').trim();
+      const oc = b.getAttribute('onclick') || '';
+      if (t === '⚡' || oc.toLowerCase().includes('eur') || oc.toLowerCase().includes('stripe') || oc.toLowerCase().includes('checkout')) {
+        b.style.display = 'none';
+      }
+      if (t.startsWith('Comprar (')) {
+        b.style.width = '100%';
+        b.style.flex = '1 1 100%';
+      }
+    });
+
+    // 2. Limpiar la barra "/" suelta en "Valor oficial: 45.000 R$ /"
+    ficha.querySelectorAll('p, div, span').forEach(function(el) {
+      if (el.children.length <= 1 && (el.innerHTML || '').includes('R$ /')) {
+        el.innerHTML = el.innerHTML.replace(/R\$\s*\//g, 'R$');
+      }
+    });
+  }, 300);
+})();
