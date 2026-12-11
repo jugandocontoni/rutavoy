@@ -916,7 +916,7 @@ function obtenerNodoCercanoConDist(x, y, soloCiudades) {
     const a = nodosCache[i];
     if (a.x == null || a.y == null) continue;
     const cat = String(a.cat || '').toUpperCase();
-    if (soloCiudades && cat !== 'BASE' && cat !== 'PUERTO') continue;
+    if (soloCiudades && cat !== 'BASE' && cat !== 'PUERTO' && !a.es_caliente && !a.es_emergencia) continue;
     const dist = distKmEts(x, y, a.x, a.y);
     if (dist < minD) { minD = dist; mejor = a; }
   }
@@ -2284,6 +2284,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
