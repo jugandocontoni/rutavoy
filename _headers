@@ -1,0 +1,8 @@
+﻿/Tiles/*
+  Cache-Control: public, max-age=2592000, immutable
+
+/rutas_ets2.json
+  Cache-Control: public, max-age=86400
+
+/img/*
+  Cache-Control: public, max-age=2592000
