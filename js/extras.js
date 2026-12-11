@@ -865,20 +865,21 @@ window._rtInitUI = function() {
   }, true);
 })();
 
-/* ===== ICONOS ETS2 OFICIALES CON HALO POR COORDENADAS REALES ===== */
+/* ===== ICONOS ETS2: EMPRESAS DISCRETAS SALVO CALIENTES (NARANJA) O URGENTES (ROJO) ===== */
 (function() {
   const SVGS_ETS2 = {
     GASOLINERA: '<svg viewBox="0 0 28 28" width="24" height="24"><circle cx="14" cy="14" r="12.5" fill="#16a34a" stroke="#fff" stroke-width="2"/><path d="M9 8h7v12H9zm7 3h2l2 2v5a1 1 0 0 1-2 0v-4h-2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
     TALLER: '<svg viewBox="0 0 28 28" width="24" height="24"><circle cx="14" cy="14" r="12.5" fill="#2563eb" stroke="#fff" stroke-width="2"/><path d="M17.5 8.5a4 4 0 0 0-4.9 4.9L8 18l2 2 4.6-4.6a4 4 0 0 0 4.9-4.9l-2.2 2.2-1.8-1.8 2-2.4z" fill="#fff"/></svg>',
-    AREA: '<svg viewBox="0 0 28 28" width="22" height="22"><circle cx="14" cy="14" r="12" fill="#0284c7" stroke="#fff" stroke-width="1.8"/><path d="M7 17h14M8 14h12v3H8zm1-3h4v3H9z" fill="none" stroke="#fff" stroke-width="1.8"/></svg>',
-    EMPRESA: '<svg viewBox="0 0 28 28" width="24" height="24"><circle cx="14" cy="14" r="12.5" fill="#9333ea" stroke="#fff" stroke-width="2"/><path d="M8 20V11l4 2.5V11l4 2.5V9h4v11H8z" fill="#fff"/></svg>',
-    PUERTO: '<svg viewBox="0 0 28 28" width="25" height="25"><circle cx="14" cy="14" r="12.5" fill="#0891b2" stroke="#fff" stroke-width="2"/><path d="M14 7v13m-5-5c0 3 2.2 5 5 5s5-2 5-5m-7-5h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>'
+    AREA: '<svg viewBox="0 0 28 28" width="21" height="21"><circle cx="14" cy="14" r="12" fill="#0284c7" stroke="#fff" stroke-width="1.8"/><path d="M7 17h14M8 14h12v3H8zm1-3h4v3H9z" fill="none" stroke="#fff" stroke-width="1.8"/></svg>',
+    PUERTO: '<svg viewBox="0 0 28 28" width="25" height="25"><circle cx="14" cy="14" r="12.5" fill="#0891b2" stroke="#fff" stroke-width="2"/><path d="M14 7v13m-5-5c0 3 2.2 5 5 5s5-2 5-5m-7-5h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+    EMP_NORMAL: '<svg viewBox="0 0 14 14" width="11" height="11"><circle cx="7" cy="7" r="5" fill="#9333ea" stroke="#fff" stroke-width="1.5"/></svg>',
+    EMP_CALIENTE: '<svg viewBox="0 0 28 28" width="26" height="26"><circle cx="14" cy="14" r="12.5" fill="#ea580c" stroke="#fde047" stroke-width="2.4"/><path d="M8 20V11l4 2.5V11l4 2.5V9h4v11H8z" fill="#fff"/></svg>',
+    EMP_EMERGENCIA: '<svg viewBox="0 0 28 28" width="28" height="28"><circle cx="14" cy="14" r="12.5" fill="#dc2626" stroke="#fef08a" stroke-width="2.6"/><path d="M8 20V11l4 2.5V11l4 2.5V9h4v11H8z" fill="#fff"/></svg>'
   };
 
   setInterval(function() {
     if (typeof map === 'undefined' || !map || typeof nodosCache === 'undefined' || !nodosCache.length) return;
 
-    // Construir mapa rápido de LatLng -> Nodo usando la misma conversión de app.js
     const latLngNodos = [];
     if (typeof etsToLatLng === 'function') {
       nodosCache.forEach(function(n) {
@@ -889,7 +890,6 @@ window._rtInitUI = function() {
       });
     }
 
-    // Recorrer capas reales de Leaflet para saber la coordenada exacta de cada icono
     map.eachLayer(function(layer) {
       if (!layer || typeof layer.getLatLng !== 'function' || !layer._icon) return;
       const el = layer._icon;
@@ -908,12 +908,14 @@ window._rtInitUI = function() {
       if (!tipo) return;
 
       const pos = layer.getLatLng();
-      let estado = 'NORMAL';
-      for (let i = 0; i < latLngNodos.length; i++) {
-        const item = latLngNodos[i];
-        if (Math.abs(pos.lat - item.lat) < 0.002 && Math.abs(pos.lng - item.lng) < 0.002) {
-          estado = item.estado;
-          if (estado === 'EMERGENCIA') break;
+      let estado = el.classList.contains('rv-halo-emergencia') ? 'EMERGENCIA' : el.classList.contains('rv-halo-caliente') ? 'CALIENTE' : 'NORMAL';
+      if (estado === 'NORMAL') {
+        for (let i = 0; i < latLngNodos.length; i++) {
+          const item = latLngNodos[i];
+          if (Math.abs(pos.lat - item.lat) < 0.0025 && Math.abs(pos.lng - item.lng) < 0.0025) {
+            estado = item.estado;
+            if (estado === 'EMERGENCIA') break;
+          }
         }
       }
 
@@ -925,7 +927,12 @@ window._rtInitUI = function() {
         el.style.display = 'flex';
         el.style.alignItems = 'center';
         el.style.justifyContent = 'center';
-        el.innerHTML = SVGS_ETS2[tipo];
+
+        if (tipo === 'EMPRESA') {
+          el.innerHTML = estado === 'EMERGENCIA' ? SVGS_ETS2.EMP_EMERGENCIA : estado === 'CALIENTE' ? SVGS_ETS2.EMP_CALIENTE : SVGS_ETS2.EMP_NORMAL;
+        } else {
+          el.innerHTML = SVGS_ETS2[tipo];
+        }
 
         const svgEl = el.querySelector('svg');
         if (svgEl) {
@@ -934,7 +941,7 @@ window._rtInitUI = function() {
         }
       }
     });
-  }, 700);
+  }, 600);
 })();
 
 /* ===== REEMPLAZAR COMPRA EN EUROS DE FICHAS POR BOTÓN VIP ===== */
@@ -1164,3 +1171,4 @@ window._rtInitUI = function() {
     });
   }, 900);
 })();
+
