@@ -472,7 +472,7 @@ window._rtInitUI = function() {
     set('hud-orig', origNom); set('hud-dest', destNom);
     set('hud-km-tot', kmTot + ' km'); set('hud-km-rest', kmRest + ' km');
     set('hud-pago', '+' + pagoNeto + ' ' + M());
-    set('hud-desg', Number(perfil.desgaste || 0).toFixed(1) + '%');
+    set('hud-desg', Math.max(Number(perfil.desgaste || 0), Number((perfil.hangares && perfil.hangares[perfil.camion_actual] && perfil.hangares[perfil.camion_actual].desgaste) || 0)).toFixed(1).replace('.0', '') + '%');
     set('hud-comb', comb);
     set('hud-en', Math.round(perfil.energia ?? 100) + '%');
     set('hud-ha', Math.round(perfil.hambre ?? 100) + '%');
@@ -1629,3 +1629,4 @@ window._rtInitUI = function() {
     bSeg.innerHTML = activoSeg ? '🎯 Siguiendo' : '🎯 Seguir camión';
   }, 500);
 })();
+
