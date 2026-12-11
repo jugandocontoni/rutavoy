@@ -623,12 +623,29 @@ window._rtInitUI = function() {
 
 
 
-/* ===== SONIDO REALISTA DE CAJA REGISTRADORA AL COBRAR (¡CHA-CHING!) ===== */
-window.rtSonarCajaRegistradora = function() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
+/* ===== SONIDO CAJA REGISTRADORA DESBLOQUEADO (¡CHA-CHING!) ===== */
+(function() {
+  let audioCtx = null;
+  let saldoAnterior = null;
+
+  function obtenerAudioCtx() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  // Despertar el audio en el primer clic del usuario en la web
+  document.addEventListener('pointerdown', obtenerAudioCtx);
+  document.addEventListener('keydown', obtenerAudioCtx);
+
+  window.rtSonarCajaRegistradora = function() {
+    const ctx = obtenerAudioCtx();
+    if (!ctx) return;
     const ahora = ctx.currentTime;
 
     // 1. Golpe mecánico inicial ("Cha-")
@@ -636,41 +653,32 @@ window.rtSonarCajaRegistradora = function() {
     const gain1 = ctx.createGain();
     osc1.type = 'triangle';
     osc1.frequency.setValueAtTime(1150, ahora);
-    osc1.frequency.exponentialRampToValueAtTime(1850, ahora + 0.07);
-    gain1.gain.setValueAtTime(0.28, ahora);
-    gain1.gain.exponentialRampToValueAtTime(0.001, ahora + 0.09);
-    osc1.connect(gain1);
-    gain1.connect(ctx.destination);
-    osc1.start(ahora);
-    osc1.stop(ahora + 0.09);
+    osc1.frequency.exponentialRampToValueAtTime(1900, ahora + 0.08);
+    gain1.gain.setValueAtTime(0.45, ahora);
+    gain1.gain.exponentialRampToValueAtTime(0.001, ahora + 0.10);
+    osc1.connect(gain1); gain1.connect(ctx.destination);
+    osc1.start(ahora); osc1.stop(ahora + 0.10);
 
-    // 2. Campanilla metálica brillante ("-ching!") con dos armónicos
+    // 2. Campanilla metálica brillante ("-ching!")
     [2637.02, 5274.04].forEach(function(freq, idx) {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, ahora + 0.08);
-      gain.gain.setValueAtTime(idx === 0 ? 0.35 : 0.16, ahora + 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.0008, ahora + 0.95);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ahora + 0.08);
-      osc.stop(ahora + 0.95);
+      osc.frequency.setValueAtTime(freq, ahora + 0.09);
+      gain.gain.setValueAtTime(idx === 0 ? 0.50 : 0.25, ahora + 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.0008, ahora + 1.1);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ahora + 0.09); osc.stop(ahora + 1.1);
     });
-  } catch (_) {}
-};
+  };
 
-// Disparar la caja registradora automáticamente cada vez que aparezca la caja verde de cobro (#cobro-log)
-(function() {
-  let ultimoCobroSonado = '';
+  // Disparar cada vez que suba el saldo real del piloto (aunque el panel esté cerrado)
   setInterval(function() {
-    const box = document.getElementById('cobro-log');
-    const msg = document.getElementById('cobro-msg');
-    if (box && !box.classList.contains('hidden') && msg && msg.textContent.trim()) {
-      if (msg.textContent !== ultimoCobroSonado) {
-        ultimoCobroSonado = msg.textContent;
-        window.rtSonarCajaRegistradora();
-      }
+    if (typeof perfil === 'undefined' || !perfil || perfil.saldo == null) return;
+    const actual = Number(perfil.saldo);
+    if (saldoAnterior !== null && actual > saldoAnterior) {
+      window.rtSonarCajaRegistradora();
     }
-  }, 500);
+    saldoAnterior = actual;
+  }, 800);
 })();
