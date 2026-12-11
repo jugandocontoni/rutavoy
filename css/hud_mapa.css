@@ -192,3 +192,28 @@ body.en-tab-no-mapa aside.sidebar {
   height: 26px !important;
   overflow: visible !important;
 }
+
+/* ===== HALOS VISIBLES TANTO EN ICONOS COMO EN PUNTOS VECTORIALES DE ZOOM ALEJADO + OCULTAR BOTÓN STRIPE ===== */
+.btn-stripe { display: none !important; }
+
+@keyframes rvDropRojo {
+  0%, 100% { filter: drop-shadow(0 0 4px #ef4444) drop-shadow(0 0 8px #ef4444); }
+  50% { filter: drop-shadow(0 0 8px #ef4444) drop-shadow(0 0 18px #dc2626); }
+}
+@keyframes rvDropNaranja {
+  0%, 100% { filter: drop-shadow(0 0 4px #f97316) drop-shadow(0 0 7px #f97316); }
+  50% { filter: drop-shadow(0 0 7px #f97316) drop-shadow(0 0 15px #ea580c); }
+}
+
+path.rv-halo-emergencia {
+  fill: #ef4444 !important;
+  stroke: #fef08a !important;
+  stroke-width: 3px !important;
+  animation: rvDropRojo 1s infinite ease-in-out !important;
+}
+path.rv-halo-caliente {
+  fill: #f97316 !important;
+  stroke: #fde047 !important;
+  stroke-width: 2.5px !important;
+  animation: rvDropNaranja 1.4s infinite ease-in-out !important;
+}
