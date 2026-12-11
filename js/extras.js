@@ -1366,190 +1366,205 @@ window._rtInitUI = function() {
     return res;
   };
 
-  // 2. Copiloto GPS por voz durante toda la ruta (hitos, velocidad, combustible, destino)
-  const hitosHablados = new Set();
-  let ultimoAvisoVel = 0;
-  let ultimoAvisoComb = 0;
-  let ultimoAvisoDieta = 0;
-  let rutaKeyAnterior = '';
+  })();
 
-  function hablarRuta(texto, prioridad) {
+/* ===== COPILOTO GPS AVANZADO: SIEMPRE POR TU NOMBRE + PUNTOS DE INTERÉS ===== */
+(function() {
+  const avisados = new Set();
+  let ultimoHabladoMs = 0;
+  let prevX = null, prevZ = null;
+  let rutaKey = '';
+  let danoPrevio = 0;
+
+  function miNombre() {
+    if (typeof perfil !== 'undefined' && perfil && perfil.apodo) {
+      const limpio = String(perfil.apodo).split('_')[0].trim();
+      return limpio.charAt(0).toUpperCase() + limpio.slice(1);
+    }
+    return 'Conductor';
+  }
+
+  function decirConNombre(frase, urgente) {
     if (!window.rtVozActiva) return;
+    const ahora = Date.now();
+    if (!urgente && ahora - ultimoHabladoMs < 35000) return;
+    ultimoHabladoMs = ahora;
+
+    const nom = miNombre();
+    let texto = String(frase || '').trim();
+    if (!texto.toLowerCase().startsWith(nom.toLowerCase())) {
+      texto = nom + ', ' + texto.charAt(0).toLowerCase() + texto.slice(1);
+    }
+
     try {
       if ('speechSynthesis' in window) {
         if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-        if (prioridad) window.speechSynthesis.cancel();
-        const nom = (typeof perfil !== 'undefined' && perfil && perfil.apodo) ? perfil.apodo.split('_')[0] : 'Conductor';
-        const u = new SpeechSynthesisUtterance(nom + ', ' + texto);
+        if (urgente) window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(texto);
         u.lang = 'es-ES';
-        u.rate = 1.04;
+        u.rate = 1.03;
+        u.pitch = 1.0;
         window.speechSynthesis.speak(u);
       }
     } catch (_) {}
+  }
+
+  window.rtHablarAhora = function(texto, forzar) {
+    decirConNombre(texto, !!forzar);
+  };
+
+  function ladoRelativo(px, pz, vx, vz, nx, nz) {
+    const dx = nx - px, dz = nz - pz;
+    const cruz = (vx * dz) - (vz * dx);
+    return cruz >= 0 ? 'a la derecha' : 'a la izquierda';
+  }
+
+  function buscarAdelante(px, pz, vx, vz, filtroFn, maxKm) {
+    if (typeof nodosMap === 'undefined') return null;
+    let mejor = null, minD = maxKm || 60;
+    Object.values(nodosMap).forEach(function(n) {
+      if (!filtroFn(n)) return;
+      const nx = Number(n.x), nz = Number(n.y);
+      if (isNaN(nx) || isNaN(nz)) return;
+      const dx = nx - px, dz = nz - pz;
+      const dKm = (Math.hypot(dx, dz) * 19) / 1000;
+      if (dKm < 0.3 || dKm > minD) return;
+      if (Math.hypot(vx, vz) > 1 && ((dx * vx) + (dz * vz)) <= 0) return;
+      minD = dKm;
+      mejor = { nodo: n, km: Math.max(1, Math.round(dKm)), lado: ladoRelativo(px, pz, vx, vz, nx, nz) };
+    });
+    return mejor;
   }
 
   setInterval(function() {
     if (!window.rtVozActiva) return;
     if (typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
 
-    const vel = Number(ultimaTelemetria.vel_kmh || 0);
-    const comb = Number(ultimaTelemetria.comb_l ?? -1);
     const px = Number(ultimaTelemetria.x);
     const pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
+    const vel = Number(ultimaTelemetria.vel_kmh || 0);
+    const comb = Number(ultimaTelemetria.comb_l ?? -1);
+    const dano = Number(ultimaTelemetria.dano_carga || 0);
+    if (isNaN(px) || isNaN(pz)) return;
 
-    // Aviso de exceso de velocidad (> 94 km/h hace perder el bonus realista +20%)
+    let vx = 0, vz = 0;
+    if (prevX !== null && prevZ !== null) {
+      vx = px - prevX;
+      vz = pz - prevZ;
+    }
+    if (Math.hypot(vx, vz) > 2 || prevX === null) {
+      prevX = px;
+      prevZ = pz;
+    }
+
+    if (ultimaTelemetria.viaje_activo && dano > danoPrevio + 0.5) {
+      danoPrevio = dano;
+      decirConNombre('atención, la mercancía ha sufrido un roce. Daño actual al ' + Math.round(dano) + ' por ciento.', true);
+      return;
+    } else if (!ultimaTelemetria.viaje_activo) {
+      danoPrevio = 0;
+    }
+
     const limVel = Number((typeof CFG !== 'undefined' && CFG.realista_vel_max) || 92) + 2;
-    if (vel > limVel && Date.now() - ultimoAvisoVel > 90000) {
-      ultimoAvisoVel = Date.now();
-      hablarRuta('atención, vas a ' + Math.round(vel) + ' kilómetros por hora. Baja de ' + (limVel - 2) + ' para mantener el bonus realista.', false);
+    const tagVel = 'vel_' + Math.floor(Date.now() / 120000);
+    if (vel > limVel && !avisados.has(tagVel)) {
+      avisados.add(tagVel);
+      decirConNombre('vas a ' + Math.round(vel) + ' kilómetros por hora. Baja de noventa y dos para asegurar el bono realista del veinte por ciento.', false);
+      return;
     }
 
-    // Aviso de reserva de combustible (< 90 litros)
-    if (comb > 0 && comb < 90 && vel > 10 && Date.now() - ultimoAvisoComb > 240000) {
-      ultimoAvisoComb = Date.now();
-      hablarRuta('reserva de combustible, quedan ' + Math.round(comb) + ' litros. Busca una gasolinera en el mapa.', false);
-    }
+    if (vel > 15) {
+      if (typeof radarOtros !== 'undefined' && radarOtros && typeof radarOtros === 'object') {
+        const lista = Array.isArray(radarOtros) ? radarOtros : Object.values(radarOtros);
+        for (const r of lista) {
+          if (!r || (typeof perfil !== 'undefined' && perfil && r.piloto_id === perfil.id)) continue;
+          const rx = Number(r.x), rz = Number(r.y ?? r.z);
+          if (isNaN(rx) || isNaN(rz)) continue;
+          const dComp = Math.round((Math.hypot(rx - px, rz - pz) * 19) / 1000);
+          const tagComp = 'comp_' + (r.piloto_id || r.apodo) + '_' + Math.floor(Date.now() / 600000);
+          if (dComp > 0 && dComp <= 25 && !avisados.has(tagComp)) {
+            avisados.add(tagComp);
+            const apodoComp = String(r.apodo || 'un compañero').split('_')[0];
+            decirConNombre('tienes al transportista ' + apodoComp + ' circulando a ' + dComp + ' kilómetros de ti. Puedes saludarle por el Canal 19 de la Radio CB.', false);
+            return;
+          }
+        }
+      }
 
-    // Aviso de hambre/sed/cansancio
-    if (typeof perfil !== 'undefined' && perfil && vel > 10 && Date.now() - ultimoAvisoDieta > 300000) {
-      if (Number(perfil.hambre ?? 100) < 20 || Number(perfil.sed ?? 100) < 20) {
-        ultimoAvisoDieta = Date.now();
-        hablarRuta('necesitas parar en un área de descanso para comer o beber algo.', false);
+      const mirador = buscarAdelante(px, pz, vx, vz, function(n) { return String(n.cat || '').toUpperCase() === 'MIRADOR'; }, 3.5);
+      if (mirador && !avisados.has('mir_' + mirador.nodo.codigo)) {
+        avisados.add('mir_' + mirador.nodo.codigo);
+        decirConNombre('tienes un mirador fotográfico a ' + mirador.km + ' kilómetros ' + mirador.lado + '. Baja de noventa y cinco para sellar la postal y ganar créditos.', false);
+        return;
+      }
+
+      const propCerca = buscarAdelante(px, pz, vx, vz, function(n) { return (n.dueno_id && typeof perfil !== 'undefined' && perfil && n.dueno_id !== perfil.id) || n.es_caliente; }, 3.5);
+      if (propCerca && !avisados.has('prop_' + propCerca.nodo.codigo)) {
+        avisados.add('prop_' + propCerca.nodo.codigo);
+        const nomNodo = propCerca.nodo.nombre || propCerca.nodo.codigo;
+        if (propCerca.nodo.es_caliente) {
+          decirConNombre('estás pasando junto a ' + nomNodo + ', zona caliente con treinta por ciento de bonificación extra.', false);
+        } else {
+          const duenoNom = String(propCerca.nodo.dueno_apodo || 'un compañero').split('_')[0];
+          decirConNombre('pasas junto a ' + nomNodo + ', propiedad de ' + duenoNom + ', a ' + propCerca.km + ' kilómetros ' + propCerca.lado + '.', false);
+        }
+        return;
+      }
+
+      const desg = Number((typeof perfil !== 'undefined' && perfil && perfil.desgaste) || 0);
+      const tagTaller = 'taller_' + Math.floor(Date.now() / 300000);
+      if (desg >= 40 && !avisados.has(tagTaller)) {
+        avisados.add(tagTaller);
+        const taller = buscarAdelante(px, pz, vx, vz, function(n) { return String(n.cat || '').toUpperCase() === 'TALLER'; }, 80);
+        if (taller) {
+          decirConNombre('el desgaste de tu camión está al ' + Math.round(desg) + ' por ciento. Tienes un taller a ' + taller.km + ' kilómetros ' + taller.lado + '.', false);
+        } else {
+          decirConNombre('el desgaste de tu camión está al ' + Math.round(desg) + ' por ciento. Conviene pasar por un taller para evitar penalización.', false);
+        }
+        return;
       }
     }
 
-    // Hitos de progreso de la ruta activa
     let c = null;
     try { c = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
     if (!c || !c.destinoCod || typeof nodosMap === 'undefined' || !nodosMap[c.destinoCod]) return;
 
     const key = c.origenCod + '->' + c.destinoCod;
-    if (key !== rutaKeyAnterior) {
-      rutaKeyAnterior = key;
-      hitosHablados.clear();
+    if (key !== rutaKey) {
+      rutaKey = key;
+      ['inicio', 'autonomia', '50', '15km', 'llegada'].forEach(function(k) { avisados.delete(k); });
     }
 
     const dest = nodosMap[c.destinoCod];
-    if (isNaN(px) || isNaN(pz)) return;
-    const kmRest = Math.round(distKmEts(px, pz, dest.x, dest.y));
+    const kmRest = Math.max(0, Math.round(distKmEts(px, pz, dest.x, dest.y)));
     const kmTot = Math.max(25, Number(c.km || kmRest));
     const pct = Math.round(((kmTot - kmRest) / kmTot) * 100);
+    const catDest = String(dest.cat || '').toUpperCase();
+    const radioLlegada = (catDest === 'PUERTO' || catDest === 'BASE') ? 2.5 : 1.2;
 
-    if (vel > 15 && !hitosHablados.has('inicio')) {
-      hitosHablados.add('inicio');
-      hablarRuta('en marcha hacia ' + c.destinoNom + '. Distancia estimada ' + kmRest + ' kilómetros.', false);
-    } else if (pct >= 50 && pct < 75 && kmTot >= 80 && !hitosHablados.has('50')) {
-      hitosHablados.add('50');
-      hablarRuta('llevas la mitad del recorrido. Quedan ' + kmRest + ' kilómetros hasta ' + c.destinoNom + '.', false);
-    } else if (kmRest <= 15 && kmRest > 3 && !hitosHablados.has('15km')) {
-      hitosHablados.add('15km');
-      hablarRuta('aproximándote a ' + c.destinoNom + ', quedan unos ' + kmRest + ' kilómetros.', true);
-    } else if (kmRest <= 2 && !hitosHablados.has('llegada')) {
-      hitosHablados.add('llegada');
-      hablarRuta('has llegado al área de descarga de ' + c.destinoNom + '. Detén el camión para cobrar.', true);
+    if (vel > 20 && comb > 0 && (comb * 2.5) < (kmRest + 30) && !avisados.has('autonomia')) {
+      avisados.add('autonomia');
+      const gas = buscarAdelante(px, pz, vx, vz, function(n) { return String(n.cat || '').toUpperCase() === 'GASOLINERA'; }, 90);
+      if (gas) {
+        decirConNombre('con ' + Math.round(comb) + ' litros vas justo para los ' + kmRest + ' kilómetros que faltan. Tienes una gasolinera a ' + gas.km + ' kilómetros ' + gas.lado + '.', false);
+      } else {
+        decirConNombre('atención al combustible, te quedan ' + Math.round(comb) + ' litros para ' + kmRest + ' kilómetros hasta destino.', false);
+      }
+      return;
+    }
+
+    if (vel > 15 && !avisados.has('inicio')) {
+      avisados.add('inicio');
+      decirConNombre('en ruta hacia ' + c.destinoNom + '. Te quedan ' + kmRest + ' kilómetros para cobrar ' + c.pago + ' créditos.', false);
+    } else if (pct >= 50 && pct < 75 && kmTot >= 90 && !avisados.has('50')) {
+      avisados.add('50');
+      decirConNombre('llevas la mitad del viaje completada. Faltan ' + kmRest + ' kilómetros hasta ' + c.destinoNom + '.', false);
+    } else if (kmRest <= 15 && kmRest > radioLlegada && !avisados.has('15km')) {
+      avisados.add('15km');
+      decirConNombre('te estás aproximando a ' + c.destinoNom + ', quedan unos ' + kmRest + ' kilómetros. Prepara la maniobra de llegada.', true);
+    } else if (kmRest <= radioLlegada && !avisados.has('llegada')) {
+      avisados.add('llegada');
+      decirConNombre('has llegado a ' + c.destinoNom + '. Detén el camión para registrar la descarga y cobrar.', true);
     }
   }, 4000);
 })();
-
-
-
-/* ===== DETECCIÓN AUTOMÁTICA DE REPARACIÓN EN TALLER + BOTÓN EN PARADA ===== */
-(function() {
-  let maxDanoCamion = 0;
-
-  setInterval(function() {
-    if (typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
-    const danoAct = Number(ultimaTelemetria.dano_camion ?? ultimaTelemetria.dano_carga ?? 0);
-    const vel = Number(ultimaTelemetria.vel_kmh || 0);
-
-    if (danoAct > maxDanoCamion) {
-      maxDanoCamion = danoAct;
-    } else if (maxDanoCamion >= 2 && (maxDanoCamion - danoAct) >= 2 && vel < 3) {
-      const reparadoPct = Math.round(maxDanoCamion - danoAct);
-      maxDanoCamion = danoAct;
-      if (typeof window.repararEnTaller === 'function') {
-        window.repararEnTaller(reparadoPct);
-      }
-    }
-
-    // Mostrar botón 🔧 Taller en el panel de parada si hay un taller cerca (< 1.8 km)
-    const panel = document.getElementById('panel-descanso-rapido');
-    if (panel && vel < 3) {
-      const tallerCerca = (typeof window.rtBuscarNodoCercano === 'function') ? window.rtBuscarNodoCercano(['TALLER'], 1.2) : null;
-      let btnT = document.getElementById('btn-parada-taller');
-      if (tallerCerca && !btnT) {
-        btnT = document.createElement('button');
-        btnT.id = 'btn-parada-taller';
-        btnT.type = 'button';
-        btnT.className = 'btn btn-gold btn-sm';
-        btnT.style.cssText = 'flex:1;font-size:11px';
-        btnT.textContent = '🔧 Taller';
-        btnT.onclick = function() { window.repararEnTaller(null); };
-        panel.appendChild(btnT);
-      } else if (!tallerCerca && btnT) {
-        btnT.remove();
-      }
-    }
-  }, 2000);
-})();
-
-
-
-/* ===== SINCRONIZAR DESGASTE REAL (hud-desg), SOPORTE Y CLIC EN SIN DESTINO ===== */
-(function() {
-  // Hacer clicable "Sin destino" en la barra inferior para abrir Cargas / Destino
-  document.addEventListener('click', function(e) {
-    const destEl = e.target && e.target.closest('#hud-dest');
-    if (destEl && (destEl.textContent || '').includes('Sin destino')) {
-      const btnCargas = document.getElementById('btn-abrir-cargas');
-      if (btnCargas) btnCargas.click();
-    }
-  });
-
-  setInterval(function() {
-    // 1. Subir burbuja flotante de soporte para que nunca tape la barra inferior
-    document.querySelectorAll('a, button, div').forEach(function(el) {
-      if ((el.textContent || '').trim() === 'Soporte' && el.getBoundingClientRect().bottom > window.innerHeight - 42) {
-        el.style.setProperty('bottom', '52px', 'important');
-      }
-    });
-
-    // 2. Sincronizar perfil.desgaste con hangares[camion_actual].desgaste para HUD inferior y Copiloto GPS
-    if (typeof perfil !== 'undefined' && perfil) {
-      const desgHang = Number((perfil.hangares && perfil.hangares[perfil.camion_actual] && perfil.hangares[perfil.camion_actual].desgaste) || 0);
-      perfil.desgaste = desgHang;
-      const elBot = document.getElementById('hud-desg');
-      if (elBot) {
-        elBot.textContent = desgHang.toFixed(1).replace('.0', '') + '%';
-        elBot.style.color = desgHang >= 50 ? '#ef4444' : desgHang >= 25 ? '#fbbf24' : '#4ade80';
-      }
-    }
-
-    // 3. Dar aspecto interactivo a "Sin destino"
-    const hd = document.getElementById('hud-dest');
-    if (hd) {
-      if ((hd.textContent || '').includes('Sin destino')) {
-        hd.style.cursor = 'pointer';
-        hd.title = 'Pulsa para elegir carga o destino';
-      } else {
-        hd.style.cursor = 'default';
-        hd.title = '';
-      }
-    }
-  }, 800);
-})();
-
-
-/* ===== MOVER WIDGET SOPORTE SOBRE HUD INFERIOR ===== */
-setInterval(function() {
-  document.querySelectorAll('iframe, div[id*="tawk"], div[class*="tawk"], div[id*="chat"], button').forEach(function(el) {
-    const st = window.getComputedStyle(el);
-    if (st.position === 'fixed' && parseInt(st.bottom, 10) >= 0 && parseInt(st.bottom, 10) < 48 && el.id !== 'rv-hud-inferior') {
-      const r = el.getBoundingClientRect();
-      if (r.width > 40 && r.width < 320 && r.right > window.innerWidth - 250) {
-        el.style.setProperty('bottom', '54px', 'important');
-      }
-    }
-  });
-}, 1000);
-
