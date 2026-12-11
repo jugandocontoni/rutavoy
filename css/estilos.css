@@ -1,0 +1,124 @@
+﻿
+/* ===== AJUSTES RESPONSIVE PC, MÓVIL VERTICAL Y HORIZONTAL ===== */
+header {
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  padding: 8px 12px !important;
+}
+
+/* Móvil y Tablet (Vertical) */
+@media (max-width: 900px) {
+  body, html {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    height: auto !important;
+  }
+
+  header {
+    justify-content: space-between !important;
+    font-size: 12px !important;
+  }
+
+  header .pill {
+    padding: 3px 7px !important;
+    font-size: 11px !important;
+  }
+
+  .tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    gap: 6px !important;
+    padding: 6px 8px !important;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    padding: 7px 11px !important;
+    font-size: 12px !important;
+  }
+
+  #app-main, .main-grid, main {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: 100vh !important;
+    overflow: visible !important;
+  }
+
+  #map, .map-wrap, .mapa-panel {
+    width: 100% !important;
+    height: 46vh !important;
+    min-height: 290px !important;
+    max-height: 400px !important;
+    position: relative !important;
+    flex: none !important;
+  }
+
+  .sidebar, .panel-derecho, .side-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: visible !important;
+    border-left: none !important;
+    border-top: 2px solid var(--border, #263042) !important;
+  }
+
+  .map-filters, .filtros-mapa {
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+    padding: 6px !important;
+  }
+  .map-filters button, .filtros-mapa button {
+    font-size: 11px !important;
+    padding: 4px 7px !important;
+  }
+}
+
+/* Móvil en Horizontal (Modo segundo monitor / volante) */
+@media (max-width: 950px) and (orientation: landscape) {
+  header {
+    padding: 4px 8px !important;
+    gap: 4px !important;
+  }
+  header .pill {
+    font-size: 10px !important;
+    padding: 2px 5px !important;
+  }
+  .tabs {
+    padding: 4px 6px !important;
+  }
+  .tabs button {
+    padding: 4px 8px !important;
+    font-size: 11px !important;
+  }
+
+  #app-main, .main-grid, main {
+    display: flex !important;
+    flex-direction: row !important;
+    height: calc(100vh - 76px) !important;
+    min-height: unset !important;
+    overflow: hidden !important;
+  }
+
+  #map, .map-wrap, .mapa-panel {
+    width: 56% !important;
+    height: 100% !important;
+    max-height: none !important;
+    min-height: unset !important;
+  }
+
+  .sidebar, .panel-derecho, .side-panel {
+    width: 44% !important;
+    height: 100% !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    border-top: none !important;
+    border-left: 2px solid var(--border, #263042) !important;
+    padding-bottom: 30px !important;
+  }
+}
