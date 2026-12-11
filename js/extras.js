@@ -1538,3 +1538,17 @@ window._rtInitUI = function() {
     }
   }, 800);
 })();
+
+
+/* ===== MOVER WIDGET SOPORTE SOBRE HUD INFERIOR ===== */
+setInterval(function() {
+  document.querySelectorAll('iframe, div[id*="tawk"], div[class*="tawk"], div[id*="chat"], button').forEach(function(el) {
+    const st = window.getComputedStyle(el);
+    if (st.position === 'fixed' && parseInt(st.bottom, 10) >= 0 && parseInt(st.bottom, 10) < 48 && el.id !== 'rv-hud-inferior') {
+      const r = el.getBoundingClientRect();
+      if (r.width > 40 && r.width < 320 && r.right > window.innerWidth - 250) {
+        el.style.setProperty('bottom', '54px', 'important');
+      }
+    }
+  });
+}, 1000);
