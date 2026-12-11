@@ -145,7 +145,7 @@ window._rtInitUI = function() {
       const orig = nodosMap[c.origenCod] || { x: ultimaTelemetria.x, y: ultimaTelemetria.z }, dest = nodosMap[c.destinoCod];
       if (nodosMap[c.origenCod]) origenViaje = nodosMap[c.origenCod];
       const elEst = document.getElementById('ruta-est'), fijo = '🔒 Contrato: ' + c.origenNom + ' ➔ ' + c.destinoNom + ' (' + c.km + ' km) • Pago: ' + c.pago + ' ' + M();
-      if (elEst && elEst.textContent !== fijo) elEst.textContent = fijo;
+      if (elEst && !elEst.dataset.bloqueado) { elEst.dataset.bloqueado = "1"; }
 
       const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y), vel = Number(ultimaTelemetria.vel_kmh || 0);
       if (!cobrando && !isNaN(px) && !isNaN(pz) && distKmEts(px, pz, dest.x, dest.y) <= 1.0 && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
@@ -222,3 +222,4 @@ window._rtInitUI = function() {
     }
   }, 1500);
 })();
+

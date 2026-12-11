@@ -2285,3 +2285,4 @@ async function tomarAlquilerJugador(alqId) {
   await cargarPerfil();
 }
 
+
