@@ -362,3 +362,53 @@
     }
   }, 500);
 })();
+
+/* ===== BLINDAJE TOTAL DE ORIGEN, DESTINO Y PRECIO ACORDADO ===== */
+(function() {
+  // Capturar el momento exacto en que se fija una ruta
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest('button');
+    if (btn && (btn.textContent || '').includes('Fijar')) {
+      setTimeout(function() {
+        if (typeof origenViaje !== 'undefined' && origenViaje && origenViaje.codigo) {
+          localStorage.setItem('rt_origen_fijo', origenViaje.codigo);
+        }
+        if (typeof destinoManualCod !== 'undefined' && destinoManualCod) {
+          localStorage.setItem('rt_destino_fijo', destinoManualCod);
+        }
+        const el = document.getElementById('ruta-est');
+        if (el && el.textContent && el.textContent.includes('R$')) {
+          localStorage.setItem('rt_texto_ruta_fijo', el.textContent);
+        }
+      }, 300);
+    }
+  }, true);
+
+  setInterval(function() {
+    const origGuardado = localStorage.getItem('rt_origen_fijo');
+    const destGuardado = localStorage.getItem('rt_destino_fijo');
+    const textoGuardado = localStorage.getItem('rt_texto_ruta_fijo');
+
+    // Si hay una ruta fija activa, impedir que el mapa o paradas intermedias la cambien
+    if (origGuardado && typeof nodosMap !== 'undefined' && nodosMap[origGuardado]) {
+      if (typeof origenViaje !== 'undefined' && (!origenViaje || origenViaje.codigo !== origGuardado)) {
+        origenViaje = nodosMap[origGuardado];
+      }
+      if (destGuardado && typeof destinoManualCod !== 'undefined' && !destinoManualCod) {
+        destinoManualCod = destGuardado;
+      }
+      const el = document.getElementById('ruta-est');
+      if (el && textoGuardado && el.textContent !== textoGuardado) {
+        el.textContent = textoGuardado;
+      }
+    }
+
+    // Si ya se cobró el viaje (viaje_listo o caja de cobro visible sin viaje activo), liberar
+    const cobroBox = document.getElementById('cobro-log');
+    if (cobroBox && !cobroBox.classList.contains('hidden') && typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && !ultimaTelemetria.viaje_activo) {
+      localStorage.removeItem('rt_origen_fijo');
+      localStorage.removeItem('rt_destino_fijo');
+      localStorage.removeItem('rt_texto_ruta_fijo');
+    }
+  }, 400);
+})();
