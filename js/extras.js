@@ -517,3 +517,39 @@ window._rtInitUI = function() {
     }
   });
 })();
+
+/* ===== BOTÓN VOZ GPS SIEMPRE VISIBLE ARRIBA AL LADO DE CARGAS ===== */
+(function() {
+  setInterval(function() {
+    const topDiv = document.getElementById('rv-top-indices');
+    if (!topDiv || document.getElementById('btn-voz-top')) return;
+
+    // Quitar el botón duplicado si estaba escondido dentro de filtros
+    const viejo = document.getElementById('btn-toggle-voz');
+    if (viejo) viejo.remove();
+
+    const bVoz = document.createElement('button');
+    bVoz.id = 'btn-voz-top';
+    bVoz.type = 'button';
+    bVoz.className = 'btn btn-sm ' + (window.rtVozActiva ? 'btn-cyan' : 'btn-dark');
+    bVoz.style.cssText = 'font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,0.6);';
+    bVoz.innerHTML = window.rtVozActiva ? '🔊 Voz GPS: ON' : '🔇 Voz GPS: OFF';
+
+    bVoz.onclick = function(e) {
+      e.stopPropagation();
+      window.rtVozActiva = !window.rtVozActiva;
+      localStorage.setItem('rt_voz_gps', window.rtVozActiva ? '1' : '0');
+      bVoz.className = 'btn btn-sm ' + (window.rtVozActiva ? 'btn-cyan' : 'btn-dark');
+      bVoz.innerHTML = window.rtVozActiva ? '🔊 Voz GPS: ON' : '🔇 Voz GPS: OFF';
+      if (window.rtVozActiva) {
+        if (window.rtHablarAhora) window.rtHablarAhora('asistente de voz activado.', true);
+        toast('🔊 Voz GPS activada', 'ok');
+      } else {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        toast('🔇 Voz GPS silenciada', 'info');
+      }
+    };
+
+    topDiv.appendChild(bVoz);
+  }, 800);
+})();
