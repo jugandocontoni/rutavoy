@@ -239,3 +239,66 @@
 
   setInterval(initGpsDrawer, 1500);
 })();
+
+/* ===== ESCAPARATE VIP (PRÓXIMAMENTE) ===== */
+(function() {
+  function initBotonVip() {
+    const header = document.querySelector('header');
+    if (!header || document.getElementById('btn-abrir-vip')) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'btn-abrir-vip';
+    btn.type = 'button';
+    btn.className = 'btn btn-gold btn-sm';
+    btn.style.margin = '0';
+    btn.innerHTML = '👑 VIP';
+    btn.onclick = abrirModalVip;
+
+    const btnInst = header.querySelector('button[onclick*="modal-instrucciones"]');
+    if (btnInst) header.insertBefore(btn, btnInst);
+    else header.appendChild(btn);
+  }
+
+  window.abrirModalVip = function() {
+    let modal = document.getElementById('modal-vip-proximamente');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'modal-vip-proximamente';
+      modal.className = 'modal-bg';
+      modal.innerHTML =
+        '<div class="modal-card" style="max-width:520px;border:2px solid var(--gold,#f59e0b)">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+            '<h3 style="margin:0;color:var(--gold,#f59e0b)">👑 RUTAVOY Club VIP</h3>' +
+            '<button type="button" class="btn btn-dark btn-sm" onclick="cerrarModal(\'modal-vip-proximamente\')">✖</button>' +
+          '</div>' +
+          '<div style="background:rgba(245,158,11,0.12);border:1px solid var(--gold,#f59e0b);border-radius:10px;padding:10px;text-align:center;margin-bottom:14px">' +
+            '<strong style="color:var(--gold,#f59e0b);font-size:14px">🚧 PRÓXIMAMENTE — ACTIVACIÓN EN ENERO</strong>' +
+            '<div style="font-size:12px;color:var(--muted,#94a3b8);margin-top:4px">Durante esta fase Beta todo el juego es 100% gratuito. Las suscripciones oficiales se abrirán en enero con facturación legal.</div>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">' +
+            '<div class="box" style="margin:0;text-align:center">' +
+              '<div style="font-size:12px;color:var(--muted)">PLAN MENSUAL</div>' +
+              '<div style="font-size:22px;font-weight:800;color:#fff;margin:4px 0">4,99 € <span style="font-size:12px;font-weight:400">/mes</span></div>' +
+              '<div style="font-size:11px;color:var(--green)">Sin permanencia</div>' +
+            '</div>' +
+            '<div class="box" style="margin:0;text-align:center;border-color:var(--gold,#f59e0b)">' +
+              '<div style="font-size:12px;color:var(--gold)">PLAN ANUAL (AHORRA 33%)</div>' +
+              '<div style="font-size:22px;font-weight:800;color:#fff;margin:4px 0">40,00 € <span style="font-size:12px;font-weight:400">/año</span></div>' +
+              '<div style="font-size:11px;color:var(--gold)">Equivale a 3,33 €/mes</div>' +
+            '</div>' +
+          '</div>' +
+          '<ul style="font-size:13px;line-height:1.65;padding-left:18px;margin:0 0 14px 0;color:#e2e8f0">' +
+            '<li><b>+15% de ingresos extra</b> en todas tus entregas oficiales.</li>' +
+            '<li><b>Fundación de VTC gratuita</b> (ahorra los 150.000 R$ iniciales).</li>' +
+            '<li><b>1 Base en concesión VIP</b> activa mientras dure tu suscripción.</li>' +
+            '<li><b>Corona PRO dorada</b> en el radar en vivo, ranking y Radio CB.</li>' +
+          '</ul>' +
+          '<button type="button" class="btn btn-gold" style="width:100%" onclick="cerrarModal(\'modal-vip-proximamente\')">Entendido, seguir jugando gratis</button>' +
+        '</div>';
+      document.body.appendChild(modal);
+    }
+    modal.classList.remove('hidden');
+  };
+
+  setInterval(initBotonVip, 1500);
+})();
