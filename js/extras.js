@@ -26,7 +26,7 @@ window.rtBuscarNodoCercano = function(categorias, maxKm) {
     if (typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria || typeof nodosMap === 'undefined') return null;
     const gx = Number(ultimaTelemetria.x), gz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
     if (isNaN(gx) || isNaN(gz)) return null;
-    let mejor = null, minD = maxKm || 1.5;
+    let mejor = null, minD = maxKm || 1.2;
     Object.values(nodosMap).forEach(function(n) {
       const cat = String(n.cat || '').toUpperCase();
       if (categorias.includes(cat)) {
@@ -42,7 +42,7 @@ window.consumirEnArea = async function(codNodo, tipo) {
   if (!perfil || !sb) return;
   let codReal = codNodo;
   if (!codReal || codReal === 'RUTA_LIBRE') {
-    const cercano = window.rtBuscarNodoCercano(['AREA', 'GASOLINERA', 'BASE', 'PUERTO'], 1.8);
+    const cercano = window.rtBuscarNodoCercano(['AREA', 'GASOLINERA', 'BASE', 'PUERTO'], 1.2);
     if (cercano) codReal = cercano.codigo;
   }
   const { data, error } = await sb.rpc('rt_consumir_area', { p_nodo_codigo: codReal, p_tipo: tipo });
@@ -56,7 +56,7 @@ window.consumirEnArea = async function(codNodo, tipo) {
 
 window.repararEnTaller = async function(pctManual) {
   if (!perfil || !sb) return;
-  const taller = window.rtBuscarNodoCercano(['TALLER', 'BASE'], 1.8);
+  const taller = window.rtBuscarNodoCercano(['TALLER', 'BASE'], 1.2);
   const codTaller = taller ? taller.codigo : null;
   const { data, error } = await sb.rpc('rt_reparar_taller', { p_nodo_codigo: codTaller, p_pct_reparado: pctManual || null });
   if (error) return toast(error.message, 'err');
@@ -191,7 +191,7 @@ window._rtInitUI = function() {
       
 
       const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y), vel = Number(ultimaTelemetria.vel_kmh || 0);
-      if (!cobrando && !isNaN(px) && !isNaN(pz) && distKmEts(px, pz, dest.x, dest.y) <= 1.0 && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
+      if (!cobrando && !isNaN(px) && !isNaN(pz) && distKmEts(px, pz, dest.x, dest.y) <= ((String(dest.cat || '').toUpperCase() === 'PUERTO' || String(dest.cat || '').toUpperCase() === 'BASE') ? 2.5 : 1.2) && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
         cobrando = true;
         try {
           const { data, error } = await sb.rpc('rt_registrar_viaje', {
@@ -227,7 +227,7 @@ window._rtInitUI = function() {
       try {
         const gx = Number(ultimaTelemetria.x), gz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
         if (!isNaN(gx) && !isNaN(gz) && typeof nodosMap !== 'undefined') {
-          let minD = 1.5;
+          let minD = 1.2;
           Object.values(nodosMap).forEach(function(n) {
             if (String(n.cat || '').toUpperCase() === 'GASOLINERA') {
               const d = distKmEts(gx, gz, Number(n.x), Number(n.y));
@@ -1475,7 +1475,7 @@ window._rtInitUI = function() {
     // Mostrar botón 🔧 Taller en el panel de parada si hay un taller cerca (< 1.8 km)
     const panel = document.getElementById('panel-descanso-rapido');
     if (panel && vel < 3) {
-      const tallerCerca = (typeof window.rtBuscarNodoCercano === 'function') ? window.rtBuscarNodoCercano(['TALLER'], 1.8) : null;
+      const tallerCerca = (typeof window.rtBuscarNodoCercano === 'function') ? window.rtBuscarNodoCercano(['TALLER'], 1.2) : null;
       let btnT = document.getElementById('btn-parada-taller');
       if (tallerCerca && !btnT) {
         btnT = document.createElement('button');
@@ -1552,3 +1552,4 @@ setInterval(function() {
     }
   });
 }, 1000);
+
