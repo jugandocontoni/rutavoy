@@ -1,0 +1,199 @@
+﻿/* ===== COPILOTO GPS INTELIGENTE TIPO GOOGLE MAPS (PARTE A) ===== */
+(function() {
+  let prevX = null, prevZ = null;
+  let ultimoAvisoCruce = 0;
+  let ultimoAvisoNecesidad = 0;
+  let ultimoAvisoVel = 0;
+  let danoPrevio = 0;
+  let paradaObjetivo = null;
+  let recordatorioCercanoHecho = false;
+  let saludoRutaHecho = false;
+
+  // Calcula si un punto (nx, nz) está a la izquierda o derecha respecto a nuestro vector de avance (vx, vz)
+  function calcularLado(px, pz, vx, vz, nx, nz) {
+    const dx = nx - px;
+    const dz = nz - pz;
+    // En coordenadas ETS2 (X este, Z sur), el producto cruzado (vx * dz - vz * dx) determina derecha/izquierda
+    const cruz = (vx * dz) - (vz * dx);
+    return cruz >= 0 ? 'a la derecha' : 'a la izquierda';
+  }
+
+  // Busca la gasolinera o área más cercana por delante del camión
+  function buscarParadaEnRuta(px, pz, vx, vz) {
+    if (!Array.isArray(nodosCache)) return null;
+    let mejor = null;
+    let menorDist = 90; // Máximo 90 km reales por delante
+
+    nodosCache.forEach(function(n) {
+      if (n.categoria !== 'GASOLINERA' && n.categoria !== 'AREA' && n.categoria !== 'BASE') return;
+      const nx = Number(n.x), nz = Number(n.y);
+      const dx = nx - px, dz = nz - pz;
+      const distKm = (Math.hypot(dx, dz) * 19) / 1000;
+      if (distKm < 0.8 || distKm > menorDist) return;
+
+      // Producto escalar > 0 asegura que está POR DELANTE y no detrás
+      const delante = (dx * vx) + (dz * vz);
+      if (delante > 0) {
+        menorDist = distKm;
+        mejor = {
+          nodo: n,
+          km: Math.round(distKm),
+          lado: calcularLado(px, pz, vx, vz, nx, nz)
+        };
+      }
+    });
+    return mejor;
+  }
+
+  window._gpsCopilotoTick = function() {
+    if (!window.rtVozActiva || !perfil || typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
+    const nombre = (perfil.apodo || 'conductor').split('_')[0];
+    const px = Number(ultimaTelemetria.x);
+    const pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
+    const vel = Number(ultimaTelemetria.vel_kmh || 0);
+    const dano = Number(ultimaTelemetria.dano_carga || 0);
+
+    if (isNaN(px) || isNaN(pz)) return;
+
+    // 1. Detectar daño nuevo en la carga
+    if (ultimaTelemetria.viaje_activo && dano > danoPrevio + 0.5) {
+      danoPrevio = dano;
+      window.rtHablarAhora('Cuidado ' + nombre + ', la mercancía ha sufrido daños. Daño actual al ' + Math.round(dano) + ' por ciento.', true);
+    } else if (!ultimaTelemetria.viaje_activo) {
+      danoPrevio = 0;
+      saludoRutaHecho = false;
+    }
+
+    // 2. Saludo al arrancar ruta
+    if (ultimaTelemetria.viaje_activo && vel > 15 && !saludoRutaHecho && typeof destinoManualCod !== 'undefined' && destinoManualCod && nodosMap[destinoManualCod]) {
+      saludoRutaHecho = true;
+      window.rtHablarAhora('Iniciando guiado GPS hacia ' + (nodosMap[destinoManualCod].nombre || destinoManualCod) + ', ' + nombre + '. Buen viaje.', true);
+    }
+
+    // 3. Aviso de exceso de velocidad (> 93 km/h)
+    if (vel > 93 && Date.now() - ultimoAvisoVel > 120000) {
+      ultimoAvisoVel = Date.now();
+      window.rtHablarAhora(nombre + ', moderación. Superas los noventa kilómetros por hora y puedes perder el bono realista.', true);
+    }
+
+    // Calcular vector de dirección real del camión
+    if (prevX === null || prevZ === null) { prevX = px; prevZ = pz; return; }
+    const mvX = px - prevX;
+    const mvZ = pz - prevZ;
+    if (Math.hypot(mvX, mvZ) > 3) {
+      prevX = px;
+      prevZ = pz;
+      window._rtVectorCamion = { px: px, pz: pz, vx: mvX, vz: mvZ, nombre: nombre };
+    }
+  };
+})();
+
+/* ===== COPILOTO GPS INTELIGENTE (PARTE B: CRUCES Y PARADAS) ===== */
+(function() {
+  let paradaObjetivo = null;
+  let recordatorioCercano = false;
+  let ultimoAvisoParada = 0;
+  let ultimoCruceAnunciado = '';
+
+  function revisarNecesidadesYCruces() {
+    if (typeof window._gpsCopilotoTick === 'function') window._gpsCopilotoTick();
+    const v = window._rtVectorCamion;
+    if (!v || !window.rtVozActiva || !perfil) return;
+
+    const e = Number(perfil.energia ?? 100);
+    const h = Number(perfil.hambre ?? 100);
+    const s = Number(perfil.sed ?? 100);
+    const comb = Number(ultimaTelemetria.comb_l || 100);
+
+    // Determinar necesidad prioritaria
+    let motivo = '';
+    if (comb > 0 && comb < 80) motivo = 'repostar combustible';
+    else if (e < 35) motivo = 'descansar porque estás cansado';
+    else if (s < 35) motivo = 'parar a beber algo';
+    else if (h < 35) motivo = 'parar a comer algo';
+
+    // Si hay necesidad, buscar parada por delante con lado (izquierda/derecha)
+    if (motivo) {
+      if (!paradaObjetivo && Array.isArray(nodosCache)) {
+        let mejor = null, minD = 90;
+        nodosCache.forEach(function(n) {
+          if (n.categoria !== 'GASOLINERA' && n.categoria !== 'AREA' && n.categoria !== 'BASE') return;
+          const nx = Number(n.x), nz = Number(n.y);
+          const dx = nx - v.px, dz = nz - v.pz;
+          const distKm = (Math.hypot(dx, dz) * 19) / 1000;
+          if (distKm >= 1 && distKm < minD && ((dx * v.vx) + (dz * v.vz)) > 0) {
+            minD = distKm;
+            const lado = ((v.vx * dz) - (v.vz * dx)) >= 0 ? 'a la derecha' : 'a la izquierda';
+            mejor = { cod: n.codigo, nombre: n.nombre || n.codigo, nx: nx, nz: nz, lado: lado };
+          }
+        });
+        if (mejor) {
+          paradaObjetivo = mejor;
+          recordatorioCercano = false;
+          ultimoAvisoParada = 0;
+        }
+      }
+
+      if (paradaObjetivo) {
+        const dx = paradaObjetivo.nx - v.px, dz = paradaObjetivo.nz - v.pz;
+        const kmRest = Math.round((Math.hypot(dx, dz) * 19) / 1000);
+        const sigueDelante = ((dx * v.vx) + (dz * v.vz)) > 0;
+
+        if (!sigueDelante || kmRest > 95) {
+          paradaObjetivo = null; // Ya la pasamos, buscar la siguiente
+        } else if (kmRest <= 4 && !recordatorioCercano) {
+          recordatorioCercano = true;
+          window.rtHablarAhora(v.nombre + ', atención, a ' + Math.max(1, kmRest) + ' kilómetros ' + paradaObjetivo.lado + ' tienes ' + paradaObjetivo.nombre + ' para ' + motivo + '.', true);
+        } else if (kmRest > 4 && Date.now() - ultimoAvisoParada > 90000) {
+          ultimoAvisoParada = Date.now();
+          window.rtHablarAhora(v.nombre + ', debes ' + motivo + '. A ' + kmRest + ' kilómetros ' + paradaObjetivo.lado + ' tienes ' + paradaObjetivo.nombre + '.', true);
+        }
+      }
+    } else {
+      paradaObjetivo = null;
+      recordatorioCercano = false;
+    }
+
+    // Guiado tipo Google Maps en cruces/desvíos próximos de la ruta amarilla (si existe mapa Leaflet)
+    if (typeof map !== 'undefined' && map && ultimaTelemetria.viaje_activo) {
+      let ptsRuta = null;
+      map.eachLayer(function(l) {
+        if (l instanceof L.Polyline && !(l instanceof L.Polygon) && l.options && (l.options.color === '#f59e0b' || l.options.color === '#eab308' || l.options.color === '#38bdf8')) {
+          const ll = l.getLatLngs();
+          if (Array.isArray(ll) && ll.length > 3) ptsRuta = ll;
+        }
+      });
+
+      if (ptsRuta && typeof latLngToEts === 'function') {
+        for (let i = 1; i < ptsRuta.length - 1; i++) {
+          const pPrev = latLngToEts(ptsRuta[i - 1].lat, ptsRuta[i - 1].lng);
+          const pAct = latLngToEts(ptsRuta[i].lat, ptsRuta[i].lng);
+          const pSig = latLngToEts(ptsRuta[i + 1].lat, ptsRuta[i + 1].lng);
+
+          const distAlCruceKm = Math.round((Math.hypot(pAct.x - v.px, pAct.y - v.pz) * 19) / 1000);
+          if (distAlCruceKm >= 2 && distAlCruceKm <= 12) {
+            const v1x = pAct.x - pPrev.x, v1z = pAct.y - pPrev.y;
+            const v2x = pSig.x - pAct.x, v2z = pSig.y - pAct.y;
+            const ang1 = Math.atan2(v1z, v1x);
+            const ang2 = Math.atan2(v2z, v2x);
+            let diff = (ang2 - ang1) * (180 / Math.PI);
+            while (diff > 180) diff -= 360;
+            while (diff < -180) diff += 360;
+
+            if (Math.abs(diff) > 38) {
+              const claveCruce = i + '_' + (distAlCruceKm <= 4 ? 'cerca' : 'lejos');
+              if (ultimoCruceAnunciado !== claveCruce) {
+                ultimoCruceAnunciado = claveCruce;
+                const giro = diff > 0 ? 'gira a la derecha' : 'gira a la izquierda';
+                window.rtHablarAhora(v.nombre + ', en ' + distAlCruceKm + ' kilómetros ' + giro + ' en el próximo enlace.', true);
+              }
+              break;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  setInterval(revisarNecesidadesYCruces, 3000);
+})();
