@@ -1492,3 +1492,27 @@ window._rtInitUI = function() {
     }
   }, 2000);
 })();
+
+
+/* ===== SINCRONIZAR DESGASTE ARRIBA/ABAJO Y BOTÓN SOPORTE ===== */
+(function() {
+  setInterval(function() {
+    // Subir cualquier burbuja flotante de soporte para que no pise la barra inferior
+    document.querySelectorAll('a, button, div').forEach(function(el) {
+      if ((el.textContent || '').trim() === 'Soporte' && el.getBoundingClientRect().bottom > window.innerHeight - 42) {
+        el.style.setProperty('bottom', '52px', 'important');
+      }
+    });
+
+    // Sincronizar el desgaste del HUD inferior con el desgaste real de perfil si es mayor
+    const elTop = document.getElementById('ui-desgaste');
+    const elBot = document.getElementById('hud-desgaste');
+    if (elTop && elBot) {
+      const topVal = parseFloat((elTop.textContent || '0').replace(',', '.')) || 0;
+      const botVal = parseFloat((elBot.textContent || '0').replace(',', '.')) || 0;
+      if (topVal > botVal) {
+        elBot.textContent = topVal.toFixed(1) + '%';
+      }
+    }
+  }, 1000);
+})();

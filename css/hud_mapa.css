@@ -206,3 +206,12 @@ body.en-tab-no-mapa aside.sidebar {
   margin: 0 !important;
   box-sizing: border-box !important;
 }
+
+/* ===== EVITAR SOLAPAMIENTO DE SOPORTE CON HUD INFERIOR ===== */
+#rv-hud-inferior, .rv-bottom-hud {
+  padding-right: 120px !important;
+  box-sizing: border-box !important;
+}
+iframe[title*="chat"], #tidio-chat, .crisp-client, #rv-soporte-btn {
+  bottom: 54px !important;
+}
