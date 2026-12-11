@@ -1,0 +1,100 @@
+﻿/* ===== PORTADA HERO CINEMATOGRÁFICA RUTAVOY ===== */
+.rv-hero-landing {
+  position: relative;
+  min-height: 100vh;
+  background:
+    linear-gradient(180deg, rgba(7, 11, 20, 0.72) 0%, rgba(11, 15, 23, 0.92) 65%, #0b0f17 100%),
+    url('https://unsplash.com') center/cover no-repeat;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px 48px;
+  text-align: center;
+}
+.rv-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 2px solid #f59e0b;
+  padding: 10px 24px;
+  border-radius: 999px;
+  box-shadow: 0 0 30px rgba(245, 158, 11, 0.35);
+  margin-bottom: 18px;
+}
+.rv-logo-text {
+  font-size: clamp(26px, 5vw, 42px);
+  font-weight: 900;
+  letter-spacing: 3px;
+  background: linear-gradient(90deg, #ffffff 0%, #fbbf24 55%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.rv-hero-title {
+  font-size: clamp(24px, 4.5vw, 48px);
+  font-weight: 800;
+  line-height: 1.15;
+  max-width: 820px;
+  margin: 0 auto 14px;
+  color: #f8fafc;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+}
+.rv-hero-sub {
+  font-size: clamp(14px, 2vw, 18px);
+  color: #cbd5e1;
+  max-width: 680px;
+  margin: 0 auto 24px;
+  line-height: 1.55;
+}
+.rv-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+.rv-btn-main {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #0b0f17;
+  font-weight: 800;
+  font-size: 16px;
+  padding: 14px 28px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.4);
+  transition: transform 0.2s;
+}
+.rv-btn-main:hover { transform: translateY(-2px); }
+.rv-features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 960px;
+  margin-bottom: 28px;
+  text-align: left;
+}
+.rv-feat-card {
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 16px;
+}
+.rv-feat-card h3 { margin: 0 0 6px; font-size: 16px; color: #fbbf24; }
+.rv-feat-card p { margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.45; }
+.rv-auth-wrapper {
+  width: 100%;
+  max-width: 440px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75);
+}
+@media (max-width: 600px) {
+  .rv-hero-landing { padding: 18px 12px 36px; }
+  .rv-btn-main { width: 100%; }
+}
