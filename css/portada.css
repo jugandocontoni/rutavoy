@@ -1,169 +1,74 @@
-﻿/* ===== PORTADA DINÁMICA RUTAVOY (PC Y MÓVIL) ===== */
-#auth-screen {
-  position: relative;
-  min-height: 100dvh;
+﻿/* ===== PORTADA DINÁMICA AAA PARA #auth-overlay (PC Y MÓVIL) ===== */
+#auth-overlay.hero-overlay {
   background:
-    radial-gradient(circle at 20% 20%, rgba(245, 158, 11, 0.16), transparent 45%),
-    linear-gradient(180deg, rgba(8, 12, 22, 0.52) 0%, rgba(8, 12, 22, 0.86) 55%, #070b14 100%),
-    url('../img/portada-rutavoy.jpg') center 35%/cover no-repeat fixed;
-  color: #f8fafc;
-  overflow-x: hidden;
+    radial-gradient(circle at 22% 18%, rgba(245, 158, 11, 0.22), transparent 50%),
+    linear-gradient(180deg, rgba(7, 11, 20, 0.58) 0%, rgba(7, 11, 20, 0.88) 58%, #070b14 100%),
+    url('../img/portada-rutavoy.jpg') center 38%/cover no-repeat fixed !important;
+  overflow-y: auto !important;
+  align-items: flex-start !important;
+  padding: 26px 16px 60px !important;
 }
 
-.rv-landing-container {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 24px 18px 60px;
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
+#auth-overlay .hero-shell {
+  max-width: 1180px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  gap: 28px !important;
 }
 
-.rv-hero-grid {
-  display: grid;
-  grid-template-columns: 1.25fr 0.9fr;
-  gap: 28px;
-  align-items: center;
-  margin-top: 12px;
+#auth-overlay .hero-copy {
+  background: rgba(9, 14, 24, 0.72) !important;
+  backdrop-filter: blur(10px) !important;
+  border: 1px solid rgba(245, 158, 11, 0.35) !important;
+  border-radius: 20px !important;
+  padding: 24px !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8) !important;
 }
 
-.rv-brand-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  background: rgba(15, 23, 42, 0.88);
-  border: 2px solid #f59e0b;
-  padding: 8px 20px;
-  border-radius: 999px;
-  font-weight: 900;
-  font-size: 14px;
-  letter-spacing: 1.5px;
-  color: #fbbf24;
-  box-shadow: 0 0 25px rgba(245, 158, 11, 0.35);
-  margin-bottom: 14px;
+#auth-overlay .auth-card {
+  background: rgba(11, 16, 28, 0.94) !important;
+  backdrop-filter: blur(14px) !important;
+  border: 2px solid rgba(245, 158, 11, 0.55) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.92) !important;
 }
 
-.rv-main-h1 {
-  font-size: clamp(28px, 4.4vw, 52px);
-  font-weight: 900;
-  line-height: 1.1;
-  margin: 0 0 14px;
-  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.9);
-}
-
-.rv-main-h1 span {
-  background: linear-gradient(90deg, #fbbf24 0%, #f97316 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.rv-lead-text {
-  font-size: clamp(15px, 1.8vw, 18px);
-  line-height: 1.6;
-  color: #e2e8f0;
-  margin: 0 0 22px;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-}
-
-.rv-badges-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 22px;
-}
-
-.rv-badge-item {
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  padding: 7px 13px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #f8fafc;
-}
-
-.rv-showcase-card {
-  position: relative;
-  border-radius: 18px;
-  overflow: hidden;
-  border: 2px solid rgba(245, 158, 11, 0.65);
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85);
-  margin-bottom: 18px;
-}
-.rv-showcase-card img {
+.rv-hero-truck-banner {
   width: 100%;
-  height: auto;
-  display: block;
-  object-fit: cover;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid rgba(245, 158, 11, 0.75);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+  margin: 14px 0 18px;
+  position: relative;
 }
-.rv-showcase-caption {
+.rv-hero-truck-banner img {
+  width: 100%;
+  max-height: 270px;
+  object-fit: cover;
+  object-position: center 45%;
+  display: block;
+}
+.rv-hero-truck-tag {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: linear-gradient(0deg, rgba(7, 11, 20, 0.95), transparent);
-  padding: 18px 14px 10px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #fbbf24;
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
   display: flex;
   justify-content: space-between;
-  align-items: center;
-}
-
-.rv-auth-box {
-  background: rgba(11, 16, 28, 0.94);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(245, 158, 11, 0.5);
-  border-radius: 18px;
-  padding: 22px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
-}
-
-.rv-steps-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 16px;
-}
-
-.rv-step-card {
-  background: rgba(15, 23, 42, 0.88);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 16px;
-  padding: 18px;
-  transition: transform 0.2s, border-color 0.2s;
-}
-.rv-step-card:hover {
-  transform: translateY(-3px);
-  border-color: #f59e0b;
-}
-.rv-step-num {
-  display: inline-block;
-  background: #f59e0b;
-  color: #090d16;
-  font-weight: 900;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: rgba(7, 11, 20, 0.86);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  padding: 6px 12px;
+  border-radius: 10px;
   font-size: 12px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  margin-bottom: 8px;
+  font-weight: 800;
+  color: #fbbf24;
 }
-.rv-step-card h3 { margin: 0 0 6px; font-size: 17px; color: #fff; }
-.rv-step-card p { margin: 0; font-size: 13.5px; color: #cbd5e1; line-height: 1.5; }
-
-.rv-seo-faq {
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  padding: 20px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
-}
-.rv-seo-faq h4 { margin: 0 0 5px; color: #38bdf8; font-size: 15px; }
-.rv-seo-faq p { margin: 0; color: #cbd5e1; font-size: 13px; line-height: 1.5; }
 
 @media (max-width: 900px) {
-  #auth-screen { background-attachment: scroll; }
-  .rv-hero-grid { grid-template-columns: 1fr; }
+  #auth-overlay.hero-overlay { background-attachment: scroll !important; padding: 14px 10px 44px !important; }
+  #auth-overlay .hero-copy { padding: 16px !important; }
+  .rv-hero-truck-banner img { max-height: 200px; }
 }
