@@ -66,10 +66,6 @@ window.repararEnTaller = async function(pctManual) {
   window.rtHablarAhora('reparación completada en ' + nomT + '.', true);
   if (typeof cargarPerfil === 'function') await cargarPerfil();
 };
-  toast('✅ ' + (txt[tipo] || 'Listo') + ' (-' + data.coste + ' ' + M() + ')', 'ok');
-  window.rtHablarAhora((txt[tipo] || 'Servicio completado') + '. Listo para continuar.', true);
-  if (typeof cargarPerfil === 'function') await cargarPerfil();
-};
 
 /* ===== RUTAVOY EXTRAS (BLOQUE 2: UI Y VIP) ===== */
 window.abrirModalVip = function() {
