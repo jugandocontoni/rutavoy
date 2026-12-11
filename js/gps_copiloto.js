@@ -335,3 +335,51 @@
     }
   }, 1500);
 })();
+
+/* ===== ALERTA DE VOZ SI ARRANCAS SIN TENER TODO LISTO ===== */
+(function() {
+  let alertaArranqueDada = false;
+
+  setInterval(function() {
+    if (!window.rtVozActiva || !perfil || typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
+    if (!ultimaTelemetria.conectado) return;
+
+    const vel = Number(ultimaTelemetria.vel_kmh || 0);
+
+    // Si detiene el camión por completo, reactivar la vigilancia para el próximo arranque
+    if (vel < 2) {
+      alertaArranqueDada = false;
+      return;
+    }
+
+    // Si supera 12 km/h y aún no se ha dado el aviso en este arranque
+    if (vel > 12 && !alertaArranqueDada) {
+      const nombre = (perfil.apodo || 'conductor').split('_')[0];
+      const faltan = [];
+
+      const conCarga = Boolean(ultimaTelemetria.viaje_activo);
+      const destCod = (typeof destinoManualCod !== 'undefined') ? destinoManualCod : '';
+      const destObj = (destCod && typeof nodosMap !== 'undefined') ? nodosMap[destCod] : null;
+      const destNombre = destObj ? (destObj.nombre || destCod) : destCod;
+
+      if (!conCarga) faltan.push('enganchar un remolque en el juego');
+      if (!destNombre) faltan.push('fijar un destino en el mapa');
+      if (Number(ultimaTelemetria.comb_l || 0) < 150) faltan.push('repostar combustible');
+
+      const e = Number(perfil.energia ?? 100);
+      const h = Number(perfil.hambre ?? 100);
+      const s = Number(perfil.sed ?? 100);
+      if (e < 40 || h < 40 || s < 40) faltan.push('comer, beber o descansar en un área de servicio');
+      if (Number(perfil.desgaste || 0) > 40) faltan.push('reparar el camión en un taller');
+
+      if (faltan.length > 0) {
+        alertaArranqueDada = true;
+        const listaTxt = faltan.join(', y ');
+        window.rtHablarAhora(nombre + ', te falta aún esto para poder hacer tu viaje de transporte: ' + listaTxt + '.', true);
+        toast('⚠️ Salida incompleta: falta ' + listaTxt, 'warn');
+      } else {
+        alertaArranqueDada = true;
+      }
+    }
+  }, 1500);
+})();
