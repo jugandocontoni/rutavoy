@@ -1026,3 +1026,67 @@ window._rtInitUI = function() {
     }
   }, true);
 })();
+
+/* ===== FILTRO QUIRÚRGICO DE FICHA: SOLO QUITA EL RAYO (⚡) Y DEJA COMPRAR EN R$ ===== */
+(function() {
+  setInterval(function() {
+    const ficha = document.getElementById('ficha-nodo-body');
+    if (!ficha) return;
+
+    ficha.querySelectorAll('button').forEach(function(b) {
+      const t = (b.textContent || '').trim();
+      // Si es el botón de comprar en R$ o fijar destino, asegurar que sea 100% visible
+      if (t.includes('R$') || t.includes('Fijar')) {
+        b.style.display = '';
+        if (t.includes('Comprar')) {
+          b.style.width = '100%';
+          b.style.flex = '1 1 100%';
+        }
+        return;
+      }
+      // Ocultar únicamente el botón morado del rayo (⚡)
+      if (t === '⚡') {
+        b.style.display = 'none';
+      }
+    });
+
+    // Limpiar la barra "/" suelta en "Valor oficial: 35.000 R$ /"
+    ficha.querySelectorAll('p, div, span').forEach(function(el) {
+      if (el.children.length <= 1 && (el.innerHTML || '').includes('R$ /')) {
+        el.innerHTML = el.innerHTML.replace(/R\$\s*\//g, 'R$');
+      }
+    });
+
+    // Añadir botón directo "👑 Hacerse VIP"
+    if (!ficha.querySelector('#btn-ficha-vip')) {
+      const btnVip = document.createElement('button');
+      btnVip.id = 'btn-ficha-vip';
+      btnVip.type = 'button';
+      btnVip.className = 'btn btn-gold btn-sm';
+      btnVip.style.cssText = 'width:100%;margin-top:8px;font-weight:800;';
+      btnVip.innerHTML = '👑 Hacerse VIP (Pack Imperio y +15% ingresos)';
+      ficha.appendChild(btnVip);
+    }
+  }, 300);
+
+  // Abrir ventana VIP al frente cerrando la ficha
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest('#btn-ficha-vip, #btn-abrir-vip');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    document.querySelectorAll('.modal, [id*="modal"]').forEach(function(mod) {
+      if (mod.id !== 'modal-vip-proximamente' && !mod.classList.contains('hidden')) {
+        mod.classList.add('hidden');
+      }
+    });
+
+    if (typeof window.abrirModalVip === 'function') window.abrirModalVip();
+    const mVip = document.getElementById('modal-vip-proximamente');
+    if (mVip) {
+      mVip.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.82);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px;';
+      mVip.classList.remove('hidden');
+    }
+  }, true);
+})();
