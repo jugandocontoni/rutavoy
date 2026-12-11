@@ -972,3 +972,30 @@ window._rtInitUI = function() {
     });
   }, 300);
 })();
+
+/* ===== ASEGURAR QUE EL MODAL VIP SALTE POR ENCIMA DE CUALQUIER FICHA ===== */
+(function() {
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest('#btn-ficha-vip, #btn-abrir-vip');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    // Cerrar el modal de ficha de nodo si estaba abierto
+    document.querySelectorAll('.modal, [id*="modal"]').forEach(function(mod) {
+      if (mod.id !== 'modal-vip-proximamente' && !mod.classList.contains('hidden')) {
+        mod.classList.add('hidden');
+      }
+    });
+
+    if (typeof window.abrirModalVip === 'function') {
+      window.abrirModalVip();
+    }
+
+    const mVip = document.getElementById('modal-vip-proximamente');
+    if (mVip) {
+      mVip.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.82);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px;';
+      mVip.classList.remove('hidden');
+    }
+  }, true);
+})();
