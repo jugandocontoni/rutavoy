@@ -2060,13 +2060,13 @@ function verTab(t, btn) {
   document.querySelectorAll('.tabs button').forEach(function(b) { b.classList.remove('active'); });
   if (btn) btn.classList.add('active');
   const mainEl = document.getElementById('app-main');
+  if (t === 'vtcs') cargarVtcsTab();
   if (mainEl) mainEl.classList.toggle('tab-no-mapa', t !== 'mapa' && t !== 'radio');
-  if ((t === 'mapa' || t === 'radio') && typeof map !== 'undefined' && map) setTimeout(function() { map.invalidateSize(); }, 120);
+  if ((t === 'mapa' || t === 'radio') && map) setTimeout(function() { map.invalidateSize(); }, 120);
   if (t === 'flota') renderFlota();
   if (t === 'misnodos') cargarMisNodos();
   if (t === 'enviar') { cargarMercadoP2P(); cargarTransf(); }
   if (t === 'pasaporte') cargarPasaporte();
-  if (t === 'vtcs') cargarVtcsTab();
   if (t === 'radio') cargarMensajesChat();
   if (t === 'admin') { cargarAdminStats(); llenarFormsAdminConfig(); poblarSelectFlotaAdmin(); }
 }
@@ -2284,5 +2284,4 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
-
 
