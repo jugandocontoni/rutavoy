@@ -155,102 +155,45 @@
   }, 600);
 })();
 
-/* ===== COBRO GARANTIZADO DE CONTRATO CON PARÁMETROS EXACTOS Y VOZ ===== */
+
+/* ===== COBRO EXACTO ===== */
 (function() {
-  let cobrandoContrato = false;
-
+  let cobrando = false;
   setInterval(async function() {
-    if (cobrandoContrato || !perfil || !sb || typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
-
-    let contrato = null;
-    try { contrato = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
-    if (!contrato || !contrato.destinoCod || typeof nodosMap === 'undefined' || !nodosMap[contrato.destinoCod]) return;
-
-    const orig = nodosMap[contrato.origenCod] || { x: ultimaTelemetria.x, y: ultimaTelemetria.z };
-    const dest = nodosMap[contrato.destinoCod];
-    const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
-    const vel = Number(ultimaTelemetria.vel_kmh || 0);
+    if (cobrando || !perfil || !sb || typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
+    let c = null; try { c = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
+    if (!c || !c.destinoCod || typeof nodosMap === 'undefined' || !nodosMap[c.destinoCod]) return;
+    const orig = nodosMap[c.origenCod] || { x: ultimaTelemetria.x, y: ultimaTelemetria.z };
+    const dest = nodosMap[c.destinoCod];
+    const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y), vel = Number(ultimaTelemetria.vel_kmh || 0);
     if (isNaN(px) || isNaN(pz) || dest.x == null) return;
-
-    const distKm = distKmEts(px, pz, dest.x, dest.y);
-    const enDestino = distKm <= 1.0;
-    const listoParaCobrar = enDestino && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo);
-
-    if (listoParaCobrar) {
-      cobrandoContrato = true;
-      const saldoAntes = Number(perfil.saldo || 0);
-      const dano = Number(ultimaTelemetria.dano_carga || 0);
-      const velMax = Number(ultimaTelemetria.vel_max_viaje || 85);
-
+    if (distKmEts(px, pz, dest.x, dest.y) <= 1.0 && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
+      cobrando = true;
+      const antes = Number(perfil.saldo || 0), dano = Number(ultimaTelemetria.dano_carga || 0), vmax = Number(ultimaTelemetria.vel_max_viaje || 85);
       try {
         const { data, error } = await sb.rpc('rt_registrar_viaje', {
-          p_x_ini: Number(orig.x),
-          p_y_ini: Number(orig.y),
-          p_x_fin: Number(dest.x),
-          p_y_fin: Number(dest.y),
-          p_km: Math.max(25, Number(contrato.km || 30)),
-          p_dano: dano,
-          p_multas: 0,
-          p_vel_max: velMax,
+          p_x_ini: Number(orig.x), p_y_ini: Number(orig.y), p_x_fin: Number(dest.x), p_y_fin: Number(dest.y),
+          p_km: Math.max(25, Number(c.km || 30)), p_dano: dano, p_multas: 0, p_vel_max: vmax,
           p_camion: ultimaTelemetria.camion || perfil.camion_actual || 'RENAULT_T',
-          p_carga: ultimaTelemetria.carga || 'Mercancía RUTAVOY',
-          p_masa_t: Number(ultimaTelemetria.peso_t || 15),
-          p_origen_txt: contrato.origenNom,
-          p_destino_txt: contrato.destinoNom
+          p_carga: ultimaTelemetria.carga || 'Mercancía RUTAVOY', p_masa_t: Number(ultimaTelemetria.peso_t || 15),
+          p_origen_txt: c.origenNom, p_destino_txt: c.destinoNom
         });
-
         if (!error) {
-          localStorage.removeItem('rt_contrato_activo');
-          localStorage.removeItem('rt_origen_fijo');
-          localStorage.removeItem('rt_destino_fijo');
+          localStorage.removeItem('rt_contrato_activo'); localStorage.removeItem('rt_origen_fijo'); localStorage.removeItem('rt_destino_fijo');
           fetch('http://127.0.0', { method: 'POST' }).catch(() => {});
-          fetch('http://127.0.0').catch(() => {});
-
           if (typeof cargarPerfil === 'function') await cargarPerfil();
-          const saldoDespues = Number(perfil.saldo || saldoAntes);
-          const totalReal = Math.round((data && (data.pago_total || data.total || data.pago)) || (saldoDespues - saldoAntes) || contrato.pago);
-          const baseTarifa = Math.round((data && (data.pago_base || data.base)) || contrato.pago);
-          const extraBonos = Math.max(0, totalReal - baseTarifa);
-
-          const listaBonos = [];
-          if (dano <= Number(CFG.vip_dano_max ?? 0.5)) listaBonos.push('entrega impecable sin daños');
-          if (velMax <= Number(CFG.realista_vel_max ?? 92)) listaBonos.push('conducción realista');
-          if (Number(perfil.racha || 0) > 1) listaBonos.push('racha activa');
-          if (extraBonos > 0 && listaBonos.length === 0) listaBonos.push('incentivos de ruta');
-
-          const textoBonosVoz = extraBonos > 0
-            ? 'más ' + extraBonos + ' créditos extra en bonos por ' + listaBonos.join(' y ')
-            : 'sin bonos adicionales';
-
-          const box = document.getElementById('cobro-log');
-          const msg = document.getElementById('cobro-msg');
+          const tot = Math.round((data && (data.pago_total || data.total || data.pago)) || (Number(perfil.saldo || antes) - antes) || c.pago);
+          const base = Math.round((data && (data.pago_base || data.base)) || c.pago);
+          const bonos = Math.max(0, tot - base);
+          const box = document.getElementById('cobro-log'), msg = document.getElementById('cobro-msg');
           if (box) box.classList.remove('hidden');
-          if (msg) {
-            msg.innerHTML = '✅ <b>' + contrato.origenNom + ' ➔ ' + contrato.destinoNom + '</b> (' + contrato.km + ' km)<br>' +
-              '• Base contrato: <b>' + baseTarifa + ' ' + M() + '</b><br>' +
-              '• Bonos (' + (listaBonos.join(', ') || 'ninguno') + '): <b>+' + extraBonos + ' ' + M() + '</b><br>' +
-              '• Total ingresado: <b style="color:var(--green)">+' + totalReal + ' ' + M() + '</b>';
-          }
-
-          const elEst = document.getElementById('ruta-est');
-          if (elEst) elEst.textContent = '';
+          if (msg) msg.innerHTML = '✅ <b>' + c.origenNom + ' ➔ ' + c.destinoNom + '</b><br>• Base: <b>' + base + ' ' + M() + '</b> | Bonos: <b>+' + bonos + ' ' + M() + '</b><br>• Total: <b style="color:var(--green)">+' + tot + ' ' + M() + '</b>';
+          if (document.getElementById('ruta-est')) document.getElementById('ruta-est').textContent = '';
           destinoManualCod = '';
-
-          if (window.rtHablarAhora) {
-            window.rtHablarAhora(
-              'Entrega completada en ' + contrato.destinoNom + '. ' +
-              'Has cobrado ' + baseTarifa + ' créditos de tarifa base, ' + textoBonosVoz + '. ' +
-              'Total ingresado en tu cuenta: ' + totalReal + ' créditos.',
-              true
-            );
-          }
-          toast('💰 +' + totalReal + ' ' + M() + ' (Base ' + baseTarifa + ' + Bonos ' + extraBonos + ')', 'ok');
-        } else {
-          toast('⚠️ Supabase: ' + error.message, 'err');
-        }
-      } finally {
-        setTimeout(function() { cobrandoContrato = false; }, 10000);
-      }
+          if (window.rtHablarAhora) window.rtHablarAhora('Entrega completada en ' + c.destinoNom + '. Has cobrado ' + base + ' créditos de tarifa base, más ' + bonos + ' en bonos. Total ingresado: ' + tot + ' créditos.', true);
+          toast('💰 +' + tot + ' ' + M(), 'ok');
+        } else { toast('⚠️ Supabase: ' + error.message, 'err'); }
+      } finally { setTimeout(() => { cobrando = false; }, 10000); }
     }
   }, 1500);
 })();
