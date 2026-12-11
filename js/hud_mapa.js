@@ -1,81 +1,67 @@
-﻿/* ===== CONTROLADOR CABINA GPS PANTALLA COMPLETA Y HUD EN VIVO ===== */
-(function() {
-  function encontrarBarraFiltros() {
-    const btnSeguir = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('Seguir'));
-    return btnSeguir ? btnSeguir.parentElement : document.querySelector('.map-filters');
+﻿/* ===== HUD MAPA (PARTE 1: MENÚS DESPLEGABLES) ===== */
+window._rtBarraFiltros = function() {
+  const b = Array.from(document.querySelectorAll('button')).find(x => (x.textContent || '').includes('Seguir mi camión'));
+  return b ? b.parentElement : null;
+};
+
+window._rtCrearMenusMapa = function() {
+  const app = document.getElementById('app-screen');
+  if (!app || app.classList.contains('hidden')) return;
+
+  const bf = window._rtBarraFiltros();
+  if (bf && !bf.classList.contains('rv-filtros-abiertos') && !bf.classList.contains('rv-filtros-ocultos')) {
+    bf.classList.add('rv-filtros-ocultos');
   }
 
-  function initHudMapa() {
+  if (document.getElementById('rv-top-indices')) return;
+
+  const topDiv = document.createElement('div');
+  topDiv.id = 'rv-top-indices';
+  topDiv.innerHTML =
+    '<button type="button" id="btn-menu-indice" class="btn btn-cyan btn-sm" style="font-weight:800">📑 ÍNDICE ▾</button>' +
+    '<button type="button" id="btn-menu-filtros" class="btn btn-gold btn-sm" style="font-weight:800">🗺️ ÍNDICE DEL MAPA ▾</button>' +
+    '<button type="button" id="btn-abrir-cargas" class="btn btn-dark btn-sm" style="font-weight:700;border:1px solid var(--gold)">📋 Cargas / Destino</button>';
+  document.body.appendChild(topDiv);
+
+  const drop = document.createElement('div');
+  drop.id = 'rv-dropdown-indice';
+  drop.className = 'hidden';
+  document.body.appendChild(drop);
+
+  document.querySelectorAll('.tabs button').forEach(function(origBtn) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn btn-dark btn-sm'; b.style.textAlign = 'left';
+    b.innerHTML = origBtn.innerHTML;
+    b.onclick = function() {
+      origBtn.click();
+      drop.classList.add('hidden');
+      const esMapa = (origBtn.textContent || '').includes('Mapa');
+      document.body.classList.toggle('en-tab-no-mapa', !esMapa);
+      if (esMapa && typeof map !== 'undefined' && map) setTimeout(() => map.invalidateSize(), 150);
+    };
+    drop.appendChild(b);
+  });
+
+  document.getElementById('btn-menu-indice').onclick = function(e) {
+    e.stopPropagation(); drop.classList.toggle('hidden');
+    const f = window._rtBarraFiltros(); if (f) { f.classList.remove('rv-filtros-abiertos'); f.classList.add('rv-filtros-ocultos'); }
+  };
+  document.getElementById('btn-menu-filtros').onclick = function(e) {
+    e.stopPropagation(); drop.classList.add('hidden');
+    const f = window._rtBarraFiltros(); if (f) { const ab = f.classList.toggle('rv-filtros-abiertos'); f.classList.toggle('rv-filtros-ocultos', !ab); }
+  };
+  document.getElementById('btn-abrir-cargas').onclick = function(e) {
+    e.stopPropagation();
+    const s = document.querySelector('aside.sidebar'); if (s) s.classList.toggle('rv-drawer-open');
+  };
+};
+
+/* ===== HUD MAPA (PARTE 2: BARRA INFERIOR EN VIVO) ===== */
+(function() {
+  function actualizarHud() {
+    if (window._rtCrearMenusMapa) window._rtCrearMenusMapa();
     const app = document.getElementById('app-screen');
     if (!app || app.classList.contains('hidden')) return;
-
-    if (!document.getElementById('rv-top-indices')) {
-      const topDiv = document.createElement('div');
-      topDiv.id = 'rv-top-indices';
-      topDiv.innerHTML =
-        '<button type="button" id="btn-menu-indice" class="btn btn-cyan btn-sm" style="font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,0.6)">📑 ÍNDICE ▾</button>' +
-        '<button type="button" id="btn-menu-filtros" class="btn btn-gold btn-sm" style="font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,0.6)">🗺️ ÍNDICE DEL MAPA ▾</button>' +
-        '<button type="button" id="btn-abrir-cargas" class="btn btn-dark btn-sm" style="font-weight:700;border:1px solid var(--gold)">📋 Cargas / Destino</button>';
-      document.body.appendChild(topDiv);
-
-      const drop = document.createElement('div');
-      drop.id = 'rv-dropdown-indice';
-      drop.className = 'hidden';
-      document.body.appendChild(drop);
-
-      document.querySelectorAll('.tabs button').forEach(function(origBtn) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'btn btn-dark btn-sm';
-        b.style.textAlign = 'left';
-        b.innerHTML = origBtn.innerHTML;
-        b.onclick = function() {
-          origBtn.click();
-          drop.classList.add('hidden');
-          const esMapa = (origBtn.textContent || '').includes('Mapa');
-          document.body.classList.toggle('en-tab-no-mapa', !esMapa);
-          if (esMapa && typeof map !== 'undefined' && map) setTimeout(() => map.invalidateSize(), 150);
-        };
-        drop.appendChild(b);
-      });
-
-      document.getElementById('btn-menu-indice').onclick = function(e) {
-        e.stopPropagation();
-        drop.classList.toggle('hidden');
-        const bf = encontrarBarraFiltros();
-        if (bf) { bf.classList.remove('rv-filtros-abiertos'); bf.classList.add('rv-filtros-ocultos'); }
-      };
-
-      document.getElementById('btn-menu-filtros').onclick = function(e) {
-        e.stopPropagation();
-        drop.classList.add('hidden');
-        const bf = encontrarBarraFiltros();
-        if (bf) {
-          const ab = bf.classList.toggle('rv-filtros-abiertos');
-          bf.classList.toggle('rv-filtros-ocultos', !ab);
-        }
-      };
-
-      document.getElementById('btn-abrir-cargas').onclick = function(e) {
-        e.stopPropagation();
-        const sbPanel = document.querySelector('aside.sidebar');
-        if (sbPanel) sbPanel.classList.toggle('rv-drawer-open');
-      };
-
-      document.addEventListener('click', function(e) {
-        if (!e.target.closest('#rv-dropdown-indice') && !e.target.closest('#btn-menu-indice')) drop.classList.add('hidden');
-        const bf = encontrarBarraFiltros();
-        if (bf && !bf.contains(e.target) && !e.target.closest('#btn-menu-filtros')) {
-          bf.classList.remove('rv-filtros-abiertos');
-          bf.classList.add('rv-filtros-ocultos');
-        }
-      });
-    }
-
-    const bf = encontrarBarraFiltros();
-    if (bf && !bf.classList.contains('rv-filtros-abiertos') && !bf.classList.contains('rv-filtros-ocultos')) {
-      bf.classList.add('rv-filtros-ocultos');
-    }
 
     if (!document.getElementById('rv-hud-viaje')) {
       const hud = document.createElement('div');
@@ -83,26 +69,19 @@
       hud.innerHTML =
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
           '<span>🚩 <b id="hud-orig" style="color:#fff">—</b> ➔ 🎯 <b id="hud-dest" style="color:var(--gold)">Sin destino</b></span>' +
-          '<span style="color:#64748b">|</span>' +
-          '<span>📏 Total: <b id="hud-km-tot" style="color:#38bdf8">0 km</b> • Faltan: <b id="hud-km-rest" style="color:#fbbf24">0 km</b></span>' +
-          '<span style="color:#64748b">|</span>' +
-          '<span>💰 Neto: <b id="hud-pago" style="color:var(--green)">0 R$</b></span>' +
+          '<span>| 📏 Total: <b id="hud-km-tot" style="color:#38bdf8">0 km</b> • Faltan: <b id="hud-km-rest" style="color:#fbbf24">0 km</b></span>' +
+          '<span>| 💰 Neto: <b id="hud-pago" style="color:var(--green)">0 R$</b></span>' +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
           '<span>🔧 Desgaste: <b id="hud-desg" style="color:#f87171">0%</b></span>' +
-          '<span>⛽ <b id="hud-comb">0 L</b></span>' +
+          '<span>⛽ <b id="hud-comb">—</b></span>' +
           '<span>⚡<b id="hud-en">100%</b> 🍔<b id="hud-ha">100%</b> 💧<b id="hud-se">100%</b></span>' +
         '</div>';
       document.body.appendChild(hud);
     }
 
-    actualizarDatosHud();
-  }
-
-  function actualizarDatosHud() {
     if (typeof perfil === 'undefined' || !perfil) return;
     let c = null; try { c = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
-
     const origNom = (c && c.origenNom) || (typeof origenViaje !== 'undefined' && origenViaje && (origenViaje.nombre || origenViaje.codigo)) || (perfil.ubicacion || '—');
     const destCod = (c && c.destinoCod) || (typeof destinoManualCod !== 'undefined' ? destinoManualCod : '');
     const destObj = (destCod && typeof nodosMap !== 'undefined') ? nodosMap[destCod] : null;
@@ -130,6 +109,5 @@
     set('hud-se', Math.round(perfil.sed ?? 100) + '%');
   }
 
-  setInterval(initHudMapa, 1200);
-  window.addEventListener('resize', () => { if (typeof map !== 'undefined' && map) map.invalidateSize(); });
+  setInterval(actualizarHud, 1200);
 })();
