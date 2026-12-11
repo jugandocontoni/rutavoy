@@ -7,7 +7,7 @@ const APODOS_RESERVADOS = ['admin', 'administrador', 'soporte', 'rutavoy', 'staf
 
 let CFG = {
   moneda: 'R$', saldo_inicial: 0, camion_inicial: 'RENAULT_T',
-  tarifa_fija: 120, tarifa_km: 2.4, tope_base: 24000, mult_evento: 1.0,
+  tarifa_fija: 350, tarifa_km: 6.8, tope_base: 65000, mult_evento: 1.0,
   tramo1_km: 300, tramo2_km: 900, tramo3_km: 2000, tramo2_pct: 0.55, tramo3_pct: 0.30, tramo4_pct: 0.15,
   vip_dano_max: 0.5, vip_pct: 0.15, realista_vel_max: 92, realista_pct: 0.20, convoy_pct: 0.15,
   duro_dano_min: 5.0, duro_pct: 0.25,
@@ -1067,7 +1067,7 @@ function calcularEstimacionViaje(kmTotales, infoFlota, dest, masaT) {
   const p2 = Number(CFG.tramo2_pct || 0.55), p3 = Number(CFG.tramo3_pct || 0.30), p4 = Number(CFG.tramo4_pct || 0.15);
   const kmEf = km <= t1 ? km : km <= t2 ? t1 + (km - t1) * p2 : km <= t3 ? t1 + (t2 - t1) * p2 + (km - t2) * p3 : t1 + (t2 - t1) * p2 + (t3 - t2) * p3 + (km - t3) * p4;
   const multEv = Number(CFG.mult_evento || 1.0);
-  const pagoBase = Math.min(Number(CFG.tope_base || 24000), Math.round((Number(CFG.tarifa_fija || 120) + kmEf * Number(CFG.tarifa_km || 2.4)) * infoFlota.mult * multEv));
+  const pagoBase = Math.min(Number(CFG.tope_base || 65000), Math.round((Number(CFG.tarifa_fija || 350) + kmEf * Number(CFG.tarifa_km || 6.8)) * infoFlota.mult * multEv));
   const propinaVip = Math.round(pagoBase * Number(CFG.vip_pct || 0.15));
   const bonusRealista = Math.round(pagoBase * Number(CFG.realista_pct || 0.20));
   const penDuro = Math.round(pagoBase * Number(CFG.duro_pct || 0.25));
@@ -2284,6 +2284,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 

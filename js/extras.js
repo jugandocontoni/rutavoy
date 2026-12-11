@@ -100,7 +100,7 @@ window._rtInitUI = function() {
           const mKm = txtRuta.match(/Ruta\s*~?(\d+)\s*km/i);
           const mBase = txtRuta.match(/Tarifa base[^\d]*(\d+)\s*R\$/i);
           const km = mKm ? Number(mKm[1]) : Math.max(25, Math.round(distKmEts(origenViaje.x, origenViaje.y, dest.x, dest.y)));
-          const pago = mBase ? Number(mBase[1]) : Math.min(Number(CFG.tope_base || 24000), Math.round((Number(CFG.tarifa_fija || 120) + km * Number(CFG.tarifa_km || 2.4)) * Number(CFG.mult_evento || 1)));
+          const pago = mBase ? Number(mBase[1]) : Math.min(Number(CFG.tope_base || 65000), Math.round((Number(CFG.tarifa_fija || 350) + km * Number(CFG.tarifa_km || 6.8)) * Number(CFG.mult_evento || 1)));
           const c = { origenCod: origenViaje.codigo, origenNom: origenViaje.nombre || origenViaje.codigo, destinoCod: dest.codigo, destinoNom: dest.nombre || dest.codigo, km: km, pago: pago };
           localStorage.setItem('rt_contrato_activo', JSON.stringify(c));
           window.rtHablarAhora('ruta fijada de ' + c.origenNom + ' a ' + c.destinoNom + ' por ' + c.pago + ' créditos.', true);
@@ -127,7 +127,7 @@ window._rtInitUI = function() {
         if (m && m[1]) {
           const cod = m[1], div = document.createElement('div');
           div.id = 'box-servicios-area'; div.className = 'box'; div.style.marginTop = '10px'; div.style.borderColor = 'var(--cyan)';
-          div.innerHTML = '<h4 style="margin:0 0 6px;color:var(--cyan)">☕ Área de Servicio</h4><div class="buy-row"><button type="button" class="btn btn-dark btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'cafe\')">☕ Café (25 ' + M() + ')</button><button type="button" class="btn btn-dark btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'comida\')">🍔 Comida (80 ' + M() + ')</button><button type="button" class="btn btn-cyan btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'descanso\')">🛏️ Dormir (150 ' + M() + ')</button></div>';
+          div.innerHTML = '<h4 style="margin:0 0 6px;color:var(--cyan)">☕ Área de Servicio</h4><div class="buy-row"><button type="button" class="btn btn-dark btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'cafe\')">☕ Café (15 ' + M() + ')</button><button type="button" class="btn btn-dark btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'comida\')">🍔 Comida (45 ' + M() + ')</button><button type="button" class="btn btn-cyan btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'descanso\')">🛏️ Dormir (90 ' + M() + ')</button></div>';
           body.appendChild(div);
         }
       }
@@ -191,7 +191,7 @@ window._rtInitUI = function() {
     if (kmAct <= 0 || kmAct < kmUltimoDesgaste) kmUltimoDesgaste = kmAct;
     else if (vel > 5 && (kmAct - kmUltimoDesgaste) >= 2) {
       const delta = Math.min(3, kmAct - kmUltimoDesgaste); kmUltimoDesgaste = kmAct;
-      perfil.energia = Math.max(0, e - (delta * 0.7)); perfil.hambre = Math.max(0, h - (delta * 1.0)); perfil.sed = Math.max(0, s - (delta * 1.3));
+      perfil.energia = Math.max(0, e - (delta * 0.35)); perfil.hambre = Math.max(0, h - (delta * 0.50)); perfil.sed = Math.max(0, s - (delta * 0.65));
       await sb.rpc('rt_actualizar_estado_piloto', { p_energia: perfil.energia, p_hambre: perfil.hambre, p_sed: perfil.sed });
     }
   }, 2000);
@@ -214,9 +214,9 @@ window._rtInitUI = function() {
         panel.id = 'panel-descanso-rapido';
         panel.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:5px;flex-wrap:wrap;';
         panel.innerHTML =
-          '<button type="button" class="btn btn-dark btn-sm" style="flex:1;font-size:11px" onclick="consumirEnArea(\'RUTA_LIBRE\',\'cafe\')">☕ Café (25 ' + M() + ')</button>' +
-          '<button type="button" class="btn btn-dark btn-sm" style="flex:1;font-size:11px" onclick="consumirEnArea(\'RUTA_LIBRE\',\'comida\')">🍔 Comida (80 ' + M() + ')</button>' +
-          '<button type="button" class="btn btn-cyan btn-sm" style="flex:1;font-size:11px" onclick="consumirEnArea(\'RUTA_LIBRE\',\'descanso\')">🛏️ Dormir (150 ' + M() + ')</button>';
+          '<button type="button" class="btn btn-dark btn-sm" style="flex:1;font-size:11px" onclick="consumirEnArea(\'RUTA_LIBRE\',\'cafe\')">☕ Café (15 ' + M() + ')</button>' +
+          '<button type="button" class="btn btn-dark btn-sm" style="flex:1;font-size:11px" onclick="consumirEnArea(\'RUTA_LIBRE\',\'comida\')">🍔 Comida (45 ' + M() + ')</button>' +
+          '<button type="button" class="btn btn-cyan btn-sm" style="flex:1;font-size:11px" onclick="consumirEnArea(\'RUTA_LIBRE\',\'descanso\')">🛏️ Dormir (90 ' + M() + ')</button>';
         boxPadre.appendChild(panel);
       }
       panel.style.display = 'flex';
@@ -416,7 +416,7 @@ window._rtInitUI = function() {
       if (!kmTot && typeof origenViaje !== 'undefined' && origenViaje) kmTot = Math.max(kmRest, Math.round(distKmEts(origenViaje.x, origenViaje.y, destObj.x, destObj.y)));
     }
 
-    const pagoNeto = (c && c.pago) ? Number(c.pago) : (kmTot > 0 ? Math.round((Number(CFG.tarifa_fija || 120) + kmTot * Number(CFG.tarifa_km || 2.4)) * Number(CFG.mult_evento || 1)) : 0);
+    const pagoNeto = (c && c.pago) ? Number(c.pago) : (kmTot > 0 ? Math.round((Number(CFG.tarifa_fija || 350) + kmTot * Number(CFG.tarifa_km || 6.8)) * Number(CFG.mult_evento || 1)) : 0);
     const comb = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.comb_l != null) ? Math.round(Number(ultimaTelemetria.comb_l)) + ' L' : '—';
 
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
@@ -596,7 +596,7 @@ window._rtInitUI = function() {
         if (origReal && destObj && origReal.codigo !== destObj.codigo) {
           origenViaje = origReal;
           const km = Math.max(25, Math.round(distKmEts(origReal.x, origReal.y, destObj.x, destObj.y)));
-          const pago = Math.min(Number(CFG.tope_base || 24000), Math.round((Number(CFG.tarifa_fija || 120) + km * Number(CFG.tarifa_km || 2.4)) * Number(CFG.mult_evento || 1)));
+          const pago = Math.min(Number(CFG.tope_base || 65000), Math.round((Number(CFG.tarifa_fija || 350) + km * Number(CFG.tarifa_km || 6.8)) * Number(CFG.mult_evento || 1)));
           const contrato = {
             origenCod: origReal.codigo,
             origenNom: origReal.nombre || origReal.codigo,
@@ -1258,4 +1258,142 @@ window._rtInitUI = function() {
       }
     }
   }, 500);
+})();
+
+
+/* ===== SALDO INSTANTÁNEO SIN F5 + COPILOTO GPS ACTIVO EN RUTA ===== */
+(function() {
+  let ultimoSaldoPintado = null;
+
+  // 1. Sincronizador visual instantáneo del marcador de saldo
+  window.rtActualizarSaldoUI = function(nuevoSaldo) {
+    if (nuevoSaldo == null || isNaN(Number(nuevoSaldo))) return;
+    const val = Math.round(Number(nuevoSaldo));
+    if (typeof perfil !== 'undefined' && perfil) perfil.saldo = val;
+    const el = document.getElementById('ui-saldo');
+    const mon = (typeof M === 'function') ? M() : 'R$';
+    if (el) {
+      el.textContent = val.toLocaleString('es-ES') + ' ' + mon;
+      if (ultimoSaldoPintado !== null && val > ultimoSaldoPintado) {
+        el.style.transition = 'color 0.25s, transform 0.25s';
+        el.style.color = '#4ade80';
+        el.style.transform = 'scale(1.15)';
+        setTimeout(() => { el.style.color = ''; el.style.transform = ''; }, 900);
+      }
+    }
+    ultimoSaldoPintado = val;
+  };
+
+  setInterval(function() {
+    if (typeof perfil !== 'undefined' && perfil && perfil.saldo != null) {
+      const s = Math.round(Number(perfil.saldo));
+      if (s !== ultimoSaldoPintado) window.rtActualizarSaldoUI(s);
+    }
+  }, 300);
+
+  // Interceptar respuestas de Supabase RPC para reflejar cobros/gastos al milisegundo
+  const origFetch = window.fetch;
+  window.fetch = async function(...args) {
+    const res = await origFetch.apply(this, args);
+    try {
+      const url = String(args[0] || '');
+      if (url.includes('/rpc/rt_')) {
+        const clon = res.clone();
+        const data = await clon.json();
+        if (data && typeof data === 'object') {
+          if (data.nuevo_saldo != null) window.rtActualizarSaldoUI(data.nuevo_saldo);
+          else if (data.saldo != null) window.rtActualizarSaldoUI(data.saldo);
+          else if (data.ok && data.premio && typeof perfil !== 'undefined' && perfil) {
+            window.rtActualizarSaldoUI(Number(perfil.saldo || 0) + Number(data.premio));
+          }
+          if (typeof cargarPerfil === 'function') setTimeout(() => cargarPerfil(), 400);
+        }
+      }
+    } catch (_) {}
+    return res;
+  };
+
+  // 2. Copiloto GPS por voz durante toda la ruta (hitos, velocidad, combustible, destino)
+  const hitosHablados = new Set();
+  let ultimoAvisoVel = 0;
+  let ultimoAvisoComb = 0;
+  let ultimoAvisoDieta = 0;
+  let rutaKeyAnterior = '';
+
+  function hablarRuta(texto, prioridad) {
+    if (!window.rtVozActiva) return;
+    try {
+      if ('speechSynthesis' in window) {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        if (prioridad) window.speechSynthesis.cancel();
+        const nom = (typeof perfil !== 'undefined' && perfil && perfil.apodo) ? perfil.apodo.split('_')[0] : 'Conductor';
+        const u = new SpeechSynthesisUtterance(nom + ', ' + texto);
+        u.lang = 'es-ES';
+        u.rate = 1.04;
+        window.speechSynthesis.speak(u);
+      }
+    } catch (_) {}
+  }
+
+  setInterval(function() {
+    if (!window.rtVozActiva) return;
+    if (typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
+
+    const vel = Number(ultimaTelemetria.vel_kmh || 0);
+    const comb = Number(ultimaTelemetria.comb_l ?? -1);
+    const px = Number(ultimaTelemetria.x);
+    const pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
+
+    // Aviso de exceso de velocidad (> 94 km/h hace perder el bonus realista +20%)
+    const limVel = Number((typeof CFG !== 'undefined' && CFG.realista_vel_max) || 92) + 2;
+    if (vel > limVel && Date.now() - ultimoAvisoVel > 90000) {
+      ultimoAvisoVel = Date.now();
+      hablarRuta('atención, vas a ' + Math.round(vel) + ' kilómetros por hora. Baja de ' + (limVel - 2) + ' para mantener el bonus realista.', false);
+    }
+
+    // Aviso de reserva de combustible (< 90 litros)
+    if (comb > 0 && comb < 90 && vel > 10 && Date.now() - ultimoAvisoComb > 240000) {
+      ultimoAvisoComb = Date.now();
+      hablarRuta('reserva de combustible, quedan ' + Math.round(comb) + ' litros. Busca una gasolinera en el mapa.', false);
+    }
+
+    // Aviso de hambre/sed/cansancio
+    if (typeof perfil !== 'undefined' && perfil && vel > 10 && Date.now() - ultimoAvisoDieta > 300000) {
+      if (Number(perfil.hambre ?? 100) < 20 || Number(perfil.sed ?? 100) < 20) {
+        ultimoAvisoDieta = Date.now();
+        hablarRuta('necesitas parar en un área de descanso para comer o beber algo.', false);
+      }
+    }
+
+    // Hitos de progreso de la ruta activa
+    let c = null;
+    try { c = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
+    if (!c || !c.destinoCod || typeof nodosMap === 'undefined' || !nodosMap[c.destinoCod]) return;
+
+    const key = c.origenCod + '->' + c.destinoCod;
+    if (key !== rutaKeyAnterior) {
+      rutaKeyAnterior = key;
+      hitosHablados.clear();
+    }
+
+    const dest = nodosMap[c.destinoCod];
+    if (isNaN(px) || isNaN(pz)) return;
+    const kmRest = Math.round(distKmEts(px, pz, dest.x, dest.y));
+    const kmTot = Math.max(25, Number(c.km || kmRest));
+    const pct = Math.round(((kmTot - kmRest) / kmTot) * 100);
+
+    if (vel > 15 && !hitosHablados.has('inicio')) {
+      hitosHablados.add('inicio');
+      hablarRuta('en marcha hacia ' + c.destinoNom + '. Distancia estimada ' + kmRest + ' kilómetros.', false);
+    } else if (pct >= 50 && pct < 75 && kmTot >= 80 && !hitosHablados.has('50')) {
+      hitosHablados.add('50');
+      hablarRuta('llevas la mitad del recorrido. Quedan ' + kmRest + ' kilómetros hasta ' + c.destinoNom + '.', false);
+    } else if (kmRest <= 15 && kmRest > 3 && !hitosHablados.has('15km')) {
+      hitosHablados.add('15km');
+      hablarRuta('aproximándote a ' + c.destinoNom + ', quedan unos ' + kmRest + ' kilómetros.', true);
+    } else if (kmRest <= 2 && !hitosHablados.has('llegada')) {
+      hitosHablados.add('llegada');
+      hablarRuta('has llegado al área de descarga de ' + c.destinoNom + '. Detén el camión para cobrar.', true);
+    }
+  }, 4000);
 })();
