@@ -1121,12 +1121,64 @@ window._rtInitUI = function() {
 
 
 
-/* ===== VÚMETRO VISUAL Y DIAGNÓSTICO DE MICRÓFONO EN RADIO CB ===== */
+
+/* ===== SELECTOR DE MICRÓFONO Y VÚMETRO VISUAL EN RADIO CB ===== */
 (function() {
   let vumeterCtx = null;
   let vumeterAnalyser = null;
   let vumeterData = null;
   let vumeterLoop = null;
+  let ultimoTrackId = null;
+
+  async function cambiarMicrofonoCB(deviceId) {
+    if (!deviceId) return;
+    localStorage.setItem('rv_mic_id', deviceId);
+    if (typeof streamMicrofono === 'undefined' || !streamMicrofono) return;
+    try {
+      const nuevoStream = await navigator.mediaDevices.getUserMedia({
+        audio: { deviceId: { exact: deviceId }, echoCancellation: true, noiseSuppression: true }
+      });
+      const nuevoTrack = nuevoStream.getAudioTracks()[0];
+      const activo = (typeof pttActivo !== 'undefined' && pttActivo);
+      nuevoTrack.enabled = activo;
+
+      // Reemplazar pista en todas las conexiones WebRTC activas sin cortar el canal
+      if (typeof peersVoz !== 'undefined') {
+        Object.values(peersVoz).forEach(function(pc) {
+          const sender = pc.getSenders().find(s => s.track && s.track.kind === 'audio');
+          if (sender) sender.replaceTrack(nuevoTrack);
+        });
+      }
+
+      streamMicrofono.getAudioTracks().forEach(t => t.stop());
+      streamMicrofono = nuevoStream;
+      ultimoTrackId = null;
+      if (typeof toast === 'function') toast('🎤 Micrófono cambiado: ' + nuevoTrack.label, 'ok');
+    } catch (err) {
+      if (typeof toast === 'function') toast('No se pudo cambiar de micrófono', 'err');
+    }
+  }
+
+  async function rellenarListaMicrofonos() {
+    const sel = document.getElementById('rv-mic-select');
+    if (!sel || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    const devs = await navigator.mediaDevices.enumerateDevices();
+    const mics = devs.filter(d => d.kind === 'audioinput');
+    const guardado = localStorage.getItem('rv_mic_id') || '';
+    const actualLabel = (typeof streamMicrofono !== 'undefined' && streamMicrofono && streamMicrofono.getAudioTracks()[0])
+      ? streamMicrofono.getAudioTracks()[0].label : '';
+
+    sel.innerHTML = '';
+    mics.forEach(function(m, idx) {
+      const opt = document.createElement('option');
+      opt.value = m.deviceId;
+      opt.textContent = m.label || ('Micrófono ' + (idx + 1));
+      if ((guardado && m.deviceId === guardado) || (!guardado && actualLabel && m.label === actualLabel)) {
+        opt.selected = true;
+      }
+      sel.appendChild(opt);
+    });
+  }
 
   setInterval(function() {
     const panelVoz = document.getElementById('panel-voz-activa');
@@ -1136,25 +1188,39 @@ window._rtInitUI = function() {
     if (!document.getElementById('rv-cb-vumetro-box')) {
       const box = document.createElement('div');
       box.id = 'rv-cb-vumetro-box';
-      box.style.cssText = 'margin-top:8px;padding:6px 10px;background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:8px;font-size:11px;color:#cbd5e1;';
+      box.style.cssText = 'margin-top:8px;padding:8px 10px;background:rgba(15,23,42,0.9);border:1px solid #334155;border-radius:8px;font-size:11px;color:#cbd5e1;min-width:250px;';
       box.innerHTML =
-        '<div style="display:flex;justify-content:space-between;margin-bottom:4px">' +
-          '<span id="rv-mic-nombre">🎤 Micro: detectando...</span>' +
-          '<span id="rv-mic-estado" style="color:#94a3b8">En espera (Pulsa Espacio)</span>' +
+        '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">' +
+          '<span>🎤</span>' +
+          '<select id="rv-mic-select" style="flex:1;background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:6px;padding:3px 6px;font-size:11px;max-width:210px"></select>' +
+          '<span id="rv-mic-estado" style="color:#94a3b8;white-space:nowrap">En espera</span>' +
         '</div>' +
         '<div style="width:100%;height:7px;background:#1e293b;border-radius:4px;overflow:hidden">' +
           '<div id="rv-mic-barra" style="width:0%;height:100%;background:linear-gradient(90deg,#22c55e,#eab308,#ef4444);transition:width 0.06s linear"></div>' +
         '</div>';
       btnPtt.insertAdjacentElement('afterend', box);
+
+      document.getElementById('rv-mic-select').addEventListener('change', function(e) {
+        cambiarMicrofonoCB(e.target.value);
+      });
+      rellenarListaMicrofonos();
     }
 
     if (typeof streamMicrofono !== 'undefined' && streamMicrofono) {
       const track = streamMicrofono.getAudioTracks()[0];
-      const lbl = document.getElementById('rv-mic-nombre');
-      if (lbl && track) lbl.textContent = '🎤 ' + (track.label || 'Micrófono activo');
+      if (track && track.id !== ultimoTrackId) {
+        ultimoTrackId = track.id;
+        rellenarListaMicrofonos();
 
-      if (!vumeterLoop) {
+        // Si había un micro preferido guardado distinto al actual, aplicarlo automáticamente
+        const guardado = localStorage.getItem('rv_mic_id');
+        if (guardado && track.getSettings && track.getSettings().deviceId !== guardado) {
+          cambiarMicrofonoCB(guardado);
+          return;
+        }
+
         try {
+          if (vumeterCtx) vumeterCtx.close();
           const AC = window.AudioContext || window.webkitAudioContext;
           vumeterCtx = new AC();
           const src = vumeterCtx.createMediaStreamSource(streamMicrofono);
@@ -1162,31 +1228,33 @@ window._rtInitUI = function() {
           vumeterAnalyser.fftSize = 256;
           src.connect(vumeterAnalyser);
           vumeterData = new Uint8Array(vumeterAnalyser.frequencyBinCount);
-
-          vumeterLoop = setInterval(function() {
-            const barra = document.getElementById('rv-mic-barra');
-            const est = document.getElementById('rv-mic-estado');
-            if (!barra || !vumeterAnalyser) return;
-            if (vumeterCtx.state === 'suspended') vumeterCtx.resume();
-
-            const activo = (typeof pttActivo !== 'undefined' && pttActivo);
-            if (!activo) {
-              barra.style.width = '0%';
-              if (est) { est.textContent = 'En espera (Pulsa Espacio)'; est.style.color = '#94a3b8'; }
-              return;
-            }
-
-            vumeterAnalyser.getByteFrequencyData(vumeterData);
-            let sum = 0;
-            for (let i = 0; i < vumeterData.length; i++) sum += vumeterData[i];
-            const nivel = Math.min(100, Math.round((sum / vumeterData.length) * 2.2));
-            barra.style.width = nivel + '%';
-            if (est) {
-              est.textContent = nivel > 4 ? '🔴 AL AIRE (' + nivel + '%)' : '🔴 AL AIRE (Sin voz)';
-              est.style.color = nivel > 4 ? '#4ade80' : '#f87171';
-            }
-          }, 70);
         } catch (_) {}
+      }
+
+      if (!vumeterLoop) {
+        vumeterLoop = setInterval(function() {
+          const barra = document.getElementById('rv-mic-barra');
+          const est = document.getElementById('rv-mic-estado');
+          if (!barra || !vumeterAnalyser) return;
+          if (vumeterCtx && vumeterCtx.state === 'suspended') vumeterCtx.resume();
+
+          const activo = (typeof pttActivo !== 'undefined' && pttActivo);
+          if (!activo) {
+            barra.style.width = '0%';
+            if (est) { est.textContent = 'En espera'; est.style.color = '#94a3b8'; }
+            return;
+          }
+
+          vumeterAnalyser.getByteFrequencyData(vumeterData);
+          let sum = 0;
+          for (let i = 0; i < vumeterData.length; i++) sum += vumeterData[i];
+          const nivel = Math.min(100, Math.round((sum / vumeterData.length) * 2.2));
+          barra.style.width = nivel + '%';
+          if (est) {
+            est.textContent = nivel > 4 ? '🔴 AL AIRE (' + nivel + '%)' : '🔴 Sin voz';
+            est.style.color = nivel > 4 ? '#4ade80' : '#f87171';
+          }
+        }, 70);
       }
     }
   }, 500);
