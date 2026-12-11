@@ -290,7 +290,7 @@
           '<ul style="font-size:13px;line-height:1.65;padding-left:18px;margin:0 0 14px 0;color:#e2e8f0">' +
             '<li><b>+15% de ingresos extra</b> en todas tus entregas oficiales.</li>' +
             '<li><b>Fundación de VTC gratuita</b> (ahorra los 150.000 R$ iniciales).</li>' +
-            '<li><b>1 Base en concesión VIP</b> activa mientras dure tu suscripción.</li>' +
+            '<li><b>Pack Imperio VIP en concesión:</b> 1 Base de ciudad + 2 Empresas + 2 Gasolineras activas mientras dure tu VIP.</li>' +
             '<li><b>Corona PRO dorada</b> en el radar en vivo, ranking y Radio CB.</li>' +
           '</ul>' +
           '<button type="button" class="btn btn-gold" style="width:100%" onclick="cerrarModal(\'modal-vip-proximamente\')">Entendido, seguir jugando gratis</button>' +
@@ -302,3 +302,4 @@
 
   setInterval(initBotonVip, 1500);
 })();
+
