@@ -96,8 +96,11 @@ window._rtInitUI = function() {
       setTimeout(function() {
         if (typeof origenViaje !== 'undefined' && origenViaje && typeof destinoManualCod !== 'undefined' && destinoManualCod && nodosMap[destinoManualCod]) {
           const dest = nodosMap[destinoManualCod];
-          const km = Math.max(25, Math.round(distKmEts(origenViaje.x, origenViaje.y, dest.x, dest.y)));
-          const pago = Math.min(Number(CFG.tope_base || 24000), Math.round((Number(CFG.tarifa_fija || 120) + km * Number(CFG.tarifa_km || 2.4)) * Number(CFG.mult_evento || 1)));
+          const txtRuta = (document.getElementById('ruta-est') && document.getElementById('ruta-est').textContent) || '';
+          const mKm = txtRuta.match(/Ruta\s*~?(\d+)\s*km/i);
+          const mBase = txtRuta.match(/Tarifa base[^\d]*(\d+)\s*R\$/i);
+          const km = mKm ? Number(mKm[1]) : Math.max(25, Math.round(distKmEts(origenViaje.x, origenViaje.y, dest.x, dest.y)));
+          const pago = mBase ? Number(mBase[1]) : Math.min(Number(CFG.tope_base || 24000), Math.round((Number(CFG.tarifa_fija || 120) + km * Number(CFG.tarifa_km || 2.4)) * Number(CFG.mult_evento || 1)));
           const c = { origenCod: origenViaje.codigo, origenNom: origenViaje.nombre || origenViaje.codigo, destinoCod: dest.codigo, destinoNom: dest.nombre || dest.codigo, km: km, pago: pago };
           localStorage.setItem('rt_contrato_activo', JSON.stringify(c));
           window.rtHablarAhora('ruta fijada de ' + c.origenNom + ' a ' + c.destinoNom + ' por ' + c.pago + ' créditos.', true);
@@ -222,5 +225,6 @@ window._rtInitUI = function() {
     }
   }, 1500);
 })();
+
 
 
