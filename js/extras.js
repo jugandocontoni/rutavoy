@@ -454,3 +454,66 @@ window._rtInitUI = function() {
     }
   }, true);
 })();
+
+/* ===== BOTÓN ROJO X CERRAR EN TODAS LAS VENTANAS + AUTOCIERRE ===== */
+(function() {
+  window.rtCerrarTodoMapa = function() {
+    const drop = document.getElementById('rv-dropdown-indice');
+    if (drop) drop.classList.add('hidden');
+    const bf = document.querySelector('.rv-filtros-abiertos');
+    if (bf) { bf.classList.remove('rv-filtros-abiertos'); bf.classList.add('rv-filtros-ocultos'); }
+    const sbPanel = document.querySelector('aside.sidebar');
+    if (sbPanel) sbPanel.classList.remove('rv-drawer-open');
+    // Si estamos en otra pestaña (Flota, Nodos, VTCs, etc.), volver a Mapa
+    if (document.body.classList.contains('en-tab-no-mapa')) {
+      const btnMapa = Array.from(document.querySelectorAll('.tabs button')).find(b => (b.textContent || '').includes('Mapa'));
+      if (btnMapa) btnMapa.click();
+      document.body.classList.remove('en-tab-no-mapa');
+      if (typeof map !== 'undefined' && map) setTimeout(() => map.invalidateSize(), 150);
+    }
+  };
+
+  setInterval(function() {
+    // 1. Botón X Cerrar dentro de ÍNDICE
+    const drop = document.getElementById('rv-dropdown-indice');
+    if (drop && !drop.querySelector('.btn-x-cerrar')) {
+      const bx = document.createElement('button');
+      bx.type = 'button'; bx.className = 'btn btn-red btn-sm btn-x-cerrar';
+      bx.style.cssText = 'grid-column:1/-1;background:#dc2626;color:#fff;font-weight:800;text-align:center;';
+      bx.innerHTML = '✖ Cerrar menú';
+      bx.onclick = function(e) { e.stopPropagation(); window.rtCerrarTodoMapa(); };
+      drop.insertBefore(bx, drop.firstChild);
+    }
+
+    // 2. Botón X Cerrar dentro de ÍNDICE DEL MAPA
+    const bf = document.querySelector('.rv-filtros-abiertos, .rv-filtros-ocultos');
+    if (bf && !bf.querySelector('.btn-x-cerrar')) {
+      const bx = document.createElement('button');
+      bx.type = 'button'; bx.className = 'btn btn-sm btn-x-cerrar';
+      bx.style.cssText = 'background:#dc2626;color:#fff;font-weight:800;width:100%;margin-bottom:4px;';
+      bx.innerHTML = '✖ Cerrar filtros';
+      bx.onclick = function(e) { e.stopPropagation(); window.rtCerrarTodoMapa(); };
+      bf.insertBefore(bx, bf.firstChild);
+    }
+
+    // 3. Botón X Volver al Mapa dentro del panel lateral / secciones (Flota, VTCs, Cargas, etc.)
+    const sbPanel = document.querySelector('aside.sidebar');
+    if (sbPanel && !sbPanel.querySelector('#btn-x-sidebar')) {
+      const bx = document.createElement('button');
+      bx.id = 'btn-x-sidebar'; bx.type = 'button'; bx.className = 'btn btn-sm';
+      bx.style.cssText = 'position:sticky;top:0;z-index:99;width:100%;background:#dc2626;color:#fff;font-weight:800;margin-bottom:10px;padding:8px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.6);';
+      bx.innerHTML = '✖ CERRAR VENTANA / VOLVER AL MAPA';
+      bx.onclick = function(e) { e.stopPropagation(); window.rtCerrarTodoMapa(); };
+      sbPanel.insertBefore(bx, sbPanel.firstChild);
+    }
+  }, 800);
+
+  // Cerrar automáticamente al pulsar cualquier opción de menú, filtro o Fijar
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest('button');
+    if (!btn) return;
+    if (btn.closest('#rv-dropdown-indice') || btn.closest('.rv-filtros-abiertos') || (btn.textContent || '').includes('Fijar')) {
+      setTimeout(window.rtCerrarTodoMapa, 150);
+    }
+  });
+})();
