@@ -306,3 +306,24 @@ window._rtInitUI = function() {
   document.addEventListener('keydown', intentarSaludar);
 })();
 
+
+/* ===== AVISO PREVIO DE SOBREPESO AL ENGANCHAR REMOLQUE ===== */
+(function() {
+  let avisoPesoDado = false;
+  setInterval(function() {
+    if (!perfil || typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
+    if (!ultimaTelemetria.viaje_activo) { avisoPesoDado = false; return; }
+
+    const peso = Number(ultimaTelemetria.peso_t || 0);
+    const fl = (typeof FLOTA !== 'undefined' && Array.isArray(FLOTA)) ? FLOTA.find(x => x.id === perfil.camion_actual) : null;
+    const maxT = fl ? Number(fl.pesoMaxT || 40) : 40;
+
+    if (peso > maxT && !avisoPesoDado) {
+      avisoPesoDado = true;
+      toast('⚠️ Sobrepeso: llevas ' + peso + ' t y tu camión admite máx. ' + maxT + ' t.', 'err');
+      if (window.rtHablarAhora) {
+        window.rtHablarAhora('atención, la carga pesa ' + Math.round(peso) + ' toneladas y tu camión actual solo admite ' + maxT + ' toneladas. Cambia de carga o mejora tu tractora antes de salir.', true);
+      }
+    }
+  }, 2500);
+})();
