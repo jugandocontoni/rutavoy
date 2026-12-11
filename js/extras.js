@@ -561,7 +561,7 @@ window._rtInitUI = function() {
     let mejor = null, minD = Infinity;
     nodosCache.forEach(function(n) {
       // Solo ciudades reales o empresas (nunca AREA de paso como Mengíbar)
-      if (n.categoria === 'AREA' || n.x == null || n.y == null) return;
+      if ((n.tipo === 'AREA' || n.categoria === 'AREA') || n.x == null || n.y == null) return;
       const d = Math.hypot(Number(n.x) - Number(px), Number(n.y) - Number(pz));
       if (d < minD) { minD = d; mejor = n; }
     });
@@ -620,3 +620,4 @@ window._rtInitUI = function() {
     }
   }, 800);
 })();
+
