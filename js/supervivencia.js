@@ -1,0 +1,183 @@
+﻿/* ===== MÓDULO SUPERVIVENCIA, REPOSTAJE Y ORIGEN FIJO ===== */
+(function() {
+  let litrosYaCobrados = 0;
+  let ultimoAvisoVoz = 0;
+  let kmUltimoDesgaste = 0;
+
+  // 1. Añadir indicadores de Energía, Hambre y Sed en la barra superior
+  function initBarrasSupervivencia() {
+    const header = document.querySelector('header');
+    if (!header || document.getElementById('pill-supervivencia')) return;
+    const pill = document.createElement('div');
+    pill.id = 'pill-supervivencia';
+    pill.className = 'pill';
+    pill.title = 'Energía, Hambre y Sed (Recarga en Áreas y Gasolineras)';
+    pill.innerHTML = '⚡ <b id="ui-energia">100%</b> | 🍔 <b id="ui-hambre">100%</b> | 💧 <b id="ui-sed">100%</b>';
+    const btnInst = header.querySelector('button[onclick*="modal-instrucciones"]');
+    if (btnInst) header.insertBefore(pill, btnInst);
+    else header.appendChild(pill);
+  }
+
+  function actualizarUISupervivencia() {
+    if (!perfil) return;
+    initBarrasSupervivencia();
+    const e = Math.round(perfil.energia ?? 100);
+    const h = Math.round(perfil.hambre ?? 100);
+    const s = Math.round(perfil.sed ?? 100);
+    const elE = document.getElementById('ui-energia');
+    const elH = document.getElementById('ui-hambre');
+    const elS = document.getElementById('ui-sed');
+    if (elE) { elE.textContent = e + '%'; elE.style.color = e < 25 ? 'var(--red)' : 'var(--green)'; }
+    if (elH) { elH.textContent = h + '%'; elH.style.color = h < 25 ? 'var(--red)' : 'var(--green)'; }
+    if (elS) { elS.textContent = s + '%'; elS.style.color = s < 25 ? 'var(--red)' : 'var(--green)'; }
+  }
+
+  function avisarVoz(texto) {
+    if (Date.now() - ultimoAvisoVoz < 180000) return; // Máximo 1 aviso cada 3 min
+    ultimoAvisoVoz = Date.now();
+    toast('🎙️ ' + texto, 'warn');
+    try {
+      if ('speechSynthesis' in window) {
+        const u = new SpeechSynthesisUtterance(texto);
+        u.lang = 'es-ES';
+        u.rate = 1.02;
+        window.speechSynthesis.speak(u);
+      }
+    } catch (_) {}
+  }
+
+  // 2. Proteger origenViaje para que abrir el móvil en mitad de ruta no cambie la base
+  function protegerOrigenViaje() {
+    const guardado = localStorage.getItem('rt_origen_fijo');
+    if (guardado && typeof nodosMap !== 'undefined' && nodosMap[guardado]) {
+      if (typeof origenViaje !== 'undefined' && (!origenViaje || origenViaje.codigo !== guardado)) {
+        origenViaje = nodosMap[guardado];
+        const elUbic = document.getElementById('ui-ubic');
+        if (elUbic) elUbic.textContent = origenViaje.nombre || origenViaje.codigo;
+      }
+    }
+    if (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) {
+      if (ultimaTelemetria.viaje_activo && typeof origenViaje !== 'undefined' && origenViaje && !guardado) {
+        localStorage.setItem('rt_origen_fijo', origenViaje.codigo);
+      } else if (!ultimaTelemetria.viaje_activo && !ultimaTelemetria.viaje_listo && guardado) {
+        localStorage.removeItem('rt_origen_fijo');
+      }
+    }
+  }
+
+  // 3. Cobro automático de combustible repostado al volver a arrancar
+  async function verificarRepostaje() {
+    if (!perfil || !sb || typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
+    const litros = Number(ultimaTelemetria.litros_repostados || 0);
+    const vel = Number(ultimaTelemetria.vel_kmh || 0);
+
+    if (litros === 0) {
+      litrosYaCobrados = 0;
+      return;
+    }
+
+    // Cobrar en cuanto el camión se mueve (> 5 km/h) tras echar combustible
+    if (litros > 1 && litros > litrosYaCobrados && vel > 5) {
+      const aCobrar = Number((litros - litrosYaCobrados).toFixed(2));
+      litrosYaCobrados = litros;
+
+      // Buscar la gasolinera más cercana
+      let codGas = null;
+      if (Array.isArray(nodosCache) && ultimaTelemetria.x != null) {
+        let minD = 999999;
+        nodosCache.forEach(function(n) {
+          if (n.categoria === 'GASOLINERA' || n.categoria === 'AREA') {
+            const d = Math.hypot(Number(n.x) - Number(ultimaTelemetria.x), Number(n.y) - Number(ultimaTelemetria.z || ultimaTelemetria.y || 0));
+            if (d < minD) { minD = d; codGas = n.codigo; }
+          }
+        });
+      }
+
+      const { data, error } = await sb.rpc('rt_repostar', {
+        p_litros: aCobrar,
+        p_nodo_codigo: codGas
+      });
+
+      if (!error && data && data.ok) {
+        toast('⛽ Repostaje cobrado: ' + aCobrar + ' L (-' + data.coste + ' ' + M() + ')', 'warn');
+        if (typeof cargarPerfil === 'function') await cargarPerfil();
+      }
+    }
+  }
+
+  // 4. Desgaste progresivo de energía, hambre y sed al conducir
+  async function procesarDesgasteSupervivencia() {
+    if (!perfil || !sb || typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
+    const km = Number(ultimaTelemetria.km_viaje || 0);
+    if (km <= 0 || km < kmUltimoDesgaste) {
+      kmUltimoDesgaste = km;
+      return;
+    }
+    const deltaKm = km - kmUltimoDesgaste;
+    if (deltaKm >= 15) { // Cada 15 km reales en ruta
+      kmUltimoDesgaste = km;
+      perfil.energia = Math.max(0, Number(perfil.energia ?? 100) - (deltaKm * 0.14));
+      perfil.hambre = Math.max(0, Number(perfil.hambre ?? 100) - (deltaKm * 0.18));
+      perfil.sed = Math.max(0, Number(perfil.sed ?? 100) - (deltaKm * 0.24));
+
+      await sb.rpc('rt_actualizar_estado_piloto', {
+        p_energia: perfil.energia,
+        p_hambre: perfil.hambre,
+        p_sed: perfil.sed
+      });
+
+      if (perfil.energia < 25) avisarVoz('Atención conductor, nivel de fatiga elevado. Busca un área de servicio para descansar.');
+      else if (perfil.sed < 25) avisarVoz('Nivel de hidratación bajo. Para en una gasolinera para beber algo.');
+      else if (perfil.hambre < 25) avisarVoz('Tienes hambre. Haz una parada en un área de descanso para comer.');
+    }
+  }
+
+  // 5. Botón global para comprar café, comida o descansar en un Área/Gasolinera
+  window.consumirEnArea = async function(codNodo, tipo) {
+    if (!perfil || !sb) return;
+    const { data, error } = await sb.rpc('rt_consumir_area', {
+      p_nodo_codigo: codNodo,
+      p_tipo: tipo
+    });
+    if (error) return toast(error.message, 'err');
+    const nombres = { cafe: '☕ Café tomado', comida: '🍔 Menú completado', descanso: '🛏️ Descanso completado' };
+    toast((nombres[tipo] || 'Listo') + ' (-' + data.coste + ' ' + M() + ')', 'ok');
+    if (typeof cargarPerfil === 'function') await cargarPerfil();
+    actualizarUISupervivencia();
+  };
+
+  // Inyectar botones de tienda en el modal de nodos (Áreas y Gasolineras)
+  const obsModal = new MutationObserver(function() {
+    const body = document.getElementById('ficha-nodo-body');
+    if (!body || body.querySelector('#box-servicios-area')) return;
+    const txt = body.textContent || '';
+    if (txt.includes('AREA') || txt.includes('GASOLINERA') || txt.includes('BASE')) {
+      const m = body.innerHTML.match(/['"]([A-Z]{2}_[A-Z0-9_]+)['"]/);
+      if (m && m[1]) {
+        const cod = m[1];
+        const div = document.createElement('div');
+        div.id = 'box-servicios-area';
+        div.className = 'box';
+        div.style.marginTop = '10px';
+        div.style.borderColor = 'var(--cyan)';
+        div.innerHTML = '<h4 style="margin:0 0 6px;color:var(--cyan)">☕ Área de Servicio y Cafetería</h4>' +
+          '<div class="buy-row">' +
+          '<button type="button" class="btn btn-dark btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'cafe\')">☕ Café (25 ' + M() + ')</button>' +
+          '<button type="button" class="btn btn-dark btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'comida\')">🍔 Comida (80 ' + M() + ')</button>' +
+          '<button type="button" class="btn btn-cyan btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'descanso\')">🛏️ Dormir (150 ' + M() + ')</button>' +
+          '</div>';
+        body.appendChild(div);
+      }
+    }
+  });
+  const modalNodo = document.getElementById('ficha-nodo-body');
+  if (modalNodo) obsModal.observe(modalNodo, { childList: true });
+
+  // Bucle de vigilancia cada 2,5 segundos
+  setInterval(function() {
+    actualizarUISupervivencia();
+    protegerOrigenViaje();
+    verificarRepostaje();
+    procesarDesgasteSupervivencia();
+  }, 2500);
+})();
