@@ -343,3 +343,22 @@
   }, 1500);
 })();
 
+
+/* ===== FIJAR PRECIO VISUAL DE LA RUTA EN CURSO ===== */
+(function() {
+  let textoRutaFijo = '';
+  setInterval(function() {
+    const el = document.getElementById('ruta-est');
+    if (!el) return;
+    const enRuta = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.viaje_activo && typeof destinoManualCod !== 'undefined' && destinoManualCod);
+    if (enRuta) {
+      if (!textoRutaFijo && el.textContent && el.textContent.includes('R$')) {
+        textoRutaFijo = el.textContent;
+      } else if (textoRutaFijo && el.textContent !== textoRutaFijo) {
+        el.textContent = textoRutaFijo;
+      }
+    } else {
+      textoRutaFijo = '';
+    }
+  }, 500);
+})();
