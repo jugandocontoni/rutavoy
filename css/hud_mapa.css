@@ -178,3 +178,17 @@ body.en-tab-no-mapa aside.sidebar {
   border-radius: 50% !important;
   animation: rvBalizaNaranja 1.4s infinite ease-in-out !important;
 }
+
+/* ===== FORZAR TAMAÑO COMPLETO Y OVERFLOW VISIBLE PARA HALOS EN EMPRESAS/GASOLINERAS ===== */
+.leaflet-marker-icon[data-ets-pintado="1"] {
+  width: 26px !important;
+  height: 26px !important;
+  margin-left: -13px !important;
+  margin-top: -13px !important;
+  overflow: visible !important;
+}
+.leaflet-marker-icon[data-ets-pintado="1"] svg {
+  width: 26px !important;
+  height: 26px !important;
+  overflow: visible !important;
+}
