@@ -699,23 +699,48 @@ window._rtInitUI = function() {
     const c = despertar();
     if (!c) return;
     const t = c.currentTime;
-    const o1 = c.createOscillator(), g1 = c.createGain();
-    o1.type = 'triangle';
-    o1.frequency.setValueAtTime(1200, t);
-    o1.frequency.exponentialRampToValueAtTime(1950, t + 0.08);
-    g1.gain.setValueAtTime(0.6, t);
-    g1.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
-    o1.connect(g1); g1.connect(c.destination);
-    o1.start(t); o1.stop(t + 0.11);
 
-    [2637, 5274].forEach((f, i) => {
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(f, t + 0.09);
-      g.gain.setValueAtTime(i === 0 ? 0.65 : 0.3, t + 0.09);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
-      o.connect(g); g.connect(c.destination);
-      o.start(t + 0.09); o.stop(t + 1.2);
+    // 1. Mecanismo metálico del cajón abriéndose ("Ch-ch-kling") con ruido filtrado
+    const bufSize = Math.floor(c.sampleRate * 0.16);
+    const noiseBuf = c.createBuffer(1, bufSize, c.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.45));
+
+    const noise = c.createBufferSource();
+    noise.buffer = noiseBuf;
+    const filter = c.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(3200, t);
+    filter.Q.setValueAtTime(2.5, t);
+    const gNoise = c.createGain();
+    gNoise.gain.setValueAtTime(0.75, t);
+    gNoise.gain.exponentialRampToValueAtTime(0.01, t + 0.15);
+    noise.connect(filter); filter.connect(gNoise); gNoise.connect(c.destination);
+    noise.start(t);
+
+    // 2. Tintineo rápido de monedas chocando antes de la campana
+    [3850, 4620, 5490].forEach((freq, idx) => {
+      const om = c.createOscillator(), gm = c.createGain();
+      om.type = 'sine';
+      om.frequency.setValueAtTime(freq, t + 0.04 + idx * 0.025);
+      gm.gain.setValueAtTime(0.18, t + 0.04 + idx * 0.025);
+      gm.gain.exponentialRampToValueAtTime(0.001, t + 0.16 + idx * 0.025);
+      om.connect(gm); gm.connect(c.destination);
+      om.start(t + 0.04 + idx * 0.025); om.stop(t + 0.17 + idx * 0.025);
+    });
+
+    // 3. Campanilla real de latón ("¡CHING!") con armónicos metálicos de campana
+    const campanaFreqs = [1567.98, 2349.32, 3135.96, 4186.01]; // Sol6 + armónicos reales de campana
+    campanaFreqs.forEach((f, idx) => {
+      const osc = c.createOscillator(), gain = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t + 0.13);
+      const vol = [0.55, 0.32, 0.22, 0.12][idx];
+      const dur = [1.35, 0.95, 0.65, 0.40][idx];
+      gain.gain.setValueAtTime(vol, t + 0.13);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.13 + dur);
+      osc.connect(gain); gain.connect(c.destination);
+      osc.start(t + 0.13); osc.stop(t + 0.13 + dur);
     });
   };
 
@@ -740,3 +765,4 @@ window._rtInitUI = function() {
     if (!isNaN(num)) ultimoSaldoTxt = String(num);
   }, 600);
 })();
+
