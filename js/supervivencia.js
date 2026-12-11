@@ -154,14 +154,19 @@
       }
     }
 
-    const kmReales = Number(ultimaTelemetria.km_viaje || 0) * 19;
-    if (kmReales <= 0 || kmReales < kmRealesUltimoDesgaste) { kmRealesUltimoDesgaste = kmReales; ultimoHitoKmVoz = 999999; }
-    else if (kmReales - kmRealesUltimoDesgaste >= 20) {
-      const delta = kmReales - kmRealesUltimoDesgaste;
-      kmRealesUltimoDesgaste = kmReales;
-      perfil.energia = Math.max(0, Number(perfil.energia ?? 100) - (delta * 0.08));
-      perfil.hambre = Math.max(0, Number(perfil.hambre ?? 100) - (delta * 0.10));
-      perfil.sed = Math.max(0, Number(perfil.sed ?? 100) - (delta * 0.13));
+    const velActual = Number(ultimaTelemetria.vel_kmh || 0);
+    const kmActual = Number(ultimaTelemetria.km_viaje || 0);
+    if (kmActual <= 0 || kmActual < kmRealesUltimoDesgaste) {
+      kmRealesUltimoDesgaste = kmActual;
+      ultimoHitoKmVoz = 999999;
+    } else if (velActual > 5 && (kmActual - kmRealesUltimoDesgaste) >= 1.5) {
+      // Limitar salto máximo a 3 unidades por ciclo para evitar bajadas bruscas
+      const delta = Math.min(3, kmActual - kmRealesUltimoDesgaste);
+      kmRealesUltimoDesgaste = kmActual;
+      // Desgaste realista: ~10% cada 200 km reales
+      perfil.energia = Math.max(0, Number(perfil.energia ?? 100) - (delta * 0.8));
+      perfil.hambre = Math.max(0, Number(perfil.hambre ?? 100) - (delta * 1.1));
+      perfil.sed = Math.max(0, Number(perfil.sed ?? 100) - (delta * 1.4));
       await sb.rpc('rt_actualizar_estado_piloto', { p_energia: perfil.energia, p_hambre: perfil.hambre, p_sed: perfil.sed });
       if (perfil.energia < 25) window.rtHablarAhora('Atención conductor, fatiga elevada. Busca un área de servicio.', false);
       else if (perfil.sed < 25) window.rtHablarAhora('Nivel de hidratación bajo. Para a beber algo.', false);
@@ -227,3 +232,4 @@
     }
   }, 800);
 })();
+
