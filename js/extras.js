@@ -909,75 +909,29 @@ window._rtInitUI = function() {
   }, 500);
 })();
 
-/* ===== FIX PERMANENTE BOTÓN ÍNDICE DEL MAPA TRAS PULSAR SEGUIR MI CAMIÓN ===== */
-(function() {
-  function obtenerTodasBarrasFiltros() {
-    const listas = [];
-    document.querySelectorAll('button').forEach(function(b) {
-      if ((b.textContent || '').includes('Seguir') || (b.textContent || '').includes('Siguiendo')) {
-        if (b.parentElement && !listas.includes(b.parentElement)) listas.push(b.parentElement);
-      }
-    });
-    const mf = document.querySelector('.map-filters');
-    if (mf && !listas.includes(mf)) listas.push(mf);
-    return listas;
-  }
-
-  let menuFiltrosAbierto = false;
-
-  // Vigilar cada 400ms para sincronizar el estado aunque app.js redibuje el botón Seguir
-  setInterval(function() {
-    obtenerTodasBarrasFiltros().forEach(function(bf) {
-      bf.classList.toggle('rv-filtros-abiertos', menuFiltrosAbierto);
-      bf.classList.toggle('rv-filtros-ocultos', !menuFiltrosAbierto);
-    });
-  }, 400);
-
-  // Capturar el clic directamente sobre #btn-menu-filtros con prioridad máxima
-  document.addEventListener('click', function(e) {
-    if (e.target && e.target.closest('#btn-menu-filtros')) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      menuFiltrosAbierto = !menuFiltrosAbierto;
-      const drop = document.getElementById('rv-dropdown-indice');
-      if (drop) drop.classList.add('hidden');
-      obtenerTodasBarrasFiltros().forEach(function(bf) {
-        bf.classList.toggle('rv-filtros-abiertos', menuFiltrosAbierto);
-        bf.classList.toggle('rv-filtros-ocultos', !menuFiltrosAbierto);
-      });
-      return;
-    }
-
-    // Cerrar al pulsar cualquier opción dentro de los filtros o tocar fuera
-    const btnDentro = e.target && e.target.closest('.rv-filtros-abiertos button');
-    if (btnDentro || (menuFiltrosAbierto && !e.target.closest('.rv-filtros-abiertos'))) {
-      setTimeout(function() {
-        menuFiltrosAbierto = false;
-        obtenerTodasBarrasFiltros().forEach(function(bf) {
-          bf.classList.remove('rv-filtros-abiertos');
-          bf.classList.add('rv-filtros-ocultos');
-        });
-      }, 140);
-    }
-  }, true);
-})();
-
 /* ===== CONTROL ÚNICO E INFALIBLE PARA ÍNDICE DEL MAPA ===== */
 (function() {
   window._rvFiltrosVisibles = false;
 
-  function aplicarEstadoFiltros() {
-    const bSeguir = Array.from(document.querySelectorAll('button')).find(x => {
+  function obtenerBarraFiltros() {
+    const mf = document.querySelector('.map-filters');
+    if (mf) return mf;
+    const btnRef = Array.from(document.querySelectorAll('button')).find(x => {
       const t = (x.textContent || '');
-      return (t.includes('Seguir') || t.includes('Siguiendo')) && !x.closest('#rv-top-indices');
+      return (t.includes('Gasolineras') || t.includes('Seguir') || t.includes('Siguiendo')) && !x.closest('#rv-top-indices');
     });
-    const bf = bSeguir ? bSeguir.parentElement : document.querySelector('.map-filters');
+    return btnRef ? btnRef.parentElement : null;
+  }
+
+  function aplicarEstadoFiltros() {
+    const bf = obtenerBarraFiltros();
     if (!bf) return;
 
     if (window._rvFiltrosVisibles) {
-      bf.classList.remove('rv-filtros-ocultos');
+      bf.classList.remove('rv-filtros-ocultos', 'hidden');
       bf.classList.add('rv-filtros-abiertos');
       bf.style.setProperty('display', 'flex', 'important');
+      bf.style.setProperty('z-index', '10005', 'important');
     } else {
       bf.classList.remove('rv-filtros-abiertos');
       bf.classList.add('rv-filtros-ocultos');
@@ -985,7 +939,7 @@ window._rtInitUI = function() {
     }
   }
 
-  setInterval(aplicarEstadoFiltros, 250);
+  setInterval(aplicarEstadoFiltros, 300);
 
   document.addEventListener('click', function(e) {
     if (e.target && e.target.closest('#btn-menu-filtros')) {
@@ -1139,3 +1093,4 @@ window._rtInitUI = function() {
 
   setInterval(iniciarAlertaRegistrosAdmin, 1500);
 })();
+
