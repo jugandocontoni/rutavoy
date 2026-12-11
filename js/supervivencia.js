@@ -1,14 +1,11 @@
-﻿/* ===== MÓDULO SUPERVIVENCIA, VOZ GPS Y PANTALLA COMPLETA v2 ===== */
+﻿/* ===== MÓDULO RUTAVOY v3 (PARTE 1: CONTROLES, VOZ Y VIP) ===== */
 (function() {
-  let litrosYaCobrados = 0;
+  window.rtVozActiva = localStorage.getItem('rt_voz_gps') !== '0';
   let ultimoAvisoVoz = 0;
-  let kmRealesUltimoDesgaste = 0;
-  let vozActiva = localStorage.getItem('rt_voz_gps') !== '0';
-  let ultimoHitoKmVoz = 999999;
 
-  function hablarAhora(texto, forzar) {
-    if (!vozActiva && !forzar) return;
-    if (!forzar && Date.now() - ultimoAvisoVoz < 45000) return;
+  window.rtHablarAhora = function(texto, forzar) {
+    if (!window.rtVozActiva && !forzar) return;
+    if (!forzar && Date.now() - ultimoAvisoVoz < 40000) return;
     ultimoAvisoVoz = Date.now();
     try {
       if ('speechSynthesis' in window) {
@@ -19,33 +16,33 @@
         window.speechSynthesis.speak(u);
       }
     } catch (_) {}
-  }
+  };
 
-  // Botones flotantes en la barra de filtros del mapa: Voz GPS y Pantalla Completa
   function initControlesMapa() {
-    const filtros = document.querySelector('.map-filters');
-    if (!filtros) return;
+    const btnSeguir = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('Seguir mi camión'));
+    const barra = btnSeguir ? btnSeguir.parentElement : document.querySelector('.map-filters');
+    if (!barra) return;
 
     if (!document.getElementById('btn-toggle-voz')) {
       const bVoz = document.createElement('button');
       bVoz.id = 'btn-toggle-voz';
       bVoz.type = 'button';
-      bVoz.className = 'btn btn-sm ' + (vozActiva ? 'btn-cyan' : 'btn-dark');
-      bVoz.innerHTML = vozActiva ? '🔊 Voz GPS: ON' : '🔇 Voz GPS: OFF';
+      bVoz.className = 'btn btn-sm ' + (window.rtVozActiva ? 'btn-cyan' : 'btn-dark');
+      bVoz.innerHTML = window.rtVozActiva ? '🔊 Voz GPS: ON' : '🔇 Voz GPS: OFF';
       bVoz.onclick = function() {
-        vozActiva = !vozActiva;
-        localStorage.setItem('rt_voz_gps', vozActiva ? '1' : '0');
-        bVoz.className = 'btn btn-sm ' + (vozActiva ? 'btn-cyan' : 'btn-dark');
-        bVoz.innerHTML = vozActiva ? '🔊 Voz GPS: ON' : '🔇 Voz GPS: OFF';
-        if (vozActiva) {
-          hablarAhora('Asistente de voz GPS activado. Buena ruta conductor.', true);
+        window.rtVozActiva = !window.rtVozActiva;
+        localStorage.setItem('rt_voz_gps', window.rtVozActiva ? '1' : '0');
+        bVoz.className = 'btn btn-sm ' + (window.rtVozActiva ? 'btn-cyan' : 'btn-dark');
+        bVoz.innerHTML = window.rtVozActiva ? '🔊 Voz GPS: ON' : '🔇 Voz GPS: OFF';
+        if (window.rtVozActiva) {
+          window.rtHablarAhora('Asistente de voz GPS activado. Buena ruta conductor.', true);
           toast('🔊 Voz GPS activada', 'ok');
         } else {
           if ('speechSynthesis' in window) window.speechSynthesis.cancel();
           toast('🔇 Voz GPS silenciada', 'info');
         }
       };
-      filtros.appendChild(bVoz);
+      barra.appendChild(bVoz);
     }
 
     if (!document.getElementById('btn-pc-fullscreen')) {
@@ -57,103 +54,149 @@
       bFull.onclick = function() {
         const activo = document.body.classList.toggle('pc-mapa-full');
         bFull.innerHTML = activo ? '🗗 Salir pantalla completa' : '⛶ Ampliar mapa';
-        setTimeout(function() {
-          if (typeof map !== 'undefined' && map) map.invalidateSize();
-        }, 150);
+        setTimeout(function() { if (typeof map !== 'undefined' && map) map.invalidateSize(); }, 150);
       };
-      filtros.appendChild(bFull);
+      barra.appendChild(bFull);
     }
   }
 
-  // Indicadores de Energía, Hambre y Sed
-  function initBarrasSupervivencia() {
+  function initCabeceraExtra() {
     const header = document.querySelector('header');
-    if (!header || document.getElementById('pill-supervivencia')) return;
-    const pill = document.createElement('div');
-    pill.id = 'pill-supervivencia';
-    pill.className = 'pill';
-    pill.title = 'Energía, Hambre y Sed (Recarga en Áreas y Gasolineras)';
-    pill.innerHTML = '⚡ <b id="ui-energia">100%</b> | 🍔 <b id="ui-hambre">100%</b> | 💧 <b id="ui-sed">100%</b>';
-    const btnVip = document.getElementById('btn-abrir-vip');
-    if (btnVip) header.insertBefore(pill, btnVip);
-    else header.appendChild(pill);
+    if (!header) return;
+
+    if (!document.getElementById('pill-supervivencia')) {
+      const pill = document.createElement('div');
+      pill.id = 'pill-supervivencia';
+      pill.className = 'pill';
+      pill.innerHTML = '⚡ <b id="ui-energia">100%</b> | 🍔 <b id="ui-hambre">100%</b> | 💧 <b id="ui-sed">100%</b>';
+      const btnInst = header.querySelector('button[onclick*="modal-instrucciones"]');
+      if (btnInst) header.insertBefore(pill, btnInst);
+      else header.appendChild(pill);
+    }
+
+    if (!document.getElementById('btn-abrir-vip')) {
+      const btn = document.createElement('button');
+      btn.id = 'btn-abrir-vip';
+      btn.type = 'button';
+      btn.className = 'btn btn-gold btn-sm';
+      btn.style.margin = '0';
+      btn.innerHTML = '👑 VIP';
+      btn.onclick = window.abrirModalVip;
+      const btnInst = header.querySelector('button[onclick*="modal-instrucciones"]');
+      if (btnInst) header.insertBefore(btn, btnInst);
+      else header.appendChild(btn);
+    }
   }
 
-  function actualizarUISupervivencia() {
-    if (!perfil) return;
-    initBarrasSupervivencia();
-    const e = Math.round(perfil.energia ?? 100);
-    const h = Math.round(perfil.hambre ?? 100);
-    const s = Math.round(perfil.sed ?? 100);
-    const elE = document.getElementById('ui-energia');
-    const elH = document.getElementById('ui-hambre');
-    const elS = document.getElementById('ui-sed');
-    if (elE) { elE.textContent = e + '%'; elE.style.color = e < 30 ? 'var(--red)' : 'var(--green)'; }
-    if (elH) { elH.textContent = h + '%'; elH.style.color = h < 30 ? 'var(--red)' : 'var(--green)'; }
-    if (elS) { elS.textContent = s + '%'; elS.style.color = s < 30 ? 'var(--red)' : 'var(--green)'; }
-  }
+  setInterval(function() { initControlesMapa(); initCabeceraExtra(); }, 2000);
+})();
 
-  // Desgaste real multiplicando por escala x19 de ETS2 (cada 20 km reales)
-  async function procesarDesgasteYGuiadoVoz() {
+/* ===== MÓDULO RUTAVOY v3 (PARTE 2: VIP, REPOSTAJE Y DESGASTE) ===== */
+(function() {
+  let litrosYaCobrados = 0;
+  let kmRealesUltimoDesgaste = 0;
+  let ultimoHitoKmVoz = 999999;
+
+  window.abrirModalVip = function() {
+    let modal = document.getElementById('modal-vip-proximamente');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'modal-vip-proximamente';
+      modal.innerHTML =
+        '<div class="modal-card" style="border:2px solid var(--gold,#f59e0b)">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+            '<h3 style="margin:0;color:var(--gold,#f59e0b)">👑 RUTAVOY Club VIP</h3>' +
+            '<button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById(\'modal-vip-proximamente\').classList.add(\'hidden\')">✖</button>' +
+          '</div>' +
+          '<div style="background:rgba(245,158,11,0.12);border:1px solid var(--gold,#f59e0b);border-radius:10px;padding:10px;text-align:center;margin-bottom:14px">' +
+            '<strong style="color:var(--gold,#f59e0b);font-size:14px">🚧 PRÓXIMAMENTE — ACTIVACIÓN EN ENERO</strong>' +
+            '<div style="font-size:12px;color:var(--muted,#94a3b8);margin-top:4px">Durante esta fase Beta todo el juego es 100% gratuito.</div>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">' +
+            '<div class="box" style="margin:0;text-align:center"><div style="font-size:12px;color:var(--muted)">MENSUAL</div><div style="font-size:20px;font-weight:800;color:#fff">4,99 €</div></div>' +
+            '<div class="box" style="margin:0;text-align:center;border-color:var(--gold)"><div style="font-size:12px;color:var(--gold)">ANUAL</div><div style="font-size:20px;font-weight:800;color:#fff">40,00 €</div></div>' +
+          '</div>' +
+          '<ul style="font-size:13px;line-height:1.6;padding-left:18px;margin:0 0 14px 0;color:#e2e8f0">' +
+            '<li><b>+15% de ingresos extra</b> en todas tus entregas oficiales.</li>' +
+            '<li><b>Fundación de VTC gratuita</b> (ahorra 150.000 R$).</li>' +
+            '<li><b>Pack Imperio VIP en concesión:</b> 1 Base + 2 Empresas + 2 Gasolineras (puertos excluidos).</li>' +
+            '<li><b>Corona PRO dorada</b> en radar, ranking y Radio CB.</li>' +
+          '</ul>' +
+          '<button type="button" class="btn btn-gold" style="width:100%" onclick="document.getElementById(\'modal-vip-proximamente\').classList.add(\'hidden\')">Entendido</button>' +
+        '</div>';
+      document.body.appendChild(modal);
+    }
+    modal.classList.remove('hidden');
+  };
+
+  async function procesarTodo() {
     if (!perfil || !sb || typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
-    const kmBrutos = Number(ultimaTelemetria.km_viaje || 0);
-    const kmReales = kmBrutos * 19;
+    const e = Math.round(perfil.energia ?? 100), h = Math.round(perfil.hambre ?? 100), s = Math.round(perfil.sed ?? 100);
+    if (document.getElementById('ui-energia')) document.getElementById('ui-energia').textContent = e + '%';
+    if (document.getElementById('ui-hambre')) document.getElementById('ui-hambre').textContent = h + '%';
+    if (document.getElementById('ui-sed')) document.getElementById('ui-sed').textContent = s + '%';
 
-    if (kmReales <= 0 || kmReales < kmRealesUltimoDesgaste) {
-      kmRealesUltimoDesgaste = kmReales;
-      ultimoHitoKmVoz = 999999;
-      return;
+    const guardado = localStorage.getItem('rt_origen_fijo');
+    if (guardado && typeof nodosMap !== 'undefined' && nodosMap[guardado] && typeof origenViaje !== 'undefined') origenViaje = nodosMap[guardado];
+    if (ultimaTelemetria.viaje_activo && typeof origenViaje !== 'undefined' && origenViaje && !guardado) localStorage.setItem('rt_origen_fijo', origenViaje.codigo);
+    else if (!ultimaTelemetria.viaje_activo && !ultimaTelemetria.viaje_listo && guardado) localStorage.removeItem('rt_origen_fijo');
+
+    const litros = Number(ultimaTelemetria.litros_repostados || 0), vel = Number(ultimaTelemetria.vel_kmh || 0);
+    if (litros === 0) litrosYaCobrados = 0;
+    else if (litros > 1 && litros > litrosYaCobrados && vel > 5) {
+      const aCobrar = Number((litros - litrosYaCobrados).toFixed(2));
+      litrosYaCobrados = litros;
+      const { data, error } = await sb.rpc('rt_repostar', { p_litros: aCobrar, p_nodo_codigo: null });
+      if (!error && data && data.ok) {
+        toast('⛽ Repostaje: ' + aCobrar + ' L (-' + data.coste + ' ' + M() + ')', 'warn');
+        window.rtHablarAhora('Repostaje completado.', true);
+        if (typeof cargarPerfil === 'function') await cargarPerfil();
+      }
     }
 
-    const deltaKmReales = kmReales - kmRealesUltimoDesgaste;
-    if (deltaKmReales >= 20) {
+    const kmReales = Number(ultimaTelemetria.km_viaje || 0) * 19;
+    if (kmReales <= 0 || kmReales < kmRealesUltimoDesgaste) { kmRealesUltimoDesgaste = kmReales; ultimoHitoKmVoz = 999999; }
+    else if (kmReales - kmRealesUltimoDesgaste >= 20) {
+      const delta = kmReales - kmRealesUltimoDesgaste;
       kmRealesUltimoDesgaste = kmReales;
-      // Baja aprox. 1% de energía cada 12 km, hambre cada 10 km, sed cada 8 km
-      perfil.energia = Math.max(0, Number(perfil.energia ?? 100) - (deltaKmReales * 0.08));
-      perfil.hambre = Math.max(0, Number(perfil.hambre ?? 100) - (deltaKmReales * 0.10));
-      perfil.sed = Math.max(0, Number(perfil.sed ?? 100) - (deltaKmReales * 0.13));
-      actualizarUISupervivencia();
-
-      await sb.rpc('rt_actualizar_estado_piloto', {
-        p_energia: perfil.energia,
-        p_hambre: perfil.hambre,
-        p_sed: perfil.sed
-      });
-
-      if (perfil.energia < 25) hablarAhora('Atención conductor, nivel de fatiga elevado. Busca un área de servicio para descansar.', false);
-      else if (perfil.sed < 25) hablarAhora('Nivel de hidratación bajo. Para en una gasolinera para beber algo.', false);
-      else if (perfil.hambre < 25) hablarAhora('Tienes hambre. Haz una parada en un área de descanso para comer.', false);
+      perfil.energia = Math.max(0, Number(perfil.energia ?? 100) - (delta * 0.08));
+      perfil.hambre = Math.max(0, Number(perfil.hambre ?? 100) - (delta * 0.10));
+      perfil.sed = Math.max(0, Number(perfil.sed ?? 100) - (delta * 0.13));
+      await sb.rpc('rt_actualizar_estado_piloto', { p_energia: perfil.energia, p_hambre: perfil.hambre, p_sed: perfil.sed });
+      if (perfil.energia < 25) window.rtHablarAhora('Atención conductor, fatiga elevada. Busca un área de servicio.', false);
+      else if (perfil.sed < 25) window.rtHablarAhora('Nivel de hidratación bajo. Para a beber algo.', false);
+      else if (perfil.hambre < 25) window.rtHablarAhora('Tienes hambre. Para en un área de descanso.', false);
     }
 
-    // Avisos por voz del GPS según distancia al destino fijado
     if (ultimaTelemetria.viaje_activo && typeof destinoManualCod !== 'undefined' && destinoManualCod && typeof nodosMap !== 'undefined' && nodosMap[destinoManualCod]) {
       const dest = nodosMap[destinoManualCod];
       if (ultimaTelemetria.x != null && dest.x != null) {
         const distRestante = Math.round(distKmEts(ultimaTelemetria.x, ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0, dest.x, dest.y));
-        if (distRestante <= 50 && ultimoHitoKmVoz > 50) {
-          ultimoHitoKmVoz = 50;
-          hablarAhora('Te acercas a ' + (dest.nombre || destinoManualCod) + '. Quedan cincuenta kilómetros para el destino.', true);
-        } else if (distRestante <= 15 && ultimoHitoKmVoz > 15) {
-          ultimoHitoKmVoz = 15;
-          hablarAhora('Estás llegando a ' + (dest.nombre || destinoManualCod) + '. Prepara la maniobra de descarga.', true);
-        }
+        if (distRestante <= 50 && ultimoHitoKmVoz > 50) { ultimoHitoKmVoz = 50; window.rtHablarAhora('Quedan cincuenta kilómetros para ' + (dest.nombre || destinoManualCod), true); }
+        else if (distRestante <= 15 && ultimoHitoKmVoz > 15) { ultimoHitoKmVoz = 15; window.rtHablarAhora('Llegando a ' + (dest.nombre || destinoManualCod) + '. Prepara la descarga.', true); }
       }
     }
   }
 
-  // Verificar si la caja de Entrega Cobrada salió vacía por algún motivo
-  function revisarCajaCobro() {
-    const box = document.getElementById('cobro-log');
-    const msg = document.getElementById('cobro-msg');
-    if (box && !box.classList.contains('hidden') && msg && !msg.textContent.trim()) {
-      msg.textContent = '⚠️ El viaje terminó pero no cumplió los requisitos mínimos de pago (ej. distancia menor a ' + (CFG.min_km_bono || 25) + ' km o carga cancelada).';
-    }
-  }
+  window.consumirEnArea = async function(codNodo, tipo) {
+    const { data, error } = await sb.rpc('rt_consumir_area', { p_nodo_codigo: codNodo, p_tipo: tipo });
+    if (error) return toast(error.message, 'err');
+    toast('✅ Consumido (-' + data.coste + ' ' + M() + ')', 'ok');
+    if (typeof cargarPerfil === 'function') await cargarPerfil();
+  };
 
   setInterval(function() {
-    initControlesMapa();
-    actualizarUISupervivencia();
-    procesarDesgasteYGuiadoVoz();
-    revisarCajaCobro();
+    const sidebar = document.querySelector('aside.sidebar');
+    if (sidebar && !document.getElementById('gps-drawer-bar')) {
+      const bar = document.createElement('div');
+      bar.id = 'gps-drawer-bar';
+      bar.innerHTML = '<span style="font-weight:700;font-size:13px;color:var(--gold)">☰ 📋 Cargas y ETS2</span><span id="gps-drawer-flecha" style="color:#94a3b8">▲</span>';
+      sidebar.insertBefore(bar, sidebar.firstChild);
+      bar.onclick = function() {
+        const ab = sidebar.classList.toggle('gps-abierto');
+        document.getElementById('gps-drawer-flecha').textContent = ab ? '▼' : '▲';
+      };
+    }
+    procesarTodo();
   }, 2000);
 })();
