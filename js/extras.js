@@ -1,53 +1,195 @@
-﻿
-/* ===== ALERTAS DE VOZ (<40%) + TIENDA EN ÁREAS Y GASOLINERAS ===== */
-(function() {
-  window.consumirEnArea = async function(codNodo, tipo) {
-    if (!perfil || !sb) return;
-    const { data, error } = await sb.rpc('rt_consumir_area', { p_nodo_codigo: codNodo, p_tipo: tipo });
-    if (error) return toast(error.message, 'err');
-    const txt = { cafe: 'Café tomado', comida: 'Menú completado', descanso: 'Descanso completado' };
-    toast('✅ ' + (txt[tipo] || 'Listo') + ' (-' + data.coste + ' ' + M() + ')', 'ok');
-    if (window.rtHablarAhora) window.rtHablarAhora((txt[tipo] || 'Servicio completado') + '. Ya estás listo para continuar la ruta.', true);
-    if (typeof cargarPerfil === 'function') await cargarPerfil();
-  };
+﻿/* ===== RUTAVOY EXTRAS (BLOQUE 1) ===== */
+window.rtVozActiva = localStorage.getItem('rt_voz_gps') !== '0';
+window._rtUltimoAvisoVoz = 0;
 
-  setInterval(function() {
-    // 1. Inyectar botones de Café / Comida / Dormir en fichas de Áreas, Gasolineras y Bases
+window.rtHablarAhora = function(texto, forzar) {
+  if (!window.rtVozActiva && !forzar) return;
+  if (!forzar && Date.now() - window._rtUltimoAvisoVoz < 45000) return;
+  window._rtUltimoAvisoVoz = Date.now();
+  const nom = (typeof perfil !== 'undefined' && perfil && perfil.apodo) ? perfil.apodo.split('_')[0] : 'Conductor';
+  let msg = String(texto || '').trim();
+  if (msg && !msg.toLowerCase().startsWith(nom.toLowerCase()) && !msg.toLowerCase().startsWith('hola')) {
+    msg = nom + ', ' + msg.charAt(0).toLowerCase() + msg.slice(1);
+  }
+  try {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(msg);
+      u.lang = 'es-ES'; u.rate = 1.03;
+      window.speechSynthesis.speak(u);
+    }
+  } catch (_) {}
+};
+
+window.consumirEnArea = async function(codNodo, tipo) {
+  if (!perfil || !sb) return;
+  const { data, error } = await sb.rpc('rt_consumir_area', { p_nodo_codigo: codNodo, p_tipo: tipo });
+  if (error) return toast(error.message, 'err');
+  const txt = { cafe: 'Café tomado', comida: 'Menú completado', descanso: 'Descanso completado' };
+  toast('✅ ' + (txt[tipo] || 'Listo') + ' (-' + data.coste + ' ' + M() + ')', 'ok');
+  window.rtHablarAhora((txt[tipo] || 'Servicio completado') + '. Listo para continuar.', true);
+  if (typeof cargarPerfil === 'function') await cargarPerfil();
+};
+
+/* ===== RUTAVOY EXTRAS (BLOQUE 2: UI Y VIP) ===== */
+window.abrirModalVip = function() {
+  let m = document.getElementById('modal-vip-proximamente');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'modal-vip-proximamente';
+    m.innerHTML = '<div class="modal-card" style="border:2px solid var(--gold)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0;color:var(--gold)">👑 RUTAVOY Club VIP</h3><button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById(\'modal-vip-proximamente\').classList.add(\'hidden\')">✖</button></div><div style="background:rgba(245,158,11,0.12);border:1px solid var(--gold);border-radius:10px;padding:10px;text-align:center;margin-bottom:12px"><strong style="color:var(--gold)">🚧 PRÓXIMAMENTE — ENERO</strong><div style="font-size:12px;color:var(--muted);margin-top:4px">Durante la Beta todo es 100% gratuito.</div></div><ul style="font-size:13px;line-height:1.6;padding-left:18px;margin:0 0 12px"><li><b>4,99 €/mes</b> o <b>40,00 €/año</b></li><li><b>+15% ingresos</b> en viajes y <b>VTC gratis</b></li><li><b>Pack Imperio en concesión:</b> 1 Base + 2 Empresas + 2 Gasolineras</li><li><b>Corona PRO dorada</b> en radar y Radio CB</li></ul><button type="button" class="btn btn-gold" style="width:100%" onclick="document.getElementById(\'modal-vip-proximamente\').classList.add(\'hidden\')">Entendido</button></div>';
+    document.body.appendChild(m);
+  }
+  m.classList.remove('hidden');
+};
+
+window._rtInitUI = function() {
+  const header = document.querySelector('header');
+  if (header) {
+    if (!document.getElementById('pill-supervivencia')) {
+      const pill = document.createElement('div'); pill.id = 'pill-supervivencia'; pill.className = 'pill';
+      pill.innerHTML = '⚡ <b id="ui-energia">100%</b> | 🍔 <b id="ui-hambre">100%</b> | 💧 <b id="ui-sed">100%</b>';
+      const btnInst = header.querySelector('button[onclick*="modal-instrucciones"]');
+      if (btnInst) header.insertBefore(pill, btnInst); else header.appendChild(pill);
+    }
+    if (!document.getElementById('btn-abrir-vip')) {
+      const btn = document.createElement('button'); btn.id = 'btn-abrir-vip'; btn.type = 'button'; btn.className = 'btn btn-gold btn-sm'; btn.style.margin = '0'; btn.innerHTML = '👑 VIP';
+      btn.onclick = window.abrirModalVip;
+      const btnInst = header.querySelector('button[onclick*="modal-instrucciones"]');
+      if (btnInst) header.insertBefore(btn, btnInst); else header.appendChild(btn);
+    }
+  }
+  const btnSeguir = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('Seguir mi camión'));
+  const barra = btnSeguir ? btnSeguir.parentElement : null;
+  if (barra && !document.getElementById('btn-toggle-voz')) {
+    const bVoz = document.createElement('button'); bVoz.id = 'btn-toggle-voz'; bVoz.type = 'button';
+    bVoz.className = 'btn btn-sm ' + (window.rtVozActiva ? 'btn-cyan' : 'btn-dark');
+    bVoz.innerHTML = window.rtVozActiva ? '🔊 Voz GPS: ON' : '🔇 Voz GPS: OFF';
+    bVoz.onclick = function() {
+      window.rtVozActiva = !window.rtVozActiva;
+      localStorage.setItem('rt_voz_gps', window.rtVozActiva ? '1' : '0');
+      bVoz.className = 'btn btn-sm ' + (window.rtVozActiva ? 'btn-cyan' : 'btn-dark');
+      bVoz.innerHTML = window.rtVozActiva ? '🔊 Voz GPS: ON' : '🔇 Voz GPS: OFF';
+      if (window.rtVozActiva) window.rtHablarAhora('asistente de voz activado.', true);
+      else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    };
+    barra.appendChild(bVoz);
+
+    const bFull = document.createElement('button'); bFull.id = 'btn-pc-fullscreen'; bFull.type = 'button'; bFull.className = 'btn btn-dark btn-sm'; bFull.innerHTML = '⛶ Ampliar mapa';
+    bFull.onclick = function() {
+      const act = document.body.classList.toggle('pc-mapa-full');
+      bFull.innerHTML = act ? '🗗 Salir' : '⛶ Ampliar mapa';
+      setTimeout(() => { if (typeof map !== 'undefined' && map) map.invalidateSize(); }, 150);
+    };
+    barra.appendChild(bFull);
+  }
+};
+
+/* ===== RUTAVOY EXTRAS (BLOQUE 3: BUCLE Y COBRO) ===== */
+(function() {
+  let cobrando = false, litrosYaCobrados = 0, kmUltimoDesgaste = 0;
+
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest('button');
+    if (!btn) return;
+    if ((btn.textContent || '').includes('Quitar')) localStorage.removeItem('rt_contrato_activo');
+    else if ((btn.textContent || '').includes('Fijar')) {
+      setTimeout(function() {
+        if (typeof origenViaje !== 'undefined' && origenViaje && typeof destinoManualCod !== 'undefined' && destinoManualCod && nodosMap[destinoManualCod]) {
+          const dest = nodosMap[destinoManualCod];
+          const km = Math.max(25, Math.round(distKmEts(origenViaje.x, origenViaje.y, dest.x, dest.y)));
+          const pago = Math.min(Number(CFG.tope_base || 24000), Math.round((Number(CFG.tarifa_fija || 120) + km * Number(CFG.tarifa_km || 2.4)) * Number(CFG.mult_evento || 1)));
+          const c = { origenCod: origenViaje.codigo, origenNom: origenViaje.nombre || origenViaje.codigo, destinoCod: dest.codigo, destinoNom: dest.nombre || dest.codigo, km: km, pago: pago };
+          localStorage.setItem('rt_contrato_activo', JSON.stringify(c));
+          window.rtHablarAhora('ruta fijada de ' + c.origenNom + ' a ' + c.destinoNom + ' por ' + c.pago + ' créditos.', true);
+        }
+      }, 250);
+    }
+  }, true);
+
+  setInterval(async function() {
+    if (window._rtInitUI) window._rtInitUI();
+    const sidebar = document.querySelector('aside.sidebar');
+    if (sidebar && !document.getElementById('gps-drawer-bar')) {
+      const bar = document.createElement('div'); bar.id = 'gps-drawer-bar';
+      bar.innerHTML = '<span style="font-weight:700;font-size:13px;color:var(--gold)">☰ 📋 Cargas y ETS2</span><span id="gps-drawer-flecha" style="color:#94a3b8">▲</span>';
+      sidebar.insertBefore(bar, sidebar.firstChild);
+      bar.onclick = () => { const ab = sidebar.classList.toggle('gps-abierto'); document.getElementById('gps-drawer-flecha').textContent = ab ? '▼' : '▲'; };
+    }
+
     const body = document.getElementById('ficha-nodo-body');
     if (body && !body.querySelector('#box-servicios-area')) {
       const txt = body.textContent || '';
       if (txt.includes('AREA') || txt.includes('GASOLINERA') || txt.includes('BASE')) {
         const m = body.innerHTML.match(/['"]([A-Z]{2}_[A-Z0-9_]+)['"]/);
         if (m && m[1]) {
-          const cod = m[1];
-          const div = document.createElement('div');
-          div.id = 'box-servicios-area';
-          div.className = 'box';
-          div.style.marginTop = '10px';
-          div.style.borderColor = 'var(--cyan)';
-          div.innerHTML = '<h4 style="margin:0 0 6px;color:var(--cyan)">☕ Área de Servicio y Cafetería</h4>' +
-            '<div class="buy-row">' +
-            '<button type="button" class="btn btn-dark btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'cafe\')">☕ Café (25 ' + M() + ')</button>' +
-            '<button type="button" class="btn btn-dark btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'comida\')">🍔 Comida (80 ' + M() + ')</button>' +
-            '<button type="button" class="btn btn-cyan btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'descanso\')">🛏️ Dormir (150 ' + M() + ')</button>' +
-            '</div>';
+          const cod = m[1], div = document.createElement('div');
+          div.id = 'box-servicios-area'; div.className = 'box'; div.style.marginTop = '10px'; div.style.borderColor = 'var(--cyan)';
+          div.innerHTML = '<h4 style="margin:0 0 6px;color:var(--cyan)">☕ Área de Servicio</h4><div class="buy-row"><button type="button" class="btn btn-dark btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'cafe\')">☕ Café (25 ' + M() + ')</button><button type="button" class="btn btn-dark btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'comida\')">🍔 Comida (80 ' + M() + ')</button><button type="button" class="btn btn-cyan btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'descanso\')">🛏️ Dormir (150 ' + M() + ')</button></div>';
           body.appendChild(div);
         }
       }
     }
 
-    // 2. Alertas por voz si Energía, Hambre o Sed bajan del 40%
-    if (!perfil || !window.rtVozActiva) return;
-    const e = Number(perfil.energia ?? 100);
-    const h = Number(perfil.hambre ?? 100);
-    const s = Number(perfil.sed ?? 100);
+    if (!perfil || !sb || typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
+    const e = Number(perfil.energia ?? 100), h = Number(perfil.hambre ?? 100), s = Number(perfil.sed ?? 100);
+    if (document.getElementById('ui-energia')) document.getElementById('ui-energia').textContent = Math.round(e) + '%';
+    if (document.getElementById('ui-hambre')) document.getElementById('ui-hambre').textContent = Math.round(h) + '%';
+    if (document.getElementById('ui-sed')) document.getElementById('ui-sed').textContent = Math.round(s) + '%';
 
-    if (e < 40) {
-      window.rtHablarAhora('tienes el nivel de energía al ' + Math.round(e) + ' por ciento. Debes parar a descansar en un área de servicio.', false);
-    } else if (s < 40) {
-      window.rtHablarAhora('tienes la hidratación al ' + Math.round(s) + ' por ciento. Para en una gasolinera o área para beber algo.', false);
-    } else if (h < 40) {
-      window.rtHablarAhora('tienes el hambre al ' + Math.round(h) + ' por ciento. Haz una parada en un área de descanso para comer.', false);
+    if (e < 40) window.rtHablarAhora('tienes la energía al ' + Math.round(e) + ' por ciento. Para a descansar.', false);
+    else if (s < 40) window.rtHablarAhora('tienes la hidratación al ' + Math.round(s) + ' por ciento. Para a beber algo.', false);
+    else if (h < 40) window.rtHablarAhora('tienes el hambre al ' + Math.round(h) + ' por ciento. Para a comer algo.', false);
+
+    let c = null; try { c = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
+    if (c && c.destinoCod && typeof nodosMap !== 'undefined' && nodosMap[c.destinoCod]) {
+      const orig = nodosMap[c.origenCod] || { x: ultimaTelemetria.x, y: ultimaTelemetria.z }, dest = nodosMap[c.destinoCod];
+      if (nodosMap[c.origenCod]) origenViaje = nodosMap[c.origenCod];
+      const elEst = document.getElementById('ruta-est'), fijo = '🔒 Contrato: ' + c.origenNom + ' ➔ ' + c.destinoNom + ' (' + c.km + ' km) • Pago: ' + c.pago + ' ' + M();
+      if (elEst && elEst.textContent !== fijo) elEst.textContent = fijo;
+
+      const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y), vel = Number(ultimaTelemetria.vel_kmh || 0);
+      if (!cobrando && !isNaN(px) && !isNaN(pz) && distKmEts(px, pz, dest.x, dest.y) <= 1.0 && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
+        cobrando = true;
+        try {
+          const { data, error } = await sb.rpc('rt_registrar_viaje', {
+            p_x_ini: Number(orig.x), p_y_ini: Number(orig.y), p_x_fin: Number(dest.x), p_y_fin: Number(dest.y),
+            p_km: Math.round(Math.max(25, Number(c.km || 30))), p_dano: Number(ultimaTelemetria.dano_carga || 0),
+            p_multas: 0, p_vel_max: Math.round(Number(ultimaTelemetria.vel_max_viaje || 85)),
+            p_camion: ultimaTelemetria.camion || perfil.camion_actual || 'RENAULT_T',
+            p_carga: ultimaTelemetria.carga || 'Mercancía RUTAVOY', p_masa_t: Number(ultimaTelemetria.peso_t || 15),
+            p_origen_txt: c.origenNom, p_destino_txt: c.destinoNom
+          });
+          if (!error && data && data.ok) {
+            localStorage.removeItem('rt_contrato_activo');
+            fetch('http://127.0.0', { method: 'POST' }).catch(() => {});
+            if (typeof cargarPerfil === 'function') await cargarPerfil();
+            const base = Number(data.pago_base || c.pago), tot = Number(data.premio || base);
+            const box = document.getElementById('cobro-log'), msg = document.getElementById('cobro-msg');
+            if (box) box.classList.remove('hidden');
+            if (msg) msg.innerHTML = '✅ <b>' + c.origenNom + ' ➔ ' + c.destinoNom + '</b> • Total: <b style="color:var(--green)">+' + tot + ' ' + M() + '</b>';
+            if (elEst) elEst.textContent = ''; destinoManualCod = '';
+            if (typeof limpiarLineasRuta === 'function') limpiarLineasRuta();
+            window.rtHablarAhora('entrega completada en ' + c.destinoNom + '. Base ' + base + ' créditos, total ingresado ' + tot + ' créditos.', true);
+            toast('💰 +' + tot + ' ' + M(), 'ok');
+          } else { toast('⚠️ ' + ((error && error.message) || 'Viaje rechazado'), 'err'); }
+        } finally { setTimeout(() => { cobrando = false; }, 10000); }
+      }
     }
-  }, 2500);
+
+    const litros = Number(ultimaTelemetria.litros_repostados || 0), vel = Number(ultimaTelemetria.vel_kmh || 0);
+    if (litros === 0) litrosYaCobrados = 0;
+    else if (litros > 1 && litros > litrosYaCobrados && vel > 5) {
+      const aCobrar = Number((litros - litrosYaCobrados).toFixed(2)); litrosYaCobrados = litros;
+      const { data, error } = await sb.rpc('rt_repostar', { p_litros: aCobrar, p_nodo_codigo: null });
+      if (!error && data && data.ok) { toast('⛽ Repostaje: ' + aCobrar + ' L (-' + data.coste + ' ' + M() + ')', 'warn'); if (typeof cargarPerfil === 'function') await cargarPerfil(); }
+    }
+
+    const kmAct = Number(ultimaTelemetria.km_viaje || 0);
+    if (kmAct <= 0 || kmAct < kmUltimoDesgaste) kmUltimoDesgaste = kmAct;
+    else if (vel > 5 && (kmAct - kmUltimoDesgaste) >= 2) {
+      const delta = Math.min(3, kmAct - kmUltimoDesgaste); kmUltimoDesgaste = kmAct;
+      perfil.energia = Math.max(0, e - (delta * 0.7)); perfil.hambre = Math.max(0, h - (delta * 1.0)); perfil.sed = Math.max(0, s - (delta * 1.3));
+      await sb.rpc('rt_actualizar_estado_piloto', { p_energia: perfil.energia, p_hambre: perfil.hambre, p_sed: perfil.sed });
+    }
+  }, 2000);
 })();
