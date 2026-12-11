@@ -180,3 +180,23 @@ body.en-tab-no-mapa aside.sidebar {
 }
 
 
+
+/* ===== AJUSTE ALTURA Y 2 COLUMNAS PARA ÍNDICE DEL MAPA ===== */
+.rv-filtros-abiertos {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(135px, 1fr)) !important;
+  gap: 6px !important;
+  max-height: calc(100vh - 185px) !important;
+  overflow-y: auto !important;
+  width: auto !important;
+  max-width: 340px !important;
+  padding: 10px !important;
+}
+.rv-filtros-abiertos .btn-x-cerrar {
+  grid-column: 1 / -1 !important;
+}
+.rv-filtros-abiertos button {
+  width: 100% !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
