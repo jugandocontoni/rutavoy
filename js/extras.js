@@ -865,7 +865,7 @@ window._rtInitUI = function() {
   }, true);
 })();
 
-/* ===== ICONOS ETS2 OFICIALES CON ARO DE LUZ PARPADIANTE EN BORDES ===== */
+/* ===== ICONOS ETS2 OFICIALES CON HALO POR COORDENADAS REALES ===== */
 (function() {
   const SVGS_ETS2 = {
     GASOLINERA: '<svg viewBox="0 0 28 28" width="24" height="24"><circle cx="14" cy="14" r="12.5" fill="#16a34a" stroke="#fff" stroke-width="2"/><path d="M9 8h7v12H9zm7 3h2l2 2v5a1 1 0 0 1-2 0v-4h-2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
@@ -876,7 +876,23 @@ window._rtInitUI = function() {
   };
 
   setInterval(function() {
-    document.querySelectorAll('.leaflet-marker-icon').forEach(function(el) {
+    if (typeof map === 'undefined' || !map || typeof nodosCache === 'undefined' || !nodosCache.length) return;
+
+    // Construir mapa rápido de LatLng -> Nodo usando la misma conversión de app.js
+    const latLngNodos = [];
+    if (typeof etsToLatLng === 'function') {
+      nodosCache.forEach(function(n) {
+        if ((n.es_emergencia || n.es_caliente) && n.x != null && n.y != null) {
+          const ll = etsToLatLng(n.x, n.y);
+          latLngNodos.push({ lat: ll[0], lng: ll[1], estado: n.es_emergencia ? 'EMERGENCIA' : 'CALIENTE' });
+        }
+      });
+    }
+
+    // Recorrer capas reales de Leaflet para saber la coordenada exacta de cada icono
+    map.eachLayer(function(layer) {
+      if (!layer || typeof layer.getLatLng !== 'function' || !layer._icon) return;
+      const el = layer._icon;
       const todo = ((el.outerHTML || '') + ' ' + (el.getAttribute('title') || '')).toLowerCase();
       const t = (el.textContent || '').trim().toUpperCase();
 
@@ -891,12 +907,14 @@ window._rtInitUI = function() {
       }
       if (!tipo) return;
 
-      // Detectar si tiene estado emergencia o caliente (también mirando en nodosMap por si el título tiene el código)
-      let estado = el.dataset.etsEstado || 'NORMAL';
-      if (todo.includes('emerg') || todo.includes('ef4444') || todo.includes('dc2626') || todo.includes('239, 68, 68') || todo.includes('🚨') || todo.includes('urgente')) {
-        estado = 'EMERGENCIA';
-      } else if (todo.includes('caliente') || todo.includes('hot') || todo.includes('f97316') || todo.includes('ea580c') || todo.includes('249, 115, 22') || todo.includes('🔥')) {
-        estado = 'CALIENTE';
+      const pos = layer.getLatLng();
+      let estado = 'NORMAL';
+      for (let i = 0; i < latLngNodos.length; i++) {
+        const item = latLngNodos[i];
+        if (Math.abs(pos.lat - item.lat) < 0.002 && Math.abs(pos.lng - item.lng) < 0.002) {
+          estado = item.estado;
+          if (estado === 'EMERGENCIA') break;
+        }
       }
 
       if (!el.dataset.etsPintado || el.dataset.etsEstado !== estado) {
@@ -916,7 +934,7 @@ window._rtInitUI = function() {
         }
       }
     });
-  }, 500);
+  }, 700);
 })();
 
 /* ===== REEMPLAZAR COMPRA EN EUROS DE FICHAS POR BOTÓN VIP ===== */
@@ -1105,6 +1123,7 @@ window._rtInitUI = function() {
     }
   }, true);
 })();
+
 
 
 
