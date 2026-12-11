@@ -128,3 +128,12 @@ body.en-tab-no-mapa #rv-hud-viaje, #gps-drawer-bar { display: none !important; }
 @media (max-width: 768px) {
   #rv-hud-viaje { right: 8px !important; bottom: 52px !important; }
 }
+
+body.en-tab-no-mapa aside.sidebar {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  bottom: 0 !important;
+  border-left: none !important;
+  transform: translateX(0) !important;
+  z-index: 1500 !important;
+}

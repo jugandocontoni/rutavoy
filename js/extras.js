@@ -841,3 +841,26 @@ window._rtInitUI = function() {
   }, 600);
 })();
 
+
+/* ===== FIX DEFINITIVO APERTURA DE PESTAÑAS DESDE ÍNDICE ===== */
+(function() {
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest('#rv-dropdown-indice button');
+    if (!btn || btn.classList.contains('btn-x-cerrar')) return;
+
+    const esMapa = (btn.textContent || '').includes('Mapa');
+    setTimeout(function() {
+      const drop = document.getElementById('rv-dropdown-indice');
+      if (drop) drop.classList.add('hidden');
+      const sbPanel = document.querySelector('aside.sidebar');
+
+      if (!esMapa) {
+        document.body.classList.add('en-tab-no-mapa');
+        if (sbPanel) sbPanel.classList.add('rv-drawer-open');
+      } else {
+        document.body.classList.remove('en-tab-no-mapa');
+        if (sbPanel) sbPanel.classList.remove('rv-drawer-open');
+      }
+    }, 200); // Se ejecuta DESPUÉS del antiguo setTimeout(150) para ganar siempre
+  }, true);
+})();
