@@ -41,3 +41,17 @@
   width: 100% !important;
   max-width: 500px !important;
 }
+
+/* ===== PANTALLA COMPLETA EN PC ===== */
+body.pc-mapa-full aside.sidebar {
+  display: none !important;
+}
+body.pc-mapa-full #app-main {
+  grid-template-columns: 1fr !important;
+  display: block !important;
+}
+body.pc-mapa-full #map,
+body.pc-mapa-full #app-main > div:first-child:not(.sidebar) {
+  width: 100vw !important;
+  height: calc(100vh - 86px) !important;
+}
