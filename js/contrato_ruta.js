@@ -155,7 +155,7 @@
   }, 600);
 })();
 
-/* ===== COBRO GARANTIZADO DE CONTRATO (AL PARAR O AL DESENGANCHAR CON T) ===== */
+/* ===== COBRO GARANTIZADO DE CONTRATO CON DESGLOSE DE BONOS POR VOZ ===== */
 (function() {
   let cobrandoContrato = false;
 
@@ -172,20 +172,22 @@
     if (isNaN(px) || isNaN(pz) || dest.x == null) return;
 
     const distKm = distKmEts(px, pz, dest.x, dest.y);
-
-    // Cobrar si estamos en el destino (< 3.5 km) y casi parados (< 5 km/h) O si acaba de desenganchar (viaje_listo o !viaje_activo)
     const enDestino = distKm <= 1.0;
     const listoParaCobrar = enDestino && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo);
 
     if (listoParaCobrar) {
       cobrandoContrato = true;
+      const saldoAntes = Number(perfil.saldo || 0);
+      const dano = Number(ultimaTelemetria.dano_carga || 0);
+      const velMax = Number(ultimaTelemetria.vel_max_viaje || 85);
+
       try {
         const { data, error } = await sb.rpc('rt_registrar_viaje', {
           p_origen: contrato.origenCod,
           p_destino: contrato.destinoCod,
           p_km: Math.max(25, Number(contrato.km || 30)),
-          p_dano: Number(ultimaTelemetria.dano_carga || 0),
-          p_vel_max: Number(ultimaTelemetria.vel_max_viaje || 85),
+          p_dano: dano,
+          p_vel_max: velMax,
           p_carga: ultimaTelemetria.carga || 'Mercancía RUTAVOY',
           p_peso_t: Number(ultimaTelemetria.peso_t || 15)
         });
@@ -196,17 +198,46 @@
           localStorage.removeItem('rt_destino_fijo');
           fetch('http://127.0.0', { method: 'POST' }).catch(() => {});
 
+          if (typeof cargarPerfil === 'function') await cargarPerfil();
+          const saldoDespues = Number(perfil.saldo || saldoAntes);
+          const totalReal = Math.round((data && (data.pago_total || data.total || data.pago)) || (saldoDespues - saldoAntes) || contrato.pago);
+          const baseTarifa = Math.round((data && (data.pago_base || data.base)) || contrato.pago);
+          const extraBonos = Math.max(0, totalReal - baseTarifa);
+
+          // Construir desglose detallado de bonos conseguidos
+          const listaBonos = [];
+          if (dano <= Number(CFG.vip_dano_max ?? 0.5)) listaBonos.push('entrega impecable sin daños');
+          if (velMax <= Number(CFG.realista_vel_max ?? 92)) listaBonos.push('conducción realista');
+          if (Number(perfil.racha || 0) > 1) listaBonos.push('racha activa');
+          if (extraBonos > 0 && listaBonos.length === 0) listaBonos.push('incentivos de ruta');
+
+          const textoBonosVoz = extraBonos > 0
+            ? 'más ' + extraBonos + ' créditos extra en bonos por ' + listaBonos.join(' y ')
+            : 'sin bonos adicionales';
+
           const box = document.getElementById('cobro-log');
           const msg = document.getElementById('cobro-msg');
           if (box) box.classList.remove('hidden');
-          if (msg) msg.textContent = '✅ Contrato cobrado: ' + contrato.origenNom + ' ➔ ' + contrato.destinoNom + ' (+' + contrato.pago + ' ' + M() + ')';
+          if (msg) {
+            msg.innerHTML = '✅ <b>' + contrato.origenNom + ' ➔ ' + contrato.destinoNom + '</b> (' + contrato.km + ' km)<br>' +
+              '• Base contrato: <b>' + baseTarifa + ' ' + M() + '</b><br>' +
+              '• Bonos (' + (listaBonos.join(', ') || 'ninguno') + '): <b>+' + extraBonos + ' ' + M() + '</b><br>' +
+              '• Total ingresado: <b style="color:var(--green)">+' + totalReal + ' ' + M() + '</b>';
+          }
+
           const elEst = document.getElementById('ruta-est');
           if (elEst) elEst.textContent = '';
           destinoManualCod = '';
 
-          if (window.rtHablarAhora) window.rtHablarAhora('Entrega completada en ' + contrato.destinoNom + '. Has cobrado ' + contrato.pago + ' créditos.', true);
-          toast('💰 ¡Contrato cobrado! +' + contrato.pago + ' ' + M(), 'ok');
-          if (typeof cargarPerfil === 'function') await cargarPerfil();
+          if (window.rtHablarAhora) {
+            window.rtHablarAhora(
+              'Entrega completada en ' + contrato.destinoNom + '. ' +
+              'Has cobrado ' + baseTarifa + ' créditos de tarifa base, ' + textoBonosVoz + '. ' +
+              'Total ingresado en tu cuenta: ' + totalReal + ' créditos.',
+              true
+            );
+          }
+          toast('💰 +' + totalReal + ' ' + M() + ' (Base ' + baseTarifa + ' + Bonos ' + extraBonos + ')', 'ok');
         } else {
           toast('⚠️ Supabase rechazó el cobro: ' + error.message, 'err');
         }
@@ -216,4 +247,3 @@
     }
   }, 1500);
 })();
-
