@@ -305,3 +305,4 @@ window._rtInitUI = function() {
   document.addEventListener('pointerdown', intentarSaludar);
   document.addEventListener('keydown', intentarSaludar);
 })();
+
