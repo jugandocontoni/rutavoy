@@ -1153,7 +1153,7 @@ function iconoPinRuta(texto, cls) {
 }
 
 async function comprobarMonumentosCercanos(d, coincideNave) {
-  if (!perfil || !coincideNave || d.trampa || reclamandoPostal || !monumentosCache.length) return;
+  if (!perfil || d.trampa || reclamandoPostal || !monumentosCache.length) return;
   const posX = d.x, posY = (d.z != null ? d.z : d.y);
   if (posX == null || posY == null) return;
   const ahora = Date.now();
@@ -1252,7 +1252,7 @@ async function leerSimulador() {
 
     let avisoDiscrepanciaHtml = '';
     if (!coincideNave) {
-      avisoDiscrepanciaHtml = '<div style="margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(239,68,68,0.22);border:2px solid #ef4444;color:#fecaca;font-size:12px;font-weight:800">⛔ DISCREPANCIA DE CABINA<br>En ETS2: <b>' + esc(d.camion) + '</b> | En Garaje: <b>' + esc(camActivo) + '</b><br><span style="font-size:11px;font-weight:400;color:#cbd5e1">Cambia de camión o selecciónalo en Flota.</span></div>';
+      const esPropiaSim = infoFlota.nave && ((Array.isArray(perfil.camiones) && perfil.camiones.includes(infoFlota.nave.id)) || (perfil.hangares && perfil.hangares[infoFlota.nave.id] && (perfil.hangares[infoFlota.nave.id].tipo === 'propiedad' || (perfil.hangares[infoFlota.nave.id].tipo === 'aprendiz' && Number(perfil.hangares[infoFlota.nave.id].viajes_restantes || 0) > 0)))); if (!esPropiaSim) { avisoDiscrepanciaHtml = '<div style="margin-top:6px;padding:6px 10px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid #f59e0b;color:#fde68a;font-size:11.5px;font-weight:700">🏢 Cabina en alquiler en ruta (-20% tarifa base)</div>'; }
     }
 
     st.innerHTML = (coincideNave ? '🟢' : '🟡') + ' <b>' + esc(d.camion) + '</b> <small style="color:var(--muted)">(' + esc(infoFlota.chasis) + ' • ⛽ ' + infoFlota.maxKM + ' km • máx ' + infoFlota.pesoMaxT + 't)</small><br>' +
@@ -1333,7 +1333,7 @@ sb.from('rt_radar').upsert({
         const kmYaHechos = (enRuta && refX != null) ? Math.round(distKmEts(refX, refY, posX, posY)) : 0;
         const kmTotales = Math.max(10, rutaAct ? (kmYaHechos + rutaAct.km) : Math.round(distKmEts(refX, refY, dest.x, dest.y)));
         const est = calcularEstimacionViaje(kmTotales, infoFlota, dest, d.masa_t);
-        const rutaRoja = est.sinCombustible || est.excesoPeso || !coincideNave;
+        const rutaRoja = est.excesoPeso;
 
         if (rutasCalculadas.length > 0 && capaRutasGps) {
           // Primero dibujar rutas alternativas (clicables)
@@ -1373,7 +1373,7 @@ sb.from('rt_radar').upsert({
             (est.bonusRacha ? '<div class="calc-row"><span>🔥 Racha Limpia (' + Number(perfil.racha_limpia || 0) + ')</span><b>+' + est.bonusRacha.toLocaleString('es-ES') + ' ' + M() + '</b></div>' : '') +
             '<div class="calc-row"><span>Bonus zona privada / caliente</span><b>+' + (est.bonusDueno + est.bonusCaliente).toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
             (est.bonusEmergencia ? '<div class="calc-row" style="color:#fca5a5"><span>🚨 Urgente (×3)</span><b>+' + est.bonusEmergencia.toLocaleString('es-ES') + ' ' + M() + '</b></div>' : '') +
-            '<div class="calc-total"><span>Máximo Pro (con Convoy +15% extra)</span><span>+' + (coincideNave ? est.totalPro.toLocaleString('es-ES') : '0') + ' ' + M() + '</span></div>' +
+            '<div class="calc-total"><span>Máximo Pro (con Convoy +15% extra)</span><span>+' + est.totalPro.toLocaleString('es-ES') + ' ' + M() + '</span></div>' +
           '</div>';
       } else {
         if (markerDestino) { map.removeLayer(markerDestino); markerDestino = null; }
@@ -2284,6 +2284,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
