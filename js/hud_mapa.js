@@ -85,15 +85,43 @@ window._rtCrearMenusMapa = function() {
     const destObj = (destCod && typeof nodosMap !== 'undefined') ? nodosMap[destCod] : null;
     const destNom = (c && c.destinoNom) || (destObj && (destObj.nombre || destCod)) || 'Sin destino';
 
-    let kmTot = c && c.km ? Number(c.km) : 0, kmRest = 0;
+        let kmTot = c && c.km ? Number(c.km) : 0;
+    let pagoNeto = c && c.pago ? Number(c.pago) : 0;
+
+    // Si hay vista previa en el panel derecho (#ruta-est), sincronizar los mismos km por carretera y tarifa real
+    const txtRuta = (document.getElementById('ruta-est') && document.getElementById('ruta-est').textContent) || '';
+    if (!kmTot && txtRuta) {
+      const mKm = txtRuta.match(/Ruta\s*~?(\d+)\s*km/i);
+      if (mKm) kmTot = Number(mKm[1]);
+    }
+    if (!pagoNeto && txtRuta) {
+      const mBase = txtRuta.match(/Tarifa base[^\d]*([\d.]+)\s*R\$/i);
+      if (mBase) pagoNeto = Number(mBase[1].replace(/\./g, ''));
+    }
+
+    let kmRest = 0;
     if (destObj && destObj.x != null && typeof distKmEts === 'function') {
       const px = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null) ? ultimaTelemetria.x : (origenViaje ? origenViaje.x : null);
       const pz = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && (ultimaTelemetria.z ?? ultimaTelemetria.y) != null) ? (ultimaTelemetria.z ?? ultimaTelemetria.y) : (origenViaje ? origenViaje.y : null);
-      if (px != null && pz != null) kmRest = Math.max(0, Math.round(distKmEts(px, pz, destObj.x, destObj.y)));
-      if (!kmTot && typeof origenViaje !== 'undefined' && origenViaje) kmTot = Math.max(kmRest, Math.round(distKmEts(origenViaje.x, origenViaje.y, destObj.x, destObj.y)));
+      if (px != null && pz != null && typeof origenViaje !== 'undefined' && origenViaje) {
+        const dRectaTot = Math.max(1, distKmEts(origenViaje.x, origenViaje.y, destObj.x, destObj.y));
+        const dRectaRest = Math.max(0, distKmEts(px, pz, destObj.x, destObj.y));
+        if (!kmTot) kmTot = Math.round(dRectaTot);
+        // Escalar los km restantes proporcionalmente a los km reales por carretera
+        kmRest = Math.min(kmTot, Math.max(0, Math.round(kmTot * (dRectaRest / dRectaTot))));
+      } else if (px != null && pz != null) {
+        kmRest = Math.max(0, Math.round(distKmEts(px, pz, destObj.x, destObj.y)));
+        if (!kmTot) kmTot = kmRest;
+      }
     }
 
-    const pagoNeto = (c && c.pago) ? Number(c.pago) : (kmTot > 0 ? Math.round((Number(CFG.tarifa_fija || 120) + kmTot * Number(CFG.tarifa_km || 2.4)) * Number(CFG.mult_evento || 1)) : 0);
+    // Fallback con la misma fórmula de tramos progresivos de app.js si aún no hay contrato
+    if (!pagoNeto && kmTot > 0 && typeof CFG !== 'undefined') {
+      const t1 = Number(CFG.tramo1_km || 300), t2 = Number(CFG.tramo2_km || 900), t3 = Number(CFG.tramo3_km || 2000);
+      const p2 = Number(CFG.tramo2_pct || 0.55), p3 = Number(CFG.tramo3_pct || 0.30), p4 = Number(CFG.tramo4_pct || 0.15);
+      const kmEf = kmTot <= t1 ? kmTot : kmTot <= t2 ? t1 + (kmTot - t1) * p2 : kmTot <= t3 ? t1 + (t2 - t1) * p2 + (kmTot - t2) * p3 : t1 + (t2 - t1) * p2 + (t3 - t2) * p3 + (kmTot - t3) * p4;
+      pagoNeto = Math.min(Number(CFG.tope_base || 65000), Math.round((Number(CFG.tarifa_fija || 350) + kmEf * Number(CFG.tarifa_km || 6.8)) * Number(CFG.mult_evento || 1)));
+    }
     const comb = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.comb_l != null) ? Math.round(Number(ultimaTelemetria.comb_l)) + ' L' : '—';
 
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
@@ -109,5 +137,6 @@ window._rtCrearMenusMapa = function() {
 
   setInterval(actualizarHud, 1200);
 })();
+
 
 
