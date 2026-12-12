@@ -89,11 +89,11 @@ window._rtCrearMenusMapa = function() {
     let pagoNeto = c && c.pago ? Number(c.pago) : 0;
     const panelDer = document.querySelector('aside.sidebar');
     const txtDer = panelDer ? (panelDer.innerText || '') : '';
-    if (!kmTot) {
+    if (txtDer) {
       const mKm = txtDer.match(/Ruta(?:\s*1)?\s*:?\s*~?(\d+)\s*km/i);
       if (mKm) kmTot = Number(mKm[1]);
     }
-    if (!pagoNeto) {
+    if (txtDer) {
       const mTar = txtDer.match(/Tarifa base[^\d]*([\d.]+)\s*R\$/i);
       if (mTar) pagoNeto = Number(mTar[1].replace(/\./g, ''));
     }
@@ -132,6 +132,7 @@ window._rtCrearMenusMapa = function() {
 
   setInterval(actualizarHud, 1200);
 })();
+
 
 
 
