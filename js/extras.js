@@ -1140,7 +1140,17 @@ window._rtInitUI = function() {
     cargarEstadisticasRegistros();
   }, 900);
 
-  // 3. Aviso de Voz para Admin (al entrar si hubo registros offline + en tiempo real)
+    // 3. Aviso de Voz para Admin (rutavoy y toni) con hora, minutos y día exactos (offline + en vivo)
+  function formatearRegistroVoz(apodo, fechaIso) {
+    const f = fechaIso ? new Date(fechaIso) : new Date();
+    const h = f.getHours();
+    const m = f.getMinutes();
+    const dia = f.getDate();
+    const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    const mes = meses[f.getMonth()];
+    return apodo + ' se ha registrado a las ' + h + ' horas ' + m + ' minutos del día ' + dia + ' de ' + mes + '.';
+  }
+
   async function iniciarAlertaRegistrosAdmin() {
     if (adminVozIniciada || typeof perfil === 'undefined' || !perfil || !perfil.es_admin || typeof sb === 'undefined' || !sb) return;
     adminVozIniciada = true;
@@ -1148,40 +1158,36 @@ window._rtInitUI = function() {
     const KEY_ULTIMO = 'rv_admin_ultimo_reg_' + perfil.id;
     const ultimoVisto = localStorage.getItem(KEY_ULTIMO);
 
-    // Comprobar registros ocurridos mientras estabas fuera
     const { data: recientes } = await sb
       .from('rt_pilotos')
-      .select('apodo,created_at')
-      .order('created_at', { ascending: false })
+      .select('apodo,creado_at')
+      .order('creado_at', { ascending: false })
       .limit(10);
 
     if (recientes && recientes.length > 0) {
-      const masRecienteFecha = recientes[0].created_at;
+      const masRecienteFecha = recientes[0].creado_at;
       if (ultimoVisto) {
-        const nuevosOffline = recientes.filter(r => r.created_at && r.created_at > ultimoVisto && r.apodo !== perfil.apodo);
+        const nuevosOffline = recientes.filter(r => r.creado_at && r.creado_at > ultimoVisto && r.apodo !== perfil.apodo).reverse();
         if (nuevosOffline.length > 0) {
-          const nombres = nuevosOffline.slice(0, 3).map(n => n.apodo).join(', ');
-          const msg = nuevosOffline.length === 1
-            ? 'Atención administrador: tienes 1 registro nuevo mientras estabas fuera, el piloto ' + nombres + '.'
-            : 'Atención administrador: tienes ' + nuevosOffline.length + ' registros nuevos desde tu última conexión, incluyendo a ' + nombres + '.';
+          const frases = nuevosOffline.map(r => formatearRegistroVoz(r.apodo, r.creado_at)).join(' ');
           setTimeout(function() {
-            if (typeof toast === 'function') toast('🆕 ' + msg, 'ok');
-            if (typeof window.rtHablarAhora === 'function') window.rtHablarAhora(msg, true);
-          }, 2200);
+            if (typeof toast === 'function') toast('🆕 ' + frases, 'ok');
+            if (typeof window.rtHablarAhora === 'function') window.rtHablarAhora(frases, true);
+          }, 2000);
         }
       }
       if (masRecienteFecha) localStorage.setItem(KEY_ULTIMO, masRecienteFecha);
     }
 
-    // Suscripción en tiempo real (0 gasto extra de API) para avisar al instante si alguien se registra estando tú conectado
-    sb.channel('rv-admin-nuevos-pilotos')
+    sb.channel('rv-admin-nuevos-pilotos-' + perfil.id)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'rt_pilotos' }, function(payload) {
         const nuevo = payload && payload.new;
         if (!nuevo || !nuevo.apodo) return;
-        if (nuevo.created_at) localStorage.setItem(KEY_ULTIMO, nuevo.created_at);
-        const msgVivo = 'Atención administrador: nuevo usuario registrado en Ruta Voy, ' + nuevo.apodo + '.';
-        if (typeof toast === 'function') toast('🆕 Nuevo registro: ' + nuevo.apodo, 'ok');
-        if (typeof window.rtHablarAhora === 'function') window.rtHablarAhora(msgVivo, true);
+        const fechaReg = nuevo.creado_at || new Date().toISOString();
+        localStorage.setItem(KEY_ULTIMO, fechaReg);
+        const frase = formatearRegistroVoz(nuevo.apodo, fechaReg);
+        if (typeof toast === 'function') toast('🆕 ' + frase, 'ok');
+        if (typeof window.rtHablarAhora === 'function') window.rtHablarAhora(frase, true);
         if (document.getElementById('rv-admin-stats-body')) cargarEstadisticasRegistros();
       })
       .subscribe();
@@ -1658,3 +1664,80 @@ window._rtInitUI = function() {
 
 
 
+
+
+/* ===== SOPORTE GARANTIZADO + MODERACIÓN ADMIN (BORRAR Y BANEAR TEMPORAL/DEFINITIVO) ===== */
+(function() {
+  window.borrarTicketSoporte = async function(id) {
+    if (!id || typeof sb === 'undefined') return;
+    if (!confirm('¿Eliminar este mensaje de soporte definitivamente?')) return;
+    const { error } = await sb.rpc('rt_admin_borrar_soporte', { p_id: id });
+    if (error) {
+      if (typeof toast === 'function') toast(error.message, 'err');
+    } else {
+      if (typeof toast === 'function') toast('🗑️ Mensaje de soporte eliminado', 'ok');
+      if (typeof abrirSoporte === 'function') abrirSoporte(true);
+    }
+  };
+
+  window.abrirBanRapido = async function(apodoPre) {
+    const apodo = (apodoPre || prompt('Apodo exacto del piloto a sancionar / desbanear:') || '').trim();
+    if (!apodo) return;
+    const opcion = prompt(
+      'Sanción para "' + apodo + '":\n' +
+      '1 = 1 hora\n' +
+      '2 = 24 horas\n' +
+      '3 = 7 días\n' +
+      '4 = 30 días\n' +
+      '5 = DEFINITIVO (Permanente)\n' +
+      '0 = Quitar sanción (Desbanear)',
+      '2'
+    );
+    if (opcion === null) return;
+    const mapaHoras = { '0': 0, '1': 1, '2': 24, '3': 168, '4': 720, '5': 876000 };
+    const horas = mapaHoras[opcion.trim()];
+    if (horas === undefined) return alert('Opción no válida');
+    const motivo = horas === 0 ? '' : (prompt('Motivo de la sanción:', 'Comportamiento inadecuado en RUTAVOY') || 'Comportamiento inadecuado');
+
+    const { data, error } = await sb.rpc('rt_admin_banear_piloto', { p_apodo: apodo, p_horas: horas, p_motivo: motivo });
+    if (error) {
+      if (typeof toast === 'function') toast(error.message, 'err');
+    } else {
+      const txt = horas === 0 ? '✅ Sanción levantada a ' + apodo : '🔨 ' + apodo + ' baneado (' + (horas >= 876000 ? 'Definitivo' : horas + 'h') + ')';
+      if (typeof toast === 'function') toast(txt, 'warn');
+    }
+  };
+
+  // Garantizar que el botón Soporte siempre responda al clic aunque haya capas encima
+  document.addEventListener('click', function(e) {
+    const el = e.target && e.target.closest('button, a, div');
+    if (!el) return;
+    if ((el.id === 'btn-soporte' || (el.getAttribute('onclick') || '').includes('abrirSoporte')) && typeof abrirSoporte === 'function') {
+      e.preventDefault();
+      e.stopPropagation();
+      abrirSoporte();
+    }
+  }, true);
+
+  // Inyectar botón de Moderación / Baneos dentro del panel Admin
+  setInterval(function() {
+    document.querySelectorAll('button, a').forEach(function(b) {
+      if ((b.getAttribute('onclick') || '').includes('abrirSoporte') || b.id === 'btn-soporte') {
+        b.style.setProperty('pointer-events', 'auto', 'important');
+        b.style.setProperty('z-index', '10010', 'important');
+      }
+    });
+
+    const tabAdmin = document.getElementById('tab-admin');
+    if (tabAdmin && !document.getElementById('rv-admin-ban-bar')) {
+      const bar = document.createElement('div');
+      bar.id = 'rv-admin-ban-bar';
+      bar.className = 'box';
+      bar.style.cssText = 'margin:8px 0;border:1px solid #ef4444;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;';
+      bar.innerHTML =
+        '<span style="font-size:12px;font-weight:800;color:#fca5a5">🛡️ Moderación y Sanciones</span>' +
+        '<button type="button" class="btn btn-red btn-sm" style="margin:0" onclick="abrirBanRapido(\'\')">🔨 Banear / Desbanear Piloto</button>';
+      tabAdmin.insertBefore(bar, tabAdmin.children[1] || null);
+    }
+  }, 1000);
+})();

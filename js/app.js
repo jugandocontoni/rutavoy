@@ -1944,7 +1944,7 @@ async function abrirSoporte(sinMarcar) {
   if (perfil && !perfil.es_admin && !sinMarcar) { await sb.from('rt_soporte').update({ leido_piloto: true }).eq('piloto_id', perfil.id).not('respuesta', 'is', null).eq('leido_piloto', false); contarSoportePendiente(); }
   document.getElementById('soporte-lista').innerHTML = (data || []).map(function(s) {
     const respBox = perfil && perfil.es_admin && !s.respuesta ? '<div style="margin-top:6px;display:flex;gap:6px"><input id="resp-inp-' + esc(s.id) + '" placeholder="Respuesta..." style="margin-top:0"><button type="button" class="btn btn-gold btn-sm" onclick="responderSopInline(\'' + s.id + '\')">Enviar</button></div>' : '';
-    return '<div class="box" style="margin-bottom:8px"><b>' + esc(s.piloto_apodo) + ':</b> ' + esc(s.mensaje) + (s.respuesta ? '<br><span style="color:var(--green)">↳ Admin: ' + esc(s.respuesta) + '</span>' : '') + respBox + '</div>';
+    const admBtns = (perfil && perfil.es_admin) ? ' <button type="button" class="btn-link" style="color:#f59e0b;font-size:11px;margin-left:6px" onclick="abrirBanRapido(\'' + esc(s.piloto_apodo) + '\')">🔨 Ban</button><button type="button" class="btn-link" style="color:var(--red);font-size:11px;margin-left:6px" onclick="borrarTicketSoporte(\'' + s.id + '\')">🗑️ Eliminar</button>' : ''; return '<div class="box" style="margin-bottom:8px"><b>' + esc(s.piloto_apodo) + ':</b>' + admBtns + '<br>' + esc(s.mensaje) + (s.respuesta ? '<br><span style="color:var(--green)">↳ Admin: ' + esc(s.respuesta) + '</span>' : '') + respBox + '</div>';
   }).join('') || '<span style="color:var(--muted);font-size:12px">No hay mensajes</span>';
 }
 
@@ -2084,10 +2084,10 @@ function cambiarCanalTexto(canalId) {
 
 async function cargarMensajesChat() {
   const cont = document.getElementById('chat-mensajes'); if (!cont || !sb) return;
-  const { data, error } = await sb.from('rt_mensajes').select('*').eq('canal_id', canalTextoActual).order('creado_at', { ascending: false }).limit(40);
+  const { data, error } = await sb.from('rt_mensajes').select('*').eq('canal_id', canalTextoActual).or('oculto.is.null,oculto.eq.false').order('creado_at', { ascending: false }).limit(40);
   if (error) { cont.innerHTML = '<span style="color:var(--red)">Error chat</span>'; return; }
   cont.innerHTML = (data || []).reverse().map(function(m) {
-    const btnMod = perfil && perfil.es_admin ? '<button type="button" class="btn-link" style="color:var(--red);font-size:10px;margin-left:6px" onclick="moderarChat(\'' + m.id + '\',\'eliminar\')">Borrar</button>' : '';
+    const btnMod = perfil && perfil.es_admin ? '<button type="button" class="btn-link" style="color:var(--red);font-size:10px;margin-left:6px" onclick="moderarChat(\'' + m.id + '\',\'eliminar\')">🗑️ Borrar</button><button type="button" class="btn-link" style="color:#f59e0b;font-size:10px;margin-left:6px" onclick="abrirBanRapido(\'' + esc(m.piloto_apodo) + '\')">🔨 Ban</button>' : '';
     return '<div style="font-size:12px;background:rgba(0,0,0,0.25);padding:5px 8px;border-radius:6px"><span style="color:var(--cyan);font-weight:800">' + esc(m.piloto_apodo) + ':</span> ' + esc(m.mensaje) + '<small style="color:var(--muted);float:right;font-size:10px">' + new Date(m.creado_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</small>' + btnMod + '</div>';
   }).join('') || '<span style="color:var(--muted);font-size:12px">Frecuencia libre. Deja un mensaje.</span>';
   cont.scrollTop = cont.scrollHeight;
@@ -2284,6 +2284,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
