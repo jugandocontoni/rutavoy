@@ -1776,3 +1776,96 @@ window._rtInitUI = function() {
     }
   }, 800);
 })();
+
+
+/* ===== DESGASTE DE HAMBRE, SED Y ENERGÍA POR KM GPS REAL + DETECCIÓN DE CABINA EN VIVO ===== */
+(function() {
+  let gpsPrevX = null, gpsPrevZ = null, kmAcumSinc = 0;
+
+  // Detectar el ID de camión del catálogo que corresponde a lo que llevas en ETS2
+  window.rtDetectarCamionSim = function() {
+    if (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.camion && typeof FLOTA_ALL !== 'undefined') {
+      const tit = String(ultimaTelemetria.camion).toUpperCase();
+      const encontrado = FLOTA_ALL.find(function(f) {
+        if (tit.includes(String(f.id).toUpperCase())) return true;
+        if (Array.isArray(f.alias)) return f.alias.some(a => a && tit.includes(String(a).toUpperCase()));
+        return false;
+      });
+      if (encontrado) return encontrado.id;
+    }
+    return (typeof perfil !== 'undefined' && perfil && perfil.camion_actual) ? perfil.camion_actual : 'RENAULT_T';
+  };
+
+  // Sobrescribir rtEsCamionPropio para que mire el camión real que llevas en ETS2
+  window.rtEsCamionPropio = function() {
+    if (typeof perfil === 'undefined' || !perfil) return true;
+    const camId = window.rtDetectarCamionSim();
+    if (Array.isArray(perfil.camiones) && perfil.camiones.includes(camId)) return true;
+    const h = perfil.hangares && perfil.hangares[camId];
+    if (h) {
+      if (h.tipo === 'propiedad') return true;
+      if (h.tipo === 'aprendiz' && Number(h.viajes_restantes || 0) > 0) return true;
+      if (h.tipo === 'alquiler' && h.expira && new Date(h.expira) > new Date()) return true;
+    }
+    return false;
+  };
+
+  setInterval(async function() {
+    if (typeof perfil === 'undefined' || !perfil || typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
+
+    // 1. Mantener Base fija en origen de ruta
+    let c = null;
+    try { c = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
+    const elUbic = document.getElementById('ui-ubic');
+    if (elUbic && c && c.origenNom && elUbic.textContent !== c.origenNom) {
+      elUbic.textContent = c.origenNom;
+    }
+
+    // 2. Actualizar etiqueta de camión arriba con el camión real de ETS2
+    const camReal = window.rtDetectarCamionSim();
+    const elCam = document.getElementById('ui-camion');
+    if (elCam && camReal) {
+      const propio = window.rtEsCamionPropio();
+      elCam.textContent = camReal + (propio ? '' : ' (Alquiler)');
+    }
+
+    // 3. Medir km reales recorridos por GPS (x, z) estando en movimiento (vel > 5)
+    const px = Number(ultimaTelemetria.x);
+    const pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
+    const vel = Number(ultimaTelemetria.vel_kmh || 0);
+    if (isNaN(px) || isNaN(pz)) return;
+
+    if (gpsPrevX !== null && gpsPrevZ !== null && vel > 5) {
+      const dKm = (Math.hypot(px - gpsPrevX, pz - gpsPrevZ) * 19) / 1000;
+      // Filtrar saltos por teletransporte/ferry (> 15 km en 2 segundos)
+      if (dKm > 0.01 && dKm < 15) {
+        const e = Number(perfil.energia ?? 100);
+        const h = Number(perfil.hambre ?? 100);
+        const s = Number(perfil.sed ?? 100);
+
+        // Baja de forma realista: cada 100 km -> -12% energía, -18% hambre, -24% sed
+        perfil.energia = Math.max(0, Number((e - dKm * 0.12).toFixed(2)));
+        perfil.hambre  = Math.max(0, Number((h - dKm * 0.18).toFixed(2)));
+        perfil.sed     = Math.max(0, Number((s - dKm * 0.24).toFixed(2)));
+
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = Math.round(v) + '%'; };
+        setTxt('ui-energia', perfil.energia); setTxt('hud-en', perfil.energia);
+        setTxt('ui-hambre', perfil.hambre);   setTxt('hud-ha', perfil.hambre);
+        setTxt('ui-sed', perfil.sed);         setTxt('hud-se', perfil.sed);
+
+        kmAcumSinc += dKm;
+        // Guardar en Supabase cada 10 km reales para no saturar la API
+        if (kmAcumSinc >= 10 && typeof sb !== 'undefined' && sb) {
+          kmAcumSinc = 0;
+          await sb.rpc('rt_actualizar_estado_piloto', {
+            p_energia: perfil.energia,
+            p_hambre: perfil.hambre,
+            p_sed: perfil.sed
+          });
+        }
+      }
+    }
+    gpsPrevX = px;
+    gpsPrevZ = pz;
+  }, 2000);
+})();

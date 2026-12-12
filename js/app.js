@@ -1239,10 +1239,10 @@ async function leerSimulador() {
     if (cercanoActual && cercanoActual.ap) {
       const apA = cercanoActual.ap;
       ubicLiveTxt = '📍 Cerca de: <button type="button" class="btn-link" onclick="abrirFichaNodo(' + argEnc(apA.codigo) + ')"><b>' + esc(apA.nombre) + '</b></button> <small style="color:var(--muted)">(' + esc(apA.cat) + ' • ' + Math.round(cercanoActual.km) + ' km)</small>';
-      document.getElementById('ui-ubic').textContent = apA.nombre;
+      let rutaActivaTop = null; try { rutaActivaTop = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch(_) {} document.getElementById('ui-ubic').textContent = (rutaActivaTop && rutaActivaTop.origenNom) ? rutaActivaTop.origenNom : (perfil.ubicacion || apA.nombre);
     }
 
-    const camActivo = (perfil.camion_actual || 'RENAULT_T').toUpperCase();
+    if (infoFlota && infoFlota.nave && infoFlota.nave.id) { const elCam = document.getElementById('ui-camion'); if (elCam) elCam.textContent = infoFlota.nave.id + (infoFlota.enHangar ? '' : ' (Alquiler)'); } const camActivo = (perfil.camion_actual || 'RENAULT_T').toUpperCase();
     const tituloSim = String(d.camion || '').toUpperCase();
     let coincideNave = (infoFlota.nave && infoFlota.nave.id.toUpperCase() === camActivo) || tituloSim.includes(camActivo);
     if (!coincideNave) {
@@ -2284,6 +2284,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
