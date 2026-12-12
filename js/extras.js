@@ -187,7 +187,7 @@ window._rtInitUI = function() {
       
 
       const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y), vel = Number(ultimaTelemetria.vel_kmh || 0);
-      if (!cobrando && !isNaN(px) && !isNaN(pz) && distKmEts(px, pz, dest.x, dest.y) <= ((String(dest.cat || '').toUpperCase() === 'PUERTO' || String(dest.cat || '').toUpperCase() === 'BASE') ? 2.5 : 1.2) && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
+      if (!cobrando && !isNaN(px) && !isNaN(pz) && distKmEts(px, pz, dest.x, dest.y) <= ((String(dest.cat || '').toUpperCase() === 'PUERTO' || String(dest.cat || '').toUpperCase() === 'BASE') ? 3.5 : 1.3) && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
         cobrando = true;
         try {
           const { data, error } = await sb.rpc('rt_registrar_viaje', {
@@ -461,11 +461,11 @@ window._rtInitUI = function() {
     let pagoNeto = c && c.pago ? Number(c.pago) : 0;
     const panelDer = document.querySelector('aside.sidebar');
     const txtDer = panelDer ? (panelDer.innerText || '') : '';
-    if (txtDer) {
+    if (!kmTot && txtDer) {
       const mKm = txtDer.match(/Ruta(?:\s*1)?\s*:?\s*~?(\d+)\s*km/i);
       if (mKm) kmTot = Number(mKm[1]);
     }
-    if (txtDer) {
+    if (!pagoNeto && txtDer) {
       const mTar = txtDer.match(/Tarifa base[\s\S]{0,40}?([\d.]+)\s*R\$/i);
       if (mTar) { const valTar = Number(mTar[1].replace(/\./g, '')); if (valTar > 0) pagoNeto = valTar; }
     }
@@ -494,7 +494,7 @@ window._rtInitUI = function() {
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     set('hud-orig', origNom); set('hud-dest', destNom);
     set('hud-km-tot', kmTot + ' km'); set('hud-km-rest', kmRest + ' km');
-    if (c && kmTot > 0 && pagoNeto > 0 && (c.km !== kmTot || c.pago !== pagoNeto)) { c.km = kmTot; c.pago = pagoNeto; localStorage.setItem('rt_contrato_activo', JSON.stringify(c)); } const pagoFin = (typeof window.rtEsCamionPropio === 'function' && !window.rtEsCamionPropio()) ? Math.round(pagoNeto * 0.80) : pagoNeto; set('hud-pago', '+' + pagoFin + ' ' + M());
+    const pagoFin = (typeof window.rtEsCamionPropio === 'function' && !window.rtEsCamionPropio()) ? Math.round(pagoNeto * 0.80) : pagoNeto; set('hud-pago', '+' + pagoFin + ' ' + M());
     set('hud-desg', Math.max(Number(perfil.desgaste || 0), Number((perfil.hangares && perfil.hangares[perfil.camion_actual] && perfil.hangares[perfil.camion_actual].desgaste) || 0)).toFixed(1).replace('.0', '') + '%');
     set('hud-comb', comb);
     set('hud-en', Math.round(perfil.energia ?? 100) + '%');
@@ -1870,3 +1870,64 @@ window._rtInitUI = function() {
   }, 2000);
 })();
 
+
+
+
+/* ===== BOTÓN DE DESCARGA MANUAL DE RESPALDO EN DESTINO (< 4 KM Y PARADO) ===== */
+(function() {
+  window.rtForzarEntregaDestino = async function() {
+    let c = null;
+    try { c = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
+    if (!c || !c.destinoCod || typeof nodosMap === 'undefined' || !nodosMap[c.destinoCod]) {
+      return (typeof toast === 'function') && toast('No hay ruta fijada activa', 'err');
+    }
+    const orig = nodosMap[c.origenCod] || { x: ultimaTelemetria.x, y: ultimaTelemetria.z };
+    const dest = nodosMap[c.destinoCod];
+    const { data, error } = await sb.rpc('rt_registrar_viaje', {
+      p_x_ini: Number(orig.x), p_y_ini: Number(orig.y), p_x_fin: Number(dest.x), p_y_fin: Number(dest.y),
+      p_km: Math.round(Math.max(25, Number(c.km || 30))), p_dano: Number(ultimaTelemetria.dano_carga || 0),
+      p_multas: 0, p_vel_max: Math.round(Number(ultimaTelemetria.vel_max_viaje || 85)),
+      p_camion: ultimaTelemetria.camion || perfil.camion_actual || 'RENAULT_T',
+      p_carga: ultimaTelemetria.carga || 'Mercancía RUTAVOY', p_masa_t: Number(ultimaTelemetria.peso_t || 15),
+      p_origen_txt: c.origenNom, p_destino_txt: c.destinoNom
+    });
+    if (!error && data && data.ok) {
+      localStorage.removeItem('rt_contrato_activo');
+      if (sb) sb.rpc('rt_guardar_ruta_activa', { p_ruta: null });
+      if (typeof cargarPerfil === 'function') await cargarPerfil();
+      const tot = Number(data.premio || data.pago_base || c.pago);
+      if (typeof limpiarLineasRuta === 'function') limpiarLineasRuta();
+      if (typeof window.rtHablarAhora === 'function') window.rtHablarAhora('entrega completada en ' + c.destinoNom + '. Total ingresado ' + tot + ' créditos.', true);
+      if (typeof toast === 'function') toast('💰 +' + tot + ' ' + M(), 'ok');
+    } else {
+      if (typeof toast === 'function') toast('⚠️ ' + ((error && error.message) || 'No se pudo registrar la entrega'), 'err');
+    }
+  };
+
+  setInterval(function() {
+    const panel = document.getElementById('panel-descanso-rapido');
+    if (!panel || typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
+    let c = null;
+    try { c = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
+    const vel = Number(ultimaTelemetria.vel_kmh || 0);
+    let cercaDest = false;
+    if (c && c.destinoCod && typeof nodosMap !== 'undefined' && nodosMap[c.destinoCod]) {
+      const dest = nodosMap[c.destinoCod];
+      const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
+      if (!isNaN(px) && !isNaN(pz) && distKmEts(px, pz, dest.x, dest.y) <= 4.0) cercaDest = true;
+    }
+    let btnEnt = document.getElementById('btn-parada-entregar');
+    if (vel < 5 && cercaDest && !btnEnt) {
+      btnEnt = document.createElement('button');
+      btnEnt.id = 'btn-parada-entregar';
+      btnEnt.type = 'button';
+      btnEnt.className = 'btn btn-green btn-sm';
+      btnEnt.style.cssText = 'flex:1 1 100%;font-size:12px;font-weight:800;margin-top:4px';
+      btnEnt.textContent = '🏁 Cobrar entrega en destino';
+      btnEnt.onclick = window.rtForzarEntregaDestino;
+      panel.appendChild(btnEnt);
+    } else if ((!cercaDest || vel >= 5) && btnEnt) {
+      btnEnt.remove();
+    }
+  }, 1500);
+})();
