@@ -734,7 +734,7 @@ async function cargarCacheNodos(forzar) {
 }
 
 function aplicarEstadosEnMemoria(lista) {
-  nodosCache.forEach(function(a) { a.dueno_id = null; a.dueno_apodo = null; false = false; false = false; a.emergencia_hasta = null; a.emergencia_tipo = null; a.visitas = 0; });
+  nodosCache.forEach(function(a) { a.dueno_id = null; a.dueno_apodo = null; a.es_caliente = false; a.es_emergencia = false; a.emergencia_hasta = null; a.emergencia_tipo = null; a.visitas = 0; });
   (lista || []).forEach(function(d) {
     const a = nodosMap[String(d.codigo || '').toUpperCase().trim()];
     if (a) {
@@ -2284,6 +2284,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
