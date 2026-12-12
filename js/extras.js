@@ -132,11 +132,11 @@ window._rtInitUI = function() {
       setTimeout(function() {
         if (typeof origenViaje !== 'undefined' && origenViaje && typeof destinoManualCod !== 'undefined' && destinoManualCod && nodosMap[destinoManualCod]) {
           const dest = nodosMap[destinoManualCod];
-          const txtRuta = (document.getElementById('ruta-est') && document.getElementById('ruta-est').textContent) || '';
+          const txtRuta = (document.querySelector('aside.sidebar') && document.querySelector('aside.sidebar').innerText) || '';
           const mKm = txtRuta.match(/Ruta\s*~?(\d+)\s*km/i);
-          const mBase = txtRuta.match(/Tarifa base[^\d]*(\d+)\s*R\$/i);
+          const mBase = txtRuta.match(/Tarifa base[^\d]*([\d.]+)\s*R\$/i);
           const km = mKm ? Number(mKm[1]) : Math.max(25, Math.round(distKmEts(origenViaje.x, origenViaje.y, dest.x, dest.y)));
-          const pago = mBase ? Number(mBase[1]) : Math.min(Number(CFG.tope_base || 65000), Math.round((Number(CFG.tarifa_fija || 350) + km * Number(CFG.tarifa_km || 6.8)) * Number(CFG.mult_evento || 1)));
+          const pago = mBase ? Number(mBase[1].replace(/\./g, '')) : Math.min(Number(CFG.tope_base || 65000), Math.round((Number(CFG.tarifa_fija || 350) + km * Number(CFG.tarifa_km || 6.8)) * Number(CFG.mult_evento || 1)));
           const c = { origenCod: origenViaje.codigo, origenNom: origenViaje.nombre || origenViaje.codigo, destinoCod: dest.codigo, destinoNom: dest.nombre || dest.codigo, km: km, pago: pago };
           localStorage.setItem('rt_contrato_activo', JSON.stringify(c));
           window.rtHablarAhora('ruta fijada de ' + c.origenNom + ' a ' + c.destinoNom + ' por ' + c.pago + ' créditos.', true);
@@ -461,11 +461,11 @@ window._rtInitUI = function() {
     let pagoNeto = c && c.pago ? Number(c.pago) : 0;
     const panelDer = document.querySelector('aside.sidebar');
     const txtDer = panelDer ? (panelDer.innerText || '') : '';
-    if (!kmTot) {
+    if (txtDer) {
       const mKm = txtDer.match(/Ruta(?:\s*1)?\s*:?\s*~?(\d+)\s*km/i);
       if (mKm) kmTot = Number(mKm[1]);
     }
-    if (!pagoNeto) {
+    if (txtDer) {
       const mTar = txtDer.match(/Tarifa base[^\d]*([\d.]+)\s*R\$/i);
       if (mTar) pagoNeto = Number(mTar[1].replace(/\./g, ''));
     }
@@ -1652,6 +1652,7 @@ window._rtInitUI = function() {
     bSeg.innerHTML = activoSeg ? '🎯 Siguiendo' : '🎯 Seguir camión';
   }, 500);
 })();
+
 
 
 
