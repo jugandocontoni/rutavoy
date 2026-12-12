@@ -122,7 +122,7 @@ window._rtCrearMenusMapa = function() {
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     set('hud-orig', origNom); set('hud-dest', destNom);
     set('hud-km-tot', kmTot + ' km'); set('hud-km-rest', kmRest + ' km');
-    set('hud-pago', '+' + pagoNeto + ' ' + M());
+    const pagoFin = (typeof window.rtEsCamionPropio === 'function' && !window.rtEsCamionPropio()) ? Math.round(pagoNeto * 0.80) : pagoNeto; set('hud-pago', '+' + pagoFin + ' ' + M());
     set('hud-desg', Math.max(Number(perfil.desgaste || 0), Number((perfil.hangares && perfil.hangares[perfil.camion_actual] && perfil.hangares[perfil.camion_actual].desgaste) || 0)).toFixed(1).replace('.0', '') + '%');
     set('hud-comb', comb);
     set('hud-en', Math.round(perfil.energia ?? 100) + '%');
@@ -132,6 +132,7 @@ window._rtCrearMenusMapa = function() {
 
   setInterval(actualizarHud, 1200);
 })();
+
 
 
 

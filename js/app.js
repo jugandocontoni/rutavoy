@@ -1937,7 +1937,7 @@ async function contarSoportePendiente() {
 
 async function abrirSoporte(sinMarcar) {
   document.getElementById('modal-soporte').classList.remove('hidden');
-  document.getElementById('soporte-user-box').classList.toggle('hidden', !!(perfil && perfil.es_admin));
+  document.getElementById('soporte-user-box').classList.remove('hidden');
   let q = sb.from('rt_soporte').select('*').order('creado_at', { ascending: false }).limit(20);
   if (perfil && !perfil.es_admin) q = q.eq('piloto_id', perfil.id);
   const { data } = await q;
@@ -2284,6 +2284,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 

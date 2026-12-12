@@ -494,7 +494,7 @@ window._rtInitUI = function() {
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     set('hud-orig', origNom); set('hud-dest', destNom);
     set('hud-km-tot', kmTot + ' km'); set('hud-km-rest', kmRest + ' km');
-    if (c && kmTot > 0 && pagoNeto > 0 && (c.km !== kmTot || c.pago !== pagoNeto)) { c.km = kmTot; c.pago = pagoNeto; localStorage.setItem('rt_contrato_activo', JSON.stringify(c)); } set('hud-pago', '+' + pagoNeto + ' ' + M());
+    if (c && kmTot > 0 && pagoNeto > 0 && (c.km !== kmTot || c.pago !== pagoNeto)) { c.km = kmTot; c.pago = pagoNeto; localStorage.setItem('rt_contrato_activo', JSON.stringify(c)); } const pagoFin = (typeof window.rtEsCamionPropio === 'function' && !window.rtEsCamionPropio()) ? Math.round(pagoNeto * 0.80) : pagoNeto; set('hud-pago', '+' + pagoFin + ' ' + M());
     set('hud-desg', Math.max(Number(perfil.desgaste || 0), Number((perfil.hangares && perfil.hangares[perfil.camion_actual] && perfil.hangares[perfil.camion_actual].desgaste) || 0)).toFixed(1).replace('.0', '') + '%');
     set('hud-comb', comb);
     set('hud-en', Math.round(perfil.energia ?? 100) + '%');
@@ -1740,4 +1740,39 @@ window._rtInitUI = function() {
       tabAdmin.insertBefore(bar, tabAdmin.children[1] || null);
     }
   }, 1000);
+})();
+
+
+/* ===== DETECCIÓN CAMIÓN PROPIO VS ALQUILER (-20%) Y SIN LÍMITE DE DISTANCIA ===== */
+(function() {
+  window.rtEsCamionPropio = function() {
+    if (typeof perfil === 'undefined' || !perfil) return true;
+    const camId = String(perfil.camion_actual || 'RENAULT_T');
+    if (Array.isArray(perfil.camiones) && perfil.camiones.includes(camId)) return true;
+    const h = perfil.hangares && perfil.hangares[camId];
+    if (h) {
+      if (h.tipo === 'propiedad') return true;
+      if (h.tipo === 'aprendiz' && Number(h.viajes_restantes || 0) > 0) return true;
+      if (h.tipo === 'alquiler' && h.expira && new Date(h.expira) > new Date()) return true;
+    }
+    return false;
+  };
+  setInterval(function() {
+    const rutaEst = document.getElementById('ruta-est');
+    if (rutaEst && rutaEst.innerHTML.includes('AUTONOM')) {
+      rutaEst.innerHTML = rutaEst.innerHTML.replace(/⚠️[^<]*AUTONOM[^<]*/gi, '⛽ Ruta larga: reposta en gasolineras');
+    }
+    const hudPago = document.getElementById('hud-pago');
+    if (hudPago) {
+      const propio = window.rtEsCamionPropio();
+      let badge = document.getElementById('hud-alq-badge');
+      if (!propio && !badge) {
+        badge = document.createElement('small');
+        badge.id = 'hud-alq-badge';
+        badge.style.cssText = 'color:#fbbf24;margin-left:4px;font-weight:700;';
+        badge.textContent = '(Alquiler -20%)';
+        hudPago.insertAdjacentElement('afterend', badge);
+      } else if (propio && badge) badge.remove();
+    }
+  }, 800);
 })();
