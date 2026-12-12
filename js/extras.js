@@ -1932,3 +1932,141 @@ window._rtInitUI = function() {
   }, 1500);
 })();
 
+
+
+/* ===== BOTÓN DESFIJAR + RADAR VOZ 5 PROPIEDADES CERCANAS (SÓLIDO/LÍQUIDO) + AVISO SIN RUTA ===== */
+(function() {
+  let avisoSinRutaHecho = false;
+  let cargaEnganchadaPrevia = false;
+
+  function necesidadPorCategoria(cat) {
+    const c = String(cat || '').toUpperCase();
+    if (c === 'GASOLINERA') {
+      return { tipo: 'líquido', material: 'combustible líquido (diésel o gasolina)', remolque: 'remolque cisterna' };
+    }
+    if (c === 'AREA') {
+      return { tipo: 'sólido', material: 'suministros sólidos y refrigerados de alimentación', remolque: 'remolque frigorífico o lona' };
+    }
+    if (c === 'TALLER') {
+      return { tipo: 'sólido', material: 'carga sólida de recambios y neumáticos', remolque: 'remolque furgón o lona' };
+    }
+    if (c === 'PUERTO' || c === 'BASE') {
+      return { tipo: 'sólido', material: 'contenedores de carga general', remolque: 'portacontenedores o lona' };
+    }
+    return { tipo: 'sólido', material: 'mercancía sólida paletizada o maquinaria', remolque: 'remolque lona o plataforma' };
+  }
+
+  window.desfijarRutaYRecomendar = function() {
+    localStorage.removeItem('rt_contrato_activo');
+    if (typeof destinoManualCod !== 'undefined') destinoManualCod = '';
+    const inp = document.getElementById('inp-dest-manual');
+    if (inp) inp.value = '';
+    if (typeof limpiarLineasRuta === 'function') limpiarLineasRuta();
+    if (typeof sb !== 'undefined' && sb) sb.rpc('rt_guardar_ruta_activa', { p_ruta: null });
+    avisoSinRutaHecho = false;
+
+    // Buscar posición actual del camión (o origen/ubicación si aún no hay telemetría)
+    let px = null, pz = null;
+    if (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null) {
+      px = Number(ultimaTelemetria.x);
+      pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
+    } else if (typeof origenViaje !== 'undefined' && origenViaje) {
+      px = Number(origenViaje.x);
+      pz = Number(origenViaje.y);
+    }
+
+    if (px === null || pz === null || isNaN(px) || isNaN(pz) || typeof nodosMap === 'undefined') {
+      if (typeof window.rtHablarAhora === 'function') {
+        window.rtHablarAhora('ruta desfijada. Conecta el simulador para localizar los establecimientos cercanos.', true);
+      }
+      if (typeof toast === 'function') toast('❌ Ruta desfijada', 'warn');
+      return;
+    }
+
+    // Filtrar propiedades de OTROS jugadores (+20% bonus) y ordenar por cercanía real
+    const propiosDeOtros = Object.values(nodosMap)
+      .filter(function(n) {
+        return n && n.dueno_id && (typeof perfil === 'undefined' || !perfil || n.dueno_id !== perfil.id) && n.x != null && n.y != null;
+      })
+      .map(function(n) {
+        const km = Math.max(10, Math.round((Math.hypot(Number(n.x) - px, Number(n.y) - pz) * 19) / 1000));
+        return { nodo: n, km: km, nec: necesidadPorCategoria(n.cat) };
+      })
+      .sort(function(a, b) { return a.km - b.km; })
+      .slice(0, 5);
+
+    const rutaEl = document.getElementById('ruta-est');
+
+    if (propiosDeOtros.length === 0) {
+      if (rutaEl) rutaEl.innerHTML = '<small style="color:var(--muted)">❌ Ruta desfijada. Aún no hay propiedades de otros jugadores cerca.</small>';
+      if (typeof window.rtHablarAhora === 'function') {
+        window.rtHablarAhora('ruta desfijada. No hay propiedades de otros compañeros en las cercanías todavía.', true);
+      }
+      return;
+    }
+
+    // Pintar las 5 recomendaciones clicables en el panel derecho
+    if (rutaEl) {
+      rutaEl.innerHTML =
+        '<div style="font-weight:800;color:var(--cyan);margin-bottom:6px">📡 5 destinos cercanos de compañeros (+20% bonus):</div>' +
+        propiosDeOtros.map(function(it, idx) {
+          const dueno = String(it.nodo.dueno_apodo || 'Compañero').split('_')[0];
+          return '<div class="mission-row" style="margin-bottom:5px;padding:6px 8px">' +
+            '<div style="font-size:11.5px;line-height:1.4">' +
+              '<b>' + (idx + 1) + '. ' + it.nodo.nombre + '</b> <span style="color:var(--gold)">(' + it.km + ' km • ' + dueno + ')</span><br>' +
+              '<span style="color:#cbd5e1">Carga <b>' + it.nec.tipo + '</b>: ' + it.nec.material + ' ➔ <b>' + it.nec.remolque + '</b></span>' +
+            '</div>' +
+            '<button type="button" class="btn btn-cyan btn-sm" onclick="fijarDestinoManual(\'' + it.nodo.codigo + '\')">🎯 Fijar</button>' +
+          '</div>';
+        }).join('');
+    }
+
+    // Dictar los 5 puntos por voz llamándote por tu nombre
+    const frases = propiosDeOtros.map(function(it, idx) {
+      const dueno = String(it.nodo.dueno_apodo || 'un compañero').split('_')[0];
+      return 'Número ' + (idx + 1) + ': ' + it.nodo.nombre + ', de ' + dueno + ', a ' + it.km + ' kilómetros; necesita ' + it.nec.material + ', engancha ' + it.nec.remolque + '.';
+    }).join(' ');
+
+    if (typeof window.rtHablarAhora === 'function') {
+      window.rtHablarAhora('ruta desfijada. Los cinco puntos más cercanos de compañeros que necesitan mercancía son: ' + frases, true);
+    }
+    if (typeof toast === 'function') toast('❌ Ruta desfijada • 5 destinos cercanos listos', 'ok');
+  };
+
+  // Vigilancia en ruta: avisar por voz si conduces sin ruta fijada o al enganchar carga
+  setInterval(function() {
+    if (!window.rtVozActiva) return;
+    if (typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
+
+    const vel = Number(ultimaTelemetria.vel_kmh || 0);
+    const enViajeSim = !!ultimaTelemetria.viaje_activo;
+
+    // 1. Aviso al enganchar un remolque/carga en ETS2
+    if (enViajeSim && !cargaEnganchadaPrevia) {
+      cargaEnganchadaPrevia = true;
+      const nomCarga = String(ultimaTelemetria.carga || 'mercancía');
+      const peso = Math.round(Number(ultimaTelemetria.peso_t || 0));
+      let c = null;
+      try { c = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
+      if (!c && typeof window.rtHablarAhora === 'function') {
+        window.rtHablarAhora('remolque enganchado con ' + nomCarga + (peso > 0 ? ' de ' + peso + ' toneladas' : '') + '. Recuerda fijar destino en Ruta Voy.', true);
+      }
+    } else if (!enViajeSim) {
+      cargaEnganchadaPrevia = false;
+    }
+
+    // 2. Aviso si arrancas a conducir (> 12 km/h) sin tener ruta fijada en RUTAVOY
+    let contrato = null;
+    try { contrato = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
+    const tieneRuta = !!(contrato && contrato.destinoCod);
+
+    if (tieneRuta) {
+      avisoSinRutaHecho = false;
+    } else if (vel > 12 && !avisoSinRutaHecho) {
+      avisoSinRutaHecho = true;
+      if (typeof window.rtHablarAhora === 'function') {
+        window.rtHablarAhora('aún no tienes ninguna ruta fijada. Elige un destino o pulsa Desfijar para escuchar los cinco establecimientos cercanos de compañeros que necesitan mercancía.', false);
+      }
+    }
+  }, 3000);
+})();
