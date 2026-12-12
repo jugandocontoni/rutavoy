@@ -466,8 +466,8 @@ window._rtInitUI = function() {
       if (mKm) kmTot = Number(mKm[1]);
     }
     if (txtDer) {
-      const mTar = txtDer.match(/Tarifa base[^\d]*([\d.]+)\s*R\$/i);
-      if (mTar) pagoNeto = Number(mTar[1].replace(/\./g, ''));
+      const mTar = txtDer.match(/Tarifa base[\s\S]{0,40}?([\d.]+)\s*R\$/i);
+      if (mTar) { const valTar = Number(mTar[1].replace(/\./g, '')); if (valTar > 0) pagoNeto = valTar; }
     }
     let kmRest = 0;
     if (destObj && destObj.x != null && typeof distKmEts === 'function') {
@@ -1652,6 +1652,7 @@ window._rtInitUI = function() {
     bSeg.innerHTML = activoSeg ? '🎯 Siguiendo' : '🎯 Seguir camión';
   }, 500);
 })();
+
 
 
 
