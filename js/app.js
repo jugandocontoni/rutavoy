@@ -31,7 +31,7 @@ let FLOTA = [
   { id: 'IVECO_S', n: 'Iveco S-Way / Stralis', t: '4x2', desc: 'Económico para distribución regional e ibérica.', m: 1.1, maxKM: 1300, potencia: '460 CV', chasis: '4x2', pesoMaxT: 24, p: 35000, p_alq_dia: 280, p_alq_sem: 1650, eur: 1.5, soloPesadas: false, activo: true, alias: ['IVECO', 'STRALIS', 'S-WAY', 'SWAY'] },
   { id: 'DAF_XG', n: 'DAF XG+ 530', t: '4x2', desc: 'Gran cabina y depósito largo alcance.', m: 1.3, maxKM: 2100, potencia: '530 CV', chasis: '4x2', pesoMaxT: 26, p: 75000, p_alq_dia: 600, p_alq_sem: 3600, eur: 2.5, soloPesadas: false, activo: true, alias: ['DAF', 'XG', 'XF'] },
   { id: 'MAN_TGX', n: 'MAN TGX Euro 6', t: '4x2', desc: 'Fiabilidad alemana para rutas medias y largas.', m: 1.4, maxKM: 1800, potencia: '510 CV', chasis: '4x2', pesoMaxT: 28, p: 110000, p_alq_dia: 900, p_alq_sem: 5400, eur: 3.5, soloPesadas: false, activo: true, alias: ['MAN', 'TGX'] },
-  { id: 'ACTROS', n: 'Mercedes-Benz Actros MP5', t: '6x2', desc: 'Gran estabilidad en autopista.', m: 1.6, maxKM: 2000, potencia: '530 CV', chasis: '6x2', pesoMaxT: 32, p: 175000, p_alq_dia: 1400, p_alq_sem: 8400, eur: 5.0, soloPesadas: false, activo: true, alias: ['MERCEDES', 'ACTROS'] },
+  { id: 'ACTROS', n: 'Mercedes-Benz Actros MP5', t: '6x2', desc: 'Gran estabilidad en autopista.', m: 1.6, maxKM: 2000, potencia: '530 CV', chasis: '6x2', pesoMaxT: 32, p: 175000, p_alq_dia: 1400, p_alq_sem: 8400, eur: 5.0, soloPesadas: false, activo: true, alias: ['MERCEDES', 'ACTROS', 'NEW ACTROS'] },
   { id: 'SCANIA_S', n: 'Scania S 770 V8', t: '6x4', desc: 'Chasis 6x4 para cargas pesadas.', m: 2.1, maxKM: 2200, potencia: '770 CV V8', chasis: '6x4', pesoMaxT: 55, p: 420000, p_alq_dia: 3200, p_alq_sem: 19000, eur: 8.0, soloPesadas: false, activo: true, alias: ['SCANIA', 'S770', 'S 770', 'R730'] },
   { id: 'VOLVO_FH16', n: 'Volvo FH16 750', t: '8x4', desc: 'Chasis 8x4 para transportes especiales extremos.', m: 2.5, maxKM: 2400, potencia: '750 CV', chasis: '8x4', pesoMaxT: 90, p: 780000, p_alq_dia: 5500, p_alq_sem: 33000, eur: 11.0, soloPesadas: false, activo: true, alias: ['VOLVO', 'FH16', 'FH 16'] }
 ];
@@ -2284,6 +2284,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
