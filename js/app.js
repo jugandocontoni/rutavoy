@@ -1086,7 +1086,7 @@ function calcularEstimacionViaje(kmTotales, infoFlota, dest, masaT) {
   const bonusCaliente = (dest.es_caliente && km >= minKmBono) ? Math.min(Number(CFG.caliente_tope || 3000), Math.round(pagoBase * Number(CFG.caliente_pct || 0.30))) : 0;
   const emerActiva = !!dest.es_emergencia && (!dest.emergencia_hasta || new Date(dest.emergencia_hasta).getTime() > Date.now()) && km >= minKmBono;
   const bonusEmergencia = emerActiva ? pagoBase * 2 : 0;
-  const sinCombustible = km > (infoFlota.maxKM || 1400);
+  const sinCombustible = false;
   const excesoPeso = masaT != null && Number(masaT) > Number(infoFlota.pesoMaxT || 24);
   const totalBase = Math.max(80, pagoBase + bonusDueno + bonusCaliente + bonusEmergencia);
 
@@ -1109,7 +1109,7 @@ function generarDespacho(forzar) {
   if (!forzar && clave === despachoClave) return;
   despachoClave = clave;
 
-  const maxR = infoFlota.maxKM || 1400, candidatos = [];
+  const maxR = 999999, candidatos = [];
   for (let i = 0; i < nodosCache.length; i++) {
     const a = nodosCache[i];
     if (!a || a.x == null || a.y == null || a.codigo === refAp.codigo) continue;
@@ -1255,7 +1255,7 @@ async function leerSimulador() {
       avisoDiscrepanciaHtml = '<div style="margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(239,68,68,0.22);border:2px solid #ef4444;color:#fecaca;font-size:12px;font-weight:800">⛔ DISCREPANCIA DE CABINA<br>En ETS2: <b>' + esc(d.camion) + '</b> | En Garaje: <b>' + esc(camActivo) + '</b><br><span style="font-size:11px;font-weight:400;color:#cbd5e1">Cambia de camión o selecciónalo en Flota.</span></div>';
     }
 
-    st.innerHTML = (coincideNave ? '🟢' : '🔴') + ' <b>' + esc(d.camion) + '</b> <small style="color:var(--muted)">(' + esc(infoFlota.chasis) + ' • ⛽ ' + infoFlota.maxKM + ' km • máx ' + infoFlota.pesoMaxT + 't)</small><br>' +
+    st.innerHTML = (coincideNave ? '🟢' : '🟡') + ' <b>' + esc(d.camion) + '</b> <small style="color:var(--muted)">(' + esc(infoFlota.chasis) + ' • ⛽ ' + infoFlota.maxKM + ' km • máx ' + infoFlota.pesoMaxT + 't)</small><br>' +
       ubicLiveTxt + '<br>' +
       'Vel: <b>' + (d.vel || 0) + ' km/h</b>' + (enRuta ? ' (Máx: <b>' + (d.vel_max || 0) + ' km/h</b>)' : '') + ' | Comb: <b>' + (d.comb_l || 0) + ' L</b><br>' +
       (enRuta ? '📦 Carga: <b>' + esc(d.carga || '-') + ' (' + (d.masa_t || 0) + ' t)</b> | Daño: <b>' + (d.dano_carga || 0) + '%</b> | Multas: <b>' + (d.multas || 0) + '</b>' : '🅿️ Sin trabajo activo (busca carga en ETS2)') +
@@ -1353,7 +1353,7 @@ sb.from('rt_radar').upsert({
         } else {
           lineaDestino = L.polyline([ll, llDest], { color: rutaRoja ? '#ef4444' : '#facc15', weight: 2.5, dashArray: '8, 8', opacity: 0.95 }).addTo(map);
         }
-        const pinTexto = !coincideNave ? '⛔ ' + esc(dest.nombre) + ' (CAMIÓN ERRÓNEO)' : est.excesoPeso ? '⛔ ' + esc(dest.nombre) + ' (EXCESO PESO)' : est.sinCombustible ? '⛽⛔ ' + esc(dest.nombre) + ' (NO LLEGA)' : '🎯 ' + esc(dest.nombre) + ' (+' + est.totalPro.toLocaleString('es-ES') + ' ' + M() + ')';
+        const pinTexto = false ? '' : est.excesoPeso ? '⛔ ' + esc(dest.nombre) + ' (EXCESO PESO)' : est.sinCombustible ? '⛽⛔ ' + esc(dest.nombre) + ' (NO LLEGA)' : '🎯 ' + esc(dest.nombre) + ' (+' + est.totalPro.toLocaleString('es-ES') + ' ' + M() + ')';
         const destPinIcon = iconoPinRuta(pinTexto, rutaRoja ? 'ap-dest-err' : 'ap-dest-pin');
         if (!markerDestino) { markerDestino = L.marker(llDest, { icon: destPinIcon, zIndexOffset: 1000 }).addTo(map); markerDestino.on('click', function() { abrirFichaNodo(dest.codigo); }); }
         else { markerDestino.setLatLng(llDest); markerDestino.setIcon(destPinIcon); }
@@ -2284,6 +2284,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
