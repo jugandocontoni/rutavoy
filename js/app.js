@@ -13,9 +13,9 @@ let CFG = {
   duro_dano_min: 5.0, duro_pct: 0.25,
   caliente_pct: 0, caliente_tope: 0, caliente_cantidad: 0,
   min_km_bono: 25, cooldown_dueno_horas: 4,
-  dueno_area_pct: 0.15, dueno_area_tope: 500, piloto_area_pct: 0.10, piloto_area_tope: 400,
-  dueno_base_pct: 0.20, dueno_base_tope: 1200, piloto_base_pct: 0.15, piloto_base_tope: 800,
-  dueno_puerto_pct: 0.25, dueno_puerto_tope: 2200, piloto_puerto_pct: 0.20, piloto_puerto_tope: 1400,
+  dueno_area_pct: 0.15, dueno_area_tope: 500, piloto_area_pct: 0.20, piloto_area_tope: 15000,
+  dueno_base_pct: 0.20, dueno_base_tope: 1200, piloto_base_pct: 0.20, piloto_base_tope: 15000,
+  dueno_puerto_pct: 0.25, dueno_puerto_tope: 2200, piloto_puerto_pct: 0.20, piloto_puerto_tope: 15000,
 precio_gasolinera: 35000, precio_area: 45000, precio_empresa: 65000, precio_taller: 90000, precio_base: 220000, precio_puerto: 550000,
   precio_gasolinera_eur: 1.50, precio_area_eur: 2.00, precio_empresa_eur: 2.50, precio_taller_eur: 3.50, precio_base_eur: 6.00, precio_puerto_eur: 12.00,
   icon_size_puerto: 26, icon_size_base: 20, icon_size_area: 14, icon_size_gas: 16, icon_size_empresa: 15, icon_size_taller: 17,
@@ -1078,9 +1078,9 @@ function calcularEstimacionViaje(kmTotales, infoFlota, dest, masaT) {
   let bonusDueno = 0, pctPiloto = 0, capPiloto = 0;
   if (dest.dueno_id && km >= minKmBono) {
     if (dest.dueno_id === perfil.id) { pctPiloto = 0.10; capPiloto = 600; }
-    else if (catDest === 'AREA' || catDest === 'GASOLINERA') { pctPiloto = Number(CFG.piloto_area_pct || 0.10); capPiloto = Number(CFG.piloto_area_tope || 400); }
-    else if (catDest === 'BASE') { pctPiloto = Number(CFG.piloto_base_pct || 0.15); capPiloto = Number(CFG.piloto_base_tope || 800); }
-    else { pctPiloto = Number(CFG.piloto_puerto_pct || 0.20); capPiloto = Number(CFG.piloto_puerto_tope || 1400); }
+    else if (catDest === 'AREA' || catDest === 'GASOLINERA') { pctPiloto = Number(CFG.piloto_area_pct || 0.20); capPiloto = Number(CFG.piloto_area_tope || 15000); }
+    else if (catDest === 'BASE') { pctPiloto = Number(CFG.piloto_base_pct || 0.20); capPiloto = Number(CFG.piloto_base_tope || 15000); }
+    else { pctPiloto = Number(CFG.piloto_puerto_pct || 0.20); capPiloto = Number(CFG.piloto_puerto_tope || 15000); }
     bonusDueno = Math.min(capPiloto, Math.round(pagoBase * pctPiloto));
   }
   const bonusCaliente = (false && km >= minKmBono) ? Math.min(Number(CFG.caliente_tope || 3000), Math.round(pagoBase * Number(CFG.caliente_pct || 0.30))) : 0;
@@ -1371,7 +1371,7 @@ sb.from('rt_radar').upsert({
             '<div class="calc-row"><span>🧈 Guante Blanco (0% daño, 0 multas)</span><b>+' + est.propinaVip.toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
             '<div class="calc-row"><span>🧭 Realista (≤' + CFG.realista_vel_max + ' km/h)</span><b>+' + est.bonusRealista.toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
             (est.bonusRacha ? '<div class="calc-row"><span>🔥 Racha Limpia (' + Number(perfil.racha_limpia || 0) + ')</span><b>+' + est.bonusRacha.toLocaleString('es-ES') + ' ' + M() + '</b></div>' : '') +
-            '<div class="calc-row"><span>Bonus zona privada / caliente</span><b>+' + (est.bonusDueno + est.bonusCaliente).toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
+            '<div class="calc-row"><span>🤝 Bonus propiedad de jugador (+20%)</span><b>+' + (est.bonusDueno + est.bonusCaliente).toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
             (est.bonusEmergencia ? '<div class="calc-row" style="color:#fca5a5"><span>🚨 Urgente (×3)</span><b>+' + est.bonusEmergencia.toLocaleString('es-ES') + ' ' + M() + '</b></div>' : '') +
             '<div class="calc-total"><span>Máximo Pro (con Convoy +15% extra)</span><span>+' + est.totalPro.toLocaleString('es-ES') + ' ' + M() + '</span></div>' +
           '</div>';
@@ -2284,6 +2284,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
