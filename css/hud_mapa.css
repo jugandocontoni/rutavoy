@@ -212,3 +212,15 @@ body.en-tab-no-mapa aside.sidebar {
 iframe[style*="bottom"], div[style*="bottom: 0"], div[style*="bottom:0"], #tawk-bubble-container, .tawk-min-container {
   bottom: 54px !important;
 }
+
+/* ===== EVITAR QUE BOTONES SUPERIORES PISEN EL PANEL DERECHO ===== */
+#rv-top-indices {
+  max-width: calc(100vw - 410px) !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+}
+@media (max-width: 900px) {
+  #rv-top-indices {
+    max-width: calc(100vw - 75px) !important;
+  }
+}

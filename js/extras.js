@@ -457,20 +457,18 @@ window._rtInitUI = function() {
     const destObj = (destCod && typeof nodosMap !== 'undefined') ? nodosMap[destCod] : null;
     const destNom = (c && c.destinoNom) || (destObj && (destObj.nombre || destCod)) || 'Sin destino';
 
-        let kmTot = c && c.km ? Number(c.km) : 0;
+    let kmTot = c && c.km ? Number(c.km) : 0;
     let pagoNeto = c && c.pago ? Number(c.pago) : 0;
-
-    // Si hay vista previa en el panel derecho (#ruta-est), sincronizar los mismos km por carretera y tarifa real
-    const txtRuta = (document.getElementById('ruta-est') && document.getElementById('ruta-est').textContent) || '';
-    if (!kmTot && txtRuta) {
-      const mKm = txtRuta.match(/Ruta\s*~?(\d+)\s*km/i);
+    const panelDer = document.querySelector('aside.sidebar');
+    const txtDer = panelDer ? (panelDer.innerText || '') : '';
+    if (!kmTot) {
+      const mKm = txtDer.match(/Ruta(?:\s*1)?\s*:?\s*~?(\d+)\s*km/i);
       if (mKm) kmTot = Number(mKm[1]);
     }
-    if (!pagoNeto && txtRuta) {
-      const mBase = txtRuta.match(/Tarifa base[^\d]*([\d.]+)\s*R\$/i);
-      if (mBase) pagoNeto = Number(mBase[1].replace(/\./g, ''));
+    if (!pagoNeto) {
+      const mTar = txtDer.match(/Tarifa base[^\d]*([\d.]+)\s*R\$/i);
+      if (mTar) pagoNeto = Number(mTar[1].replace(/\./g, ''));
     }
-
     let kmRest = 0;
     if (destObj && destObj.x != null && typeof distKmEts === 'function') {
       const px = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null) ? ultimaTelemetria.x : (origenViaje ? origenViaje.x : null);
@@ -479,15 +477,12 @@ window._rtInitUI = function() {
         const dRectaTot = Math.max(1, distKmEts(origenViaje.x, origenViaje.y, destObj.x, destObj.y));
         const dRectaRest = Math.max(0, distKmEts(px, pz, destObj.x, destObj.y));
         if (!kmTot) kmTot = Math.round(dRectaTot);
-        // Escalar los km restantes proporcionalmente a los km reales por carretera
         kmRest = Math.min(kmTot, Math.max(0, Math.round(kmTot * (dRectaRest / dRectaTot))));
       } else if (px != null && pz != null) {
         kmRest = Math.max(0, Math.round(distKmEts(px, pz, destObj.x, destObj.y)));
         if (!kmTot) kmTot = kmRest;
       }
     }
-
-    // Fallback con la misma fórmula de tramos progresivos de app.js si aún no hay contrato
     if (!pagoNeto && kmTot > 0 && typeof CFG !== 'undefined') {
       const t1 = Number(CFG.tramo1_km || 300), t2 = Number(CFG.tramo2_km || 900), t3 = Number(CFG.tramo3_km || 2000);
       const p2 = Number(CFG.tramo2_pct || 0.55), p3 = Number(CFG.tramo3_pct || 0.30), p4 = Number(CFG.tramo4_pct || 0.15);
@@ -1604,7 +1599,7 @@ window._rtInitUI = function() {
     topDiv.style.setProperty('display', 'flex', 'important');
     topDiv.style.setProperty('flex-wrap', 'wrap', 'important');
     topDiv.style.setProperty('gap', '6px', 'important');
-    topDiv.style.setProperty('max-width', 'calc(100vw - 75px)', 'important');
+    
 
     // 1. Botón Voz GPS ON/OFF
     let bVoz = document.getElementById('btn-voz-top');
@@ -1657,5 +1652,6 @@ window._rtInitUI = function() {
     bSeg.innerHTML = activoSeg ? '🎯 Siguiendo' : '🎯 Seguir camión';
   }, 500);
 })();
+
 
 
