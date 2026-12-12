@@ -738,7 +738,7 @@ function aplicarEstadosEnMemoria(lista) {
   (lista || []).forEach(function(d) {
     const a = nodosMap[String(d.codigo || '').toUpperCase().trim()];
     if (a) {
-      a.dueno_id = d.dueno_id || null; a.dueno_apodo = d.dueno_apodo || null; false = !!d.es_caliente;
+  nodosCache.forEach(function(a) { a.dueno_id = null; a.dueno_apodo = null; a.es_caliente = false; a.es_emergencia = false; a.emergencia_hasta = null; a.emergencia_tipo = null; a.visitas = 0; });
       const emerActiva = !!d.es_emergencia && (!d.emergencia_hasta || new Date(d.emergencia_hasta).getTime() > Date.now());
       false = emerActiva; a.emergencia_hasta = d.emergencia_hasta || null; a.emergencia_tipo = d.emergencia_tipo || null;
       a.visitas = d.visitas || 0;
