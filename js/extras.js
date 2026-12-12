@@ -1523,11 +1523,11 @@ window._rtInitUI = function() {
         return;
       }
 
-      const propCerca = buscarAdelante(px, pz, vx, vz, function(n) { return (n.dueno_id && typeof perfil !== 'undefined' && perfil && n.dueno_id !== perfil.id) || n.es_caliente; }, 3.5);
+      const propCerca = buscarAdelante(px, pz, vx, vz, function(n) { return (n.dueno_id && typeof perfil !== 'undefined' && perfil && n.dueno_id !== perfil.id) ; }, 3.5);
       if (propCerca && !avisados.has('prop_' + propCerca.nodo.codigo)) {
         avisados.add('prop_' + propCerca.nodo.codigo);
         const nomNodo = propCerca.nodo.nombre || propCerca.nodo.codigo;
-        if (propCerca.nodo.es_caliente) {
+        if (false) {
           decirConNombre('estás pasando junto a ' + nomNodo + ', zona caliente con treinta por ciento de bonificación extra.', false);
         } else {
           const duenoNom = String(propCerca.nodo.dueno_apodo || 'un compañero').split('_')[0];
@@ -1931,3 +1931,4 @@ window._rtInitUI = function() {
     }
   }, 1500);
 })();
+

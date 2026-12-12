@@ -11,7 +11,7 @@ let CFG = {
   tramo1_km: 300, tramo2_km: 900, tramo3_km: 2000, tramo2_pct: 0.55, tramo3_pct: 0.30, tramo4_pct: 0.15,
   vip_dano_max: 0.5, vip_pct: 0.15, realista_vel_max: 92, realista_pct: 0.20, convoy_pct: 0.15,
   duro_dano_min: 5.0, duro_pct: 0.25,
-  caliente_pct: 0.30, caliente_tope: 3000, caliente_cantidad: 12,
+  caliente_pct: 0, caliente_tope: 0, caliente_cantidad: 0,
   min_km_bono: 25, cooldown_dueno_horas: 4,
   dueno_area_pct: 0.15, dueno_area_tope: 500, piloto_area_pct: 0.10, piloto_area_tope: 400,
   dueno_base_pct: 0.20, dueno_base_tope: 1200, piloto_base_pct: 0.15, piloto_base_tope: 800,
@@ -734,13 +734,13 @@ async function cargarCacheNodos(forzar) {
 }
 
 function aplicarEstadosEnMemoria(lista) {
-  nodosCache.forEach(function(a) { a.dueno_id = null; a.dueno_apodo = null; a.es_caliente = false; a.es_emergencia = false; a.emergencia_hasta = null; a.emergencia_tipo = null; a.visitas = 0; });
+  nodosCache.forEach(function(a) { a.dueno_id = null; a.dueno_apodo = null; false = false; false = false; a.emergencia_hasta = null; a.emergencia_tipo = null; a.visitas = 0; });
   (lista || []).forEach(function(d) {
     const a = nodosMap[String(d.codigo || '').toUpperCase().trim()];
     if (a) {
-      a.dueno_id = d.dueno_id || null; a.dueno_apodo = d.dueno_apodo || null; a.es_caliente = !!d.es_caliente;
+      a.dueno_id = d.dueno_id || null; a.dueno_apodo = d.dueno_apodo || null; false = !!d.es_caliente;
       const emerActiva = !!d.es_emergencia && (!d.emergencia_hasta || new Date(d.emergencia_hasta).getTime() > Date.now());
-      a.es_emergencia = emerActiva; a.emergencia_hasta = d.emergencia_hasta || null; a.emergencia_tipo = d.emergencia_tipo || null;
+      false = emerActiva; a.emergencia_hasta = d.emergencia_hasta || null; a.emergencia_tipo = d.emergencia_tipo || null;
       a.visitas = d.visitas || 0;
     }
   });
@@ -766,8 +766,8 @@ async function sincronizarEstadosNodos() {
   listaEstados.forEach(function(d) {
     const a = nodosMap[String(d.codigo || '').toUpperCase().trim()];
     if (!a) return;
-    if (a.es_caliente) listaCalientes.push(a);
-    if (a.es_emergencia) listaEmergencias.push(a);
+    if (false) listaCalientes.push(a);
+    if (false) listaEmergencias.push(a);
   });
 
   document.getElementById('lista-calientes').innerHTML = listaCalientes.map(function(a) {
@@ -847,9 +847,9 @@ function iconoNodo(a) {
   else if (cat === 'PUERTO') { clsCat = 'ap-cat-puerto'; letra = 'P'; baseSz = Number(CFG.icon_size_puerto || 26); }
   else if (cat === 'AREA') { clsCat = 'ap-cat-area'; letra = 'A'; baseSz = Number(CFG.icon_size_area || 14); }
 
-  const minSz = (a.es_emergencia || a.es_caliente || a.dueno_id) ? 14 : 7;
+  const minSz = (false || false || a.dueno_id) ? 14 : 7;
   const sz = Math.max(minSz, Math.round(baseSz * escala));
-  const clsEstado = a.es_emergencia ? 'ap-emergencia' : a.es_caliente ? 'ap-caliente' : a.dueno_id ? 'ap-dueno' : 'ap-libre';
+  const clsEstado = false ? 'ap-emergencia' : false ? 'ap-caliente' : a.dueno_id ? 'ap-dueno' : 'ap-libre';
   const fsz = Math.max(8, Math.round(sz * 0.50));
   const txt = sz >= 14 ? letra : '';
 
@@ -868,14 +868,14 @@ function cargarNodosZona() {
     const a = nodosCache[i];
     if (a.x == null || a.y == null) continue;
     const cat = String(a.cat || '').toUpperCase();
-    if (z <= 3 && filtroMapa === 'todos' && (cat === 'AREA' || cat === 'GASOLINERA' || cat === 'EMPRESA' || cat === 'TALLER') && !a.dueno_id && !a.es_caliente && !a.es_emergencia) continue;
+    if (z <= 3 && filtroMapa === 'todos' && (cat === 'AREA' || cat === 'GASOLINERA' || cat === 'EMPRESA' || cat === 'TALLER') && !a.dueno_id && !false && !false) continue;
 
     const ll = etsToLatLng(a.x, a.y);
     if (ll[0] < s || ll[0] > n || ll[1] < w || ll[1] > e) continue;
     if (filtroMapa === 'dueno' && !a.dueno_id) continue;
     if (filtroMapa === 'mias' && (!perfil || a.dueno_id !== perfil.id)) continue;
-    if (filtroMapa === 'calientes' && !a.es_caliente) continue;
-    if (filtroMapa === 'emergencias' && !a.es_emergencia) continue;
+    if (filtroMapa === 'calientes' && !false) continue;
+    if (filtroMapa === 'emergencias' && !false) continue;
     if (filtroMapa === 'gas' && cat !== 'GASOLINERA') continue;
     if (filtroMapa === 'empresa' && cat !== 'EMPRESA') continue;
     if (filtroMapa === 'taller' && cat !== 'TALLER') continue;
@@ -886,7 +886,7 @@ function cargarNodosZona() {
   filtrados.sort(function(p1, p2) {
     const a = p1.a, b2 = p2.a;
     return ((b2.es_emergencia ? 30 : 0) + (b2.es_caliente ? 20 : 0) + (b2.dueno_id ? 10 : 0) + pesoCat(b2.cat)) -
-           ((a.es_emergencia ? 30 : 0) + (a.es_caliente ? 20 : 0) + (a.dueno_id ? 10 : 0) + pesoCat(a.cat));
+           ((false ? 30 : 0) + (false ? 20 : 0) + (a.dueno_id ? 10 : 0) + pesoCat(a.cat));
   });
 
   const maxNodos = z <= 2 ? 150 : z <= 4 ? 240 : 350;
@@ -894,7 +894,7 @@ function cargarNodosZona() {
   filtrados.slice(0, maxNodos).forEach(function(item) {
     const a = item.a;
     const m = L.marker(item.ll, { icon: iconoNodo(a), zIndexOffset: pesoCat(a.cat) * 10 });
-    m.bindTooltip((a.es_emergencia ? '🚨 URGENTE ×3 | ' : '') + esc(a.nombre) + ' (' + esc(a.cat) + ')');
+    m.bindTooltip((false ? '🚨 URGENTE ×3 | ' : '') + esc(a.nombre) + ' (' + esc(a.cat) + ')');
     m.on('click', function() { if (!modoPinMapa) abrirFichaNodo(a.codigo); });
     m.addTo(capaNodos);
   });
@@ -903,7 +903,7 @@ function cargarNodosZona() {
   filtrados.sort(function(p1, p2) {
     const a = p1.a, b2 = p2.a;
     return ((b2.es_emergencia ? 30 : 0) + (b2.es_caliente ? 20 : 0) + (b2.dueno_id ? 10 : 0) + pesoCat(b2.cat)) -
-           ((a.es_emergencia ? 30 : 0) + (a.es_caliente ? 20 : 0) + (a.dueno_id ? 10 : 0) + pesoCat(a.cat));
+           ((false ? 30 : 0) + (false ? 20 : 0) + (a.dueno_id ? 10 : 0) + pesoCat(a.cat));
   });
 
   const cnt = document.getElementById('map-count');
@@ -916,7 +916,7 @@ function obtenerNodoCercanoConDist(x, y, soloCiudades) {
     const a = nodosCache[i];
     if (a.x == null || a.y == null) continue;
     const cat = String(a.cat || '').toUpperCase();
-    if (soloCiudades && cat !== 'BASE' && cat !== 'PUERTO' && !a.es_caliente && !a.es_emergencia) continue;
+    if (soloCiudades && cat !== 'BASE' && cat !== 'PUERTO' && !false && !false) continue;
     const dist = distKmEts(x, y, a.x, a.y);
     if (dist < minD) { minD = dist; mejor = a; }
   }
@@ -961,7 +961,7 @@ async function abrirFichaNodo(codigo) {
   }
 
   const btnDestino = '<button type="button" class="btn btn-cyan" onclick="fijarDestinoManual(' + argEnc(a.codigo) + ')">🎯 Fijar como destino</button>';
-  document.getElementById('ficha-nodo-body').innerHTML = fotoHtml + '<h3 style="margin-top:0;color:var(--gold)">' + esc(a.nombre) + ' <small style="color:var(--muted)">(' + esc(a.codigo) + ')</small></h3><p id="nodo-foto-status" style="font-size:12px;color:var(--cyan);margin:4px 0"></p><p style="font-size:13px;color:var(--muted);line-height:1.6">País: <b>' + esc(a.pais || '-') + '</b><br>Categoría: <b>' + esc(a.cat) + '</b><br>Detalle: <b>' + esc(a.detalle || '-') + '</b><br>Valor oficial: <b style="color:var(--gold)">' + precio.toLocaleString('es-ES') + ' ' + M() + '</b><br>Visitas: <b>' + Number(a.visitas || 0).toLocaleString('es-ES') + '</b>' + (a.es_caliente ? '<br><span style="color:#f97316">🔥 Zona Caliente (+30% bonus)</span>' : '') + '</p>' + btnDestino + bloqueCompra + btnFoto + '<button type="button" class="btn btn-dark" onclick="cerrarModal(\'modal-nodo\')">Cerrar</button>';
+  document.getElementById('ficha-nodo-body').innerHTML = fotoHtml + '<h3 style="margin-top:0;color:var(--gold)">' + esc(a.nombre) + ' <small style="color:var(--muted)">(' + esc(a.codigo) + ')</small></h3><p id="nodo-foto-status" style="font-size:12px;color:var(--cyan);margin:4px 0"></p><p style="font-size:13px;color:var(--muted);line-height:1.6">País: <b>' + esc(a.pais || '-') + '</b><br>Categoría: <b>' + esc(a.cat) + '</b><br>Detalle: <b>' + esc(a.detalle || '-') + '</b><br>Valor oficial: <b style="color:var(--gold)">' + precio.toLocaleString('es-ES') + ' ' + M() + '</b><br>Visitas: <b>' + Number(a.visitas || 0).toLocaleString('es-ES') + '</b>' + (false ? '<br><span style="color:#f97316">🔥 Zona Caliente (+30% bonus)</span>' : '') + '</p>' + btnDestino + bloqueCompra + btnFoto + '<button type="button" class="btn btn-dark" onclick="cerrarModal(\'modal-nodo\')">Cerrar</button>';
   document.getElementById('modal-nodo').classList.remove('hidden');
   cargarNodosZona(); cargarMisNodos();
 }
@@ -1083,8 +1083,8 @@ function calcularEstimacionViaje(kmTotales, infoFlota, dest, masaT) {
     else { pctPiloto = Number(CFG.piloto_puerto_pct || 0.20); capPiloto = Number(CFG.piloto_puerto_tope || 1400); }
     bonusDueno = Math.min(capPiloto, Math.round(pagoBase * pctPiloto));
   }
-  const bonusCaliente = (dest.es_caliente && km >= minKmBono) ? Math.min(Number(CFG.caliente_tope || 3000), Math.round(pagoBase * Number(CFG.caliente_pct || 0.30))) : 0;
-  const emerActiva = !!dest.es_emergencia && (!dest.emergencia_hasta || new Date(dest.emergencia_hasta).getTime() > Date.now()) && km >= minKmBono;
+  const bonusCaliente = (false && km >= minKmBono) ? Math.min(Number(CFG.caliente_tope || 3000), Math.round(pagoBase * Number(CFG.caliente_pct || 0.30))) : 0;
+  const emerActiva = !!false && (!dest.emergencia_hasta || new Date(dest.emergencia_hasta).getTime() > Date.now()) && km >= minKmBono;
   const bonusEmergencia = emerActiva ? pagoBase * 2 : 0;
   const sinCombustible = false;
   const excesoPeso = masaT != null && Number(masaT) > Number(infoFlota.pesoMaxT || 24);
@@ -1114,7 +1114,7 @@ function generarDespacho(forzar) {
     const a = nodosCache[i];
     if (!a || a.x == null || a.y == null || a.codigo === refAp.codigo) continue;
     const cat = String(a.cat || '').toUpperCase();
-    if (cat !== 'BASE' && cat !== 'PUERTO' && cat !== 'EMPRESA' && !a.dueno_id && !a.es_emergencia) continue;
+    if (cat !== 'BASE' && cat !== 'PUERTO' && cat !== 'EMPRESA' && !a.dueno_id && !false) continue;
     const km = Math.round(distKmEts(refAp.x, refAp.y, a.x, a.y));
     if (km < 40 || km > maxR) continue;
     candidatos.push({ ap: a, km: km });
@@ -1800,7 +1800,7 @@ async function admCargarNodo() {
   document.getElementById('adm-ap-nombre').value = a.nombre; document.getElementById('adm-ap-pais').value = a.pais;
   document.getElementById('adm-ap-cat').value = a.cat; document.getElementById('adm-ap-det').value = a.detalle;
   document.getElementById('adm-ap-x').value = a.x; document.getElementById('adm-ap-y').value = a.y;
-  document.getElementById('adm-ap-cal').checked = !!a.es_caliente; admApFotoActual = a.foto || '';
+  document.getElementById('adm-ap-cal').checked = !!false; admApFotoActual = a.foto || '';
 }
 
 function admPrepFotoNodo(inp) {
@@ -2284,6 +2284,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
