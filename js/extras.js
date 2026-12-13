@@ -2087,3 +2087,51 @@ window.rtComprarFlotaPropia = async function() {
   if (typeof toast === 'function') toast('👑 ¡Flota Propia activada al 100%!', 'ok');
 };
 
+
+(function() {
+  window.rtEsVipActivo = function() {
+    if (typeof perfil === 'undefined' || !perfil) return false;
+    if (perfil.vip_hasta && new Date(perfil.vip_hasta) > new Date()) return true;
+    return !!perfil.es_vip;
+  };
+
+  window.rtSolicitarVip = function(meses) {
+    const plan = meses === 12
+      ? 'Plan Anual VIP PRO (40,00 €/año — 24 Empresas + 24 Gasolineras al instante)'
+      : 'Plan Mensual VIP PRO (4,99 €/mes — 2 Empresas + 2 Gasolineras cada mes)';
+    const apodo = (typeof perfil !== 'undefined' && perfil && perfil.apodo) ? perfil.apodo : 'Piloto';
+    if (typeof cerrarModal === 'function') cerrarModal('modal-vip-pro');
+    if (typeof abrirModal === 'function') abrirModal('modal-soporte');
+    const txt = document.getElementById('soporte-texto');
+    if (txt) txt.value = `Hola Admin, quiero activar mi ${plan} para la cuenta "${apodo}".`;
+    if (typeof toast === 'function') toast('👑 Solicitud VIP preparada en Soporte', 'ok');
+  };
+
+  window.rtAdminActivarVipPropio = async function(meses) {
+    if (typeof sb === 'undefined' || !sb || typeof perfil === 'undefined' || !perfil || !perfil.es_admin) return;
+    const { data, error } = await sb.rpc('rt_activar_pack_vip', { p_piloto_id: perfil.id, p_meses: meses });
+    if (error || !data || !data.ok) {
+      return (typeof toast === 'function') && toast('⚠️ ' + ((data && data.error) || (error && error.message) || 'Error activando VIP'), 'err');
+    }
+    if (typeof cargarPerfil === 'function') await cargarPerfil();
+    if (typeof sincronizarEstadosNodos === 'function') await sincronizarEstadosNodos();
+    if (typeof cargarMisNodos === 'function') await cargarMisNodos();
+    if (typeof renderFlota === 'function') renderFlota();
+    if (typeof toast === 'function') toast(`👑 VIP activado (+${data.meses} mes/es): +${data.empresas_asignadas} Emp y +${data.gasolineras_asignadas} Gas`, 'ok');
+  };
+
+  setInterval(function() {
+    const box = document.getElementById('vip-estado-actual');
+    if (!box || typeof perfil === 'undefined' || !perfil) return;
+    const esVip = window.rtEsVipActivo();
+    const mios = (typeof nodosCache !== 'undefined') ? nodosCache.filter(n => n.dueno_id === perfil.id) : [];
+    const emp = mios.filter(n => String(n.cat).toUpperCase() === 'EMPRESA').length;
+    const gas = mios.filter(n => String(n.cat).toUpperCase() === 'GASOLINERA').length;
+    const fechaTxt = perfil.vip_hasta ? new Date(perfil.vip_hasta).toLocaleDateString('es-ES') : 'Activo';
+    box.innerHTML = esVip
+      ? `<b style="color:var(--green)">👑 ESTADO ACTUAL: MIEMBRO VIP PRO ACTIVO</b> (Válido hasta: <b>${fechaTxt}</b>)<br><small style="color:#cbd5e1">Tus concesiones activas: <b>${emp} Empresas</b> y <b>${gas} Gasolineras</b> + Flota Propia 100% + Bonus +15% viajes.</small>`
+      : `<b style="color:var(--gold)">👤 ESTADO ACTUAL: CUENTA ESTÁNDAR GRATUITA</b><br><small style="color:#cbd5e1">Activa el Club VIP PRO para desbloquear tu Flota Propia 100%, +15% en viajes, VTC gratis y recibir 2 Empresas + 2 Gasolineras cada mes.</small>`;
+    const admBox = document.getElementById('vip-admin-box');
+    if (admBox) admBox.classList.toggle('hidden', !perfil.es_admin);
+  }, 1200);
+})();
