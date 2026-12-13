@@ -1463,13 +1463,51 @@ function estadoHangarCamion(f) {
 
 function renderFlota() {
   if (!perfil) return;
-  document.getElementById('lista-flota').innerHTML = FLOTA.map(function(f) {
-    const est = estadoHangarCamion(f), uso = perfil.camion_actual === f.id;
-    const foto = fotosFlota[f.id] ? '<img src="' + esc(fotosFlota[f.id]) + '" class="fleet-img">' : '<div class="fleet-img" style="display:flex;align-items:center;justify-content:center;font-size:22px">🚛</div>';
-    const subEstado = est.badge || '<span style="color:var(--muted)">Alq. 24h: ' + Number(f.p_alq_dia).toLocaleString('es-ES') + ' ' + M() + (f.p > 0 ? ' • Compra: ' + Number(f.p).toLocaleString('es-ES') + ' ' + M() : '') + '</span>';
-    const act = uso ? '<b style="color:var(--green)">En uso</b>' : est.activo ? '<button type="button" class="btn btn-dark btn-sm" onclick="event.stopPropagation();usarCamion(' + argEnc(f.id) + ')">Usar</button>' : '<button type="button" class="btn btn-gold btn-sm" onclick="event.stopPropagation();abrirFichaCamion(' + argEnc(f.id) + ')">Alquilar / Comprar</button>';
-    return '<div class="item item-click" onclick="abrirFichaCamion(' + argEnc(f.id) + ')">' + foto + '<div style="flex:1"><b>' + esc(f.n) + '</b><br><small style="color:var(--muted)">' + esc(f.chasis) + ' • ×' + f.m.toFixed(1) + ' • ⛽ ' + f.maxKM + ' km • máx ' + f.pesoMaxT + 't</small><br><small>' + subEstado + '</small></div><div>' + act + '</div></div>';
-  }).join('');
+  const el = document.getElementById('lista-flota');
+  if (!el) return;
+
+  const camIdActual = (typeof window.rtDetectarCamionSim === 'function' ? window.rtDetectarCamionSim() : (perfil.camion_actual || 'RENAULT_T')).toUpperCase().trim();
+  const infoActual = (typeof FLOTA_ALL !== 'undefined' ? FLOTA_ALL : FLOTA).find(function(x) { return String(x.id).toUpperCase() === camIdActual; });
+  const nombreActual = infoActual ? infoActual.n : camIdActual;
+  const fotoActual = (typeof fotosFlota !== 'undefined' && fotosFlota[camIdActual])
+    ? '<img src="' + esc(fotosFlota[camIdActual]) + '" class="fleet-img">'
+    : '<div class="fleet-img" style="display:flex;align-items:center;justify-content:center;font-size:24px">🚛</div>';
+
+  // Buscar el camión más caro del catálogo para ilustrar la Flota Propia
+  const listaCat = (typeof FLOTA_ALL !== 'undefined' && FLOTA_ALL.length ? FLOTA_ALL : FLOTA).slice().sort(function(a, b) { return Number(b.p || 0) - Number(a.p || 0); });
+  const masCaro = listaCat.find(function(x) { return typeof fotosFlota !== 'undefined' && fotosFlota[x.id]; }) || listaCat[0];
+  const fotoPropia = (masCaro && typeof fotosFlota !== 'undefined' && fotosFlota[masCaro.id])
+    ? '<img src="' + esc(fotosFlota[masCaro.id]) + '" class="fleet-img">'
+    : fotoActual;
+
+  const tienePropia = typeof window.rtEsCamionPropio === 'function' ? window.rtEsCamionPropio() : false;
+
+  const cardAlquiler =
+    '<div class="item" style="' + (!tienePropia ? 'border:1.5px solid var(--cyan);background:rgba(56,189,248,0.07)' : 'opacity:0.75') + '">' +
+      fotoActual +
+      '<div style="flex:1">' +
+        '<b>🚛 Alquiler Automático Inicial (Sin límite de días)</b><br>' +
+        '<small style="color:var(--cyan)">En cabina ahora: <b>' + esc(nombreActual) + '</b></small><br>' +
+        '<small style="color:var(--muted)">Conduce <b>cualquier camión</b> de ETS2 sin límite de tiempo ni km. Descuenta automáticamente un <b>-20%</b> en cada entrega hasta que tengas tu Flota Propia.</small>' +
+      '</div>' +
+      '<div>' + (!tienePropia ? '<b style="color:var(--cyan)">✅ Activo (-20%)</b>' : '<span style="color:var(--muted);font-size:12px">Superado</span>') + '</div>' +
+    '</div>';
+
+  const cardPropia =
+    '<div class="item" style="' + (tienePropia ? 'border:1.5px solid var(--green);background:rgba(34,197,94,0.08)' : 'border:1.5px solid var(--gold);background:rgba(250,204,21,0.07)') + '">' +
+      fotoPropia +
+      '<div style="flex:1">' +
+        '<b>👑 Flota Propia — 45.000 ' + M() + ' (45.000 € pago único)</b><br>' +
+        '<small style="color:var(--gold)">Conduciendo: <b>' + esc(nombreActual) + '</b> • Equivalencia <b>1 ' + M() + ' = 1 €</b></small><br>' +
+        '<small style="color:var(--muted)">Compra una sola vez y conduce <b>cualquier camión del juego</b> cobrando el <b>100% de ingresos para siempre</b>, sin limitaciones.</small>' +
+      '</div>' +
+      '<div>' + (tienePropia
+        ? '<b style="color:var(--green)">👑 En propiedad (100%)</b>'
+        : '<button type="button" class="btn btn-gold btn-sm" onclick="window.rtComprarFlotaPropia()">🔑 Comprar (45.000 ' + M() + ')</button>') +
+      '</div>' +
+    '</div>';
+
+  el.innerHTML = cardAlquiler + cardPropia;
 }
 
 async function abrirFichaCamion(id) {
@@ -2296,6 +2334,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
