@@ -13,6 +13,22 @@ function guardarOpcionesDesdeMapa() {
     .slice(0, 5)
     .map(x => x.n);
 }
+function buscarEntregasMasInteresantes() {
+  if (typeof nodosCache === 'undefined' || !Array.isArray(nodosCache)) return [];
+  return nodosCache
+    .filter(n => n && n.x != null && n.y != null && String(n.cat || '').toUpperCase() !== 'BASE')
+    .map(n => {
+      const est = estimarPagoRapido(n);
+      const ratioKm = est.base / Math.max(1, est.km);
+      // Priorizar destinos entre 60 km y 650 km con dueño ajeno (+20%) o puertos
+      const bonusScore = (est.tieneDuenoOtro ? 3.5 : 0) + (String(n.cat).toUpperCase() === 'PUERTO' ? 1.5 : 0);
+      const rangoOptimo = (est.km >= 60 && est.km <= 650) ? 2.0 : 0;
+      return { n, km: est.km, base: est.base, tieneDuenoOtro: est.tieneDuenoOtro, score: ratioKm + bonusScore + rangoOptimo };
+    })
+    .filter(x => x.km >= 40 && x.km <= 1100)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+}
 function normTxt(s) {
   return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 }
@@ -248,5 +264,6 @@ const copilot = new VoiceCopilot({
 window.rtHablarAhora = function(texto, prioridad) { copilot.speak(texto, !!prioridad); };
 window.rvVoiceCopilot = copilot;
 window.rvGeminiBrain = brain;
+
 
 
