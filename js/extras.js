@@ -2075,3 +2075,17 @@ window._rtInitUI = function() {
 })();
 
 
+
+
+window.rtComprarFlotaPropia = async function() {
+  if (typeof sb === 'undefined' || !sb || typeof perfil === 'undefined' || !perfil) return;
+  if (!window.confirm('¿Comprar tu Flota Propia por 45.000 R$ (45.000 €)?\n\nCobrarás el 100% de todas tus entregas con CUALQUIER camión de ETS2 para siempre.')) return;
+  const { data, error } = await sb.rpc('rt_comprar_flota_propia');
+  if (error || !data || !data.ok) {
+    return (typeof toast === 'function') && toast('⚠️ ' + ((data && data.error) || (error && error.message) || 'No se pudo completar la compra'), 'err');
+  }
+  if (typeof cargarPerfil === 'function') await cargarPerfil();
+  if (typeof renderFlota === 'function') renderFlota();
+  if (typeof window.rtHablarAhora === 'function') window.rtHablarAhora('enhorabuena, ya tienes tu flota propia activa al cien por cien con cualquier camión.', true);
+  if (typeof toast === 'function') toast('👑 ¡Flota Propia activada al 100%!', 'ok');
+};
