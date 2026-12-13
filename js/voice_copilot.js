@@ -85,7 +85,7 @@
     const finishSpeaking = () => {
       this.speaking = false;
       if (this.handsFree && !this.listening && this.recognition) {
-        setTimeout(() => { try { this.recognition.start(); } catch (_) {} }, 350);
+        setTimeout(() => { try { this.recognition.start(); if (typeof toast === "function") toast("🎙️ Micrófono activo", "ok"); } catch (_) {} }, 350);
       }
     };
 
@@ -119,7 +119,7 @@
     if (this.recognition) {
       this.recognition.continuous = this.handsFree;
       if (this.handsFree && !this.listening && !this.speaking) {
-        try { this.recognition.start(); } catch (_) {}
+        try { this.recognition.start(); if (typeof toast === "function") toast("🎙️ Micrófono activo", "ok"); } catch (_) {}
         this.speak('Modo manos libres activado. Di Oye Copiloto o Ruta Voy seguido de tu orden.', true);
       } else if (!this.handsFree && this.listening) {
         try { this.recognition.stop(); } catch (_) {}
@@ -188,7 +188,7 @@
       this.listening = false;
       this._syncUI();
       if (this.handsFree && ev.error !== 'not-allowed' && !this.speaking) {
-        setTimeout(() => { try { this.recognition.start(); } catch (_) {} }, 1000);
+        setTimeout(() => { try { this.recognition.start(); if (typeof toast === "function") toast("🎙️ Micrófono activo", "ok"); } catch (_) {} }, 1000);
       }
     };
 
@@ -200,13 +200,13 @@
       this._syncUI();
       // Reiniciar escucha automáticamente si está en modo manos libres
       if (this.handsFree && !this.speaking) {
-        setTimeout(() => { try { this.recognition.start(); } catch (_) {} }, 350);
+        setTimeout(() => { try { this.recognition.start(); if (typeof toast === "function") toast("🎙️ Micrófono activo", "ok"); } catch (_) {} }, 350);
       }
     };
 
     this.recognition = rec;
     if (this.handsFree) {
-      setTimeout(() => { try { this.recognition.start(); } catch (_) {} }, 1200);
+      setTimeout(() => { try { this.recognition.start(); if (typeof toast === "function") toast("🎙️ Micrófono activo", "ok"); } catch (_) {} }, 1200);
     }
   }
 
@@ -221,7 +221,7 @@
     } else {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       this.speaking = false;
-      try { this.recognition.start(); } catch (_) {}
+      try { this.recognition.start(); if (typeof toast === "function") toast("🎙️ Micrófono activo", "ok"); } catch (_) {}
     }
   }
 
@@ -274,5 +274,6 @@
     if (this.btnMute) this.btnMute.textContent = this.muted ? '🔇 Voz: OFF' : '🔊 Voz: ON';
   }
 }
+
 
 
