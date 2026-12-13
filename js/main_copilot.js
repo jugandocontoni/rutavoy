@@ -248,7 +248,7 @@ function respaldoLocalRutavoy(texto, ctx) {
   if (/(sigue al camion|sigue al camión|sigue mi camion|sigue mi camión|seguir camion|seguir camión|activa seguimiento|activar seguimiento|no me pierdas)/.test(t)) {
     return { speech: 'Seguimiento activado, te sigo en el GPS.', actions: [{ type: 'SEGUIR_CAMION', activar: true }] };
   }
-  if (/(filtra|solo|muestra|ensena|enseña)\s+(?:las\s+|los\s+)?(gasolineras|empresas|talleres|mis propiedades|mis nodos|con dueno|con dueño|todos)/.test(t)) {
+  if (/(marca|marcame|márcame|filtra|solo|muestra|ensena|enseña|pon|ponme|ver|dame)\s+(?:solo\s+|las\s+|los\s+)?(gasolineras|empresas|talleres|mis propiedades|mis nodos|con dueno|con dueño|todos)/.test(t)) {
     const mapF = { gasolineras: 'GASOLINERA', empresas: 'EMPRESA', talleres: 'TALLER', 'mis propiedades': 'MIOS', 'mis nodos': 'MIOS', 'con dueno': 'DUENO', 'con dueño': 'DUENO', todos: 'TODOS' };
     const clave = Object.keys(mapF).find(k => t.includes(k)) || 'TODOS';
     return { speech: `Mostrando ${clave} en el mapa.`, actions: [{ type: 'FILTRAR_MAPA', filtro: mapF[clave] }] };
@@ -356,6 +356,7 @@ const copilot = new VoiceCopilot({
 window.rtHablarAhora = function(texto, prioridad) { copilot.speak(texto, !!prioridad); };
 window.rvVoiceCopilot = copilot;
 window.rvGeminiBrain = brain;
+
 
 
 
