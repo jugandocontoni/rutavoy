@@ -123,3 +123,4 @@ REGLAS ESTRICTAS:
     this.btnAi.style.color = on ? '#86efac' : '';
   }
 }
+
