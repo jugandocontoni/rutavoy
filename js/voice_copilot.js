@@ -7,7 +7,7 @@
     this.listening = false;
     this.speaking = false;
     this.handsFree = localStorage.getItem(this.storageHandsFreeKey) === '1';
-    this.wakeWindowUntil = 0;
+    this.wakeWindowUntil = 0; this.muteListenUntil = 0; this.lastSpokenFull = '';
     this.onCommand = typeof options.onCommand === 'function' ? options.onCommand : () => {};
 
     this.btnMic = document.getElementById(options.btnMicId || 'btn-voice-mic');
@@ -80,13 +80,19 @@
     let idx = 0;
     this.speaking = true;
 
+    this.lastSpokenFull = finalText.toLowerCase();
+    this.muteListenUntil = Date.now() + 30000;
+
     const finishSpeaking = () => {
       clearTimeout(this.speakWatchdog);
-      setTimeout(() => { this.speaking = false; }, 350);
+      this.muteListenUntil = Date.now() + 1800;
+      setTimeout(() => { this.speaking = false; }, 1800);
     };
 
     clearTimeout(this.speakWatchdog);
-    this.speakWatchdog = setTimeout(finishSpeaking, Math.max(4000, finalText.length * 95));
+    this.speakWatchdog = setTimeout(() => {
+      if (!window.speechSynthesis || !window.speechSynthesis.speaking) finishSpeaking();
+    }, Math.max(6000, finalText.length * 120));
 
     const speakNext = () => {
       if (this.muted || idx >= sentences.length) { finishSpeaking(); return; }
@@ -144,7 +150,7 @@
 
     rec.onresult = (event) => {
       // Ignorar eco mientras el copiloto habla, sin apagar el micrófono
-      if (this.speaking || (window.speechSynthesis && window.speechSynthesis.speaking)) return;
+      if (this.speaking || Date.now() < this.muteListenUntil || (window.speechSynthesis && window.speechSynthesis.speaking)) return;
 
       let interim = '', finalTranscript = '';
       for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -172,9 +178,9 @@
           const m = cmd.match(wakeConOrden);
           if (m && m[1]) {
             cmd = m[1].trim();
-            this.wakeWindowUntil = 0;
+            this.wakeWindowUntil = 0; this.muteListenUntil = 0; this.lastSpokenFull = '';
           } else if (Date.now() < this.wakeWindowUntil) {
-            this.wakeWindowUntil = 0;
+            this.wakeWindowUntil = 0; this.muteListenUntil = 0; this.lastSpokenFull = '';
           } else {
             if (this.inputCmd) this.inputCmd.value = '';
             return;
@@ -266,3 +272,4 @@
     if (this.btnMute) this.btnMute.textContent = this.muted ? '🔇 Voz: OFF' : '🔊 Voz: ON';
   }
 }
+
