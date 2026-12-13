@@ -68,15 +68,7 @@ window.repararEnTaller = async function(pctManual) {
 };
 
 /* ===== RUTAVOY EXTRAS (BLOQUE 2: UI Y VIP) ===== */
-window.abrirModalVip = function() {
-  let m = document.getElementById('modal-vip-proximamente');
-  if (!m) {
-    m = document.createElement('div'); m.id = 'modal-vip-proximamente';
-    m.innerHTML = '<div class="modal-card" style="border:2px solid var(--gold)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0;color:var(--gold)">👑 RUTAVOY Club VIP</h3><button type="button" class="btn btn-dark btn-sm" onclick="document.getElementById(\'modal-vip-proximamente\').classList.add(\'hidden\')">✖</button></div><div style="background:rgba(245,158,11,0.12);border:1px solid var(--gold);border-radius:10px;padding:10px;text-align:center;margin-bottom:12px"><strong style="color:var(--gold)">🚧 PRÓXIMAMENTE — ENERO</strong><div style="font-size:12px;color:var(--muted);margin-top:4px">Durante la Beta todo es 100% gratuito.</div></div><ul style="font-size:13px;line-height:1.6;padding-left:18px;margin:0 0 12px"><li><b>4,99 €/mes</b> o <b>40,00 €/año</b></li><li><b>+15% ingresos</b> en viajes y <b>VTC gratis</b></li><li><b>Pack Imperio en concesión:</b> 1 Base + 2 Empresas + 2 Gasolineras</li><li><b>Corona PRO dorada</b> en radar y Radio CB</li></ul><button type="button" class="btn btn-gold" style="width:100%" onclick="document.getElementById(\'modal-vip-proximamente\').classList.add(\'hidden\')">Entendido</button></div>';
-    document.body.appendChild(m);
-  }
-  m.classList.remove('hidden');
-};
+window.abrirModalVip = function() { if (typeof abrirModal === 'function') abrirModal('modal-vip-pro'); };
 
 window._rtInitUI = function() {
   const header = document.querySelector('header');
@@ -2135,3 +2127,4 @@ window.rtComprarFlotaPropia = async function() {
     if (admBox) admBox.classList.toggle('hidden', !perfil.es_admin);
   }, 1200);
 })();
+
