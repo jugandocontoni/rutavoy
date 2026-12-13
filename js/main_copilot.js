@@ -1,6 +1,18 @@
 ﻿import { VoiceCopilot } from './voice_copilot.js';
 import { GeminiBrain } from './gemini_brain.js';
 
+let ultimasOpcionesLocales = [];
+let ultimoNodoConsultado = null;
+
+function guardarOpcionesDesdeMapa() {
+  if (typeof nodosCache === 'undefined' || !Array.isArray(nodosCache)) return;
+  ultimasOpcionesLocales = nodosCache
+    .filter(n => n && n.dueno_id && (typeof perfil === 'undefined' || !perfil || n.dueno_id !== perfil.id) && n.x != null && n.y != null)
+    .map(n => ({ n, km: distKmCamion(n) ?? 99999 }))
+    .sort((a, b) => a.km - b.km)
+    .slice(0, 5)
+    .map(x => x.n);
+}
 function normTxt(s) {
   return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 }
@@ -135,13 +147,13 @@ function respaldoLocalRutavoy(texto, ctx) {
     };
   }
   if (/(desfija|quita la ruta|quitar ruta|borra ruta|cancela ruta|que hago|donde llevo|recomienda|compañero|companero|5 puntos|cinco puntos)/.test(t)) {
-    return { speech: '', actions: [{ type: 'DESFIJAR_RUTA' }] };
+    guardarOpcionesDesdeMapa(); return { speech: '', actions: [{ type: 'DESFIJAR_RUTA' }] };
   }
   const mConsulta = t.match(/(?:cuanto|precio|pagan|distancia|kilometros|km|lejos)\s+(?:hay\s+a|esta|a|hacia|hasta|por\s+ir\s+a)?\s*(.+)/);
   if (mConsulta && mConsulta[1] && !/(saldo|dinero|gasoil|combustible|tengo)/.test(mConsulta[1])) {
     const nodo = buscarNodoInteligente(mConsulta[1]);
     if (nodo) {
-      const est = estimarPagoRapido(nodo);
+      ultimoNodoConsultado = nodo; const est = estimarPagoRapido(nodo);
       const extra = est.tieneDuenoOtro ? ' Además tiene dueño, así que lleva un veinte por ciento extra.' : '';
       return { speech: `${nodo.nombre} está a unos ${est.km} kilómetros y paga unos ${est.base.toLocaleString('es-ES')} créditos.${extra} Dime llévame a ${nodo.nombre} si quieres fijarla.`, actions: [] };
     }
@@ -159,7 +171,7 @@ function respaldoLocalRutavoy(texto, ctx) {
     const cat = destTxt.includes('gasolinera') ? 'GASOLINERA' : destTxt.includes('taller') ? 'TALLER' : destTxt.includes('puerto') ? 'PUERTO' : null;
     const nodo = buscarNodoInteligente(destTxt, false, cat);
     if (nodo) {
-      const est = estimarPagoRapido(nodo);
+      ultimoNodoConsultado = nodo; const est = estimarPagoRapido(nodo);
       return { speech: `Ruta fijada hacia ${nodo.nombre}, a ${est.km} kilómetros.`, actions: [{ type: 'FIJAR_DESTINO', nodoObj: nodo }] };
     }
     return { speech: `No encuentro ningún destino llamado ${destTxt} en el mapa.`, actions: [] };
@@ -213,3 +225,4 @@ const copilot = new VoiceCopilot({
 window.rtHablarAhora = function(texto, prioridad) { copilot.speak(texto, !!prioridad); };
 window.rvVoiceCopilot = copilot;
 window.rvGeminiBrain = brain;
+
