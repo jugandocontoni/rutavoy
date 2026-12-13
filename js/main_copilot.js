@@ -1,15 +1,50 @@
 ﻿import { VoiceCopilot } from './voice_copilot.js';
 import { GeminiBrain } from './gemini_brain.js';
 
-function buscarNodoPorTexto(busqueda) {
-  if (!busqueda || typeof nodosCache === 'undefined' || !Array.isArray(nodosCache)) return null;
-  const q = String(busqueda).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-  if (!q) return null;
-  return nodosCache.find(n => {
-    const nom = String(n.nombre || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const cod = String(n.codigo || '').toLowerCase();
-    return nom.includes(q) || cod.includes(q);
-  }) || null;
+function normTxt(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+function distKmCamion(nodo) {
+  if (!nodo || nodo.x == null || nodo.y == null) return null;
+  let px = null, pz = null;
+  if (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null) {
+    px = Number(ultimaTelemetria.x);
+    pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
+  } else if (typeof origenViaje !== 'undefined' && origenViaje) {
+    px = Number(origenViaje.x);
+    pz = Number(origenViaje.y);
+  }
+  if (px === null || pz === null || isNaN(px) || isNaN(pz)) return null;
+  return Math.max(10, Math.round((Math.hypot(Number(nodo.x) - px, Number(nodo.y) - pz) * 19) / 1000));
+}
+
+function buscarNodoInteligente(busqueda, soloDeOtros = false, catFiltro = null) {
+  if (typeof nodosCache === 'undefined' || !Array.isArray(nodosCache)) return null;
+  const q = normTxt(busqueda)
+    .replace(/\b(la|el|los|las|de|del|al|a|en|hacia|para|un|una|puerto|gasolinera|empresa|taller|area|ciudad)\b/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+
+  let candidatos = nodosCache.filter(n => n && n.x != null && n.y != null);
+  if (soloDeOtros) {
+    candidatos = candidatos.filter(n => n.dueno_id && (typeof perfil === 'undefined' || !perfil || n.dueno_id !== perfil.id));
+  }
+  if (catFiltro) {
+    candidatos = candidatos.filter(n => String(n.cat || '').toUpperCase() === catFiltro);
+  }
+
+  if (!q) {
+    return candidatos.map(n => ({ n, km: distKmCamion(n) ?? 99999 })).sort((a, b) => a.km - b.km)[0]?.n || null;
+  }
+
+  const exacto = candidatos.find(n => normTxt(n.nombre) === q || normTxt(n.codigo) === q);
+  if (exacto) return exacto;
+
+  const parciales = candidatos.filter(n => normTxt(n.nombre).includes(q) || normTxt(n.codigo).includes(q));
+  if (parciales.length) {
+    return parciales.map(n => ({ n, km: distKmCamion(n) ?? 99999 })).sort((a, b) => a.km - b.km)[0].n;
+  }
+  return null;
 }
 
 function buscarNodoCercanoPorCategoria(categorias) {
@@ -26,6 +61,16 @@ function buscarNodoCercanoPorCategoria(categorias) {
   return mejor;
 }
 
+function estimarPagoRapido(nodo) {
+  const km = distKmCamion(nodo) || 150;
+  const propio = typeof window.rtEsCamionPropio === 'function' ? window.rtEsCamionPropio() : true;
+  const tieneDuenoOtro = !!(nodo.dueno_id && (typeof perfil === 'undefined' || !perfil || nodo.dueno_id !== perfil.id));
+  let base = Math.round(350 + km * 6.8);
+  if (!propio) base = Math.round(base * 0.80);
+  if (tieneDuenoOtro) base = Math.round(base * 1.20);
+  return { km, base, tieneDuenoOtro };
+}
+
 function obtenerContextoRutavoy() {
   let contrato = null;
   try { contrato = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
@@ -37,14 +82,7 @@ function obtenerContextoRutavoy() {
     energia_pct: typeof perfil !== 'undefined' && perfil ? Math.round(Number(perfil.energia ?? 100)) : 100,
     hambre_pct: typeof perfil !== 'undefined' && perfil ? Math.round(Number(perfil.hambre ?? 100)) : 100,
     sed_pct: typeof perfil !== 'undefined' && perfil ? Math.round(Number(perfil.sed ?? 100)) : 100,
-    racha_limpia: typeof perfil !== 'undefined' && perfil ? Number(perfil.racha_limpia || 0) : 0,
-    ruta_activa: contrato ? `${contrato.origenNom} -> ${contrato.destinoNom} (${contrato.km} km, +${contrato.pago} R$)` : 'Sin ruta fijada',
-    telemetria_ets2: (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) ? {
-      conectado: true,
-      velocidad_kmh: Math.round(Number(ultimaTelemetria.vel_kmh || 0)),
-      carga: ultimaTelemetria.carga || 'Sin remolque',
-      combustible_l: Math.round(Number(ultimaTelemetria.comb_l || 0))
-    } : { conectado: false }
+    ruta_activa: contrato ? `${contrato.origenNom} -> ${contrato.destinoNom} (${contrato.km} km, +${contrato.pago} R$)` : 'Sin ruta fijada'
   };
 }
 
@@ -53,9 +91,9 @@ function ejecutarAccionesRutavoy(actions = []) {
     if (!act || !act.type) continue;
     switch (act.type) {
       case 'FIJAR_DESTINO': {
-        const nodo = buscarNodoPorTexto(act.busqueda);
+        const nodo = act.nodoObj || buscarNodoInteligente(act.busqueda, !!act.soloDeOtros, act.cat || null);
         if (nodo && typeof fijarDestinoManual === 'function') fijarDestinoManual(nodo.codigo);
-        else copilot.speak(`No he encontrado ningún destino llamado ${act.busqueda} en el mapa.`, true);
+        else copilot.speak(`No he encontrado ningún destino llamado ${act.busqueda || 'así'} en el mapa.`, true);
         break;
       }
       case 'DESFIJAR_RUTA':
@@ -87,26 +125,79 @@ function ejecutarAccionesRutavoy(actions = []) {
 }
 
 function respaldoLocalRutavoy(texto, ctx) {
-  const t = texto.toLowerCase();
-  if (t.includes('desfija') || t.includes('quita ruta') || t.includes('quitar ruta') || t.includes('recomienda') || t.includes('cercan')) {
+  const raw = String(texto || '').trim();
+  const t = normTxt(raw);
+
+  if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|que tal|como estas|ey|hey)\b/.test(t)) {
+    return {
+      speech: `¡Muy buenas! Aquí estoy en cabina listo. Llevas ${ctx.camion_actual} y tienes ${ctx.saldo_R$.toLocaleString('es-ES')} créditos. ¿Adónde ponemos rumbo?`,
+      actions: []
+    };
+  }
+  if (/(desfija|quita la ruta|quitar ruta|borra ruta|cancela ruta|que hago|donde llevo|recomienda|compañero|companero|5 puntos|cinco puntos)/.test(t)) {
     return { speech: '', actions: [{ type: 'DESFIJAR_RUTA' }] };
   }
-  const mDest = t.match(/(?:fija|fijar|llevame|llévame|ruta a|destino a|ir a)\s+(.+)/i);
+  const mConsulta = t.match(/(?:cuanto|precio|pagan|distancia|kilometros|km|lejos)\s+(?:hay\s+a|esta|a|hacia|hasta|por\s+ir\s+a)?\s*(.+)/);
+  if (mConsulta && mConsulta[1] && !/(saldo|dinero|gasoil|combustible|tengo)/.test(mConsulta[1])) {
+    const nodo = buscarNodoInteligente(mConsulta[1]);
+    if (nodo) {
+      const est = estimarPagoRapido(nodo);
+      const extra = est.tieneDuenoOtro ? ' Además tiene dueño, así que lleva un veinte por ciento extra.' : '';
+      return { speech: `${nodo.nombre} está a unos ${est.km} kilómetros y paga unos ${est.base.toLocaleString('es-ES')} créditos.${extra} Dime llévame a ${nodo.nombre} si quieres fijarla.`, actions: [] };
+    }
+  }
+  if (/(propiedad|dueno|dueño|veinte por ciento|20%|20 por ciento)/.test(t) && /(fija|lleva|pon|busca|ruta|destino|ir)/.test(t)) {
+    const nodoOtro = buscarNodoInteligente('', true);
+    if (nodoOtro) {
+      const est = estimarPagoRapido(nodoOtro);
+      return { speech: `Fijando ruta hacia ${nodoOtro.nombre}, propiedad de un compañero a ${est.km} kilómetros con veinte por ciento extra.`, actions: [{ type: 'FIJAR_DESTINO', nodoObj: nodoOtro }] };
+    }
+  }
+  const mDest = t.match(/(?:fija|fijar|fijame|pon|poner|ponme|llevame|llévame|rumbo a|ruta a|ruta hacia|destino a|ir a|vamos a|navega a)\s+(.+)/);
   if (mDest && mDest[1]) {
     const destTxt = mDest[1].trim();
-    return { speech: `Buscando ruta hacia ${destTxt}.`, actions: [{ type: 'FIJAR_DESTINO', busqueda: destTxt }] };
+    const cat = destTxt.includes('gasolinera') ? 'GASOLINERA' : destTxt.includes('taller') ? 'TALLER' : destTxt.includes('puerto') ? 'PUERTO' : null;
+    const nodo = buscarNodoInteligente(destTxt, false, cat);
+    if (nodo) {
+      const est = estimarPagoRapido(nodo);
+      return { speech: `Ruta fijada hacia ${nodo.nombre}, a ${est.km} kilómetros.`, actions: [{ type: 'FIJAR_DESTINO', nodoObj: nodo }] };
+    }
+    return { speech: `No encuentro ningún destino llamado ${destTxt} en el mapa.`, actions: [] };
   }
-  if (t.includes('centra') || t.includes('donde estoy') || t.includes('dónde estoy')) {
-    return { speech: 'Centrando el mapa en tu camión.', actions: [{ type: 'CENTRAR_CAMION' }] };
+  if (/(cafe|café|despierta|sueno|sueño|dormir|descans|cansad)/.test(t)) {
+    const esDormir = /(dormir|descans|cansad|sueno|sueño)/.test(t) && !/(cafe|café)/.test(t);
+    return { speech: esDormir ? 'Buscando área cercana para descansar.' : 'Marchando un café bien cargado en el área cercana.', actions: [{ type: 'CONSUMIR_AREA', servicio: esDormir ? 'descanso' : 'cafe' }] };
   }
-  if (t.includes('cafe') || t.includes('café')) return { speech: 'Pidiendo un café en el área cercana.', actions: [{ type: 'CONSUMIR_AREA', servicio: 'cafe' }] };
-  if (t.includes('comer') || t.includes('comida') || t.includes('hambre')) return { speech: 'Pidiendo comida en el área cercana.', actions: [{ type: 'CONSUMIR_AREA', servicio: 'comida' }] };
-  if (t.includes('descans') || t.includes('dormir') || t.includes('sueño') || t.includes('cansad')) return { speech: 'Iniciando descanso reglamentario.', actions: [{ type: 'CONSUMIR_AREA', servicio: 'descanso' }] };
-  if (t.includes('repara') || t.includes('taller')) return { speech: 'Solicitando reparación en el taller cercano.', actions: [{ type: 'REPARAR_TALLER' }] };
-  if (t.includes('saldo') || t.includes('dinero') || t.includes('estado') || t.includes('como voy') || t.includes('cómo voy')) {
-    return { speech: `Tienes ${ctx.saldo_R$} créditos, energía al ${ctx.energia_pct} por ciento, hambre al ${ctx.hambre_pct} por ciento y sed al ${ctx.sed_pct} por ciento.`, actions: [] };
+  if (/(comer|comida|hambre|bocadillo|menu|menú|cenar|almorzar)/.test(t)) {
+    return { speech: 'Pidiendo comida en el área cercana.', actions: [{ type: 'CONSUMIR_AREA', servicio: 'comida' }] };
   }
-  return { speech: `He oído "${texto}". Puedes decirme fijar ruta a una ciudad, desfijar ruta, pedir café, reparar o consultar tu saldo; o activa el botón IA con tu clave para hablar libremente.`, actions: [] };
+  if (/(repara|arregla|taller|averia|avería|roto)/.test(t)) {
+    return { speech: 'Comprobando taller cercano para reparar el camión.', actions: [{ type: 'REPARAR_TALLER' }] };
+  }
+  if (/(canal 9|canal nueve|auxilio|emergencia)/.test(t)) {
+    return { speech: 'Cambiando al Canal 9 de auxilio.', actions: [{ type: 'CAMBIAR_TAB', tab: 'radio' }, { type: 'CAMBIAR_CANAL_CB', canal: 9 }] };
+  }
+  if (/(canal 19|canal diecinueve|carretera)/.test(t)) {
+    return { speech: 'Sintonizando Canal 19 de carretera.', actions: [{ type: 'CAMBIAR_TAB', tab: 'radio' }, { type: 'CAMBIAR_CANAL_CB', canal: 19 }] };
+  }
+  if (/(abre|ver|ensena|enseña|pon|ir a)\s+(?:la\s+|el\s+|los\s+|las\s+|mis\s+)?(mapa|flota|camiones|nodos|propiedades|mercado|pasaporte|medallas|radio|emisora|vtc|empresa)/.test(t)) {
+    const mapTab = { mapa: 'mapa', flota: 'flota', camiones: 'flota', nodos: 'nodos', propiedades: 'misnodos', mercado: 'mercado', pasaporte: 'pasaporte', medallas: 'pasaporte', radio: 'radio', emisora: 'radio', vtc: 'vtcs', empresa: 'vtcs' };
+    const clave = Object.keys(mapTab).find(k => t.includes(k)) || 'mapa';
+    return { speech: `Abriendo ${clave}.`, actions: [{ type: 'CAMBIAR_TAB', tab: mapTab[clave] }] };
+  }
+  if (/(centra|donde estoy|ubicacion|ubicación|mi camion|mi camión)/.test(t)) {
+    return { speech: 'Centrando el GPS sobre tu camión.', actions: [{ type: 'CENTRAR_CAMION' }] };
+  }
+  if (/(ruta activa|donde voy|adonde voy|cuanto falta|destino actual)/.test(t)) {
+    return { speech: ctx.ruta_activa === 'Sin ruta fijada' ? 'Ahora mismo no tienes ruta fijada.' : `Tu ruta actual es ${ctx.ruta_activa}.`, actions: [] };
+  }
+  if (/(saldo|dinero|credito|crédito|estado|como voy|resumen|desgaste|hambre|sed|energia|energía|combustible|gasoil)/.test(t)) {
+    return { speech: `Tienes ${ctx.saldo_R$.toLocaleString('es-ES')} créditos. Energía al ${ctx.energia_pct} por ciento, hambre al ${ctx.hambre_pct} por ciento, sed al ${ctx.sed_pct} por ciento y desgaste al ${ctx.desgaste_pct} por ciento.`, actions: [] };
+  }
+  if (/(ayuda|que sabes|comandos|ordenes|órdenes|funciones)/.test(t)) {
+    return { speech: 'Puedes decirme: fíjame ruta a una ciudad, llévame a la propiedad más cercana de un compañero, cuánto pagan por ir a un sitio, desfija la ruta, pide café o comida, repara el camión, o dime cómo voy de estado.', actions: [] };
+  }
+  return { speech: `No he entendido "${raw}". Prueba a decirme: fíjame ruta a Sevilla, desfija la ruta, cuánto pagan por ir a Madrid, pide café, o cómo voy de saldo.`, actions: [] };
 }
 
 const brain = new GeminiBrain({ btnAiId: 'btn-gemini-ai', getContext: obtenerContextoRutavoy, fallbackHandler: respaldoLocalRutavoy });
