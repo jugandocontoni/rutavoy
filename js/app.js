@@ -751,7 +751,7 @@ async function sincronizarEstadosNodos() {
   let desde = 0;
   const cols = 'codigo,dueno_id,dueno_apodo,es_caliente,es_emergencia,emergencia_hasta,emergencia_tipo,visitas';
   while (true) {
-    const res = await sb.from('rt_nodos').select(cols).or('dueno_id.not.is.null,es_caliente.eq.true,es_emergencia.eq.true').order('codigo', { ascending: true }).range(desde, desde + 999);
+    const res = await sb.from('rt_nodos').select(cols).not('dueno_id', 'is', null).order('codigo', { ascending: true }).range(desde, desde + 999);
     if (res.error) break;
     const rows = res.data || [];
     rows.forEach(function(d) { if (d && d.codigo) estadosMap.set(String(d.codigo).toUpperCase().trim(), d); });
@@ -1592,7 +1592,19 @@ async function enviarPropuestaNodo() {
 
 async function cargarMisNodos() {
   if (!perfil) return;
-  const mios = nodosCache.filter(function(a) { return a.dueno_id === perfil.id; });
+  let mios = nodosCache.filter(function(a) { return a.dueno_id === perfil.id; });
+  if (!mios.length) {
+    const { data: misDb } = await sb.from('rt_nodos').select('*').eq('dueno_id', perfil.id);
+    if (misDb && misDb.length) {
+      misDb.forEach(function(d) {
+        const k = String(d.codigo || '').toUpperCase().trim();
+        if (nodosMap[k]) Object.assign(nodosMap[k], d);
+        else { nodosMap[k] = d; nodosCache.push(d); }
+      });
+      mios = misDb;
+      if (typeof cargarNodosZona === 'function') cargarNodosZona();
+    }
+  }
   document.getElementById('count-nodos').textContent = mios.length;
   document.getElementById('lista-misnodos').innerHTML = mios.map(function(a) {
     return '<div class="item"><div><b>' + esc(a.nombre) + '</b><br><small style="color:var(--muted)">' + esc(a.cat) + ' • Visitas: ' + (a.visitas || 0) + '</small></div><button type="button" class="btn btn-gold btn-sm" onclick="abrirFichaNodo(' + argEnc(a.codigo) + ')">Gestionar</button></div>';
@@ -2284,6 +2296,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
