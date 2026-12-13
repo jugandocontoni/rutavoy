@@ -79,12 +79,7 @@ window._rtInitUI = function() {
       const btnInst = header.querySelector('button[onclick*="modal-instrucciones"]');
       if (btnInst) header.insertBefore(pill, btnInst); else header.appendChild(pill);
     }
-    if (!document.getElementById('btn-abrir-vip')) {
-      const btn = document.createElement('button'); btn.id = 'btn-abrir-vip'; btn.type = 'button'; btn.className = 'btn btn-gold btn-sm'; btn.style.margin = '0'; btn.innerHTML = '👑 VIP';
-      btn.onclick = window.abrirModalVip;
-      const btnInst = header.querySelector('button[onclick*="modal-instrucciones"]');
-      if (btnInst) header.insertBefore(btn, btnInst); else header.appendChild(btn);
-    }
+    
   }
   const btnSeguir = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('Seguir mi camión'));
   const barra = btnSeguir ? btnSeguir.parentElement : null;
@@ -2127,6 +2122,7 @@ window.rtComprarFlotaPropia = async function() {
     if (admBox) admBox.classList.toggle('hidden', !perfil.es_admin);
   }, 1200);
 })();
+
 
 
 
