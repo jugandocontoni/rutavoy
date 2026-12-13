@@ -340,7 +340,7 @@ function respaldoLocalRutavoy(texto, ctx) {
   if (/(ayuda|que sabes|comandos|ordenes|órdenes|funciones)/.test(t)) {
     return { speech: 'Puedes decirme: fíjame ruta a una ciudad, llévame a la propiedad más cercana de un compañero, cuánto pagan por ir a un sitio, desfija la ruta, pide café o comida, repara el camión, o dime cómo voy de estado.', actions: [] };
   }
-  return { speech: `No he entendido "${raw}". Prueba a decirme: fíjame ruta a Sevilla, desfija la ruta, cuánto pagan por ir a Madrid, pide café, o cómo voy de saldo.`, actions: [] };
+  return { speech: "no entiendo.", actions: [] };
 }
 
 const brain = new GeminiBrain({ btnAiId: 'btn-gemini-ai', getContext: obtenerContextoRutavoy, fallbackHandler: respaldoLocalRutavoy });
@@ -356,6 +356,7 @@ const copilot = new VoiceCopilot({
 window.rtHablarAhora = function(texto, prioridad) { copilot.speak(texto, !!prioridad); };
 window.rvVoiceCopilot = copilot;
 window.rvGeminiBrain = brain;
+
 
 
 
