@@ -580,7 +580,7 @@ async function registro() {
     if (error) return mostrarAuthMsg(error.message, 'err');
     if (data && data.session) { toast('🎉 ¡Cuenta creada! Bienvenido, ' + apodo, 'ok'); await iniciarApp(); }
     else { verAuthTab('login'); document.getElementById('login-email').value = email; mostrarAuthMsg('¡Cuenta creada! Revisa tu correo o inicia sesión ahora.', 'ok'); toast('Cuenta creada correctamente', 'ok'); }
-  } finally { btn.disabled = false; btn.textContent = 'Crear cuenta gratis (Renault T Aprendiz)'; }
+  } finally { btn.disabled = false; btn.textContent = 'Crear cuenta gratis (Acceso inmediato)'; }
 }
 
 async function recuperarPass() {
@@ -1252,7 +1252,7 @@ async function leerSimulador() {
 
     let avisoDiscrepanciaHtml = '';
     if (!coincideNave) {
-      const esPropiaSim = infoFlota.nave && ((Array.isArray(perfil.camiones) && perfil.camiones.includes(infoFlota.nave.id)) || (perfil.hangares && perfil.hangares[infoFlota.nave.id] && (perfil.hangares[infoFlota.nave.id].tipo === 'propiedad' || (perfil.hangares[infoFlota.nave.id].tipo === 'aprendiz' && Number(perfil.hangares[infoFlota.nave.id].viajes_restantes || 0) > 0)))); if (!esPropiaSim) { avisoDiscrepanciaHtml = '<div style="margin-top:6px;padding:6px 10px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid #f59e0b;color:#fde68a;font-size:11.5px;font-weight:700">🏢 Cabina en alquiler en ruta (-20% tarifa base)</div>'; }
+      const esPropiaSim = (typeof window.rtEsCamionPropio === "function") ? window.rtEsCamionPropio() : false; if (!esPropiaSim) { avisoDiscrepanciaHtml = '<div style="margin-top:6px;padding:6px 10px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid #f59e0b;color:#fde68a;font-size:11.5px;font-weight:700">🏢 Cabina en alquiler en ruta (-20% tarifa base)</div>'; }
     }
 
     st.innerHTML = (coincideNave ? '🟢' : '🟡') + ' <b>' + esc(d.camion) + '</b> <small style="color:var(--muted)">(' + esc(infoFlota.chasis) + ' • ⛽ ' + infoFlota.maxKM + ' km • máx ' + infoFlota.pesoMaxT + 't)</small><br>' +
@@ -2334,6 +2334,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
