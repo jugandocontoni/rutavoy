@@ -13,11 +13,11 @@
   },
   {
     claves: ['moneda', 'euro', 'vale un', 'cuanto vale', 'tarifa', 'como se paga', 'cobro', 'credito', 'crédito'],
-    respuesta: 'En Ruta Voy un crédito equivale exactamente a un euro real. Cobras una tarifa base fija más precio por kilómetro, multiplicado por tus bonificaciones de conducción limpia, velocidad realista y convoy.'
+    respuesta: 'En Ruta Voy todo funciona con créditos virtuales R$ que ganas conduciendo en ETS2. El único pago opcional en euros es el Pase VIP, que incluye Flota Propia al cien por cien y concesiones mensuales.'
   },
   {
     claves: ['flota', 'camion', 'camiones', 'alquiler', '45000', '45.000', 'tractora', 'comprar camion'],
-    respuesta: 'Puedes conducir cualquier camión de ETS2 desde el primer día en modo alquiler automático con un veinte por ciento de descuento, sin límite de días ni kilómetros. Si compras tu Flota Propia por cuarenta y cinco mil créditos en un pago único, cobrarás el cien por cien para siempre con cualquier tractora.'
+    respuesta: 'Puedes conducir cualquier camión de ETS2 desde el primer día en modo alquiler automático con un descuento del veinte por ciento, sin límite de días ni kilómetros. La única forma de tener Flota Propia al cien por cien es mediante el Pase VIP, activo mientras mantengas tu suscripción.'
   },
   {
     claves: ['propiedad', 'comprar empresa', 'gasolinera', 'area', 'área', 'taller', 'puerto', 'comision', 'comisión', 'pasivo', 'negocio'],
@@ -97,3 +97,4 @@ export function buscarEnBaseConocimiento(textoNormalizado) {
   }
   return null;
 }
+
