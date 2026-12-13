@@ -51,7 +51,7 @@
       let out = String(txt || '').trim();
       const norm = out.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       for (const [k, v] of Object.entries(alias)) {
-        if (norm === k || norm.startsWith(k + ' ') || norm.startsWith(k + ',')) {
+        if (norm === k || norm.startsWith(k + ' ') || norm.startsWith(k + ',') || norm.startsWith(k + '.')) {
           out = v + out.slice(k.length);
           break;
         }
@@ -288,6 +288,7 @@
     if (this.btnMute) this.btnMute.textContent = this.muted ? '🔇 Voz: OFF' : '🔊 Voz: ON';
   }
 }
+
 
 
 
