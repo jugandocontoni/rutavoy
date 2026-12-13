@@ -1,5 +1,7 @@
 ﻿import { VoiceCopilot } from './voice_copilot.js';
 import { GeminiBrain } from './gemini_brain.js';
+import { CopilotMemory } from './copilot_memory.js';
+const mem = new CopilotMemory();
 
 let ultimasOpcionesLocales = [];
 let ultimoNodoConsultado = null;
@@ -110,6 +112,7 @@ function obtenerContextoRutavoy() {
     energia_pct: typeof perfil !== 'undefined' && perfil ? Math.round(Number(perfil.energia ?? 100)) : 100,
     hambre_pct: typeof perfil !== 'undefined' && perfil ? Math.round(Number(perfil.hambre ?? 100)) : 100,
     sed_pct: typeof perfil !== 'undefined' && perfil ? Math.round(Number(perfil.sed ?? 100)) : 100,
+    memoria_usuario: mem.resumenParaPrompt(),
     ruta_activa: contrato ? `${contrato.origenNom} -> ${contrato.destinoNom} (${contrato.km} km, +${contrato.pago} R$)` : 'Sin ruta fijada'
   };
 }
@@ -356,6 +359,7 @@ const copilot = new VoiceCopilot({
 window.rtHablarAhora = function(texto, prioridad) { copilot.speak(texto, !!prioridad); };
 window.rvVoiceCopilot = copilot;
 window.rvGeminiBrain = brain;
+
 
 
 
