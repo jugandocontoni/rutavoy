@@ -230,6 +230,34 @@ function auditarSistemaRutavoy(ctx) {
   return 'Auditoría completada. ' + consejos.join(' ');
 }
 function respaldoLocalRutavoy(texto, ctx) {
+  const _rawMem = String(texto || '').trim();
+  const _tMem = normTxt(_rawMem);
+
+  const _mAlias = _rawMem.match(/(?:aprende|memoriza|recuerda)\s+que\s+(?:cuando\s+diga\s+)?["']?([^"']+?)["']?\s+(?:significa|es|equivale\s+a|quiere\s+decir)\s+["']?(.+?)["']?$/i);
+  if (_mAlias && _mAlias[1] && _mAlias[2]) {
+    mem.aprenderAlias(_mAlias[1], _mAlias[2]);
+    return { speech: `Aprendido. Cuando digas ${_mAlias[1].trim()}, ejecutaré ${_mAlias[2].trim()}.`, actions: [] };
+  }
+  const _mNota = _rawMem.match(/^(?:recuerda|memoriza|apunta|guarda)\s+que\s+(.+)/i);
+  if (_mNota && _mNota[1]) {
+    mem.guardarNota(_mNota[1]);
+    return { speech: `Memorizado: ${_mNota[1].trim()}.`, actions: [] };
+  }
+  if (/(que tienes memorizado|qué tienes memorizado|que has aprendido|qué has aprendido|lee tu memoria|tus notas)/.test(_tMem)) {
+    const todo = [...Object.entries(mem.data.alias).map(([k, v]) => `${k} equivale a ${v}`), ...mem.data.notas.map(n => n.texto)];
+    return { speech: todo.length ? `Tengo memorizado: ${todo.slice(0, 6).join('. ')}.` : 'Todavía no me has enseñado nada.', actions: [] };
+  }
+  if (/(borra tu memoria|olvida todo|borra lo aprendido)/.test(_tMem)) {
+    mem.borrarTodo();
+    return { speech: 'Memoria borrada por completo.', actions: [] };
+  }
+  if (/(que sabes|qué sabes|que puedo pedirte|qué puedo pedirte|que haces|qué haces)\s+(?:de|sobre|del|de las|de los)\s+(.+)/.test(_tMem)) {
+    if (_tMem.includes('gasolinera')) return { speech: 'Sobre gasolineras puedo: marcar solo gasolineras en el mapa, llevarte a la gasolinera más cercana, pedir café o comida si estás cerca, o decirte cuánto gasoil te queda.', actions: [] };
+    if (_tMem.includes('ruta') || _tMem.includes('entrega') || _tMem.includes('viaje')) return { speech: 'Sobre rutas puedo: fijar destino a cualquier ciudad o empresa, buscarte las tres entregas más rentables, llevarte a la propiedad más cercana de un compañero con veinte por ciento extra, desfijar la ruta o calcular cuánto tardas en llegar.', actions: [] };
+    if (_tMem.includes('mapa') || _tMem.includes('zoom')) return { speech: 'Sobre el mapa puedo: subir o bajar el zoom por porcentaje, seguir o soltar tu camión, centrarte en tu posición y filtrar gasolineras, empresas, talleres o tus propiedades.', actions: [] };
+    if (_tMem.includes('taller') || _tMem.includes('camion') || _tMem.includes('camión')) return { speech: 'Sobre talleres y camión puedo: mostrar solo talleres en el mapa, decirte tu velocidad y desgaste, o reparar el camión si estás a menos de 5 kilómetros de un taller.', actions: [] };
+  }
+  texto = mem.traducirAlias(_tMem);
   const raw = String(texto || '').trim();
   const t = normTxt(raw);
 
@@ -359,6 +387,7 @@ const copilot = new VoiceCopilot({
 window.rtHablarAhora = function(texto, prioridad) { copilot.speak(texto, !!prioridad); };
 window.rvVoiceCopilot = copilot;
 window.rvGeminiBrain = brain;
+
 
 
 
