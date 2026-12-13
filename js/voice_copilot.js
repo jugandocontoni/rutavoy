@@ -6,7 +6,7 @@
     this.muted = false;
     this.listening = false;
     this.speaking = false;
-    this.handsFree = localStorage.getItem(this.storageHandsFreeKey) === '1'; this.wakeWindowUntil = 0;
+    this.handsFree = localStorage.getItem(this.storageHandsFreeKey) === '1'; this.wakeWindowUntil = 0; this.wakeWindowUntil = 0;
     this.onCommand = typeof options.onCommand === 'function' ? options.onCommand : () => {};
 
     this.btnMic = document.getElementById(options.btnMicId || 'btn-voice-mic');
@@ -274,4 +274,5 @@
     if (this.btnMute) this.btnMute.textContent = this.muted ? '🔇 Voz: OFF' : '🔊 Voz: ON';
   }
 }
+
 
