@@ -44,6 +44,18 @@
     window.speechSynthesis.onvoiceschanged = pickVoice;
   }
 
+  _aplicarAliasWake(txt) {
+    try {
+      const mem = JSON.parse(localStorage.getItem('rv_copilot_memoria_v1') || '{}');
+      const alias = mem.alias || {};
+      let out = String(txt || '').trim();
+      for (const [k, v] of Object.entries(alias)) {
+        const re = new RegExp('^' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=[\\s,.:;!?]|$)', 'i');
+        if (re.test(out)) out = out.replace(re, v);
+      }
+      return out.trim();
+    } catch (_) { return txt; }
+  }
   getNombrePiloto() {
     if (typeof perfil !== 'undefined' && perfil && perfil.apodo) {
       const base = String(perfil.apodo).split('_')[0];
@@ -164,6 +176,7 @@
       if (finalTranscript.trim()) {
         let cmd = finalTranscript.trim();
         if (this.handsFree) {
+          cmd = this._aplicarAliasWake(cmd);
           const soloWake = /^(?:oye|eh|ey|copiloto|ruta\s*voy|rutavoy|asistente)[.!?,\s]*$/i;
           if (soloWake.test(cmd)) {
             this.wakeWindowUntil = Date.now() + 25000;
@@ -272,4 +285,5 @@
     if (this.btnMute) this.btnMute.textContent = this.muted ? '🔇 Voz: OFF' : '🔊 Voz: ON';
   }
 }
+
 
