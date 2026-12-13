@@ -234,7 +234,7 @@ function respaldoLocalRutavoy(texto, ctx) {
   const _rawMem = String(texto || '').trim();
   const _tMem = normTxt(_rawMem);
 
-  const _mAlias = _rawMem.match(/(?:aprende|memoriza|recuerda)\s+que\s+(?:cuando\s+diga\s+)?["']?([^"']+?)["']?\s+(?:significa|es|equivale\s+a|quiere\s+decir)\s+["']?(.+?)["']?$/i);
+  const _mAlias = _rawMem.match(/^(?:hola\s+|oye\s+|ey\s+)?(?:aprende|memoriza|recuerda)\s+que\s+(?:cuando\s+diga\s+)?["']?([^"']+?)["']?\s+(?:significa|es|equivale\s+a|quiere\s+decir)\s+["']?(.+?)["']?$/i);
   if (_mAlias && _mAlias[1] && _mAlias[2]) {
     mem.aprenderAlias(_mAlias[1], _mAlias[2]);
     return { speech: `Aprendido. Cuando digas ${_mAlias[1].trim()}, ejecutaré ${_mAlias[2].trim()}.`, actions: [] };
@@ -390,6 +390,7 @@ const copilot = new VoiceCopilot({
 window.rtHablarAhora = function(texto, prioridad) { copilot.speak(texto, !!prioridad); };
 window.rvVoiceCopilot = copilot;
 window.rvGeminiBrain = brain;
+
 
 
 

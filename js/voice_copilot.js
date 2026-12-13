@@ -49,9 +49,12 @@
       const mem = JSON.parse(localStorage.getItem('rv_copilot_memoria_v1') || '{}');
       const alias = mem.alias || {};
       let out = String(txt || '').trim();
+      const norm = out.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       for (const [k, v] of Object.entries(alias)) {
-        const re = new RegExp('^' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=[\\s,.:;!?]|$)', 'i');
-        if (re.test(out)) out = out.replace(re, v);
+        if (norm === k || norm.startsWith(k + ' ') || norm.startsWith(k + ',')) {
+          out = v + out.slice(k.length);
+          break;
+        }
       }
       return out.trim();
     } catch (_) { return txt; }
@@ -285,5 +288,6 @@
     if (this.btnMute) this.btnMute.textContent = this.muted ? '🔇 Voz: OFF' : '🔊 Voz: ON';
   }
 }
+
 
 
