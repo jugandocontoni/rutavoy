@@ -163,7 +163,7 @@
         if (this.handsFree) {
           const soloWake = /^(?:oye|eh|ey|copiloto|ruta\s*voy|rutavoy|asistente)[.!?,\s]*$/i;
           if (soloWake.test(cmd)) {
-            this.wakeWindowUntil = Date.now() + 15000;
+            this.wakeWindowUntil = Date.now() + 25000; if (this.inputCmd) this.inputCmd.placeholder = '🎙️ Te escucho, di tu orden...';
             if (this.inputCmd) this.inputCmd.value = '';
             this.speak('Dime, te escucho.', true);
             return;
@@ -205,6 +205,11 @@
     };
 
     this.recognition = rec;
+    setInterval(() => {
+      if (!this.handsFree || this.listening || this.speaking) return;
+      if (window.speechSynthesis && window.speechSynthesis.speaking) return;
+      try { this.recognition.start(); } catch (_) {}
+    }, 1500);
     if (this.handsFree) {
       setTimeout(() => { try { this.recognition.start(); if (typeof toast === "function") toast("🎙️ Micrófono activo", "ok"); } catch (_) {} }, 1200);
     }
@@ -274,6 +279,7 @@
     if (this.btnMute) this.btnMute.textContent = this.muted ? '🔇 Voz: OFF' : '🔊 Voz: ON';
   }
 }
+
 
 
 
