@@ -945,7 +945,53 @@
 </script>
 <script type="module" src="js/main_copilot.js?v=202612132330"></script>
 </body>
+<div id="modal-vip-pro" class="modal-bg hidden" onclick="if(event.target===this)cerrarModal('modal-vip-pro')">
+  <div class="modal-card" style="max-width:680px;border:1.5px solid var(--gold)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0;color:var(--gold)">👑 Club VIP PRO — RUTAVOY</h3>
+      <button type="button" class="pill" style="cursor:pointer" onclick="cerrarModal('modal-vip-pro')">✖</button>
+    </div>
+    <div id="vip-estado-actual" class="box" style="border-color:var(--gold);background:rgba(250,204,21,0.08);margin-bottom:12px"></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:12px">
+      <div class="box" style="border:1px solid #38bdf8;margin:0">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#38bdf8;font-size:15px">⚡ Plan Mensual</b><span style="font-size:20px;font-weight:900;color:#fff">4,99 €<small style="font-size:12px;color:var(--muted)">/mes</small></span></div>
+        <ul style="margin:10px 0;padding-left:18px;font-size:12.5px;line-height:1.55;color:#e2e8f0">
+          <li><b>🚛 Flota Propia 100% incluida:</b> conduce cualquier camión de ETS2 sin pagar alquiler (-20%).</li>
+          <li><b>💰 +15% de ingresos</b> extra en todos tus viajes y <b>VTC gratis</b>.</li>
+          <li><b>🏭 Pack Imperio Mensual:</b> <b>2 Empresas + 2 Gasolineras</b> en concesión.</li>
+          <li><b>🔄 Acumulable cada mes:</b> al renovar mantienes tu flota y sumas <b>otras 2 Empresas + 2 Gasolineras</b> cada mes.</li>
+          <li><b>👑 Corona PRO dorada</b> en radar y Radio CB.</li>
+        </ul>
+        <button type="button" class="btn btn-cyan" style="width:100%;font-weight:800" onclick="window.rtSolicitarVip(1)">👑 Suscribirme Mensual (4,99 €/mes)</button>
+      </div>
+      <div class="box" style="border:1.5px solid var(--gold);background:rgba(250,204,21,0.06);margin:0">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b style="color:var(--gold);font-size:15px">🔥 Plan Anual (12 Meses)</b><span style="font-size:20px;font-weight:900;color:var(--gold)">40,00 €<small style="font-size:12px;color:var(--muted)">/año</small></span></div>
+        <div style="font-size:11px;color:#86efac;font-weight:700;margin-top:2px">Recibes los 12 meses DE GOLPE al instante</div>
+        <ul style="margin:10px 0;padding-left:18px;font-size:12.5px;line-height:1.55;color:#e2e8f0">
+          <li><b>🚛 Flota Propia 100%</b> todo el año con cualquier camión.</li>
+          <li><b>💰 +15% de ingresos</b> en viajes y <b>VTC gratis</b>.</li>
+          <li><b>🏛️ Mega-Pack Imperio al instante (×12 meses):</b> recibe de golpe <b>24 Empresas + 24 Gasolineras</b> desde el primer minuto.</li>
+          <li><b>👑 Corona PRO dorada</b> en radar y Radio CB durante 365 días.</li>
+        </ul>
+        <button type="button" class="btn btn-gold" style="width:100%;font-weight:900" onclick="window.rtSolicitarVip(12)">🔥 Activar Plan Anual (40,00 €/año)</button>
+      </div>
+    </div>
+    <div class="box" style="border-color:#f59e0b;background:rgba(245,158,11,0.08);font-size:12px;line-height:1.5;margin-bottom:10px">
+      <b style="color:#fbbf24">📌 Nota importante sobre tus concesiones VIP:</b><br>
+      Todas estas propiedades y la Flota Propia VIP son tuyas mientras mantengas activa tu cuota. <b>Si dejas de pagar el VIP, a los 3 meses tus propiedades VIP se venderán automáticamente al sistema, aunque conservarás siempre el 100% de tu saldo (R$) ganado.</b>
+    </div>
+    <div id="vip-admin-box" class="box hidden" style="border-color:#a855f7;background:rgba(168,85,247,0.08);margin-bottom:10px">
+      <b style="color:#d8b4fe">🛡️ Panel Admin — Activar / Renovar Pack VIP:</b>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <button type="button" class="btn btn-cyan btn-sm" onclick="window.rtAdminActivarVipPropio(1)">⚡ Activar +1 Mes VIP (2 Emp + 2 Gas)</button>
+        <button type="button" class="btn btn-gold btn-sm" onclick="window.rtAdminActivarVipPropio(12)">🔥 Activar +1 Año VIP (24 Emp + 24 Gas)</button>
+      </div>
+    </div>
+    <button type="button" class="btn btn-dark" style="width:100%" onclick="cerrarModal('modal-vip-pro')">Cerrar</button>
+  </div>
+</div>
 </html>
+
 
 
 
