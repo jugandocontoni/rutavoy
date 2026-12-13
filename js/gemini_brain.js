@@ -1,0 +1,125 @@
+﻿const GEMINI_MODEL = 'gemini-2.5-flash-lite';
+const GEMINI_ENDPOINT = `https://googleapis.com{GEMINI_MODEL}:generateContent`;
+
+export class GeminiBrain {
+  constructor(options = {}) {
+    this.storageKey = options.storageKey || 'rv_user_gemini_api_key';
+    this.apiKey = localStorage.getItem(this.storageKey) || '';
+    this.btnAi = document.getElementById(options.btnAiId || 'btn-gemini-ai');
+    this.getContext = typeof options.getContext === 'function' ? options.getContext : () => ({});
+    this.fallbackHandler = typeof options.fallbackHandler === 'function' ? options.fallbackHandler : () => ({ speech: '', actions: [] });
+
+    this.history = [];
+    this.maxHistory = 8;
+
+    this._bindUI();
+    this._syncUI();
+  }
+
+  hasValidKey() {
+    const k = String(this.apiKey || '').trim();
+    return k.length >= 16 && (k.startsWith('AIza') || k.startsWith('AQ.'));
+  }
+
+  promptApiKey() {
+    const actual = this.apiKey ? `${this.apiKey.slice(0, 6)}...` : '';
+    const input = window.prompt(
+      'Pega tu API Key gratuita de Google AI Studio (formato AIza... o AQ....) para activar el Copiloto IA de RUTAVOY.\nDéjalo vacío para desconectarla:',
+      actual
+    );
+    if (input === null) return;
+    const trimmed = input.trim();
+    if (!trimmed) {
+      this.apiKey = '';
+      localStorage.removeItem(this.storageKey);
+      this.history = [];
+      this._syncUI();
+      return;
+    }
+    if (trimmed.endsWith('...') && this.apiKey) return;
+    if (!trimmed.startsWith('AIza') && !trimmed.startsWith('AQ.')) {
+      window.alert('Clave no válida. Debe empezar por "AIza" o "AQ.".');
+      return;
+    }
+    this.apiKey = trimmed;
+    localStorage.setItem(this.storageKey, this.apiKey);
+    this.history = [];
+    this._syncUI();
+  }
+
+  _buildSystemPrompt(ctx) {
+    return `Eres el Copiloto Inteligente de cabina en RUTAVOY (simulador de economía real y GPS en vivo para Euro Truck Simulator 2).
+Dirígete siempre al conductor por su nombre: "${ctx.piloto}".
+
+ESTADO ACTUAL DE LA CABINA Y EL PILOTO:
+${JSON.stringify(ctx, null, 2)}
+
+ACCIONES REALES QUE PUEDES DEVOLVER EN EL ARRAY "actions":
+- { "type": "FIJAR_DESTINO", "busqueda": "nombre de ciudad, empresa, gasolinera o puerto" }
+- { "type": "DESFIJAR_RUTA" }
+- { "type": "CENTRAR_CAMION" }
+- { "type": "CONSUMIR_AREA", "servicio": "cafe" | "comida" | "descanso" }
+- { "type": "REPARAR_TALLER" }
+- { "type": "CAMBIAR_TAB", "tab": "mapa" | "flota" | "nodos" | "misnodos" | "mercado" | "pasaporte" | "radio" | "vtcs" }
+- { "type": "CAMBIAR_CANAL_CB", "canal": 9 | 19 }
+
+REGLAS ESTRICTAS:
+1. Responde ÚNICAMENTE con un JSON válido con las claves exactas "speech" y "actions".
+2. "speech": respuesta natural, directa y de camionero en español de España (máximo 3 frases) que se leerá en voz alta.
+3. "actions": array con las acciones a ejecutar (vacío [] si el usuario solo pregunta datos de su saldo, ruta, desgaste, energía o propiedades).
+4. Nunca inventes personajes ficticios ni NPCs: trabaja exclusivamente con los datos reales de RUTAVOY y ETS2.`;
+  }
+
+  async processCommand(userText) {
+    const clean = String(userText || '').trim();
+    if (!clean) return { speech: '', actions: [] };
+
+    const ctx = this.getContext();
+    if (!this.hasValidKey()) return this.fallbackHandler(clean, ctx);
+
+    this.history.push({ role: 'user', parts: [{ text: clean }] });
+    if (this.history.length > this.maxHistory) this.history = this.history.slice(-this.maxHistory);
+
+    try {
+      const res = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(this.apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: this._buildSystemPrompt(ctx) }] },
+          contents: this.history,
+          generationConfig: { response_mime_type: 'application/json', temperature: 0.35, maxOutputTokens: 280 }
+        })
+      });
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const rawTxt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      const parsed = JSON.parse(rawTxt);
+
+      const out = {
+        speech: typeof parsed.speech === 'string' ? parsed.speech : 'Orden recibida.',
+        actions: Array.isArray(parsed.actions) ? parsed.actions : []
+      };
+
+      this.history.push({ role: 'model', parts: [{ text: JSON.stringify(out) }] });
+      if (this.history.length > this.maxHistory) this.history = this.history.slice(-this.maxHistory);
+      return out;
+    } catch (err) {
+      console.warn('[GeminiBrain] Error de conexión, usando respaldo local:', err);
+      this.history.pop();
+      return this.fallbackHandler(clean, ctx);
+    }
+  }
+
+  _bindUI() {
+    if (this.btnAi) this.btnAi.addEventListener('click', () => this.promptApiKey());
+  }
+
+  _syncUI() {
+    if (!this.btnAi) return;
+    const on = this.hasValidKey();
+    this.btnAi.textContent = on ? '🧠 IA: ON' : '🧠 IA';
+    this.btnAi.style.border = on ? '1.5px solid #22c55e' : '';
+    this.btnAi.style.color = on ? '#86efac' : '';
+  }
+}
