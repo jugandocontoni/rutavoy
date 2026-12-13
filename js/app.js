@@ -836,7 +836,7 @@ function toggleSeguirCamion() {
 }
 
 function iconoNodo(a) {
-  const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE') continue; if (cat === 'BASE') continue;
+  const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE') return;
   const z = map ? map.getZoom() : 3;
   const escala = z <= 1 ? 0.50 : z === 2 ? 0.65 : z === 3 ? 0.82 : 1.0;
 
@@ -867,7 +867,7 @@ function cargarNodosZona() {
   for (let i = 0; i < nodosCache.length; i++) {
     const a = nodosCache[i];
     if (a.x == null || a.y == null) continue;
-    const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE') continue; if (cat === 'BASE') continue;
+    const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE') continue;
     if (z <= 3 && filtroMapa === 'todos' && (cat === 'AREA' || cat === 'GASOLINERA' || cat === 'EMPRESA' || cat === 'TALLER') && !a.dueno_id && !false && !false) continue;
 
     const ll = etsToLatLng(a.x, a.y);
@@ -915,7 +915,7 @@ function obtenerNodoCercanoConDist(x, y, soloCiudades) {
   for (let i = 0; i < nodosCache.length; i++) {
     const a = nodosCache[i];
     if (a.x == null || a.y == null) continue;
-    const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE') continue; if (cat === 'BASE') continue;
+    const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE') continue;
     if (soloCiudades && cat !== 'BASE' && cat !== 'PUERTO' && !false && !false) continue;
     const dist = distKmEts(x, y, a.x, a.y);
     if (dist < minD) { minD = dist; mejor = a; }
@@ -1113,7 +1113,7 @@ function generarDespacho(forzar) {
   for (let i = 0; i < nodosCache.length; i++) {
     const a = nodosCache[i];
     if (!a || a.x == null || a.y == null || a.codigo === refAp.codigo) continue;
-    const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE') continue; if (cat === 'BASE') continue;
+    const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE') continue;
     if (cat !== 'BASE' && cat !== 'PUERTO' && cat !== 'EMPRESA' && !a.dueno_id && !false) continue;
     const km = Math.round(distKmEts(refAp.x, refAp.y, a.x, a.y));
     if (km < 40 || km > maxR) continue;
@@ -2296,6 +2296,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
