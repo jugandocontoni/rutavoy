@@ -1799,13 +1799,16 @@ window._rtInitUI = function() {
   // Sobrescribir rtEsCamionPropio para que mire el camión real que llevas en ETS2
   window.rtEsCamionPropio = function() {
     if (typeof perfil === 'undefined' || !perfil) return true;
-    const camId = window.rtDetectarCamionSim();
-    if (Array.isArray(perfil.camiones) && perfil.camiones.includes(camId)) return true;
-    const h = perfil.hangares && perfil.hangares[camId];
-    if (h) {
-      if (h.tipo === 'propiedad') return true;
-      if (h.tipo === 'aprendiz' && Number(h.viajes_restantes || 0) > 0) return true;
-      if (h.tipo === 'alquiler' && h.expira && new Date(h.expira) > new Date()) return true;
+    const camId = String(window.rtDetectarCamionSim() || '').toUpperCase().trim();
+    if (Array.isArray(perfil.camiones) && perfil.camiones.some(c => String(c).toUpperCase().trim() === camId)) return true;
+    if (perfil.hangares && typeof perfil.hangares === 'object') {
+      const claveH = Object.keys(perfil.hangares).find(k => String(k).toUpperCase().trim() === camId);
+      const h = claveH ? perfil.hangares[claveH] : null;
+      if (h) {
+        if (h.tipo === 'propiedad' || h.en_propiedad === true) return true;
+        if (h.tipo === 'aprendiz' && Number(h.viajes_restantes || 0) > 0) return true;
+        if (h.tipo === 'alquiler' && h.expira && new Date(h.expira) > new Date()) return true;
+      }
     }
     return false;
   };
@@ -2070,3 +2073,4 @@ window._rtInitUI = function() {
     }
   }, 3000);
 })();
+
