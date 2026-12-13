@@ -1,4 +1,5 @@
-﻿import { VoiceCopilot } from './voice_copilot.js';
+﻿import { buscarEnBaseConocimiento } from './copilot_kb.js';
+import { VoiceCopilot } from './voice_copilot.js';
 import { GeminiBrain } from './gemini_brain.js';
 import { CopilotMemory } from './copilot_memory.js';
 const mem = new CopilotMemory();
@@ -371,6 +372,8 @@ function respaldoLocalRutavoy(texto, ctx) {
   if (/(ayuda|que sabes|comandos|ordenes|órdenes|funciones)/.test(t)) {
     return { speech: 'Puedes decirme: fíjame ruta a una ciudad, llévame a la propiedad más cercana de un compañero, cuánto pagan por ir a un sitio, desfija la ruta, pide café o comida, repara el camión, o dime cómo voy de estado.', actions: [] };
   }
+  const _respKb = buscarEnBaseConocimiento(t);
+  if (_respKb) return { speech: _respKb, actions: [] };
   return { speech: "no entiendo.", actions: [] };
 }
 
@@ -387,6 +390,7 @@ const copilot = new VoiceCopilot({
 window.rtHablarAhora = function(texto, prioridad) { copilot.speak(texto, !!prioridad); };
 window.rvVoiceCopilot = copilot;
 window.rvGeminiBrain = brain;
+
 
 
 
