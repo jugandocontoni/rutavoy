@@ -164,10 +164,10 @@ function ejecutarAccionesRutavoy(actions = []) {
       }
       case 'FILTRAR_MAPA': {
         const filtro = String(act.filtro || 'TODOS').toUpperCase();
-        const botones = Array.from(document.querySelectorAll('.map-toolbar .map-chip'));
-        const mapaTexto = { TODOS: 'Todos', DUENO: 'Con dueño', MIOS: 'Mis nodos', GASOLINERA: 'Gasolineras', EMPRESA: 'Empresas', TALLER: 'Talleres' };
-        const obj = botones.find(b => (b.textContent || '').includes(mapaTexto[filtro] || 'Todos'));
-        if (obj) obj.click();
+        const mapaTexto = { TODOS: '🌍 Todos', DUENO: '👑 Con dueño', MIOS: '⭐ Mis nodos', GASOLINERA: '⛽ Gasolineras', EMPRESA: '🏢 Empresas', TALLER: '🔧 Talleres' };
+        const objetivo = mapaTexto[filtro] || '🌍 Todos';
+        const btn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').trim().includes(objetivo));
+        if (btn) btn.click();
         break;
       }
       case 'ABRIR_MODAL': {
@@ -356,6 +356,7 @@ const copilot = new VoiceCopilot({
 window.rtHablarAhora = function(texto, prioridad) { copilot.speak(texto, !!prioridad); };
 window.rvVoiceCopilot = copilot;
 window.rvGeminiBrain = brain;
+
 
 
 
