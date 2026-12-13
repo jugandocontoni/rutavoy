@@ -136,6 +136,29 @@ function ejecutarAccionesRutavoy(actions = []) {
   }
 }
 
+function auditarSistemaRutavoy(ctx) {
+  const consejos = [];
+  if (!ctx.telemetria_ets2 || !ctx.telemetria_ets2.conectado) {
+    consejos.push('El puente de telemetría 8765 no está conectado ahora mismo; abre puente_rutavoy.exe si vas a conducir.');
+  }
+  if (ctx.desgaste_pct >= 40) {
+    consejos.push(`Tu camión tiene ${ctx.desgaste_pct} por ciento de desgaste; repáralo antes de llegar al 50 por ciento para no perder un quince por ciento de tarifa.`);
+  }
+  if (ctx.energia_pct < 35 || ctx.hambre_pct < 35 || ctx.sed_pct < 35) {
+    consejos.push('Tienes las barras de descanso o comida bajas; conviene parar en un área de servicio.');
+  }
+  const numMios = typeof nodosCache !== 'undefined' && typeof perfil !== 'undefined' && perfil ? nodosCache.filter(n => n.dueno_id === perfil.id).length : 0;
+  if (ctx.saldo_R$ >= 250000) {
+    consejos.push(`Tienes ${ctx.saldo_R$.toLocaleString('es-ES')} créditos disponibles y ${numMios} propiedades: te recomiendo invertir en un puerto o base estratégica para cobrar tasas pasivas altas.`);
+  }
+  if (ctx.ruta_activa === 'Sin ruta fijada') {
+    consejos.push('No tienes ruta fijada; di desfija la ruta para ver los cinco destinos cercanos de compañeros con veinte por ciento extra.');
+  }
+  if (!consejos.length) {
+    return 'He revisado todo el sistema y está impecable: telemetría activa, camión en buen estado, necesidades cubiertas y economía saneada. ¡A hacer kilómetros!';
+  }
+  return 'Auditoría completada. ' + consejos.join(' ');
+}
 function respaldoLocalRutavoy(texto, ctx) {
   const raw = String(texto || '').trim();
   const t = normTxt(raw);
@@ -225,4 +248,5 @@ const copilot = new VoiceCopilot({
 window.rtHablarAhora = function(texto, prioridad) { copilot.speak(texto, !!prioridad); };
 window.rvVoiceCopilot = copilot;
 window.rvGeminiBrain = brain;
+
 
