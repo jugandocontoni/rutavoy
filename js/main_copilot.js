@@ -236,6 +236,47 @@ function respaldoLocalRutavoy(texto, ctx) {
       actions: []
     };
   }
+  if (/(zoom|acerca|acercar|aleja|alejar|amplia|ampliar|reduce|reducir)/.test(t)) {
+    const mPct = t.match(/(\d+)\s*(?:%|por\s*ciento)?/);
+    const pct = mPct ? Math.max(5, Math.min(100, Number(mPct[1]))) : 20;
+    const bajar = /(baja|bajar|disminuye|disminuir|aleja|alejar|reduce|reducir|menos|quitar|vista general)/.test(t);
+    return { speech: bajar ? `Bajando el zoom un ${pct} por ciento.` : `Subiendo el zoom un ${pct} por ciento.`, actions: [{ type: 'ZOOM_MAPA', direccion: bajar ? 'bajar' : 'subir', porcentaje: pct }] };
+  }
+  if (/(deja de seguir|no sigas|suelta el camion|suelta el camión|mapa libre|dejar de seguir)/.test(t)) {
+    return { speech: 'Seguimiento desactivado, mapa libre.', actions: [{ type: 'SEGUIR_CAMION', activar: false }] };
+  }
+  if (/(sigue al camion|sigue al camión|sigue mi camion|sigue mi camión|seguir camion|seguir camión|activa seguimiento|activar seguimiento|no me pierdas)/.test(t)) {
+    return { speech: 'Seguimiento activado, te sigo en el GPS.', actions: [{ type: 'SEGUIR_CAMION', activar: true }] };
+  }
+  if (/(filtra|solo|muestra|ensena|enseña)\s+(?:las\s+|los\s+)?(gasolineras|empresas|talleres|mis propiedades|mis nodos|con dueno|con dueño|todos)/.test(t)) {
+    const mapF = { gasolineras: 'GASOLINERA', empresas: 'EMPRESA', talleres: 'TALLER', 'mis propiedades': 'MIOS', 'mis nodos': 'MIOS', 'con dueno': 'DUENO', 'con dueño': 'DUENO', todos: 'TODOS' };
+    const clave = Object.keys(mapF).find(k => t.includes(k)) || 'TODOS';
+    return { speech: `Mostrando ${clave} en el mapa.`, actions: [{ type: 'FILTRAR_MAPA', filtro: mapF[clave] }] };
+  }
+  if (/(cierra|cerrar)\s+(?:la\s+|esta\s+)?(ventana|modal|todo)/.test(t)) {
+    return { speech: 'Cerrando ventana.', actions: [{ type: 'ABRIR_MODAL', cerrar: true }] };
+  }
+  if (/(abre|ver|ensena|enseña)\s+(?:las\s+|el\s+)?(instrucciones|manual|vip|cargas)/.test(t)) {
+    const idMod = t.includes('vip') ? 'modal-vip-pro' : t.includes('cargas') ? 'modal-cargas' : 'modal-instrucciones';
+    return { speech: 'Abriendo ventana.', actions: [{ type: 'ABRIR_MODAL', modalId: idMod }] };
+  }
+  if (/(cuanto tardo|cuánto tardo|hora de llegada|tiempo restante|cuanto queda de ruta|cuánto queda de ruta)/.test(t)) {
+    let contrato = null;
+    try { contrato = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
+    if (!contrato) return { speech: 'No tienes ninguna ruta fijada ahora mismo.', actions: [] };
+    const vel = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && Number(ultimaTelemetria.vel_kmh) > 15) ? Number(ultimaTelemetria.vel_kmh) : 80;
+    const mins = Math.max(1, Math.round((Number(contrato.km || 100) / vel) * 60));
+    const h = Math.floor(mins / 60), m = mins % 60;
+    return { speech: `Para llegar a ${contrato.destinoNom} te quedan unos ${h > 0 ? h + ' horas y ' + m + ' minutos' : m + ' minutos'}.`, actions: [] };
+  }
+  if (/(velocidad|combustible|gasoil|litros|autonomia|autonomía)/.test(t)) {
+    if (typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return { speech: 'El puente de telemetría no está conectado ahora mismo.', actions: [] };
+    return { speech: `Vas a ${Math.round(Number(ultimaTelemetria.vel_kmh || 0))} kilómetros por hora y te quedan ${Math.round(Number(ultimaTelemetria.comb_l || 0))} litros de gasoil.`, actions: [] };
+  }
+  if (/(mis propiedades|que tengo comprado|qué tengo comprado|cuantas propiedades|cuántas propiedades)/.test(t)) {
+    const mios = (typeof nodosCache !== 'undefined' && typeof perfil !== 'undefined' && perfil) ? nodosCache.filter(n => n.dueno_id === perfil.id) : [];
+    return { speech: mios.length ? `Tienes ${mios.length} propiedades: ${mios.slice(0, 5).map(n => n.nombre).join(', ')}.` : 'Aún no tienes propiedades a tu nombre.', actions: [] };
+  }
   if (/(desfija|quita la ruta|quitar ruta|borra ruta|cancela ruta|que hago|donde llevo|recomienda|compañero|companero|5 puntos|cinco puntos)/.test(t)) {
     guardarOpcionesDesdeMapa(); return { speech: '', actions: [{ type: 'DESFIJAR_RUTA' }] };
   }
@@ -315,6 +356,7 @@ const copilot = new VoiceCopilot({
 window.rtHablarAhora = function(texto, prioridad) { copilot.speak(texto, !!prioridad); };
 window.rvVoiceCopilot = copilot;
 window.rvGeminiBrain = brain;
+
 
 
 
