@@ -235,21 +235,7 @@ window._rtInitUI = function() {
     const boxPadre = sim.parentElement;
     if (!boxPadre) return;
 
-    let panel = document.getElementById('panel-descanso-rapido');
-    const vel = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) ? Number(ultimaTelemetria.vel_kmh || 0) : 0;
-
-    if (vel < 3) {
-      if (!panel) {
-        panel = document.createElement('div');
-        panel.id = 'panel-descanso-rapido';
-        panel.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:5px;flex-wrap:wrap;';
-        panel.innerHTML =
-        boxPadre.appendChild(panel);
-      }
-      panel.style.display = 'flex';
-    } else if (panel) {
-      panel.style.display = 'none';
-    }
+    
   }, 1500);
 })();
 
