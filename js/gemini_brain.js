@@ -92,7 +92,7 @@ REGLAS ESTRICTAS:
         const mRes = await fetch(`${baseUrl}?key=${encodeURIComponent(this.apiKey)}`);
         if (mRes.ok) {
           const mData = await mRes.json();
-          const flash = (mData.models || []).find(m => m.name && m.name.includes('flash') && Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'));
+          const flash = (mData.models || []).find(m => m.name && m.name.includes('flash') && !/audio|image|tts|live|embedding|robotics/i.test(m.name) && Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'));
           if (flash) {
             GEMINI_MODELS = [flash.name.replace(/^models\//, '')];
             this._modelResolved = true;
@@ -111,7 +111,7 @@ REGLAS ESTRICTAS:
           body: JSON.stringify({
             system_instruction: { parts: [{ text: this._buildSystemPrompt(ctx) }] },
             contents: this.history,
-            generationConfig: { response_mime_type: 'application/json', temperature: 0.35, maxOutputTokens: 280 }
+            generationConfig: { temperature: 0.4, maxOutputTokens: 320 }
           })
         });
 
@@ -160,6 +160,7 @@ REGLAS ESTRICTAS:
     this.btnAi.style.color = on ? '#86efac' : '';
   }
 }
+
 
 
 
