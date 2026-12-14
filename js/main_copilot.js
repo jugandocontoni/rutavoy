@@ -501,3 +501,27 @@ window.rvGeminiBrain = brain;
 
 
 
+
+// Enlace directo garantizado a los botones de cabecera
+setTimeout(() => {
+  const bHF = document.getElementById('btn-voice-handsfree');
+  if (bHF && !bHF.dataset.rvBound) {
+    bHF.dataset.rvBound = '1';
+    bHF.onclick = () => copilot.toggleHandsFree();
+  }
+  const bMic = document.getElementById('btn-voice-mic');
+  if (bMic && !bMic.dataset.rvBound) {
+    bMic.dataset.rvBound = '1';
+    bMic.onclick = () => copilot.toggleListening();
+  }
+  const bMute = document.getElementById('btn-voice-mute');
+  if (bMute && !bMute.dataset.rvBound) {
+    bMute.dataset.rvBound = '1';
+    bMute.onclick = () => copilot.toggleMute();
+  }
+  const bAi = document.getElementById('btn-gemini-ai');
+  if (bAi && !bAi.dataset.rvBound) {
+    bAi.dataset.rvBound = '1';
+    bAi.onclick = () => brain.promptApiKey();
+  }
+}, 300);
