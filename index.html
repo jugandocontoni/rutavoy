@@ -21,7 +21,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"RUTAVOY","url":"https://rutavoy.com","description":"Plataforma de economía persistente, mapa GPS en vivo, gestión de VTC, compraventa de empresas y Radio CB para Euro Truck Simulator 2.","genre":["Simulation","Truck Simulator","Economy"],"gamePlatform":"PC","applicationCategory":"Game","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
 </script>
-<link rel="stylesheet" href="css/portada.css?v=202612142230">
+<link rel="stylesheet" href="css/portada.css?v=202612142315">
 <meta name="description" content="Conecta tu Euro Truck Simulator 2 (ETS2) y próximamente American Truck Simulator (ATS) en tiempo real. Compra gasolineras, empresas y puertos, crea tu VTC, habla por Radio CB Canal 19 y usa tu móvil como GPS con copiloto por voz. ¡100% Gratis!">
 <meta name="keywords" content="Euro Truck Simulator 2, ETS2 economía virtual, ETS2 multijugador, VTC ETS2, telemetría ETS2, GPS móvil ETS2, Radio CB ETS2, simulador camiones online, Rutavoy">
 <meta name="robots" content="index, follow">
@@ -39,7 +39,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"RUTAVOY","url":"https://rutavoy.com","description":"Plataforma de economía persistente, mapa GPS en vivo, gestión de VTC y Radio CB para Euro Truck Simulator 2.","genre":["Simulation","Truck Simulator","Economy"],"gamePlatform":"PC","applicationCategory":"Game"}
 </script>
-<link rel="stylesheet" href="css/portada.css?v=202612142230">
+<link rel="stylesheet" href="css/portada.css?v=202612142315">
 <meta name="description" content="Conecta Euro Truck Simulator 2 en tiempo real con RUTAVOY. Conducción limpia, Radio CB Canal 19, compra ciudades, puertos y gasolineras y cobra R$ por tus entregas.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#060910">
@@ -210,9 +210,9 @@
     input,textarea,select { font-size:16px; }
   }
 </style>
-<link rel="stylesheet" href="css/movil.css?v=202612142230">
+<link rel="stylesheet" href="css/movil.css?v=202612142315">
 
-<link rel="stylesheet" href="css/hud_mapa.css?v=202612142230">
+<link rel="stylesheet" href="css/hud_mapa.css?v=202612142315">
   <meta property="og:image:secure_url" content="https://rutavoy.com">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -223,13 +223,19 @@
   #btn-salir { display: inline-flex !important; visibility: visible !important; opacity: 1 !important; }
 </style>
 <style id="rv-inline-movil">
-@media (max-width: 820px) {
-  header button, header input, #rv-top-indices, nav.tabs, .map-toolbar { display: none !important; }
-  header { padding: 6px 10px !important; gap: 4px !important; }
-  header .pill { font-size: 11px !important; padding: 3px 7px !important; }
-  .rv-mob-bars { display: flex !important; gap: 8px !important; width: 100% !important; padding: 6px 10px !important; background: #0b1324 !important; border-bottom: 1px solid #1e293b !important; position: relative !important; z-index: 9999 !important; }
-  .rv-mob-btn { display: block !important; flex: 1 !important; background: #0f172a !important; color: #facc15 !important; border: 1.5px solid #334155 !important; border-radius: 10px !important; padding: 8px 6px !important; font-weight: 800 !important; font-size: 13px !important; text-align: center !important; }
-}
+  .rv-mob-bars { display: none; }
+  body.rv-es-movil header button,
+  body.rv-es-movil header input,
+  body.rv-es-movil #rv-top-indices,
+  body.rv-es-movil nav.tabs,
+  body.rv-es-movil .map-toolbar { display: none !important; }
+  body.rv-es-movil header { padding: 6px 10px !important; gap: 4px !important; }
+  body.rv-es-movil header .pill { font-size: 11px !important; padding: 3px 7px !important; }
+  body.rv-es-movil .rv-mob-bars { display: flex !important; gap: 8px !important; width: 100% !important; padding: 6px 10px !important; background: #0b1324 !important; border-bottom: 1px solid #1e293b !important; position: relative !important; z-index: 9999 !important; }
+  body.rv-es-movil .rv-mob-btn { display: block !important; flex: 1 !important; background: #0f172a !important; color: #facc15 !important; border: 1.5px solid #334155 !important; border-radius: 10px !important; padding: 8px 6px !important; font-weight: 800 !important; font-size: 13px !important; text-align: center !important; cursor: pointer !important; }
+  body.rv-es-movil .rv-mob-drop { position: absolute !important; top: calc(100% + 4px) !important; left: 8px !important; right: 8px !important; background: #0b1324 !important; border: 1.5px solid #facc15 !important; border-radius: 12px !important; padding: 8px !important; display: none !important; flex-direction: column !important; gap: 6px !important; max-height: 70vh !important; overflow-y: auto !important; box-shadow: 0 14px 32px rgba(0,0,0,0.92) !important; z-index: 10000 !important; }
+  body.rv-es-movil .rv-mob-drop.open { display: flex !important; }
+  body.rv-es-movil .rv-mob-drop button { display: block !important; width: 100% !important; text-align: left !important; background: #1e293b !important; color: #f8fafc !important; border: 1px solid #334155 !important; border-radius: 8px !important; padding: 10px 12px !important; font-size: 13.5px !important; font-weight: 700 !important; }
 </style>
 </head>
 <body>
@@ -879,12 +885,12 @@
 <button id="btn-soporte-float" type="button" onclick="abrirSoporte()">
   💬 Soporte <span id="sop-badge" class="badge-sop hidden">0</span>
 </button>
-<script src="js/app.js?v=202612142230"></script>
-<script src="js/extras.js?v=202612142230"></script>
+<script src="js/app.js?v=202612142315"></script>
+<script src="js/extras.js?v=202612142315"></script>
 
 
 
-<script src="js/hud_mapa.js?v=202612142230"></script>
+<script src="js/hud_mapa.js?v=202612142315"></script>
 <script>
 (function() {
   let bienvenidaReproducida = false;
@@ -960,7 +966,7 @@
   });
 })();
 </script>
-<script type="module" src="js/main_copilot.js?v=202612142230"></script>
+<script type="module" src="js/main_copilot.js?v=202612142315"></script>
 </body>
 <div id="modal-vip-pro" class="modal-bg hidden" style="position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,0.84);backdrop-filter:blur(4px);overflow-y:auto" onclick="if(event.target===this)cerrarModal('modal-vip-pro')">
   <div class="modal-card" style="width:100%;max-width:680px;margin:auto;border:1.5px solid var(--gold);box-shadow:0 20px 50px rgba(0,0,0,0.75)">
@@ -1002,6 +1008,7 @@
   </div>
 </div>
 </html>
+
 
 
 

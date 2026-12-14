@@ -637,79 +637,26 @@ setInterval(function() {
 }, 400);
 
 
-/* ===== MENÚ MÓVIL LIMPIO SIN SOLAPAMIENTOS (<=820px) ===== */
+/* ===== MENÚ MÓVIL INFALIBLE POR USER-AGENT + ANCHO ===== */
 (function() {
-  const style = document.createElement('style');
-  style.textContent = `
-    .rv-mob-bars { display: none; }
-    @media (max-width: 820px) {
-      header button, nav.tabs, .map-toolbar, #rv-top-indices {
-        display: none !important;
-      }
-      .rv-mob-bars {
-        display: flex !important;
-        gap: 8px;
-        width: 100%;
-        padding: 7px 10px;
-        background: #0b1324;
-        border-bottom: 1px solid #1e293b;
-        position: relative;
-        z-index: 9999;
-      }
-      .rv-mob-btn {
-        display: block !important;
-        flex: 1;
-        background: #0f172a;
-        color: #facc15;
-        border: 1.5px solid #334155;
-        border-radius: 10px;
-        padding: 9px 8px;
-        font-weight: 800;
-        font-size: 13.5px;
-        cursor: pointer;
-        text-align: center;
-      }
-      .rv-mob-drop {
-        position: absolute;
-        top: calc(100% + 4px);
-        left: 8px;
-        right: 8px;
-        background: #0b1324;
-        border: 1.5px solid #facc15;
-        border-radius: 12px;
-        padding: 8px;
-        display: none;
-        flex-direction: column;
-        gap: 6px;
-        max-height: 70vh;
-        overflow-y: auto;
-        box-shadow: 0 14px 32px rgba(0,0,0,0.9);
-        z-index: 10000;
-      }
-      .rv-mob-drop.open { display: flex !important; }
-      .rv-mob-drop button {
-        display: block !important;
-        width: 100%;
-        text-align: left;
-        background: #1e293b;
-        color: #f8fafc;
-        border: 1px solid #334155;
-        border-radius: 8px;
-        padding: 10px 12px;
-        font-size: 13.5px;
-        font-weight: 700;
-      }
-    }
-  `;
-  document.head.appendChild(style);
+  function esMovilReal() {
+    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 1024;
+  }
 
   function pulsarBoton(texto) {
     const b = Array.from(document.querySelectorAll('button')).find(el => !el.closest('.rv-mob-bars') && (el.textContent || '').includes(texto));
     if (b) b.click();
   }
 
-  function initMobileMenus() {
-    if (window.innerWidth <= 820) { const oldIdx = document.getElementById('rv-top-indices'); if (oldIdx) oldIdx.style.setProperty('display', 'none', 'important'); } const mainEl = document.getElementById('app-main');
+  function aplicarModoMovil() {
+    if (!esMovilReal()) return;
+    document.body.classList.add('rv-es-movil');
+
+    // Eliminar físicamente la barra flotante que pisa la cabecera en Android
+    const oldIdx = document.getElementById('rv-top-indices');
+    if (oldIdx) oldIdx.remove();
+
+    const mainEl = document.getElementById('app-main');
     if (!mainEl || document.getElementById('rv-mob-bars')) return;
 
     const wrap = document.createElement('div');
@@ -794,6 +741,5 @@ setInterval(function() {
     });
   }
 
-  setInterval(initMobileMenus, 500);
+  setInterval(aplicarModoMovil, 300);
 })();
-
