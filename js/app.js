@@ -1497,13 +1497,13 @@ function renderFlota() {
     '<div class="item" style="' + (tienePropia ? 'border:1.5px solid var(--green);background:rgba(34,197,94,0.08)' : 'border:1.5px solid var(--gold);background:rgba(250,204,21,0.07)') + '">' +
       fotoPropia +
       '<div style="flex:1">' +
-        '<b>👑 Flota Propia — 45.000 ' + M() + ' (45.000 € pago único)</b><br>' +
-        '<small style="color:var(--gold)">Conduciendo: <b>' + esc(nombreActual) + '</b> • Equivalencia <b>1 ' + M() + ' = 1 €</b></small><br>' +
+        '<b>👑 Flota Propia VIP (100% ingresos con cualquier camión)</b><br>' +
+        '<small style="color:var(--gold)">Conduciendo: <b>' + esc(nombreActual) + '</b> • Exclusivo con Pase VIP</small><br>' +
         '<small style="color:var(--muted)">Activa tu suscripción VIP para conducir <b>cualquier camión de ETS2</b> cobrando el <b>100%</b> mientras mantengas el pase VIP activo.</small>' +
       '</div>' +
       '<div>' + (tienePropia
         ? '<b style="color:var(--green)">👑 Flota VIP Activa (100%)</b>'
-        : '<button type="button" class="btn btn-gold btn-sm" onclick="window.rtComprarFlotaPropia()">🔑 Comprar (45.000 ' + M() + ')</button>') +
+        : '<button type="button" class="btn btn-gold btn-sm" onclick="abrirModal('modal-vip-pro')">👑 Ver Pase VIP</button>') +
       '</div>' +
     '</div>';
 
