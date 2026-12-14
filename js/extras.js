@@ -632,11 +632,16 @@ setInterval(function() {
     btn.style.cssText = 'width:100%;background:#dc2626;color:#fff;font-weight:900;font-size:14px;padding:10px;margin-bottom:12px;border-radius:10px;border:1px solid #f87171;cursor:pointer;letter-spacing:0.5px';
     btn.innerHTML = '✖ CERRAR VENTANA (Volver al mapa)';
     btn.onclick = function() {
+      const mainEl = document.querySelector('.main');
+      if (mainEl) mainEl.classList.remove('tab-no-mapa');
       const tabMapa = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('🗺 Mapa'));
       if (tabMapa) tabMapa.click();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (typeof map !== 'undefined' && map && map.invalidateSize) setTimeout(() => map.invalidateSize(), 120);
     };
     pane.insertBefore(btn, pane.firstChild);
   });
 }, 400);
+
 
 
