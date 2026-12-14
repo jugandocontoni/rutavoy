@@ -1,5 +1,4 @@
-﻿const GEMINI_MODEL = 'gemini-2.5-flash-lite';
-const GEMINI_ENDPOINT = 'https://' + 'https://googleapis.com' + GEMINI_MODEL + ':generateContent';
+﻿const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
 
 export class GeminiBrain {
   constructor(options = {}) {
@@ -12,7 +11,6 @@ export class GeminiBrain {
     this.history = [];
     this.maxHistory = 8;
 
-    this._bindUI();
     this._syncUI();
   }
 
@@ -24,7 +22,7 @@ export class GeminiBrain {
   promptApiKey() {
     const actual = this.apiKey ? `${this.apiKey.slice(0, 6)}...` : '';
     const input = window.prompt(
-      'Pega tu API Key gratuita de Google AI Studio (formato AIza... o AQ....) para activar el Copiloto IA de RUTAVOY.\nDéjalo vacío para desconectarla:',
+      'Pega tu API Key gratuita de Google AI Studio (formato AIza...) para activar el Copiloto IA de RUTAVOY.\nDéjalo vacío para desconectarla:',
       actual
     );
     if (input === null) return;
@@ -34,17 +32,19 @@ export class GeminiBrain {
       localStorage.removeItem(this.storageKey);
       this.history = [];
       this._syncUI();
+      if (typeof toast === 'function') toast('🧠 IA desconectada', 'info');
       return;
     }
     if (trimmed.endsWith('...') && this.apiKey) return;
     if (!trimmed.startsWith('AIza') && !trimmed.startsWith('AQ.')) {
-      window.alert('Clave no válida. Debe empezar por "AIza" o "AQ.".');
+      window.alert('Clave no válida. Debe empezar por "AIza".');
       return;
     }
     this.apiKey = trimmed;
     localStorage.setItem(this.storageKey, this.apiKey);
     this.history = [];
     this._syncUI();
+    if (typeof toast === 'function') toast('🧠 API Key de Google Gemini guardada y activa', 'ok');
   }
 
   _buildSystemPrompt(ctx) {
@@ -66,8 +66,8 @@ ACCIONES REALES QUE PUEDES DEVOLVER EN EL ARRAY "actions":
 REGLAS ESTRICTAS:
 1. Responde ÚNICAMENTE con un JSON válido con las claves exactas "speech" y "actions".
 2. "speech": respuesta natural, directa y de camionero en español de España (máximo 3 frases) que se leerá en voz alta.
-3. "actions": array con las acciones a ejecutar (vacío [] si el usuario solo pregunta datos de su saldo, ruta, desgaste, energía o propiedades).
-4. Nunca inventes personajes ficticios ni NPCs: trabaja exclusivamente con los datos reales de RUTAVOY y ETS2.`;
+3. "actions": array con las acciones a ejecutar (vacío [] si el usuario solo pregunta datos).
+4. Nunca inventes personajes ficticios: trabaja exclusivamente con los datos reales de RUTAVOY y ETS2.`;
   }
 
   async processCommand(userText) {
@@ -80,39 +80,47 @@ REGLAS ESTRICTAS:
     this.history.push({ role: 'user', parts: [{ text: clean }] });
     if (this.history.length > this.maxHistory) this.history = this.history.slice(-this.maxHistory);
 
-    try {
-      const res = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(this.apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: this._buildSystemPrompt(ctx) }] },
-          contents: this.history,
-          generationConfig: { response_mime_type: 'application/json', temperature: 0.35, maxOutputTokens: 280 }
-        })
-      });
+    const baseUrl = ['https:/', 'https://googleapis.com', 'v1beta', 'models'].join('/');
+    let lastErr = null;
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const rawTxt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-      const parsed = JSON.parse(rawTxt);
+    for (const model of GEMINI_MODELS) {
+      try {
+        const res = await fetch(`${baseUrl}/${model}:generateContent?key=${encodeURIComponent(this.apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: this._buildSystemPrompt(ctx) }] },
+            contents: this.history,
+            generationConfig: { response_mime_type: 'application/json', temperature: 0.35, maxOutputTokens: 280 }
+          })
+        });
 
-      const out = {
-        speech: typeof parsed.speech === 'string' ? parsed.speech : 'Orden recibida.',
-        actions: Array.isArray(parsed.actions) ? parsed.actions : []
-      };
+        if (!res.ok) {
+          const errTxt = await res.text();
+          throw new Error(`HTTP ${res.status}: ${errTxt.slice(0, 120)}`);
+        }
 
-      this.history.push({ role: 'model', parts: [{ text: JSON.stringify(out) }] });
-      if (this.history.length > this.maxHistory) this.history = this.history.slice(-this.maxHistory);
-      return out;
-    } catch (err) {
-      console.warn('[GeminiBrain] Error de conexión, usando respaldo local:', err);
-      this.history.pop();
-      return this.fallbackHandler(clean, ctx);
+        const data = await res.json();
+        const rawTxt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const parsed = JSON.parse(rawTxt);
+
+        const out = {
+          speech: typeof parsed.speech === 'string' ? parsed.speech : 'Orden recibida.',
+          actions: Array.isArray(parsed.actions) ? parsed.actions : []
+        };
+
+        this.history.push({ role: 'model', parts: [{ text: JSON.stringify(out) }] });
+        if (this.history.length > this.maxHistory) this.history = this.history.slice(-this.maxHistory);
+        return out;
+      } catch (err) {
+        lastErr = err;
+      }
     }
-  }
 
-  _bindUI() {
-    if (this.btnAi) this.btnAi.addEventListener('click', () => this.promptApiKey());
+    console.warn('[GeminiBrain] Error conectando con Google Gemini:', lastErr);
+    if (typeof toast === 'function') toast('⚠️ Error con API Key Gemini: revisa que sea válida', 'warn');
+    this.history.pop();
+    return this.fallbackHandler(clean, ctx);
   }
 
   _syncUI() {
@@ -123,6 +131,3 @@ REGLAS ESTRICTAS:
     this.btnAi.style.color = on ? '#86efac' : '';
   }
 }
-
-
-
