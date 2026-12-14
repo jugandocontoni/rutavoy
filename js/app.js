@@ -1723,7 +1723,7 @@ async function cargarPasaporte() {
       const ok = misPostalesSet.has(m.id);
       return '<button type="button" class="medalla ' + (ok ? 'ok' : '') + '" style="cursor:pointer;border:1px solid var(--border);color:' + (ok ? '#86efac' : '#cbd5e1') + '" onclick="irAMonumento(' + m.x + ',' + m.y + ')">' + (ok ? '✅ ' : '📸 ') + esc(m.nombre) + (ok ? '' : ' <small style="color:var(--gold)">(+' + m.premio + ')</small>') + '</button>';
     }).join('');
-    boxPostales.innerHTML = '<h3>📸 Postales de Miradores (' + misPostalesSet.size + ' / ' + monumentosCache.length + ')</h3><p style="font-size:11px;color:var(--muted);margin:0 0 8px">Pasa cerca de cada mirador a menos de 95 km/h para sellar la postal. Pulsa uno para verlo en el mapa.</p>' + sellosHtml;
+    boxPostales.innerHTML = '<details style="cursor:pointer"><summary style="font-size:15px;font-weight:800;color:var(--gold);list-style:none">📸 Postales de Miradores (' + misPostalesSet.size + ' / ' + monumentosCache.length + ') <span style="font-size:12px;color:var(--cyan);font-weight:600;margin-left:6px">▸ Ver / ocultar listado completo</span></summary><p style="font-size:11px;color:var(--muted);margin:8px 0">Pasa cerca de cada mirador a menos de 95 km/h para sellar la postal. Pulsa uno para verlo en el mapa.</p><div>' + sellosHtml + '</div></details>';
   }
 
   const { data: misViajes } = await sb.from('rt_viajes').select('*').eq('piloto_id', perfil.id).order('creado_at', { ascending: false }).limit(20);
@@ -2334,6 +2334,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
