@@ -1672,7 +1672,7 @@ function buscarPilotosAutocompletado(txt) {
 function abrirConfirmEnvio() {
   const apodo = document.getElementById('env-apodo').value.trim(), cant = parseInt(document.getElementById('env-cant').value, 10);
   if (!apodo || !cant || cant <= 0) return toast('Completa apodo y cantidad válida', 'warn');
-document.getElementById('transf-texto').innerHTML = 'Vas a enviar <b>' + cant.toLocaleString('es-ES') + ' ' + M() + '</b> al usuario <b>' + esc(apodo) + '</b>.<br><small style="color:var(--gold)">Tasa bancaria del 5%: el destinatario recibirá <b>' + Math.floor(cant * 0.95).toLocaleString('es-ES') + ' ' + M() + '</b>.</small> ¿Estás de acuerdo?';
+const tasa = Math.round(cant * 0.05), totalEmisor = cant + tasa; document.getElementById('transf-texto').innerHTML = 'El destinatario <b>' + esc(apodo) + '</b> recibirá <b>' + cant.toLocaleString('es-ES') + ' ' + M() + '</b> íntegros.<br><small style="color:var(--gold)">Tasa bancaria del 5% a tu cargo (<b>' + tasa.toLocaleString('es-ES') + ' ' + M() + '</b>): se descontarán <b>' + totalEmisor.toLocaleString('es-ES') + ' ' + M() + '</b> en total.</small> ¿Estás de acuerdo?';
   document.getElementById('modal-transf').classList.remove('hidden');
 }
 
@@ -2334,6 +2334,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
