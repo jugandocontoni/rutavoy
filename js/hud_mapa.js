@@ -71,7 +71,6 @@ window._rtCrearMenusMapa = function() {
           '<span>| 💰 Neto: <b id="hud-pago" style="color:var(--green)">0 R$</b></span>' +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
-          '<span>🔧 Desgaste: <b id="hud-desg" style="color:#f87171">0%</b></span>' +
           '<span>⛽ <b id="hud-comb">—</b></span>' +
           '' +
         '</div>';
@@ -123,12 +122,8 @@ window._rtCrearMenusMapa = function() {
     set('hud-orig', origNom); set('hud-dest', destNom);
     set('hud-km-tot', kmTot + ' km'); set('hud-km-rest', kmRest + ' km');
     const pagoFin = (typeof window.rtEsCamionPropio === 'function' && !window.rtEsCamionPropio()) ? Math.round(pagoNeto * 0.80) : pagoNeto; set('hud-pago', '+' + pagoFin + ' ' + M());
-    set('hud-desg', Math.max(Number(perfil.desgaste || 0), Number((perfil.hangares && perfil.hangares[perfil.camion_actual] && perfil.hangares[perfil.camion_actual].desgaste) || 0)).toFixed(1).replace('.0', '') + '%');
-    set('hud-comb', comb);
-    set('hud-en', Math.round(perfil.energia ?? 100) + '%');
-    set('hud-ha', Math.round(perfil.hambre ?? 100) + '%');
-    set('hud-se', Math.round(perfil.sed ?? 100) + '%');
-  }
+        set('hud-comb', comb);
+              }
 
   setInterval(actualizarHud, 1200);
 })();

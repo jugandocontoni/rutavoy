@@ -667,7 +667,7 @@ async function cargarPerfil() {
 const desgVal = Number((perfil.hangares && perfil.hangares[perfil.camion_actual] && perfil.hangares[perfil.camion_actual].desgaste) || 0);
   const elDesg = document.getElementById('ui-desgaste');
   if (elDesg) {
-    elDesg.textContent = desgVal.toFixed(1).replace('.0', '') + '%';
+    if (elDesg) elDesg.textContent = "0%";
     elDesg.style.color = desgVal >= 50 ? 'var(--red)' : desgVal >= 25 ? 'var(--gold)' : 'var(--green)';
   }
   document.getElementById('btn-admin-millon').classList.toggle('hidden', !perfil.es_admin);
