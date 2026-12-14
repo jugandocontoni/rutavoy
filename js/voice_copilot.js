@@ -136,13 +136,14 @@
   toggleHandsFree() {
     this.handsFree = !this.handsFree;
     localStorage.setItem(this.storageHandsFreeKey, this.handsFree ? '1' : '0');
+    this._syncUI();
+    if (!this.recognition && typeof this._initRecognition === 'function') this._initRecognition();
     if (this.recognition) {
+      try { this.recognition.stop(); } catch (_) {}
       this.recognition.continuous = this.handsFree;
       if (this.handsFree) {
-        if (!this.listening) { try { this.recognition.start(); } catch (_) {} }
-        this.speak('Manos libres activo. El piloto rojo quedará encendido y puedes hablarme diciendo Oye o Copiloto.', true);
-      } else {
-        if (this.listening) { try { this.recognition.stop(); } catch (_) {} }
+        setTimeout(() => { try { this.recognition.start(); } catch (_) {} }, 150);
+        this.speak('Manos libres activo. Di Oye o Copiloto para hablarme sin tocar nada.', true);
       }
     }
     this._syncUI();
@@ -288,6 +289,7 @@
     if (this.btnMute) this.btnMute.textContent = this.muted ? '🔇 Voz: OFF' : '🔊 Voz: ON';
   }
 }
+
 
 
 

@@ -1,5 +1,5 @@
 ﻿import { buscarEnBaseConocimiento } from './copilot_kb.js';
-import { VoiceCopilot } from './voice_copilot.js';
+import { VoiceCopilot } from './voice_copilot.js?v=202612146700';
 import { GeminiBrain } from './gemini_brain.js?v=202612146500';
 import { CopilotMemory } from './copilot_memory.js';
 const mem = new CopilotMemory();
@@ -463,6 +463,7 @@ const copilot = new VoiceCopilot({
 window.rtHablarAhora = function(texto, prioridad) { copilot.speak(texto, !!prioridad); };
 window.rvVoiceCopilot = copilot;
 window.rvGeminiBrain = brain;
+
 
 
 
