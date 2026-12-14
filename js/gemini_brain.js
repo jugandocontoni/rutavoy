@@ -85,9 +85,15 @@ REGLAS ESTRICTAS:
 
     for (const model of GEMINI_MODELS) {
       try {
-        const res = await fetch(`${baseUrl}/${model}:generateContent?key=${encodeURIComponent(this.apiKey)}`, {
+        const isBearer = this.apiKey.startsWith('AQ.');
+        const url = isBearer
+          ? `${baseUrl}/${model}:generateContent`
+          : `${baseUrl}/${model}:generateContent?key=${encodeURIComponent(this.apiKey)}`;
+        const headers = { 'Content-Type': 'application/json' };
+        if (isBearer) headers['Authorization'] = 'Bearer ' + this.apiKey;
+        const res = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
             system_instruction: { parts: [{ text: this._buildSystemPrompt(ctx) }] },
             contents: this.history,
