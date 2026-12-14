@@ -621,3 +621,20 @@ window.rtAdminEliminarFicha = async function(apodo) {
   cerrarModal('modal-piloto');
   if (typeof cargarRanking === 'function') cargarRanking();
 };
+
+setInterval(function() {
+  document.querySelectorAll('.tab-pane').forEach(pane => {
+    if (pane.id === 'tab-mapa' || pane.classList.contains('hidden')) return;
+    if (pane.querySelector('.rt-btn-cerrar-tab')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn rt-btn-cerrar-tab';
+    btn.style.cssText = 'width:100%;background:#dc2626;color:#fff;font-weight:900;font-size:14px;padding:10px;margin-bottom:12px;border-radius:10px;border:1px solid #f87171;cursor:pointer;letter-spacing:0.5px';
+    btn.innerHTML = '✖ CERRAR VENTANA (Volver al mapa)';
+    btn.onclick = function() {
+      const tabMapa = document.querySelector('[data-tab="tab-mapa"], [onclick*="tab-mapa"], [onclick*="\'mapa\'"]');
+      if (tabMapa) tabMapa.click();
+    };
+    pane.insertBefore(btn, pane.firstChild);
+  });
+}, 400);
