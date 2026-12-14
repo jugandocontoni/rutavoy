@@ -177,9 +177,17 @@ function ejecutarAccionesRutavoy(actions = []) {
           else if (act.modo === 'manos_libres_on' && window.rvVoiceCopilot && !window.rvVoiceCopilot.handsFree) window.rvVoiceCopilot.toggleHandsFree();
           else if (act.modo === 'manos_libres_off' && window.rvVoiceCopilot && window.rvVoiceCopilot.handsFree) window.rvVoiceCopilot.toggleHandsFree();
           break;
-        case 'CENTRAR_CAMION':
-          if (typeof centrarCamion === 'function') centrarCamion();
+        case 'CENTRAR_CAMION': {
+          const btnSeg = document.getElementById('btn-seguir');
+          if (typeof seguirCamion !== 'undefined' && !seguirCamion && typeof toggleSeguirCamion === 'function') {
+            toggleSeguirCamion();
+          } else if (btnSeg && !btnSeg.classList.contains('active')) {
+            btnSeg.click();
+          } else if (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null && typeof irAMonumento === 'function') {
+            irAMonumento(ultimaTelemetria.x, ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0);
+          }
           break;
+        }
         case 'CONSUMIR_AREA': {
           const area = buscarNodoCercanoPorCategoria(['AREA', 'GASOLINERA', 'BASE']);
           if (area && typeof consumirEnArea === 'function') consumirEnArea(area.codigo, act.servicio || 'cafe');
@@ -525,3 +533,4 @@ setTimeout(() => {
     bAi.onclick = () => brain.promptApiKey();
   }
 }, 300);
+
