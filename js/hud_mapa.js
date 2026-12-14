@@ -122,7 +122,18 @@ window._rtCrearMenusMapa = function() {
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     set('hud-orig', origNom); set('hud-dest', destNom);
     set('hud-km-tot', kmTot + ' km'); set('hud-km-rest', kmRest + ' km');
-    const pagoFin = (typeof window.rtEsCamionPropio === 'function' && !window.rtEsCamionPropio()) ? Math.round(pagoNeto * 0.80) : pagoNeto; set('hud-pago', '+' + pagoFin + ' ' + M());
+    let pagoFinalHud = (typeof window.rtEsCamionPropio === 'function' && !window.rtEsCamionPropio()) ? Math.round(pagoNeto * 0.80) : pagoNeto;
+    let kmTotMostrar = kmTot;
+    if (window._rvRutaTarifaFija && window._rvRutaTarifaFija.km > 0) {
+      kmTotMostrar = window._rvRutaTarifaFija.km;
+      const t1 = Number(CFG.tramo1_km || 300), t2 = Number(CFG.tramo2_km || 900), t3 = Number(CFG.tramo3_km || 2000);
+      const p2 = Number(CFG.tramo2_pct || 0.55), p3 = Number(CFG.tramo3_pct || 0.30), p4 = Number(CFG.tramo4_pct || 0.15);
+      const kmEfFijo = kmTotMostrar <= t1 ? kmTotMostrar : kmTotMostrar <= t2 ? t1 + (kmTotMostrar - t1) * p2 : kmTotMostrar <= t3 ? t1 + (t2 - t1) * p2 + (kmTotMostrar - t2) * p3 : t1 + (t2 - t1) * p2 + (t3 - t2) * p3 + (kmTotMostrar - t3) * p4;
+      const baseFijo = Math.min(Number(CFG.tope_base || 65000), Math.round((Number(CFG.tarifa_fija || 350) + kmEfFijo * Number(CFG.tarifa_km || 6.8)) * Number(CFG.mult_evento || 1)));
+      pagoFinalHud = (typeof window.rtEsCamionPropio === 'function' && !window.rtEsCamionPropio()) ? Math.round(baseFijo * 0.80) : baseFijo;
+    }
+    set('hud-km-tot', kmTotMostrar + ' km');
+    set('hud-pago', '+' + pagoFinalHud + ' ' + M());
         set('hud-comb', comb);
               }
 

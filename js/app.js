@@ -1026,7 +1026,7 @@ function fijarDestinoInput() {
 }
 
 function quitarDestinoManual() {
-  destinoManualCod = '';
+  destinoManualCod = ''; window._rvRutaTarifaFija = null;
   rutaElegidaIdx = 0;
   const inp = document.getElementById('inp-dest-manual'); if (inp) inp.value = '';
   sincronizarRutaRemota(null, 0);
@@ -1401,7 +1401,7 @@ sb.from('rt_radar').upsert({
             const act = idx === rutaElegidaIdx;
             return '<button type="button" class="btn btn-sm ' + (act ? 'btn-gold' : 'btn-dark') + '" onclick="seleccionarRutaGps(' + idx + ')">' + (idx === 0 ? '⭐ Ruta 1' : '🔀 Ruta ' + (idx + 1)) + ': ' + r.km + ' km' + (r.ferries ? ' ⛴️' : '') + '</button>';
           }).join('') + '</div>' : '') +    
-'<div class="calc-box">' +
+(esManual ? '<div style="background:rgba(56,189,248,0.12);border:1px solid #38bdf8;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:11.5px;color:#bae6fd">💡 <b>Ruta GPS fijada:</b> coge una carga en ETS2 hacia este destino para cobrarla al entregar.</div>' : '') + '<div class="calc-box">' +
             '<div class="calc-row"><span>Tarifa base ×' + infoFlota.mult.toFixed(1) + '</span><b>' + est.pagoBase.toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
             '<div class="calc-row"><span>🧈 Guante Blanco (0% daño, 0 multas)</span><b>+' + est.propinaVip.toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
             '<div class="calc-row"><span>🧭 Realista (≤' + CFG.realista_vel_max + ' km/h)</span><b>+' + est.bonusRealista.toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
