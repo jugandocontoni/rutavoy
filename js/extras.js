@@ -623,7 +623,7 @@ window.rtAdminEliminarFicha = async function(apodo) {
 };
 
 setInterval(function() {
-  document.querySelectorAll('.tab-pane').forEach(pane => {
+  document.querySelectorAll('[id^="tab-"]').forEach(pane => {
     if (pane.id === 'tab-mapa' || pane.classList.contains('hidden')) return;
     if (pane.querySelector('.rt-btn-cerrar-tab')) return;
     const btn = document.createElement('button');
@@ -638,3 +638,4 @@ setInterval(function() {
     pane.insertBefore(btn, pane.firstChild);
   });
 }, 400);
+
