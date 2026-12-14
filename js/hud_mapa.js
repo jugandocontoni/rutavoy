@@ -121,7 +121,10 @@ window._rtCrearMenusMapa = function() {
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     set('hud-orig', origNom); set('hud-dest', destNom);
     set('hud-km-tot', kmTot + ' km'); set('hud-km-rest', kmRest + ' km');
-    const pagoFin = (typeof window.rtEsCamionPropio === 'function' && !window.rtEsCamionPropio()) ? Math.round(pagoNeto * 0.80) : pagoNeto; set('hud-pago', '+' + pagoFin + ' ' + M());
+    const kmParaPago = (typeof kmFijadosViaje !== 'undefined' && kmFijadosViaje > 0) ? kmFijadosViaje : kmTot;
+    const pagoBaseFijo = (typeof calcularEstimacionViaje === 'function' && typeof infoFlota !== 'undefined' && dest) ? calcularEstimacionViaje(kmParaPago, infoFlota, dest, 0).totalPro : pagoNeto;
+    const pagoFin = (typeof window.rtEsCamionPropio === 'function' && !window.rtEsCamionPropio()) ? Math.round(pagoBaseFijo * 0.80) : pagoBaseFijo;
+    set('hud-pago', '+' + pagoFin.toLocaleString('es-ES') + ' ' + M());
         set('hud-comb', comb);
               }
 

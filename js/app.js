@@ -1003,6 +1003,7 @@ function abrirStripeCamionModal(id) {
 
 function fijarDestinoManual(codigo) {
   destinoManualCod = String(codigo || '').toUpperCase().trim();
+  kmFijadosViaje = 0;
   rutaElegidaIdx = 0;
   const inp = document.getElementById('inp-dest-manual'); if (inp) inp.value = destinoManualCod;
   cerrarModal('modal-nodo');
@@ -1366,7 +1367,9 @@ sb.from('rt_radar').upsert({
         const kmRestantes = rutaAct ? rutaAct.km : Math.round(distKmEts(posX, posY, dest.x, dest.y));
         const kmYaHechos = (enRuta && refX != null) ? Math.round(distKmEts(refX, refY, posX, posY)) : 0;
         const rutaBase = rutasCalculadas[0] || rutaAct;
-        const kmTotales = Math.max(10, rutaBase ? (kmYaHechos + rutaBase.km) : Math.round(distKmEts(refX, refY, dest.x, dest.y)));
+        const kmCalculadosAhora = Math.max(10, rutaBase ? (kmYaHechos + rutaBase.km) : Math.round(distKmEts(refX, refY, dest.x, dest.y)));
+        if (!kmFijadosViaje || kmFijadosViaje <= 0) kmFijadosViaje = kmCalculadosAhora;
+        const kmTotales = kmFijadosViaje;
         const est = calcularEstimacionViaje(kmTotales, infoFlota, dest, d.masa_t);
         const rutaRoja = est.excesoPeso;
 
