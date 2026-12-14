@@ -57,6 +57,7 @@ window._rtCrearMenusMapa = function() {
 
 /* ===== HUD MAPA (PARTE 2: BARRA INFERIOR EN VIVO) ===== */
 (function() {
+  let _hudClaveRuta = '', _hudKmFijo = 0, _hudPagoFijo = 0;
   function actualizarHud() {
     if (window._rtCrearMenusMapa) window._rtCrearMenusMapa();
     if (typeof perfil === "undefined" || !perfil) return;
