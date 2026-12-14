@@ -586,40 +586,12 @@ window._rtInitUI = function() {
   }, true);
 })();
 
-/* ===== DISTINTIVO ADMIN, ESTADÍSTICAS DE REGISTROS Y AVISO DE VOZ ===== */
-(function() {
-  let adminVozIniciada = false;
-
-  // 1. Pintar etiqueta dorada (Admin) en la cabecera cuando el usuario es administrador
-  
-
-
-setInterval(function() {
-  if (typeof perfil === 'undefined' || !perfil || !perfil.es_admin) return;
-  document.querySelectorAll('button').forEach(btnCerrar => {
-    if ((btnCerrar.textContent || '').trim() !== 'Cerrar') return;
-    const caja = btnCerrar.parentElement;
-    if (!caja || !(caja.textContent || '').includes('Últimos viajes') || caja.querySelector('.rt-admin-ficha-bar')) return;
-    const titEl = caja.querySelector('b, h2, h3');
-    const apodo = titEl ? titEl.textContent.replace(/[^\w\u00C0-\u017F.-]/g, '').trim() : '';
-    if (!apodo || apodo.toLowerCase() === String(perfil.apodo || '').toLowerCase()) return;
-    const bar = document.createElement('div');
-    bar.className = 'rt-admin-ficha-bar';
-    bar.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;width:100%';
-    bar.innerHTML =
-      '<button type="button" class="btn btn-sm" style="background:#eab308;color:#0f172a;font-weight:800" onclick="window.rtAdminDarVipFicha(\'' + apodo + '\')">👑 Dar VIP</button>' +
-      '<button type="button" class="btn btn-sm" style="background:#475569;color:#fff;font-weight:800" onclick="window.rtAdminQuitarVipFicha(\'' + apodo + '\')">❌ Quitar VIP</button>' +
-      '<button type="button" class="btn btn-sm" style="background:#b45309;color:#fff;font-weight:800" onclick="window.rtAdminBanearFicha(\'' + apodo + '\', \'\')">🚫 Banear</button>' +
-      '<button type="button" class="btn btn-sm" style="background:#b91c1c;color:#fff;font-weight:800" onclick="window.rtAdminEliminarFicha(\'' + apodo + '\')">🗑️ Eliminar cuenta</button>';
-    caja.insertBefore(bar, btnCerrar);
-  });
-}, 500);
 
 window.rtAdminDarVipFicha = async function(apodo) {
   const op = prompt('¿Qué plan VIP quieres activar para ' + apodo + '?\nEscribe 1 para Mensual (2 Emp + 2 Gas)\nEscribe 12 para Anual (24 Emp + 24 Gas)', '1');
   if (op === null) return;
   const meses = (parseInt(op, 10) === 12) ? 12 : 1;
-  const { data, error } = await sb.rpc('rt_admin_dar_vip', { p_apodo: apodo, p_meses: meses });
+  const { error } = await sb.rpc('rt_admin_dar_vip', { p_apodo: apodo, p_meses: meses });
   if (error) return toast(error.message, 'err');
   toast('👑 VIP activado (' + meses + ' mes/es) para ' + apodo, 'ok');
 };
@@ -629,4 +601,23 @@ window.rtAdminQuitarVipFicha = async function(apodo) {
   const { error } = await sb.rpc('rt_admin_quitar_vip', { p_apodo: apodo });
   if (error) return toast(error.message, 'err');
   toast('❌ Pase VIP retirado a ' + apodo, 'ok');
+};
+
+window.rtAdminBanearFicha = async function(apodo, uid) {
+  const motivo = prompt('Motivo del baneo para ' + apodo + ' (opcional):', 'Incumplimiento de normas');
+  if (motivo === null) return;
+  const { error } = await sb.rpc('rt_admin_gestionar_piloto', {
+    p_data: { id: uid, apodo: apodo, ban_horas: 87600, ban_motivo: motivo.trim() || 'Incumplimiento de normas' }
+  });
+  if (error) return toast(error.message, 'err');
+  toast('🚫 Usuario ' + apodo + ' baneado permanentemente', 'ok');
+};
+
+window.rtAdminEliminarFicha = async function(apodo) {
+  if (!confirm('¿Eliminar DEFINITIVAMENTE la cuenta de "' + apodo + '" y liberar sus propiedades?')) return;
+  const { error } = await sb.rpc('rt_admin_eliminar_usuario', { p_apodo: apodo });
+  if (error) return toast(error.message, 'err');
+  toast('🗑️ Cuenta "' + apodo + '" eliminada por completo', 'ok');
+  cerrarModal('modal-piloto');
+  if (typeof cargarRanking === 'function') cargarRanking();
 };
