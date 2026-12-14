@@ -1,5 +1,5 @@
 ﻿const GEMINI_MODEL = 'gemini-2.5-flash-lite';
-const GEMINI_ENDPOINT = `https://googleapis.com{GEMINI_MODEL}:generateContent`;
+const GEMINI_ENDPOINT = 'https://' + 'https://googleapis.com' + GEMINI_MODEL + ':generateContent';
 
 export class GeminiBrain {
   constructor(options = {}) {
@@ -123,5 +123,6 @@ REGLAS ESTRICTAS:
     this.btnAi.style.color = on ? '#86efac' : '';
   }
 }
+
 
 

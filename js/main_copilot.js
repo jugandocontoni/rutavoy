@@ -372,9 +372,77 @@ function respaldoLocalRutavoy(texto, ctx) {
   if (/(ayuda|que sabes|comandos|ordenes|órdenes|funciones)/.test(t)) {
     return { speech: 'Puedes decirme: fíjame ruta a una ciudad, llévame a la propiedad más cercana de un compañero, cuánto pagan por ir a un sitio, desfija la ruta, pide café o comida, repara el camión, o dime cómo voy de estado.', actions: [] };
   }
+  // Inteligencia local ampliada para consultas naturales en cabina
+  const nList = (typeof nodosCache !== 'undefined' && Array.isArray(nodosCache)) ? nodosCache : [];
+  const tel = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) ? ultimaTelemetria : null;
+  const cx = tel && tel.x != null ? tel.x : null;
+  const cz = tel && (tel.z ?? tel.y) != null ? (tel.z ?? tel.y) : null;
+
+  function masCercano(catFiltro) {
+    if (cx == null || cz == null || !nList.length) return null;
+    let mejor = null, dMin = Infinity;
+    for (const n of nList) {
+      if (n.x == null || n.y == null) continue;
+      if (catFiltro && String(n.cat || '').toUpperCase() !== catFiltro) continue;
+      const d = Math.hypot(n.x - cx, n.y - cz) / 1000 * 18;
+      if (d < dMin) { dMin = d; mejor = { nodo: n, km: Math.max(1, Math.round(d)) }; }
+    }
+    return mejor;
+  }
+
+  if (/(gasolina|gasoil|repost|combustible|diesel)/.test(t)) {
+    const g = masCercano('GASOLINERA');
+    const ir = /(lleva|lléva|fija|ruta|pon|ve|ir)/.test(t);
+    if (g) {
+      return {
+        speech: `${nombre}, la gasolinera más cercana es ${g.nodo.nombre}, a unos ${g.km} kilómetros.${ir ? ' Te fijo ruta allí ahora mismo.' : ' Dime llévame a la gasolinera si quieres que te marque el GPS.'}`,
+        actions: ir ? [{ type: 'FIJAR_DESTINO', busqueda: g.nodo.nombre }] : []
+      };
+    }
+  }
+
+  if (/(taller|repar|averi|averí|mecanico|mecánico|desgaste)/.test(t)) {
+    const tl = masCercano('TALLER');
+    const ir = /(lleva|lléva|fija|ruta|pon|ve|ir)/.test(t);
+    const desg = Math.round(tel?.desgaste ?? perfil?.desgaste ?? 0);
+    if (tl) {
+      return {
+        speech: `${nombre}, llevas el camión al ${desg} por ciento de desgaste. El taller más cercano es ${tl.nodo.nombre}, a ${tl.km} kilómetros.${ir ? ' Te pongo rumbo al taller.' : ''}`,
+        actions: ir ? [{ type: 'FIJAR_DESTINO', busqueda: tl.nodo.nombre }] : []
+      };
+    }
+  }
+
+  if (/(descans|cafe|café|comer|hambre|sed|fatiga|cansad|area|área)/.test(t)) {
+    const ar = masCercano('AREA');
+    const ir = /(lleva|lléva|fija|ruta|pon|ve|ir)/.test(t);
+    if (ar) {
+      return {
+        speech: `${nombre}, tienes el área de servicio ${ar.nodo.nombre} a ${ar.km} kilómetros.${ir ? ' Te marco la ruta allí ahora.' : ''}`,
+        actions: ir ? [{ type: 'FIJAR_DESTINO', busqueda: ar.nodo.nombre }] : []
+      };
+    }
+  }
+
+  if (/(que tengo cerca|qué tengo cerca|alrededor|cerca de mi|cerca de mí)/.test(t)) {
+    const g = masCercano('GASOLINERA'), tl = masCercano('TALLER'), ar = masCercano('AREA');
+    const partes = [];
+    if (g) partes.push(`gasolinera ${g.nodo.nombre} a ${g.km} km`);
+    if (tl) partes.push(`taller ${tl.nodo.nombre} a ${tl.km} km`);
+    if (ar) partes.push(`área ${ar.nodo.nombre} a ${ar.km} km`);
+    if (partes.length) return { speech: `${nombre}, cerca de tu posición tienes: ${partes.join(', ')}.`, actions: [] };
+  }
+
+  if (/(recomiend|consejo|que hago|qué hago|estrategia)/.test(t)) {
+    return {
+      speech: `${nombre}, para sacar el máximo beneficio conduce por debajo de noventa y dos kilómetros por hora sin dañar la carga, y busca entregas hacia propiedades de otros jugadores para cobrar el veinte por ciento extra. Si quieres que busque la carga más rentable, dime cuál es la ruta más interesante.`,
+      actions: []
+    };
+  }
+
   const _respKb = buscarEnBaseConocimiento(t);
   if (_respKb) return { speech: _respKb, actions: [] };
-  return { speech: "no entiendo.", actions: [] };
+  return { speech: `${nombre}, dime qué necesitas: puedo buscarte gasolineras, talleres, áreas, fijar destinos, consultar tu estado o buscar las rutas más rentables.`, actions: [] };
 }
 
 const brain = new GeminiBrain({ btnAiId: 'btn-gemini-ai', getContext: obtenerContextoRutavoy, fallbackHandler: respaldoLocalRutavoy });
@@ -390,6 +458,7 @@ const copilot = new VoiceCopilot({
 window.rtHablarAhora = function(texto, prioridad) { copilot.speak(texto, !!prioridad); };
 window.rvVoiceCopilot = copilot;
 window.rvGeminiBrain = brain;
+
 
 
 
