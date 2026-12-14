@@ -244,8 +244,6 @@ window._rtInitUI = function() {
         panel.id = 'panel-descanso-rapido';
         panel.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:5px;flex-wrap:wrap;';
         panel.innerHTML =
-          '<button type="button" class="btn btn-dark btn-sm" style="flex:1;font-size:11px" onclick="toast('Mecánica automática con ETS2', 'info')">🍔 Comida (45 ' + M() + ')</button>' +
-          '<button type="button" class="btn btn-cyan btn-sm" style="flex:1;font-size:11px" onclick="toast('Mecánica automática con ETS2', 'info')">🛏️ Dormir (90 ' + M() + ')</button>';
         boxPadre.appendChild(panel);
       }
       panel.style.display = 'flex';
