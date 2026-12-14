@@ -750,3 +750,4 @@ setInterval(function() {
     ? '<b style="color:var(--green)">👑 ESTADO ACTUAL: MIEMBRO VIP PRO ACTIVO</b> (Válido hasta: <b>' + fechaTxt + '</b>)<br><small style="color:#cbd5e1">Tus concesiones activas: <b>' + emp + ' Empresas</b> y <b>' + gas + ' Gasolineras</b> + Flota Propia 100% + Bonus +15% viajes.</small>'
     : '<b style="color:var(--gold)">👤 ESTADO ACTUAL: CUENTA ESTÁNDAR GRATUITA</b><br><small style="color:#cbd5e1">Activa el Club VIP PRO para desbloquear tu Flota Propia 100%, +15% en viajes, VTC gratis y recibir 2 Empresas + 2 Gasolineras cada mes.</small>';
 }, 900);
+
