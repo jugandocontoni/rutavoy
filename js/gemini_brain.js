@@ -63,7 +63,6 @@ ACCIONES REALES QUE PUEDES DEVOLVER EN EL ARRAY "actions" (puedes devolver varia
 - { "type": "FIJAR_DESTINO", "busqueda": "nombre de ciudad, empresa, gasolinera, taller, área o puerto" }
 - { "type": "DESFIJAR_RUTA" }
 - { "type": "BUSCAR_MEJOR_RUTA" }
-- { "type": "CONSUMIR_AREA", "servicio": "cafe" | "comida" | "descanso" }
 - { "type": "REPARAR_TALLER" }
 - { "type": "CAMBIAR_TAB", "tab": "mapa" | "flota" | "nodos" | "misnodos" | "mercado" | "pasaporte" | "radio" | "vtcs" | "admin" }
 - { "type": "ABRIR_MODAL", "modal": "instrucciones" | "vip" | "soporte" | "cerrar" }
@@ -162,6 +161,7 @@ REGLAS ESTRICTAS:
     this.btnAi.style.color = on ? '#86efac' : '';
   }
 }
+
 
 
 
