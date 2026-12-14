@@ -103,7 +103,13 @@ REGLAS ESTRICTAS:
 
         const data = await res.json();
         const rawTxt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-        const parsed = JSON.parse(rawTxt);
+        const jsonMatch = rawTxt.match(/\{[\s\S]*\}/);
+        let parsed = {};
+        if (jsonMatch) {
+          try { parsed = JSON.parse(jsonMatch[0]); } catch (_) { parsed = { speech: rawTxt.replace(/```json|```/g, '').trim(), actions: [] }; }
+        } else {
+          parsed = { speech: rawTxt.trim(), actions: [] };
+        }
 
         const out = {
           speech: typeof parsed.speech === 'string' ? parsed.speech : 'Orden recibida.',
@@ -132,5 +138,6 @@ REGLAS ESTRICTAS:
     this.btnAi.style.color = on ? '#86efac' : '';
   }
 }
+
 
 
