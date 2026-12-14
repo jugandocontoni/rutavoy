@@ -1,6 +1,6 @@
 ﻿import { buscarEnBaseConocimiento } from './copilot_kb.js';
-import { VoiceCopilot } from './voice_copilot.js?v=202612141947';
-import { GeminiBrain } from './gemini_brain.js?v=202612141947';
+import { VoiceCopilot } from './voice_copilot.js?v=202612142114';
+import { GeminiBrain } from './gemini_brain.js?v=202612142114';
 import { CopilotMemory } from './copilot_memory.js';
 const mem = new CopilotMemory();
 
@@ -103,18 +103,36 @@ function estimarPagoRapido(nodo) {
 }
 
 function obtenerContextoRutavoy() {
-  let contrato = null;
-  try { contrato = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
+  const codDest = (typeof destinoManualCod !== 'undefined' && destinoManualCod)
+    ? destinoManualCod
+    : (typeof perfil !== 'undefined' && perfil && perfil.destino_activo ? perfil.destino_activo : '');
+  const destObj = (codDest && typeof nodosMap !== 'undefined' && nodosMap[codDest]) ? nodosMap[codDest] : null;
+  const kmRestTxt = document.getElementById('hud-km-rest')?.textContent || '';
+  const pagoNetoTxt = document.getElementById('hud-pago')?.textContent || '';
+  const combTxt = document.getElementById('hud-comb')?.textContent || '';
+  const tel = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) ? ultimaTelemetria : null;
+
+  let rutaTxt = 'Sin ruta fijada';
+  if (destObj || codDest) {
+    const nom = destObj ? destObj.nombre : codDest;
+    rutaTxt = 'Destino: ' + nom + (kmRestTxt && kmRestTxt !== '—' ? ' | Restante: ' + kmRestTxt : '') + (pagoNetoTxt && pagoNetoTxt !== '—' ? ' | Pago neto estimado: ' + pagoNetoTxt : '');
+  }
+
   return {
     piloto: copilot.getNombrePiloto(),
     saldo_R$: typeof perfil !== 'undefined' && perfil ? Number(perfil.saldo || 0) : 0,
     camion_actual: document.getElementById('ui-camion')?.textContent || 'RENAULT_T',
-    desgaste_pct: typeof perfil !== 'undefined' && perfil ? Number(perfil.desgaste || 0) : 0,
-    energia_pct: typeof perfil !== 'undefined' && perfil ? Math.round(Number(perfil.energia ?? 100)) : 100,
-    hambre_pct: typeof perfil !== 'undefined' && perfil ? Math.round(Number(perfil.hambre ?? 100)) : 100,
-    sed_pct: typeof perfil !== 'undefined' && perfil ? Math.round(Number(perfil.sed ?? 100)) : 100,
+    racha_limpia: typeof perfil !== 'undefined' && perfil ? Number(perfil.racha_limpia || 0) : 0,
+    combustible: combTxt || '—',
+    telemetria_ets2: tel && tel.conectado ? {
+      conectado: true,
+      vel_kmh: Number(tel.vel_kmh ?? tel.vel ?? 0),
+      carga: tel.carga || 'Sin remolque',
+      origen_juego: tel.origen || '',
+      destino_juego: tel.destino || ''
+    } : { conectado: false },
     memoria_usuario: mem.resumenParaPrompt(),
-    ruta_activa: contrato ? `${contrato.origenNom} -> ${contrato.destinoNom} (${contrato.km} km, +${contrato.pago} R$)` : 'Sin ruta fijada'
+    ruta_activa: rutaTxt
   };
 }
 
@@ -224,12 +242,7 @@ function auditarSistemaRutavoy(ctx) {
   if (!ctx.telemetria_ets2 || !ctx.telemetria_ets2.conectado) {
     consejos.push('El puente de telemetría 8765 no está conectado ahora mismo; abre puente_rutavoy.exe si vas a conducir.');
   }
-  if (ctx.desgaste_pct >= 40) {
-    consejos.push(`Tu camión tiene ${ctx.desgaste_pct} por ciento de desgaste; repáralo antes de llegar al 50 por ciento para no perder un quince por ciento de tarifa.`);
-  }
-  if (ctx.energia_pct < 35 || ctx.hambre_pct < 35 || ctx.sed_pct < 35) {
-    consejos.push('Tienes las barras de descanso o comida bajas; conviene parar en un área de servicio.');
-  }
+  
   const numMios = typeof nodosCache !== 'undefined' && typeof perfil !== 'undefined' && perfil ? nodosCache.filter(n => n.dueno_id === perfil.id).length : 0;
   if (ctx.saldo_R$ >= 250000) {
     consejos.push(`Tienes ${ctx.saldo_R$.toLocaleString('es-ES')} créditos disponibles y ${numMios} propiedades: te recomiendo invertir en un puerto o base estratégica para cobrar tasas pasivas altas.`);
@@ -533,6 +546,7 @@ setTimeout(() => {
     bAi.onclick = () => brain.promptApiKey();
   }
 }, 300);
+
 
 
 
