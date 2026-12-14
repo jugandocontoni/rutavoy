@@ -1026,12 +1026,30 @@ function fijarDestinoInput() {
 }
 
 function quitarDestinoManual() {
-  destinoManualCod = ''; window._rvRutaTarifaFija = null;
+  destinoManualCod = '';
+  window._rvRutaTarifaFija = null;
+  if (typeof perfil !== 'undefined' && perfil) {
+    perfil.destino_activo = null;
+    perfil.origen_activo = null;
+  }
   rutaElegidaIdx = 0;
-  const inp = document.getElementById('inp-dest-manual'); if (inp) inp.value = '';
+  const inp = document.getElementById('inp-dest-manual');
+  if (inp) inp.value = '';
+  if (typeof markerDestino !== 'undefined' && markerDestino && typeof map !== 'undefined' && map) {
+    try { map.removeLayer(markerDestino); markerDestino = null; } catch (_) {}
+  }
+  if (typeof capaRutasGps !== 'undefined' && capaRutasGps) {
+    try { capaRutasGps.clearLayers(); } catch (_) {}
+  }
+  if (typeof limpiarLineasRuta === 'function') limpiarLineasRuta();
   sincronizarRutaRemota(null, 0);
-  leerSimulador();
+  if (typeof leerSimulador === 'function') leerSimulador();
 }
+window.quitarDestinoManual = quitarDestinoManual;
+window.desfijarRutaYRecomendar = function() {
+  quitarDestinoManual();
+  if (typeof toast === 'function') toast('❌ Ruta desfijada', 'info');
+};
 function subirFotoNodo(inp, codigo) {
   if (!inp.files || !inp.files[0]) return;
   const st = document.getElementById('nodo-foto-status'); if (st) st.textContent = '⏳ Comprimiendo a WebP (<10 KB)...';
