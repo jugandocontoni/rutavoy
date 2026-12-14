@@ -245,7 +245,7 @@ async function sincronizarRutaRemota(destCod, rIdx) {
 
   const cod = destCod ? String(destCod).toUpperCase().trim() : null;
   let origCod = (typeof origenViaje !== 'undefined' && origenViaje && origenViaje.codigo) ? origenViaje.codigo : null;
-  if (!origCod && typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null && typeof nodosCache !== 'undefined' && typeof distKmEts === 'function') {
+  if (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null && typeof nodosCache !== 'undefined' && typeof distKmEts === 'function') {
     const cx = ultimaTelemetria.x, cz = ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0;
     let mejor = null, dMin = Infinity;
     for (const n of nodosCache) {
@@ -2370,6 +2370,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
