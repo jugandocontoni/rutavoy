@@ -643,10 +643,7 @@ setInterval(function() {
   style.textContent = `
     .rv-mob-bars { display: none; }
     @media (max-width: 820px) {
-      /* Ocultar todos los botones amontonados de cabecera y flotantes del HUD en móvil */
-      header button, .header button, .topbar button, .tabs,
-      .map-toolbar, #hud-indice-btn, #hud-mapa-btn, #hud-cargas-btn,
-      [id*="indice"], [class*="hud-bar"], [class*="map-ctrl"] {
+      header button, nav.tabs, .map-toolbar, #rv-top-indices {
         display: none !important;
       }
       .rv-mob-bars {
@@ -668,7 +665,7 @@ setInterval(function() {
         border-radius: 10px;
         padding: 9px 8px;
         font-weight: 800;
-        font-size: 13px;
+        font-size: 13.5px;
         cursor: pointer;
         text-align: center;
       }
@@ -719,11 +716,16 @@ setInterval(function() {
     wrap.id = 'rv-mob-bars';
     wrap.className = 'rv-mob-bars';
     wrap.innerHTML = `
-      <button type="button" class="rv-mob-btn" id="rv-btn-mob-mapa">🗺️ Mapa y Secciones ▾</button>
-      <button type="button" class="rv-mob-btn" id="rv-btn-mob-todo" style="color:#38bdf8">☰ Menú Cabina ▾</button>
+      <button type="button" class="rv-mob-btn" id="rv-btn-mob-mapa">🗺️ Mapa ▾</button>
+      <button type="button" class="rv-mob-btn" id="rv-btn-mob-todo" style="color:#38bdf8">☰ Menú ▾</button>
       <div class="rv-mob-drop" id="rv-drop-mapa">
-        <button type="button" data-tab="mapa">🗺️ Mapa GPS en Vivo</button>
+        <button type="button" data-tab="mapa">🗺️ Ver Mapa GPS en Vivo</button>
+        <button type="button" data-act="indice">📑 Índice / Cabina</button>
+        <button type="button" data-act="indmapa">🗺️ Índice del Mapa</button>
+        <button type="button" data-act="cargas">📋 Cargas / Destino</button>
         <button type="button" data-act="seguir">🎯 Seguir mi camión</button>
+      </div>
+      <div class="rv-mob-drop" id="rv-drop-todo">
         <button type="button" data-tab="flota">🚛 Flota y Camiones</button>
         <button type="button" data-tab="nodos">🏭 Nodos y Empresas</button>
         <button type="button" data-tab="misnodos">⭐ Mis Propiedades</button>
@@ -732,11 +734,6 @@ setInterval(function() {
         <button type="button" data-tab="radio">📻 Radio CB Canal 19</button>
         <button type="button" data-tab="vtcs">🏢 Empresas VTC</button>
         <button type="button" data-tab="admin" id="rv-mob-adm">🛡️ Panel Admin</button>
-      </div>
-      <div class="rv-mob-drop" id="rv-drop-todo">
-        <button type="button" data-act="indice">📑 Índice / Cabina</button>
-        <button type="button" data-act="indmapa">🗺️ Índice del Mapa</button>
-        <button type="button" data-act="cargas">📋 Cargas / Destino</button>
         <button type="button" data-act="inst">📖 Instrucciones</button>
         <button type="button" data-act="vip">👑 Club VIP</button>
         <button type="button" data-act="voz">🔊 Voz GPS (ON / OFF)</button>
@@ -755,13 +752,13 @@ setInterval(function() {
       e.stopPropagation();
       dropTodo.classList.remove('open');
       dropMapa.classList.toggle('open');
-      const admBtn = document.getElementById('rv-mob-adm');
-      if (admBtn) admBtn.style.display = (typeof perfil !== 'undefined' && perfil && perfil.es_admin) ? 'block' : 'none';
     };
     document.getElementById('rv-btn-mob-todo').onclick = (e) => {
       e.stopPropagation();
       dropMapa.classList.remove('open');
       dropTodo.classList.toggle('open');
+      const admBtn = document.getElementById('rv-mob-adm');
+      if (admBtn) admBtn.style.display = (typeof perfil !== 'undefined' && perfil && perfil.es_admin) ? 'block' : 'none';
     };
     document.addEventListener('click', () => {
       dropMapa.classList.remove('open');
@@ -772,6 +769,7 @@ setInterval(function() {
       btn.onclick = () => {
         const t = btn.getAttribute('data-tab');
         dropMapa.classList.remove('open');
+        dropTodo.classList.remove('open');
         if (typeof verTab === 'function') verTab(t, document.querySelector('.tabs button'));
       };
     });
@@ -791,7 +789,7 @@ setInterval(function() {
         else if (a === 'copi') pulsarBoton('Copiloto');
         else if (a === 'manos') pulsarBoton('Manos libres');
         else if (a === 'ia') pulsarBoton('IA');
-        else if (a === 'salir') { const s = document.getElementById('btn-salir'); if (s) s.click(); }
+        else if (a === 'salir') { if (typeof salir === 'function') salir(); }
       };
     });
   }
