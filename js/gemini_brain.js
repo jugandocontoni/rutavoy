@@ -1,4 +1,4 @@
-﻿const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
 
 export class GeminiBrain {
   constructor(options = {}) {
@@ -22,7 +22,7 @@ export class GeminiBrain {
   promptApiKey() {
     const actual = this.apiKey ? `${this.apiKey.slice(0, 6)}...` : '';
     const input = window.prompt(
-      'Pega tu API Key gratuita de Google AI Studio (formato AIza...) para activar el Copiloto IA de RUTAVOY.\nDéjalo vacío para desconectarla:',
+      'Pega tu API Key gratuita de Google AI Studio (formato AQ. o AIza...) para activar el Copiloto IA de RUTAVOY.\nDéjalo vacío para desconectarla:',
       actual
     );
     if (input === null) return;
@@ -36,8 +36,8 @@ export class GeminiBrain {
       return;
     }
     if (trimmed.endsWith('...') && this.apiKey) return;
-    if ((!trimmed.startsWith('AIza') && !trimmed.startsWith('AQ.')) ) {
-      window.alert('Clave no válida. Debe empezar por "AQ." o "AIza".');
+    if (trimmed.length < 16) {
+      window.alert('Clave demasiado corta. Pega la API Key completa.');
       return;
     }
     this.apiKey = trimmed;
@@ -98,7 +98,7 @@ REGLAS ESTRICTAS:
 
         if (!res.ok) {
           const errTxt = await res.text();
-          throw new Error(`HTTP ${res.status}: ${errTxt.slice(0, 120)}`);
+          throw new Error(`HTTP ${res.status}: ${errTxt.slice(0, 140)}`);
         }
 
         const data = await res.json();
@@ -119,7 +119,7 @@ REGLAS ESTRICTAS:
     }
 
     console.warn('[GeminiBrain] Error conectando con Google Gemini:', lastErr);
-    if (typeof toast === 'function') toast('⚠️ Error con API Key Gemini: revisa que sea válida', 'warn');
+    if (typeof toast === 'function') toast('⚠️ Gemini: ' + (lastErr ? lastErr.message : 'Error de conexión'), 'warn');
     this.history.pop();
     return this.fallbackHandler(clean, ctx);
   }
@@ -132,4 +132,3 @@ REGLAS ESTRICTAS:
     this.btnAi.style.color = on ? '#86efac' : '';
   }
 }
-
