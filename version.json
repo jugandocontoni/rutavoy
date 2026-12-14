@@ -1,6 +1,6 @@
 ﻿{
-  "version": "1.1",
+  "version": "v2.0",
+  "version_puente": "2.0",
   "url": "https://rutavoy.com",
-  "notas": "Detección automática de reparación en talleres y comisiones de gasolineras."
+  "notas": "Instalador automático único con detección de ETS2 en todas las unidades y Copiloto IA v2.0"
 }
-
