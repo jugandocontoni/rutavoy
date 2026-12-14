@@ -94,7 +94,7 @@
 /* ===== MÓDULO RUTAVOY v3 (PARTE 2: VIP, REPOSTAJE Y DESGASTE) ===== */
 (function() {
   let litrosYaCobrados = 0;
-  let kmRealesUltimoDesgaste = 0;
+  let kmRealesUltimoDesgaste = 0, prevSupX = null, prevSupZ = null, kmAcumSupervivencia = 0;
   let ultimoHitoKmVoz = 999999;
 
   window.abrirModalVip = function() {
@@ -154,7 +154,7 @@
       }
     }
 
-    const velActual = Number(ultimaTelemetria.vel_kmh || 0);
+    const velActual = Number(ultimaTelemetria.vel_kmh ?? ultimaTelemetria.vel ?? 0);
     const curX = Number(ultimaTelemetria.x ?? 0);
     const curZ = Number(ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0);
     if (prevSupX !== null && prevSupZ !== null && velActual > 5) {
@@ -255,6 +255,7 @@
     }
   }, 800);
 })();
+
 
 
 
