@@ -16,7 +16,7 @@ export class GeminiBrain {
 
   hasValidKey() {
     const k = String(this.apiKey || '').trim();
-    return k.length >= 16 && (k.startsWith('AIza') || k.startsWith('AQ.'));
+    return k.length >= 16 && (k.startsWith('AIza') );
   }
 
   promptApiKey() {
@@ -36,7 +36,7 @@ export class GeminiBrain {
       return;
     }
     if (trimmed.endsWith('...') && this.apiKey) return;
-    if (!trimmed.startsWith('AIza') && !trimmed.startsWith('AQ.')) {
+    if (!trimmed.startsWith('AIza') ) {
       window.alert('Clave no válida. Debe empezar por "AIza".');
       return;
     }
@@ -80,7 +80,7 @@ REGLAS ESTRICTAS:
     this.history.push({ role: 'user', parts: [{ text: clean }] });
     if (this.history.length > this.maxHistory) this.history = this.history.slice(-this.maxHistory);
 
-    const baseUrl = ['https:/', 'https://googleapis.com', 'v1beta', 'models'].join('/');
+    const baseUrl = 'https://googleapis.com';
     let lastErr = null;
 
     for (const model of GEMINI_MODELS) {
@@ -131,3 +131,4 @@ REGLAS ESTRICTAS:
     this.btnAi.style.color = on ? '#86efac' : '';
   }
 }
+
