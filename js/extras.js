@@ -73,12 +73,7 @@ window.abrirModalVip = function() { if (typeof abrirModal === 'function') abrirM
 window._rtInitUI = function() {
   const header = document.querySelector('header');
   if (header) {
-    if (!document.getElementById('pill-supervivencia')) {
-      const pill = document.createElement('div'); pill.id = 'pill-supervivencia'; pill.className = 'pill';
-      pill.innerHTML = '⚡ <b id="ui-energia">100%</b> | 🍔 <b id="ui-hambre">100%</b> | 💧 <b id="ui-sed">100%</b>';
-      const btnInst = header.querySelector('button[onclick*="modal-instrucciones"]');
-      if (btnInst) header.insertBefore(pill, btnInst); else header.appendChild(pill);
-    }
+    
     
   }
   const btnSeguir = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('Seguir mi camión'));
@@ -759,5 +754,6 @@ setInterval(function() {
     ? '<b style="color:var(--green)">👑 ESTADO ACTUAL: MIEMBRO VIP PRO ACTIVO</b> (Válido hasta: <b>' + fechaTxt + '</b>)<br><small style="color:#cbd5e1">Tus concesiones activas: <b>' + emp + ' Empresas</b> y <b>' + gas + ' Gasolineras</b> + Flota Propia 100% + Bonus +15% viajes.</small>'
     : '<b style="color:var(--gold)">👤 ESTADO ACTUAL: CUENTA ESTÁNDAR GRATUITA</b><br><small style="color:#cbd5e1">Activa el Club VIP PRO para desbloquear tu Flota Propia 100%, +15% en viajes, VTC gratis y recibir 2 Empresas + 2 Gasolineras cada mes.</small>';
 }, 900);
+
 
 
