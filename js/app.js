@@ -244,6 +244,8 @@ async function sincronizarRutaRemota(destCod, rIdx) {
   ultimoSyncCambioTs = Date.now();
 
   const cod = destCod ? String(destCod).toUpperCase().trim() : null;
+  const origCod = (typeof origenViaje !== 'undefined' && origenViaje && origenViaje.codigo) ? origenViaje.codigo : (perfil.ubicacion || null);
+  try { await sb.rpc('rt_guardar_ruta_activa', { p_origen: cod ? origCod : null, p_destino: cod }); } catch (_) {}
   const idx = Number(rIdx || 0);
 
   try {
@@ -625,6 +627,15 @@ cargarGrafoRutas();
   }
 }
 
+async function restaurarRutaDesdeSupabase() {
+  if (!perfil || !perfil.destino_activo || typeof nodosMap === 'undefined' || !nodosMap[perfil.destino_activo]) return;
+  if (destinoManualCod === perfil.destino_activo) return;
+  destinoManualCod = perfil.destino_activo;
+  if (perfil.origen_activo && nodosMap[perfil.origen_activo]) origenViaje = nodosMap[perfil.origen_activo];
+  const inp = document.getElementById('inp-dest-manual'); if (inp) inp.value = destinoManualCod;
+  if (typeof leerSimulador === 'function') leerSimulador();
+}
+setInterval(restaurarRutaDesdeSupabase, 1500);
 async function cargarPerfil() {
   const { data: { user } } = await sb.auth.getUser(); if (!user) return;
   try { await sb.rpc('rt_asegurar_piloto'); } catch (_) {}
@@ -1029,7 +1040,21 @@ function iconoCamion(hdg, color) {
 }
 
 function htmlPopupCamion(apodo, camion, vel, hdg) {
-  return '<div style="min-width:175px"><div style="font-size:13px;margin-bottom:4px">🚛 Conductor: ' + linkPiloto(apodo) + '</div>Modelo: <b>' + esc(camion || '-') + '</b><br>💨 Velocidad: <b>' + Number(vel || 0) + ' km/h</b><br>🧭 Rumbo: <b>' + Number(hdg || 0) + '°</b></div>';
+  let extraRuta = '';
+  const esMio = typeof perfil !== 'undefined' && perfil && apodo === perfil.apodo;
+  if (esMio && typeof destinoManualCod !== 'undefined' && destinoManualCod && typeof nodosMap !== 'undefined' && nodosMap[destinoManualCod]) {
+    const destN = nodosMap[destinoManualCod];
+    const origN = (typeof origenViaje !== 'undefined' && origenViaje) ? origenViaje : (perfil.origen_activo && nodosMap[perfil.origen_activo] ? nodosMap[perfil.origen_activo] : null);
+    let kmRest = null;
+    if (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null && destN.x != null && typeof distKmEts === 'function') {
+      kmRest = Math.max(1, Math.round(distKmEts(ultimaTelemetria.x, ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0, destN.x, destN.y)));
+    }
+    extraRuta = '<hr style="border:0;border-top:1px solid #334155;margin:6px 0">'
+      + (origN ? '🚩 Origen: <b>' + esc(origN.nombre) + '</b><br>' : '')
+      + '🎯 Destino: <b style="color:#38bdf8">' + esc(destN.nombre) + '</b><br>'
+      + (kmRest !== null ? '📏 Faltan: <b style="color:#facc15">' + kmRest.toLocaleString('es-ES') + ' km</b>' : '');
+  }
+  return '<div style="min-width:195px"><div style="font-size:13px;margin-bottom:4px">🚛 Conductor: ' + linkPiloto(apodo) + '</div>Modelo: <b>' + esc(camion || '-') + '</b><br>💨 Velocidad: <b>' + Number(vel || 0) + ' km/h</b><br>🧭 Rumbo: <b>' + Number(hdg || 0) + '°</b>' + extraRuta + '</div>';
 }
 
 function comprimirImagen(file, cb) {
