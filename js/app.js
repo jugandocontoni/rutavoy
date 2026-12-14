@@ -657,7 +657,7 @@ async function cargarPerfil() {
     await sb.auth.signOut(); return;
   }
   perfil = data; perfil.camiones = Array.isArray(perfil.camiones) ? perfil.camiones : [];
-//   if (document.getElementById('ui-apodo')) document.getElementById('ui-apodo').textContent = perfil.apodo || '-';
+  if (document.getElementById('ui-apodo')) document.getElementById('ui-apodo').textContent = perfil.apodo || '-';
   document.getElementById('ui-saldo').textContent = Number(perfil.saldo || 0).toLocaleString('es-ES') + ' ' + M();
   document.getElementById('ui-ubic').textContent = perfil.ubicacion || 'MADRID';
   document.getElementById('ui-camion').textContent = perfil.camion_actual || 'RENAULT_T';
@@ -2369,6 +2369,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
