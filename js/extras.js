@@ -632,9 +632,7 @@ setInterval(function() {
     btn.style.cssText = 'width:100%;background:#dc2626;color:#fff;font-weight:900;font-size:14px;padding:10px;margin-bottom:12px;border-radius:10px;border:1px solid #f87171;cursor:pointer;letter-spacing:0.5px';
     btn.innerHTML = '✖ CERRAR VENTANA (Volver al mapa)';
     btn.onclick = function() {
-      const bMap = document.querySelector('[onclick*="\'mapa\'"], [onclick*="\"mapa\""]');
-      if (bMap) bMap.click();
-      else if (typeof setTab === 'function') setTab('mapa');
+      if (typeof verTab === 'function') verTab('mapa', document.querySelector('.tabs button'));
     };
     pane.insertBefore(btn, pane.firstChild);
   });
