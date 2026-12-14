@@ -60,7 +60,7 @@
     }
   }
 
-  let litrosYaCobrados = 0;
+  let litrosYaCobrados = 0, puntosYaReparados = 0, ferriesYaCobrados = 0, avisoOdometroHecho = false;
   let ultimoHitoKmVoz = 999999;
 
   async function procesarRepostajeYHitos() {
@@ -69,6 +69,37 @@
     const litros = Number(ultimaTelemetria.litros_repostados || 0);
     const vel = Number(ultimaTelemetria.vel_kmh ?? ultimaTelemetria.vel ?? 0);
     if (litros === 0) litrosYaCobrados = 0;
+    const ptsRep = Number(ultimaTelemetria.puntos_reparados || 0);
+    if (ptsRep === 0) puntosYaReparados = 0;
+    else if (ptsRep > 1 && ptsRep > puntosYaReparados && vel > 5) {
+      const diffRep = Number((ptsRep - puntosYaReparados).toFixed(1));
+      puntosYaReparados = ptsRep;
+      const { data: dRep, error: eRep } = await sb.rpc('rt_registrar_reparacion', { p_puntos: diffRep, p_x: ultimaTelemetria.x, p_y: ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0 });
+      if (!eRep && dRep && dRep.ok) {
+        localStorage.setItem('rt_ultima_rev_odo', String(ultimaTelemetria.odometro_km || 0)); avisoOdometroHecho = false;
+        toast('🔧 Taller (' + dRep.taller + '): -' + dRep.coste + ' ' + M(), 'warn');
+        window.rtHablarAhora('Reparación en taller registrada.', true);
+        if (typeof cargarPerfil === 'function') await cargarPerfil();
+      }
+    }
+    const nFerries = Number(ultimaTelemetria.ferries_usados || 0);
+    if (nFerries > ferriesYaCobrados) {
+      ferriesYaCobrados = nFerries;
+      const { data: dFer, error: eFer } = await sb.rpc('rt_registrar_ferry', { p_x: ultimaTelemetria.x, p_y: ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0 });
+      if (!eFer && dFer && dFer.ok) {
+        toast('⛴️ Embarque en ' + dFer.puerto + ' (-' + dFer.coste + ' ' + M() + ')', 'info');
+        if (typeof cargarPerfil === 'function') await cargarPerfil();
+      }
+    }
+    const odoAct = Number(ultimaTelemetria.odometro_km || 0);
+    if (odoAct > 0) {
+      const ultRev = Number(localStorage.getItem('rt_ultima_rev_odo') || odoAct);
+      if (!localStorage.getItem('rt_ultima_rev_odo')) localStorage.setItem('rt_ultima_rev_odo', String(odoAct));
+      if ((odoAct - ultRev) >= 15000 && !avisoOdometroHecho) {
+        avisoOdometroHecho = true;
+        window.rtHablarAhora('Conductor, llevas quince mil kilómetros desde la última revisión. Pasa por un taller en ruta.', true);
+      }
+    }
     else if (litros > 1 && litros > litrosYaCobrados && vel > 5) {
       const aCobrar = Number((litros - litrosYaCobrados).toFixed(2));
       litrosYaCobrados = litros;
@@ -94,3 +125,4 @@
 
   setInterval(function() { initControlesMapa(); procesarRepostajeYHitos(); }, 2500);
 })();
+
