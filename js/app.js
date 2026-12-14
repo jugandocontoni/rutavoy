@@ -1365,7 +1365,8 @@ sb.from('rt_radar').upsert({
         const rutaAct = rutasCalculadas[rutaElegidaIdx] || null;
         const kmRestantes = rutaAct ? rutaAct.km : Math.round(distKmEts(posX, posY, dest.x, dest.y));
         const kmYaHechos = (enRuta && refX != null) ? Math.round(distKmEts(refX, refY, posX, posY)) : 0;
-        const kmTotales = Math.max(10, rutaAct ? (kmYaHechos + rutaAct.km) : Math.round(distKmEts(refX, refY, dest.x, dest.y)));
+        const rutaBase = rutasCalculadas[0] || rutaAct;
+        const kmTotales = Math.max(10, rutaBase ? (kmYaHechos + rutaBase.km) : Math.round(distKmEts(refX, refY, dest.x, dest.y)));
         const est = calcularEstimacionViaje(kmTotales, infoFlota, dest, d.masa_t);
         const rutaRoja = est.excesoPeso;
 
@@ -1431,7 +1432,7 @@ async function procesarEntrega(v) {
     const { data, error } = await sb.rpc('rt_registrar_viaje', {
       p_x_ini: v.x_ini, p_y_ini: (v.z_ini != null ? v.z_ini : v.y_ini),
       p_x_fin: v.x_fin, p_y_fin: (v.z_fin != null ? v.z_fin : v.y_fin),
-      p_km: v.km, p_dano: v.dano, p_multas: v.multas || 0, p_vel_max: v.vel_max || 0,
+      p_km: Math.min(Number(v.km || 0), Math.max(15, Math.round(distKmEts(v.x_ini, (v.z_ini != null ? v.z_ini : v.y_ini), v.x_fin, (v.z_fin != null ? v.z_fin : v.y_fin)) * 1.22))), p_dano: v.dano, p_multas: v.multas || 0, p_vel_max: v.vel_max || 0,
       p_camion: v.camion, p_carga: v.carga || '', p_masa_t: v.masa_t || 0,
       p_origen_txt: v.origen || '', p_destino_txt: v.destino || ''
     });
