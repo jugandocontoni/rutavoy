@@ -256,7 +256,8 @@ async function sincronizarRutaRemota(destCod, rIdx) {
     if (mejor) { origCod = mejor.codigo; origenViaje = mejor; }
   }
   if (!origCod) origCod = perfil.ubicacion || null;
-  try { await sb.rpc('rt_guardar_ruta_activa', { p_origen: cod ? origCod : null, p_destino: cod }); } catch (_) {}
+  try { const kmGuardar = (window._rvRutaTarifaFija && window._rvRutaTarifaFija.cod === cod) ? Math.round(window._rvRutaTarifaFija.km) : 0;
+  await sb.rpc('rt_guardar_ruta_activa', { p_origen: cod ? origCod : null, p_destino: cod, p_km: kmGuardar }); } catch (_) {}
   const idx = Number(rIdx || 0);
 
   try {
@@ -642,6 +643,7 @@ async function restaurarRutaDesdeSupabase() {
   if (!perfil || !perfil.destino_activo || typeof nodosMap === 'undefined' || !nodosMap[perfil.destino_activo]) return;
   if (destinoManualCod === perfil.destino_activo) return;
   destinoManualCod = perfil.destino_activo;
+  if (Number(perfil.km_fijados || 0) > 0) window._rvRutaTarifaFija = { cod: perfil.destino_activo, km: Number(perfil.km_fijados) };
   if (perfil.origen_activo && nodosMap[perfil.origen_activo]) origenViaje = nodosMap[perfil.origen_activo];
   const inp = document.getElementById('inp-dest-manual'); if (inp) inp.value = destinoManualCod;
   if (typeof leerSimulador === 'function') leerSimulador();
