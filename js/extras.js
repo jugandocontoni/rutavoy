@@ -744,3 +744,18 @@ setInterval(function() {
   aplicarModoMovil(); window.addEventListener('resize', aplicarModoMovil);
 })();
 
+
+/* ===== ESTADO ACTUAL DEL CLUB VIP EN MODAL ===== */
+setInterval(function() {
+  const box = document.getElementById('vip-estado-actual');
+  if (!box || typeof perfil === 'undefined' || !perfil) return;
+  const esVip = (typeof window.rtEsVipActivo === 'function') ? window.rtEsVipActivo() : !!(perfil.vip || perfil.es_vip || perfil.corona_pro);
+  const mios = (typeof nodosCache !== 'undefined' && Array.isArray(nodosCache)) ? nodosCache.filter(n => n.dueno_id === perfil.id) : [];
+  const emp = mios.filter(n => String(n.cat).toUpperCase() === 'EMPRESA').length;
+  const gas = mios.filter(n => String(n.cat).toUpperCase() === 'GASOLINERA').length;
+  const fechaTxt = perfil.vip_hasta ? new Date(perfil.vip_hasta).toLocaleDateString('es-ES') : 'Activo';
+  box.style.display = 'block';
+  box.innerHTML = esVip
+    ? '<b style="color:var(--green)">👑 ESTADO ACTUAL: MIEMBRO VIP PRO ACTIVO</b> (Válido hasta: <b>' + fechaTxt + '</b>)<br><small style="color:#cbd5e1">Tus concesiones activas: <b>' + emp + ' Empresas</b> y <b>' + gas + ' Gasolineras</b> + Flota Propia 100% + Bonus +15% viajes.</small>'
+    : '<b style="color:var(--gold)">👤 ESTADO ACTUAL: CUENTA ESTÁNDAR GRATUITA</b><br><small style="color:#cbd5e1">Activa el Club VIP PRO para desbloquear tu Flota Propia 100%, +15% en viajes, VTC gratis y recibir 2 Empresas + 2 Gasolineras cada mes.</small>';
+}, 900);
