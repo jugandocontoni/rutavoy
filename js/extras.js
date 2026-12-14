@@ -605,10 +605,28 @@ setInterval(function() {
     if (!apodo || apodo.toLowerCase() === String(perfil.apodo || '').toLowerCase()) return;
     const bar = document.createElement('div');
     bar.className = 'rt-admin-ficha-bar';
-    bar.style.cssText = 'display:flex;gap:8px;margin-bottom:10px;width:100%';
+    bar.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;width:100%';
     bar.innerHTML =
-      '<button type="button" class="btn btn-sm" style="flex:1;background:#b45309;color:#fff;font-weight:800" onclick="window.rtAdminBanearFicha(\'' + apodo + '\', \'\')">🚫 Banear</button>' +
-      '<button type="button" class="btn btn-sm" style="flex:1;background:#b91c1c;color:#fff;font-weight:800" onclick="window.rtAdminEliminarFicha(\'' + apodo + '\')">🗑️ Eliminar cuenta</button>';
+      '<button type="button" class="btn btn-sm" style="background:#eab308;color:#0f172a;font-weight:800" onclick="window.rtAdminDarVipFicha(\'' + apodo + '\')">👑 Dar VIP</button>' +
+      '<button type="button" class="btn btn-sm" style="background:#475569;color:#fff;font-weight:800" onclick="window.rtAdminQuitarVipFicha(\'' + apodo + '\')">❌ Quitar VIP</button>' +
+      '<button type="button" class="btn btn-sm" style="background:#b45309;color:#fff;font-weight:800" onclick="window.rtAdminBanearFicha(\'' + apodo + '\', \'\')">🚫 Banear</button>' +
+      '<button type="button" class="btn btn-sm" style="background:#b91c1c;color:#fff;font-weight:800" onclick="window.rtAdminEliminarFicha(\'' + apodo + '\')">🗑️ Eliminar cuenta</button>';
     caja.insertBefore(bar, btnCerrar);
   });
 }, 500);
+
+window.rtAdminDarVipFicha = async function(apodo) {
+  const op = prompt('¿Qué plan VIP quieres activar para ' + apodo + '?\nEscribe 1 para Mensual (2 Emp + 2 Gas)\nEscribe 12 para Anual (24 Emp + 24 Gas)', '1');
+  if (op === null) return;
+  const meses = (parseInt(op, 10) === 12) ? 12 : 1;
+  const { data, error } = await sb.rpc('rt_admin_dar_vip', { p_apodo: apodo, p_meses: meses });
+  if (error) return toast(error.message, 'err');
+  toast('👑 VIP activado (' + meses + ' mes/es) para ' + apodo, 'ok');
+};
+
+window.rtAdminQuitarVipFicha = async function(apodo) {
+  if (!confirm('¿Retirar el pase VIP a "' + apodo + '" y liberar sus propiedades VIP?')) return;
+  const { error } = await sb.rpc('rt_admin_quitar_vip', { p_apodo: apodo });
+  if (error) return toast(error.message, 'err');
+  toast('❌ Pase VIP retirado a ' + apodo, 'ok');
+};
