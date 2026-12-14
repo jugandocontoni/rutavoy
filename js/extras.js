@@ -637,32 +637,38 @@ setInterval(function() {
 }, 400);
 
 
-/* ===== MENÚ MÓVIL LIMPIO EN 2 DESPLEGABLES (MAPA/SECCIONES Y CABINA) ===== */
+/* ===== MENÚ MÓVIL LIMPIO SIN SOLAPAMIENTOS (<=820px) ===== */
 (function() {
   const style = document.createElement('style');
   style.textContent = `
     .rv-mob-bars { display: none; }
     @media (max-width: 820px) {
-      .tabs, .map-toolbar, header button, .header button { display: none !important; }
+      /* Ocultar todos los botones amontonados de cabecera y flotantes del HUD en móvil */
+      header button, .header button, .topbar button, .tabs,
+      .map-toolbar, #hud-indice-btn, #hud-mapa-btn, #hud-cargas-btn,
+      [id*="indice"], [class*="hud-bar"], [class*="map-ctrl"] {
+        display: none !important;
+      }
       .rv-mob-bars {
         display: flex !important;
         gap: 8px;
         width: 100%;
-        padding: 8px 10px;
+        padding: 7px 10px;
         background: #0b1324;
         border-bottom: 1px solid #1e293b;
         position: relative;
-        z-index: 1500;
+        z-index: 9999;
       }
       .rv-mob-btn {
+        display: block !important;
         flex: 1;
         background: #0f172a;
         color: #facc15;
         border: 1.5px solid #334155;
         border-radius: 10px;
-        padding: 10px 8px;
+        padding: 9px 8px;
         font-weight: 800;
-        font-size: 13.5px;
+        font-size: 13px;
         cursor: pointer;
         text-align: center;
       }
@@ -678,11 +684,12 @@ setInterval(function() {
         display: none;
         flex-direction: column;
         gap: 6px;
-        max-height: 72vh;
+        max-height: 70vh;
         overflow-y: auto;
-        box-shadow: 0 14px 32px rgba(0,0,0,0.85);
+        box-shadow: 0 14px 32px rgba(0,0,0,0.9);
+        z-index: 10000;
       }
-      .rv-mob-drop.open { display: flex; }
+      .rv-mob-drop.open { display: flex !important; }
       .rv-mob-drop button {
         display: block !important;
         width: 100%;
@@ -705,8 +712,8 @@ setInterval(function() {
   }
 
   function initMobileMenus() {
-    const tabsEl = document.querySelector('.tabs');
-    if (!tabsEl || document.getElementById('rv-mob-bars')) return;
+    const mainEl = document.getElementById('app-main');
+    if (!mainEl || document.getElementById('rv-mob-bars')) return;
 
     const wrap = document.createElement('div');
     wrap.id = 'rv-mob-bars';
@@ -739,7 +746,7 @@ setInterval(function() {
         <button type="button" data-act="salir" style="background:#991b1b;border-color:#ef4444">🚪 Cerrar sesión</button>
       </div>
     `;
-    tabsEl.parentElement.insertBefore(wrap, tabsEl);
+    mainEl.parentElement.insertBefore(wrap, mainEl);
 
     const dropMapa = document.getElementById('rv-drop-mapa');
     const dropTodo = document.getElementById('rv-drop-todo');
