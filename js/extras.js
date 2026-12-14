@@ -709,7 +709,7 @@ setInterval(function() {
   }
 
   function initMobileMenus() {
-    const mainEl = document.getElementById('app-main');
+    if (window.innerWidth <= 820) { const oldIdx = document.getElementById('rv-top-indices'); if (oldIdx) oldIdx.style.setProperty('display', 'none', 'important'); } const mainEl = document.getElementById('app-main');
     if (!mainEl || document.getElementById('rv-mob-bars')) return;
 
     const wrap = document.createElement('div');
@@ -796,3 +796,4 @@ setInterval(function() {
 
   setInterval(initMobileMenus, 500);
 })();
+
