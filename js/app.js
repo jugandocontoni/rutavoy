@@ -244,7 +244,18 @@ async function sincronizarRutaRemota(destCod, rIdx) {
   ultimoSyncCambioTs = Date.now();
 
   const cod = destCod ? String(destCod).toUpperCase().trim() : null;
-  const origCod = (typeof origenViaje !== 'undefined' && origenViaje && origenViaje.codigo) ? origenViaje.codigo : (perfil.ubicacion || null);
+  let origCod = (typeof origenViaje !== 'undefined' && origenViaje && origenViaje.codigo) ? origenViaje.codigo : null;
+  if (!origCod && typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null && typeof nodosCache !== 'undefined' && typeof distKmEts === 'function') {
+    const cx = ultimaTelemetria.x, cz = ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0;
+    let mejor = null, dMin = Infinity;
+    for (const n of nodosCache) {
+      if (n.x == null || n.y == null) continue;
+      const d = distKmEts(cx, cz, n.x, n.y);
+      if (d < dMin) { dMin = d; mejor = n; }
+    }
+    if (mejor) { origCod = mejor.codigo; origenViaje = mejor; }
+  }
+  if (!origCod) origCod = perfil.ubicacion || null;
   try { await sb.rpc('rt_guardar_ruta_activa', { p_origen: cod ? origCod : null, p_destino: cod }); } catch (_) {}
   const idx = Number(rIdx || 0);
 
