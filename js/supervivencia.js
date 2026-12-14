@@ -1,7 +1,7 @@
 ﻿/* ===== MÓDULO RUTAVOY v3 (PARTE 1: CONTROLES, VOZ Y VIP) ===== */
 (function() {
   window.rtVozActiva = localStorage.getItem('rt_voz_gps') !== '0';
-  let ultimoAvisoVoz = 0;
+  let ultimoAvisoVoz = 0, escalonEnergia = 100, escalonSed = 100, escalonHambre = 100;
 
   window.rtHablarAhora = function(texto, forzar) {
     if (!window.rtVozActiva && !forzar) return;
@@ -168,9 +168,23 @@
       perfil.hambre = Math.max(0, Number(perfil.hambre ?? 100) - (delta * 1.1));
       perfil.sed = Math.max(0, Number(perfil.sed ?? 100) - (delta * 1.4));
       await sb.rpc('rt_actualizar_estado_piloto', { p_energia: perfil.energia, p_hambre: perfil.hambre, p_sed: perfil.sed });
-      if (perfil.energia < 25) window.rtHablarAhora('Atención conductor, fatiga elevada. Busca un área de servicio.', false);
-      else if (perfil.sed < 25) window.rtHablarAhora('Nivel de hidratación bajo. Para a beber algo.', false);
-      else if (perfil.hambre < 25) window.rtHablarAhora('Tienes hambre. Para en un área de descanso.', false);
+      const trE = Math.floor(perfil.energia / 10) * 10;
+      const trS = Math.floor(perfil.sed / 10) * 10;
+      const trH = Math.floor(perfil.hambre / 10) * 10;
+      if (trE > escalonEnergia) escalonEnergia = trE;
+      if (trS > escalonSed) escalonSed = trS;
+      if (trH > escalonHambre) escalonHambre = trH;
+
+      if (perfil.energia <= 30 && trE < escalonEnergia) {
+        escalonEnergia = trE;
+        window.rtHablarAhora('Atención conductor, energía al ' + Math.round(perfil.energia) + ' por ciento. Busca un área de servicio.', true);
+      } else if (perfil.sed <= 30 && trS < escalonSed) {
+        escalonSed = trS;
+        window.rtHablarAhora('Hidratación al ' + Math.round(perfil.sed) + ' por ciento. Para a beber algo cuando puedas.', true);
+      } else if (perfil.hambre <= 30 && trH < escalonHambre) {
+        escalonHambre = trH;
+        window.rtHablarAhora('Tienes hambre, nivel al ' + Math.round(perfil.hambre) + ' por ciento. Para en un área de descanso.', true);
+      }
     }
 
     if (ultimaTelemetria.viaje_activo && typeof destinoManualCod !== 'undefined' && destinoManualCod && typeof nodosMap !== 'undefined' && nodosMap[destinoManualCod]) {
@@ -232,4 +246,5 @@
     }
   }, 800);
 })();
+
 
