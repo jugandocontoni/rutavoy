@@ -1,4 +1,4 @@
-﻿const GEMINI_MODELS = ['gemini-2.5-flash'];
+const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
 
 export class GeminiBrain {
   constructor(options = {}) {
@@ -11,7 +11,6 @@ export class GeminiBrain {
     this.history = [];
     this.maxHistory = 8;
     this._busy = false;
-    this._modelResolved = false;
 
     this._syncUI();
   }
@@ -75,68 +74,77 @@ REGLAS ESTRICTAS:
   async processCommand(userText) {
     const clean = String(userText || '').trim();
     if (!clean) return { speech: '', actions: [] };
-
     if (this._busy) return { speech: '', actions: [] };
+
     const ctx = this.getContext();
-    if (!this.hasValidKey()) if (this.btnAi && this.hasValidKey()) { this.btnAi.textContent = '🧠 IA: LOCAL (Fallback)'; this.btnAi.style.background = '#78350f'; this.btnAi.style.color = '#fde68a'; }
-    return this.fallbackHandler(clean, ctx);
+    if (!this.hasValidKey()) return this.fallbackHandler(clean, ctx);
 
     this.history.push({ role: 'user', parts: [{ text: clean }] });
     if (this.history.length > this.maxHistory) this.history = this.history.slice(-this.maxHistory);
 
     const baseUrl = 'https://' + 'generativelanguage.googleapis.com' + '/v1beta/models';
     let lastErr = null;
-
     this._busy = true;
+
     try {
-    for (const model of GEMINI_MODELS) {
-      try {
-        const url = `${baseUrl}/${model}:generateContent?key=${encodeURIComponent(this.apiKey)}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: this._buildSystemPrompt(ctx) }] },
-            contents: this.history,
-            generationConfig: { temperature: 0.4, maxOutputTokens: 320 }
-          })
-        });
+      for (const model of GEMINI_MODELS) {
+        try {
+          const url = `${baseUrl}/${model}:generateContent?key=${encodeURIComponent(this.apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: this._buildSystemPrompt(ctx) }] },
+              contents: this.history,
+              generationConfig: { temperature: 0.4, maxOutputTokens: 320 }
+            })
+          });
 
-        if (!res.ok) {
-          const errTxt = await res.text();
-          throw new Error(`HTTP ${res.status}: ${errTxt.slice(0, 140)}`);
+          if (!res.ok) {
+            const errTxt = await res.text();
+            throw new Error(`HTTP ${res.status}: ${errTxt.slice(0, 140)}`);
+          }
+
+          const data = await res.json();
+          const rawTxt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+          const jsonMatch = rawTxt.match(/\{[\s\S]*\}/);
+          let parsed = {};
+          if (jsonMatch) {
+            try { parsed = JSON.parse(jsonMatch[0]); } catch (_) { parsed = { speech: rawTxt.replace(/```json|```/g, '').trim(), actions: [] }; }
+          } else {
+            parsed = { speech: rawTxt.trim(), actions: [] };
+          }
+
+          const out = {
+            speech: typeof parsed.speech === 'string' ? parsed.speech : 'Orden recibida.',
+            actions: Array.isArray(parsed.actions) ? parsed.actions : []
+          };
+
+          this.history.push({ role: 'model', parts: [{ text: JSON.stringify(out) }] });
+          if (this.btnAi) {
+            this.btnAi.textContent = '🧠 GEMINI: ' + model;
+            this.btnAi.style.background = '#14532d';
+            this.btnAi.style.color = '#86efac';
+          }
+          if (this.history.length > this.maxHistory) this.history = this.history.slice(-this.maxHistory);
+          return out;
+        } catch (err) {
+          lastErr = err;
         }
-
-        const data = await res.json();
-        const rawTxt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-        const jsonMatch = rawTxt.match(/\{[\s\S]*\}/);
-        let parsed = {};
-        if (jsonMatch) {
-          try { parsed = JSON.parse(jsonMatch[0]); } catch (_) { parsed = { speech: rawTxt.replace(/```json|```/g, '').trim(), actions: [] }; }
-        } else {
-          parsed = { speech: rawTxt.trim(), actions: [] };
-        }
-
-        const out = {
-          speech: typeof parsed.speech === 'string' ? parsed.speech : 'Orden recibida.',
-          actions: Array.isArray(parsed.actions) ? parsed.actions : []
-        };
-
-        this.history.push({ role: 'model', parts: [{ text: JSON.stringify(out) }] });
-        if (this.btnAi) { this.btnAi.textContent = '🧠 GEMINI: ' + model; this.btnAi.style.background = '#14532d'; this.btnAi.style.color = '#86efac'; }
-        if (this.history.length > this.maxHistory) this.history = this.history.slice(-this.maxHistory);
-        return out;
-      } catch (err) {
-        lastErr = err;
       }
-    }
 
-    console.warn('[GeminiBrain] Error conectando con Google Gemini:', lastErr);
-    if (typeof toast === 'function') toast('⚠️ Gemini: ' + (lastErr ? lastErr.message : 'Error de conexión'), 'warn');
-    this.history.pop();
-    if (this.btnAi && this.hasValidKey()) { this.btnAi.textContent = '🧠 IA: LOCAL (Fallback)'; this.btnAi.style.background = '#78350f'; this.btnAi.style.color = '#fde68a'; }
-    return this.fallbackHandler(clean, ctx);
-    } finally { this._busy = false; }
+      console.warn('[GeminiBrain] Error conectando con Google Gemini:', lastErr);
+      if (typeof toast === 'function') toast('⚠️ Gemini: ' + (lastErr ? lastErr.message : 'Error de conexión'), 'warn');
+      if (this.btnAi && this.hasValidKey()) {
+        this.btnAi.textContent = '🧠 IA: LOCAL (Fallback)';
+        this.btnAi.style.background = '#78350f';
+        this.btnAi.style.color = '#fde68a';
+      }
+      this.history.pop();
+      return this.fallbackHandler(clean, ctx);
+    } finally {
+      this._busy = false;
+    }
   }
 
   _syncUI() {
@@ -147,9 +155,3 @@ REGLAS ESTRICTAS:
     this.btnAi.style.color = on ? '#86efac' : '';
   }
 }
-
-
-
-
-
-
