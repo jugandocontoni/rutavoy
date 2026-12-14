@@ -1,6 +1,6 @@
 ﻿import { buscarEnBaseConocimiento } from './copilot_kb.js';
 import { VoiceCopilot } from './voice_copilot.js';
-import { GeminiBrain } from './gemini_brain.js?v=202612145000';
+import { GeminiBrain } from './gemini_brain.js?v=202612145200';
 import { CopilotMemory } from './copilot_memory.js';
 const mem = new CopilotMemory();
 
@@ -182,6 +182,8 @@ function ejecutarAccionesRutavoy(actions = []) {
         }
         break;
       }
+      case 'ZOOM_MAPA': if (typeof map !== 'undefined' && map) { if (a.direccion === 'alejar') map.zoomOut(2); else if (a.direccion === 'europa') map.setZoom(4); else map.zoomIn(2); } break;
+      case 'FILTRAR_MAPA': if (typeof aplicarFiltroMapa === 'function') aplicarFiltroMapa(a.filtro || 'todos'); break;
       case 'CENTRAR_CAMION':
         if (typeof centrarCamion === 'function') centrarCamion();
         break;
@@ -459,6 +461,7 @@ const copilot = new VoiceCopilot({
 window.rtHablarAhora = function(texto, prioridad) { copilot.speak(texto, !!prioridad); };
 window.rvVoiceCopilot = copilot;
 window.rvGeminiBrain = brain;
+
 
 
 

@@ -58,7 +58,7 @@ ${JSON.stringify(ctx, null, 2)}
 ACCIONES REALES QUE PUEDES DEVOLVER EN EL ARRAY "actions":
 - { "type": "FIJAR_DESTINO", "busqueda": "nombre de ciudad, empresa, gasolinera o puerto" }
 - { "type": "DESFIJAR_RUTA" }
-- { "type": "CENTRAR_CAMION" }
+- { "type": "CENTRAR_CAMION" }`r`n- { "type": "ZOOM_MAPA", "direccion": "acercar" | "alejar" | "europa" }`r`n- { "type": "FILTRAR_MAPA", "filtro": "todos" | "gas" | "empresa" | "taller" | "mias" | "dueno" }
 - { "type": "CONSUMIR_AREA", "servicio": "cafe" | "comida" | "descanso" }
 - { "type": "REPARAR_TALLER" }
 - { "type": "CAMBIAR_TAB", "tab": "mapa" | "flota" | "nodos" | "misnodos" | "mercado" | "pasaporte" | "radio" | "vtcs" }
@@ -155,5 +155,6 @@ REGLAS ESTRICTAS:
     this.btnAi.style.color = on ? '#86efac' : '';
   }
 }
+
 
 
