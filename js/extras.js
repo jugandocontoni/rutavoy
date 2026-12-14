@@ -631,7 +631,8 @@ setInterval(function() {
     btn.className = 'btn rt-btn-cerrar-tab';
     btn.style.cssText = 'width:100%;background:#dc2626;color:#fff;font-weight:900;font-size:14px;padding:10px;margin-bottom:12px;border-radius:10px;border:1px solid #f87171;cursor:pointer;letter-spacing:0.5px';
     btn.innerHTML = '✖ CERRAR VENTANA (Volver al mapa)';
-    btn.setAttribute('onclick', "verTab('mapa', document.querySelector('.tabs button'))");
+    btn.setAttribute('onclick', "document.body.classList.remove('en-tab-no-mapa'); const sbEl = document.querySelector('aside.sidebar'); if (sbEl) sbEl.classList.remove('rv-drawer-open'); verTab('mapa', document.querySelector('.tabs button'))");
     pane.insertBefore(btn, pane.firstChild);
   });
 }, 400);
+
