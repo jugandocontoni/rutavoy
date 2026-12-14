@@ -2076,10 +2076,11 @@ window.rtComprarFlotaPropia = async function() {
 
 
 (function() {
-  window.rtEsVipActivo = function() {
+    window.rtEsVipActivo = function() {
     if (typeof perfil === 'undefined' || !perfil) return false;
-    if (perfil.vip_hasta && new Date(perfil.vip_hasta) > new Date()) return true;
-    return !!perfil.es_vip;
+    if (perfil.vip === true || perfil.es_vip === true || perfil.corona_pro === true) return true;
+    if (perfil.vip_hasta && new Date(perfil.vip_hasta).getTime() > Date.now()) return true;
+    return false;
   };
 
   window.rtSolicitarVip = function(meses) {
@@ -2126,3 +2127,45 @@ window.rtComprarFlotaPropia = async function() {
 
 
 
+
+window.rtAdminBanearFicha = async function(apodo, uid) {
+  const motivo = prompt('Motivo del baneo para ' + apodo + ' (opcional):', 'Incumplimiento de normas');
+  if (motivo === null) return;
+  const { error } = await sb.rpc('rt_admin_gestionar_piloto', {
+    p_data: { id: uid, apodo: apodo, ban_horas: 87600, ban_motivo: motivo.trim() || 'Incumplimiento de normas' }
+  });
+  if (error) return toast(error.message, 'err');
+  toast('🚫 Usuario ' + apodo + ' baneado permanentemente', 'ok');
+};
+
+window.rtAdminEliminarFicha = async function(apodo) {
+  if (!confirm('¿Eliminar DEFINITIVAMENTE la cuenta de "' + apodo + '" y liberar sus propiedades?')) return;
+  const { error } = await sb.rpc('rt_admin_eliminar_usuario', { p_apodo: apodo });
+  if (error) return toast(error.message, 'err');
+  toast('🗑️ Cuenta "' + apodo + '" eliminada por completo', 'ok');
+  document.querySelectorAll('.modal-bg:not(.hidden)').forEach(m => m.classList.add('hidden'));
+  if (typeof cargarRanking === 'function') cargarRanking();
+};
+
+setInterval(function() {
+  if (typeof perfil === 'undefined' || !perfil || !perfil.es_admin) return;
+  const modales = document.querySelectorAll('.modal-bg:not(.hidden)');
+  modales.forEach(m => {
+    const h = m.querySelector('h2, h3, b');
+    const txt = (m.textContent || '');
+    if (!txt.includes('Últimos viajes') || m.querySelector('.rt-admin-ficha-bar')) return;
+    const apodoMatch = txt.match(/🚛\s*([^\n\r]+?)\s*Base:/);
+    const apodo = apodoMatch ? apodoMatch[1].trim() : '';
+    if (!apodo || apodo.toLowerCase() === String(perfil.apodo || '').toLowerCase()) return;
+    const btnCerrar = Array.from(m.querySelectorAll('button')).find(b => (b.textContent || '').trim() === 'Cerrar');
+    if (btnCerrar) {
+      const bar = document.createElement('div');
+      bar.className = 'rt-admin-ficha-bar';
+      bar.style.cssText = 'display:flex;gap:8px;margin-bottom:10px';
+      bar.innerHTML =
+        '<button type="button" class="btn btn-sm" style="flex:1;background:#b45309;color:#fff;font-weight:800" onclick="window.rtAdminBanearFicha(\'' + apodo.replace(/'/g, '') + '\', \'\')">🚫 Banear</button>' +
+        '<button type="button" class="btn btn-sm" style="flex:1;background:#b91c1c;color:#fff;font-weight:800" onclick="window.rtAdminEliminarFicha(\'' + apodo.replace(/'/g, '') + '\')">🗑️ Eliminar cuenta</button>';
+      btnCerrar.parentElement.insertBefore(bar, btnCerrar);
+    }
+  });
+}, 600);
