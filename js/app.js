@@ -1055,13 +1055,11 @@ function htmlPopupCamion(apodo, camion, vel, hdg) {
   const esMio = typeof perfil !== 'undefined' && perfil && apodo === perfil.apodo;
   if (esMio && typeof destinoManualCod !== 'undefined' && destinoManualCod && typeof nodosMap !== 'undefined' && nodosMap[destinoManualCod]) {
     const destN = nodosMap[destinoManualCod];
-    const origN = (typeof origenViaje !== 'undefined' && origenViaje) ? origenViaje : (perfil.origen_activo && nodosMap[perfil.origen_activo] ? nodosMap[perfil.origen_activo] : null);
     let kmRest = null;
     if (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null && destN.x != null && typeof distKmEts === 'function') {
       kmRest = Math.max(1, Math.round(distKmEts(ultimaTelemetria.x, ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0, destN.x, destN.y)));
     }
     extraRuta = '<hr style="border:0;border-top:1px solid #334155;margin:6px 0">'
-      + (origN ? '🚩 Origen: <b>' + esc(origN.nombre) + '</b><br>' : '')
       + '🎯 Destino: <b style="color:#38bdf8">' + esc(destN.nombre) + '</b><br>'
       + (kmRest !== null ? '📏 Faltan: <b style="color:#facc15">' + kmRest.toLocaleString('es-ES') + ' km</b>' : '');
   }
