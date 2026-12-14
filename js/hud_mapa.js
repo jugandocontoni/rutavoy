@@ -73,7 +73,7 @@ window._rtCrearMenusMapa = function() {
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
           '<span>🔧 Desgaste: <b id="hud-desg" style="color:#f87171">0%</b></span>' +
           '<span>⛽ <b id="hud-comb">—</b></span>' +
-          '<span>⚡<b id="hud-en">100%</b> 🍔<b id="hud-ha">100%</b> 💧<b id="hud-se">100%</b></span>' +
+          '' +
         '</div>';
       document.body.appendChild(hud);
     }

@@ -21,7 +21,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"RUTAVOY","url":"https://rutavoy.com","description":"Plataforma de economía persistente, mapa GPS en vivo, gestión de VTC, compraventa de empresas y Radio CB para Euro Truck Simulator 2.","genre":["Simulation","Truck Simulator","Economy"],"gamePlatform":"PC","applicationCategory":"Game","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
 </script>
-<link rel="stylesheet" href="css/portada.css?v=202612141947">
+<link rel="stylesheet" href="css/portada.css?v=202612142034">
 <meta name="description" content="Conecta tu Euro Truck Simulator 2 (ETS2) y próximamente American Truck Simulator (ATS) en tiempo real. Compra gasolineras, empresas y puertos, crea tu VTC, habla por Radio CB Canal 19 y usa tu móvil como GPS con copiloto por voz. ¡100% Gratis!">
 <meta name="keywords" content="Euro Truck Simulator 2, ETS2 economía virtual, ETS2 multijugador, VTC ETS2, telemetría ETS2, GPS móvil ETS2, Radio CB ETS2, simulador camiones online, Rutavoy">
 <meta name="robots" content="index, follow">
@@ -39,7 +39,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"RUTAVOY","url":"https://rutavoy.com","description":"Plataforma de economía persistente, mapa GPS en vivo, gestión de VTC y Radio CB para Euro Truck Simulator 2.","genre":["Simulation","Truck Simulator","Economy"],"gamePlatform":"PC","applicationCategory":"Game"}
 </script>
-<link rel="stylesheet" href="css/portada.css?v=202612141947">
+<link rel="stylesheet" href="css/portada.css?v=202612142034">
 <meta name="description" content="Conecta Euro Truck Simulator 2 en tiempo real con RUTAVOY. Conducción limpia, Radio CB Canal 19, compra ciudades, puertos y gasolineras y cobra R$ por tus entregas.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#060910">
@@ -210,9 +210,9 @@
     input,textarea,select { font-size:16px; }
   }
 </style>
-<link rel="stylesheet" href="css/movil.css?v=202612141947">
+<link rel="stylesheet" href="css/movil.css?v=202612142034">
 
-<link rel="stylesheet" href="css/hud_mapa.css?v=202612141947">
+<link rel="stylesheet" href="css/hud_mapa.css?v=202612142034">
   <meta property="og:image:secure_url" content="https://rutavoy.com">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -450,8 +450,7 @@
   <div class="pill">Base: <b id="ui-ubic">-</b></div>
   <div class="pill">Camión: <b id="ui-camion">RENAULT_T</b></div>
   <div class="pill" title="Entregas limpias consecutivas">🔥 Racha: <b id="ui-racha">0</b></div>
-<div class="pill" title="Desgaste del camión actual (≥50% penaliza -15%)">🔧 Desgaste: <b id="ui-desgaste">0%</b></div>
-  <button id="btn-admin-millon" type="button" class="pill hidden" style="background:#7c3aed;color:#fff;cursor:pointer" onclick="adminMillon()">🧪 +1M <span class="ui-moneda">R$</span></button>
+<button id="btn-admin-millon" type="button" class="pill hidden" style="background:#7c3aed;color:#fff;cursor:pointer" onclick="adminMillon()">🧪 +1M <span class="ui-moneda">R$</span></button>
   <button type="button" class="btn btn-cyan btn-sm" style="margin:0 0 0 auto;font-weight:900;box-shadow:0 0 12px rgba(56,189,248,0.55);letter-spacing:.03em" onclick="abrirModal('modal-instrucciones')">📖 INSTRUCCIONES</button>
   <button type="button" class="btn btn-gold btn-sm" style="font-weight:900" onclick="abrirModal('modal-vip-pro')">👑 VIP</button>
   <button id="btn-voice-mute" type="button" onclick="window.rvVoiceCopilot && window.rvVoiceCopilot.toggleMute()" class="pill" style="cursor:pointer" title="Activar/Silenciar voz del copiloto">🔊 Voz: ON</button>
@@ -886,12 +885,12 @@
 <button id="btn-soporte-float" type="button" onclick="abrirSoporte()">
   💬 Soporte <span id="sop-badge" class="badge-sop hidden">0</span>
 </button>
-<script src="js/app.js?v=202612141947"></script>
-<script src="js/extras.js?v=202612141947"></script>
+<script src="js/app.js?v=202612142034"></script>
+<script src="js/extras.js?v=202612142034"></script>
 
 
 
-<script src="js/hud_mapa.js?v=202612141947"></script>
+<script src="js/hud_mapa.js?v=202612142034"></script>
 <script>
 (function() {
   let bienvenidaReproducida = false;
@@ -967,7 +966,7 @@
   });
 })();
 </script>
-<script type="module" src="js/main_copilot.js?v=202612141947"></script>
+<script type="module" src="js/main_copilot.js?v=202612142034"></script>
 </body>
 <div id="modal-vip-pro" class="modal-bg hidden" style="position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,0.84);backdrop-filter:blur(4px);overflow-y:auto" onclick="if(event.target===this)cerrarModal('modal-vip-pro')">
   <div class="modal-card" style="width:100%;max-width:680px;margin:auto;border:1.5px solid var(--gold);box-shadow:0 20px 50px rgba(0,0,0,0.75)">
@@ -1009,6 +1008,7 @@
   </div>
 </div>
 </html>
+
 
 
 
