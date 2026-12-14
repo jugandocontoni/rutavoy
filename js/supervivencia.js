@@ -159,11 +159,11 @@
     const curZ = Number(ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0);
     if (prevSupX !== null && prevSupZ !== null && velActual > 5) {
       const pasoKm = distKmEts(prevSupX, prevSupZ, curX, curZ);
-      if (pasoKm > 0 && pasoKm < 5) kmAcumSupervivencia += pasoKm;
+      if (pasoKm > 0 && pasoKm < 8) kmAcumSupervivencia += pasoKm;
     }
     if (curX !== 0 || curZ !== 0) { prevSupX = curX; prevSupZ = curZ; }
 
-    if ((kmAcumSupervivencia - kmRealesUltimoDesgaste) >= 1.2) {
+    if ((kmAcumSupervivencia - kmRealesUltimoDesgaste) >= 1.0) {
       const delta = Math.min(3, kmAcumSupervivencia - kmRealesUltimoDesgaste);
       kmRealesUltimoDesgaste = kmAcumSupervivencia;
       perfil.energia = Math.max(0, Number(perfil.energia ?? 100) - (delta * 0.9));

@@ -827,7 +827,7 @@ function aplicarFiltroMapa(filtro, btn) {
   cargarNodosZona();
 }
 
-function toggleSeguirCamion() {
+window.toggleSeguirCamion = function toggleSeguirCamion() {
   seguirCamion = !seguirCamion;
   const btn = document.getElementById('btn-seguir');
   btn.classList.toggle('follow-on', seguirCamion);
