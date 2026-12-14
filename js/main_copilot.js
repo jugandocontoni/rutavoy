@@ -1,6 +1,6 @@
 ﻿import { buscarEnBaseConocimiento } from './copilot_kb.js';
 import { VoiceCopilot } from './voice_copilot.js';
-import { GeminiBrain } from './gemini_brain.js?v=202612146100';
+import { GeminiBrain } from './gemini_brain.js?v=202612146500';
 import { CopilotMemory } from './copilot_memory.js';
 const mem = new CopilotMemory();
 
@@ -121,79 +121,92 @@ function obtenerContextoRutavoy() {
 function ejecutarAccionesRutavoy(actions = []) {
   for (const act of actions) {
     if (!act || !act.type) continue;
-    switch (act.type) {
-      case 'FIJAR_DESTINO': {
-        const nodo = act.nodoObj || buscarNodoInteligente(act.busqueda, !!act.soloDeOtros, act.cat || null);
-        if (nodo && typeof fijarDestinoManual === 'function') fijarDestinoManual(nodo.codigo);
-        else copilot.speak(`No he encontrado ningún destino llamado ${act.busqueda || 'así'} en el mapa.`, true);
-        break;
-      }
-      case 'DESFIJAR_RUTA':
-        if (typeof window.desfijarRutaYRecomendar === 'function') window.desfijarRutaYRecomendar();
-        break;
-            case 'ZOOM_MAPA': {
-        const m = window.map || (typeof map !== 'undefined' ? map : null);
-        if (a.direccion === 'alejar') {
-          if (m && m.setZoom) m.setZoom((m.getZoom() || 5) - 2);
-          else { const b = document.querySelector('.leaflet-control-zoom-out'); if (b) { b.click(); b.click(); } }
-        } else if (a.direccion === 'europa') {
-          if (m && m.setZoom) m.setZoom(4);
-        } else if (a.direccion === 'maximo') {
-          if (m && m.setZoom) m.setZoom(11);
-        } else {
-          if (m && m.setZoom) m.setZoom((m.getZoom() || 5) + 2);
-          else { const b = document.querySelector('.leaflet-control-zoom-in'); if (b) { b.click(); b.click(); } }
+    const tipo = String(act.type || '').toUpperCase();
+    try {
+      switch (tipo) {
+        case 'FIJAR_DESTINO': {
+          const nodo = act.nodoObj || buscarNodoInteligente(act.busqueda, !!act.soloDeOtros, act.cat || null);
+          if (nodo && typeof fijarDestinoManual === 'function') fijarDestinoManual(nodo.codigo);
+          else copilot.speak(`No he encontrado ningún destino llamado ${act.busqueda || 'así'} en el mapa.`, true);
+          break;
         }
-        break;
-      }
-      case 'VER_CIUDAD':
-        if (a.busqueda && typeof nodosCache !== 'undefined' && typeof irAMonumento === 'function') {
-          const q = String(a.busqueda).toLowerCase().trim();
-          const n = nodosCache.find(x => (x.nombre || '').toLowerCase().includes(q));
-          if (n && n.x != null && n.y != null) irAMonumento(n.x, n.y);
+        case 'DESFIJAR_RUTA':
+          if (typeof window.desfijarRutaYRecomendar === 'function') window.desfijarRutaYRecomendar();
+          break;
+        case 'ZOOM_MAPA': {
+          const m = window.map || (typeof map !== 'undefined' ? map : null);
+          const dir = String(act.direccion || 'acercar').toLowerCase();
+          if (dir === 'alejar') {
+            if (m && m.setZoom) m.setZoom((m.getZoom() || 5) - 2);
+            else { const b = document.querySelector('.leaflet-control-zoom-out'); if (b) { b.click(); b.click(); } }
+          } else if (dir === 'europa') {
+            if (m && m.setZoom) m.setZoom(4);
+          } else if (dir === 'maximo') {
+            if (m && m.setZoom) m.setZoom(11);
+          } else {
+            if (m && m.setZoom) m.setZoom((m.getZoom() || 5) + 2);
+            else { const b = document.querySelector('.leaflet-control-zoom-in'); if (b) { b.click(); b.click(); } }
+          }
+          break;
         }
-        break;
-      case 'FILTRAR_MAPA':
-        if (typeof aplicarFiltroMapa === 'function') aplicarFiltroMapa(a.filtro || 'todos');
-        break;
-      case 'BUSCAR_MEJOR_RUTA':
-        if (typeof generarBolsa === 'function') generarBolsa();
-        const sbEl = document.querySelector('aside.sidebar');
-        if (sbEl) sbEl.classList.add('rv-drawer-open');
-        break;
-      case 'ABRIR_MODAL':
-        if (a.modal === 'cerrar') document.querySelectorAll('.overlay:not(.hidden), .modal-bg:not(.hidden)').forEach(m => m.classList.add('hidden'));
-        else if (a.modal === 'instrucciones' && typeof abrirModal === 'function') abrirModal('modal-instrucciones');
-        else if (a.modal === 'vip' && typeof abrirModal === 'function') abrirModal('modal-vip-pro');
-        else if (a.modal === 'soporte' && typeof abrirSoporte === 'function') abrirSoporte();
-        break;
-      case 'CONTROL_VOZ':
-        if (a.modo === 'silenciar' && window.rvVoiceCopilot && window.rvVoiceCopilot.isMuted === false) window.rvVoiceCopilot.toggleMute();
-        else if (a.modo === 'activar' && window.rvVoiceCopilot && window.rvVoiceCopilot.isMuted === true) window.rvVoiceCopilot.toggleMute();
-        else if (a.modo === 'manos_libres_on' && window.rvVoiceCopilot && !window.rvVoiceCopilot.handsFree) window.rvVoiceCopilot.toggleHandsFree();
-        else if (a.modo === 'manos_libres_off' && window.rvVoiceCopilot && window.rvVoiceCopilot.handsFree) window.rvVoiceCopilot.toggleHandsFree();
-        break;
-      case 'CENTRAR_CAMION':
-        if (typeof centrarCamion === 'function') centrarCamion();
-        break;
-      case 'CONSUMIR_AREA': {
-        const area = buscarNodoCercanoPorCategoria(['AREA', 'GASOLINERA', 'BASE']);
-        if (area && typeof consumirEnArea === 'function') consumirEnArea(area.codigo, act.servicio || 'cafe');
-        else copilot.speak('No tienes ningún área de servicio o gasolinera a menos de 5 kilómetros.', true);
-        break;
+        case 'VER_CIUDAD':
+          if (act.busqueda && typeof nodosCache !== 'undefined' && typeof irAMonumento === 'function') {
+            const q = String(act.busqueda).toLowerCase().trim();
+            const n = nodosCache.find(x => (x.nombre || '').toLowerCase().includes(q));
+            if (n && n.x != null && n.y != null) irAMonumento(n.x, n.y);
+          }
+          break;
+        case 'FILTRAR_MAPA':
+          if (typeof aplicarFiltroMapa === 'function') aplicarFiltroMapa(act.filtro || 'todos');
+          break;
+        case 'BUSCAR_MEJOR_RUTA': {
+          if (typeof generarBolsa === 'function') generarBolsa();
+          const sbEl = document.querySelector('aside.sidebar');
+          if (sbEl) sbEl.classList.add('rv-drawer-open');
+          break;
+        }
+        case 'ABRIR_MODAL':
+          if (act.modal === 'cerrar') document.querySelectorAll('.overlay:not(.hidden), .modal-bg:not(.hidden)').forEach(m => m.classList.add('hidden'));
+          else if (act.modal === 'instrucciones' && typeof abrirModal === 'function') abrirModal('modal-instrucciones');
+          else if (act.modal === 'vip' && typeof abrirModal === 'function') abrirModal('modal-vip-pro');
+          else if (act.modal === 'soporte' && typeof abrirSoporte === 'function') abrirSoporte();
+          break;
+        case 'CONTROL_VOZ':
+          if (act.modo === 'silenciar' && window.rvVoiceCopilot && !window.rvVoiceCopilot.isMuted) window.rvVoiceCopilot.toggleMute();
+          else if (act.modo === 'activar' && window.rvVoiceCopilot && window.rvVoiceCopilot.isMuted) window.rvVoiceCopilot.toggleMute();
+          else if (act.modo === 'manos_libres_on' && window.rvVoiceCopilot && !window.rvVoiceCopilot.handsFree) window.rvVoiceCopilot.toggleHandsFree();
+          else if (act.modo === 'manos_libres_off' && window.rvVoiceCopilot && window.rvVoiceCopilot.handsFree) window.rvVoiceCopilot.toggleHandsFree();
+          break;
+        case 'CENTRAR_CAMION':
+          if (typeof centrarCamion === 'function') centrarCamion();
+          break;
+        case 'CONSUMIR_AREA': {
+          const area = buscarNodoCercanoPorCategoria(['AREA', 'GASOLINERA', 'BASE']);
+          if (area && typeof consumirEnArea === 'function') consumirEnArea(area.codigo, act.servicio || 'cafe');
+          else copilot.speak('No tienes ningún área de servicio o gasolinera a menos de 5 kilómetros.', true);
+          break;
+        }
+        case 'REPARAR_TALLER': {
+          const taller = buscarNodoCercanoPorCategoria(['TALLER', 'BASE']);
+          if (taller && typeof repararEnTaller === 'function') repararEnTaller(taller.codigo);
+          else copilot.speak('No detecto ningún taller cercano a menos de 5 kilómetros.', true);
+          break;
+        }
+        case 'CAMBIAR_TAB':
+          if (typeof verTab === 'function' && act.tab) verTab(act.tab, document.querySelector('.tabs button'));
+          break;
+        case 'CAMBIAR_CANAL_CB':
+          if (typeof cambiarCanalCB === 'function' && act.canal) cambiarCanalCB(Number(act.canal));
+          break;
+        case 'EJECUTAR_JS':
+          if (act.codigo) {
+            const fn = new Function(String(act.codigo));
+            fn();
+          }
+          break;
       }
-      case 'REPARAR_TALLER': {
-        const taller = buscarNodoCercanoPorCategoria(['TALLER', 'BASE']);
-        if (taller && typeof repararEnTaller === 'function') repararEnTaller(taller.codigo);
-        else copilot.speak('No detecto ningún taller cercano a menos de 5 kilómetros.', true);
-        break;
-      }
-      case 'CAMBIAR_TAB':
-        if (typeof verTab === 'function' && act.tab) verTab(act.tab);
-        break;
-      case 'CAMBIAR_CANAL_CB':
-        if (typeof cambiarCanalCB === 'function' && act.canal) cambiarCanalCB(Number(act.canal));
-        break;
+    } catch (e) {
+      console.warn('[Copiloto Acción]', tipo, e);
     }
   }
 }
@@ -450,6 +463,7 @@ const copilot = new VoiceCopilot({
 window.rtHablarAhora = function(texto, prioridad) { copilot.speak(texto, !!prioridad); };
 window.rvVoiceCopilot = copilot;
 window.rvGeminiBrain = brain;
+
 
 
 

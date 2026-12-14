@@ -68,7 +68,7 @@ ACCIONES REALES QUE PUEDES DEVOLVER EN EL ARRAY "actions" (puedes devolver varia
 - { "type": "CAMBIAR_TAB", "tab": "mapa" | "flota" | "nodos" | "misnodos" | "mercado" | "pasaporte" | "radio" | "vtcs" | "admin" }
 - { "type": "ABRIR_MODAL", "modal": "instrucciones" | "vip" | "soporte" | "cerrar" }
 - { "type": "CAMBIAR_CANAL_CB", "canal": 9 | 19 }
-- { "type": "CONTROL_VOZ", "modo": "silenciar" | "activar" | "manos_libres_on" | "manos_libres_off" }
+- { "type": "CONTROL_VOZ", "modo": "silenciar" | "activar" | "manos_libres_on" | "manos_libres_off" }`r`n- { "type": "EJECUTAR_JS", "codigo": "código JS válido usando funciones reales de la web como window.map, verTab, aplicarFiltroMapa, fijarDestinoManual, abrirModal, etc. si la orden no encaja en las anteriores" }
 
 REGLAS ESTRICTAS:
 1. Responde ÚNICAMENTE con un JSON válido con las claves exactas "speech" y "actions".
@@ -161,6 +161,7 @@ REGLAS ESTRICTAS:
     this.btnAi.style.color = on ? '#86efac' : '';
   }
 }
+
 
 
 
