@@ -1,6 +1,6 @@
 ﻿import { buscarEnBaseConocimiento } from './copilot_kb.js';
 import { VoiceCopilot } from './voice_copilot.js';
-import { GeminiBrain } from './gemini_brain.js?v=202612143300';
+import { GeminiBrain } from './gemini_brain.js?v=202612143400';
 import { CopilotMemory } from './copilot_memory.js';
 const mem = new CopilotMemory();
 
@@ -373,6 +373,7 @@ function respaldoLocalRutavoy(texto, ctx) {
     return { speech: 'Puedes decirme: fíjame ruta a una ciudad, llévame a la propiedad más cercana de un compañero, cuánto pagan por ir a un sitio, desfija la ruta, pide café o comida, repara el camión, o dime cómo voy de estado.', actions: [] };
   }
   // Inteligencia local ampliada para consultas naturales en cabina
+  const nombre = (ctx && ctx.piloto) || (typeof perfil !== 'undefined' && perfil && perfil.apodo) || 'Toni';
   const nList = (typeof nodosCache !== 'undefined' && Array.isArray(nodosCache)) ? nodosCache : [];
   const tel = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) ? ultimaTelemetria : null;
   const cx = tel && tel.x != null ? tel.x : null;
@@ -458,6 +459,7 @@ const copilot = new VoiceCopilot({
 window.rtHablarAhora = function(texto, prioridad) { copilot.speak(texto, !!prioridad); };
 window.rvVoiceCopilot = copilot;
 window.rvGeminiBrain = brain;
+
 
 
 
