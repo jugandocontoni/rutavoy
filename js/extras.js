@@ -145,7 +145,7 @@ window._rtInitUI = function() {
         if (m && m[1]) {
           const cod = m[1], div = document.createElement('div');
           div.id = 'box-servicios-area'; div.className = 'box'; div.style.marginTop = '10px'; div.style.borderColor = 'var(--cyan)';
-          div.innerHTML = '<h4 style="margin:0 0 6px;color:var(--cyan)">☕ Área de Servicio</h4><div class="buy-row"><button type="button" class="btn btn-dark btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'cafe\')">☕ Café (15 ' + M() + ')</button><button type="button" class="btn btn-dark btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'comida\')">🍔 Comida (45 ' + M() + ')</button><button type="button" class="btn btn-cyan btn-sm" onclick="consumirEnArea(\'' + cod + '\',\'descanso\')">🛏️ Dormir (90 ' + M() + ')</button></div>';
+          div.innerHTML = '<h4 style="margin:0 0 6px;color:var(--cyan)">☕ Área de Servicio</h4><div class="buy-row"><button type="button" class="btn btn-dark btn-sm" onclick="toast('Mecánica automática con ETS2', 'info')">☕ Café (15 ' + M() + ')</button><button type="button" class="btn btn-dark btn-sm" onclick="toast('Mecánica automática con ETS2', 'info')">🍔 Comida (45 ' + M() + ')</button><button type="button" class="btn btn-cyan btn-sm" onclick="toast('Mecánica automática con ETS2', 'info')">🛏️ Dormir (90 ' + M() + ')</button></div>';
           body.appendChild(div);
         }
       }
@@ -245,9 +245,9 @@ window._rtInitUI = function() {
         panel.id = 'panel-descanso-rapido';
         panel.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:5px;flex-wrap:wrap;';
         panel.innerHTML =
-          '<button type="button" class="btn btn-dark btn-sm" style="flex:1;font-size:11px" onclick="consumirEnArea(\'RUTA_LIBRE\',\'cafe\')">☕ Café (15 ' + M() + ')</button>' +
-          '<button type="button" class="btn btn-dark btn-sm" style="flex:1;font-size:11px" onclick="consumirEnArea(\'RUTA_LIBRE\',\'comida\')">🍔 Comida (45 ' + M() + ')</button>' +
-          '<button type="button" class="btn btn-cyan btn-sm" style="flex:1;font-size:11px" onclick="consumirEnArea(\'RUTA_LIBRE\',\'descanso\')">🛏️ Dormir (90 ' + M() + ')</button>';
+          '<button type="button" class="btn btn-dark btn-sm" style="flex:1;font-size:11px" onclick="toast('Mecánica automática con ETS2', 'info')">☕ Café (15 ' + M() + ')</button>' +
+          '<button type="button" class="btn btn-dark btn-sm" style="flex:1;font-size:11px" onclick="toast('Mecánica automática con ETS2', 'info')">🍔 Comida (45 ' + M() + ')</button>' +
+          '<button type="button" class="btn btn-cyan btn-sm" style="flex:1;font-size:11px" onclick="toast('Mecánica automática con ETS2', 'info')">🛏️ Dormir (90 ' + M() + ')</button>';
         boxPadre.appendChild(panel);
       }
       panel.style.display = 'flex';

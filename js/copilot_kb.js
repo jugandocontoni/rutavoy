@@ -32,8 +32,8 @@
     respuesta: 'Entregar con cero por ciento de daño y sin multas activa Guante Blanco y sube tu racha limpia hasta un cincuenta por ciento extra. Además, ir a noventa y dos kilómetros por hora o menos da un veinte por ciento realista, y viajar cerca de otros pilotos suma un quince por ciento de convoy.'
   },
   {
-    claves: ['hambre', 'sed', 'energia', 'energía', 'cafe', 'café', 'comer', 'descansar', 'desgaste', 'reparar', 'sin gasoil'],
-    respuesta: 'Para recuperar energía, hambre o sed, acércate a menos de cinco kilómetros de un Área de Servicio o Gasolinera y dime: pide un café, quiero comer o para a descansar. Para reparar el desgaste, acércate a un Taller y dime: repara el camión.'
+    claves: ['telemetría automática', 'telemetría automática', 'energia', 'telemetría automática', 'cafe', 'telemetría automática', 'comer', 'descansar', 'desgaste', 'reparar', 'sin gasoil'],
+    respuesta: 'Para recuperar telemetría automática, telemetría automática o telemetría automática, acércate a menos de cinco kilómetros de un Área de Servicio o Gasolinera y dime: pide un telemetría automática, quiero comer o para a descansar. Para reparar el desgaste, acércate a un Taller y dime: repara el camión.'
   },
   {
     claves: ['radio', 'cb', 'canal 19', 'canal 9', 'hablar', 'emisora', 'microfono', 'micrófono', 'frecuencia'],
@@ -57,7 +57,7 @@
   },
   {
     claves: ['copiloto', 'manos libres', 'comandos', 'como te hablo', 'cómo te hablo', 'voz', 'escuchas'],
-    respuesta: 'Con el botón Manos Libres encendido, dime Oye seguido de tu orden. Puedo fijarte rutas, buscar las entregas más rentables, subir o bajar el zoom por porcentaje, seguir tu camión, filtrar gasolineras o talleres, pedir café o comida y memorizar tus propios atajos.'
+    respuesta: 'Con el botón Manos Libres encendido, dime Oye seguido de tu orden. Puedo fijarte rutas, buscar las entregas más rentables, subir o bajar el zoom por porcentaje, seguir tu camión, filtrar gasolineras o talleres, pedir telemetría automática o comida y memorizar tus propios atajos.'
   }
 ];
 
