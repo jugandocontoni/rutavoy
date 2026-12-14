@@ -636,3 +636,135 @@ setInterval(function() {
   });
 }, 400);
 
+
+/* ===== MENÚ MÓVIL LIMPIO EN 2 DESPLEGABLES (MAPA Y MENÚ) ===== */
+(function() {
+  const style = document.createElement('style');
+  style.textContent = `
+    .rv-mob-bars { display: none; }
+    @media (max-width: 820px) {
+      .topbar .btn, .topbar button, .map-toolbar { display: none !important; }
+      .rv-mob-bars {
+        display: flex !important;
+        gap: 8px;
+        width: 100%;
+        margin-top: 6px;
+        position: relative;
+        z-index: 1200;
+      }
+      .rv-mob-btn {
+        flex: 1;
+        background: #0f172a;
+        color: #facc15;
+        border: 1.5px solid #334155;
+        border-radius: 10px;
+        padding: 9px 10px;
+        font-weight: 800;
+        font-size: 13px;
+        cursor: pointer;
+        text-align: center;
+      }
+      .rv-mob-drop {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        background: #0b1324;
+        border: 1.5px solid #facc15;
+        border-radius: 12px;
+        padding: 8px;
+        display: none;
+        flex-direction: column;
+        gap: 6px;
+        box-shadow: 0 14px 30px rgba(0,0,0,0.75);
+      }
+      .rv-mob-drop.open { display: flex; }
+      .rv-mob-drop button {
+        display: block !important;
+        width: 100%;
+        text-align: left;
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 13.5px;
+        font-weight: 700;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+
+  function clickOriginal(texto) {
+    const b = Array.from(document.querySelectorAll('.topbar button, .map-toolbar button')).find(el => (el.textContent || '').includes(texto));
+    if (b) b.click();
+  }
+
+  function initMobileMenus() {
+    const topbar = document.querySelector('.topbar');
+    if (!topbar || document.getElementById('rv-mob-bars')) return;
+
+    const wrap = document.createElement('div');
+    wrap.id = 'rv-mob-bars';
+    wrap.className = 'rv-mob-bars';
+    wrap.innerHTML = `
+      <button type="button" class="rv-mob-btn" id="rv-btn-mob-mapa">🗺️ Mapa ▾</button>
+      <button type="button" class="rv-mob-btn" id="rv-btn-mob-todo" style="color:#38bdf8">☰ Menú ▾</button>
+      <div class="rv-mob-drop" id="rv-drop-mapa">
+        <button type="button" data-act="indice">📑 Índice / Cabina</button>
+        <button type="button" data-act="indmapa">🗺️ Índice del Mapa</button>
+        <button type="button" data-act="cargas">📋 Cargas / Destino</button>
+        <button type="button" data-act="seguir">🎯 Seguir mi camión</button>
+      </div>
+      <div class="rv-mob-drop" id="rv-drop-todo">
+        <button type="button" data-act="inst">📖 Instrucciones</button>
+        <button type="button" data-act="vip">👑 Club VIP</button>
+        <button type="button" data-act="voz">🔊 Voz GPS (Activar / Silenciar)</button>
+        <button type="button" data-act="copi">🎙️ Copiloto por Voz</button>
+        <button type="button" data-act="manos">🟢 Manos Libres (ON / OFF)</button>
+        <button type="button" data-act="ia">🧠 Configurar IA</button>
+        <button type="button" data-act="salir" style="background:#991b1b;border-color:#ef4444">🚪 Cerrar sesión</button>
+      </div>
+    `;
+    topbar.appendChild(wrap);
+
+    const dropMapa = document.getElementById('rv-drop-mapa');
+    const dropTodo = document.getElementById('rv-drop-todo');
+
+    document.getElementById('rv-btn-mob-mapa').onclick = (e) => {
+      e.stopPropagation();
+      dropTodo.classList.remove('open');
+      dropMapa.classList.toggle('open');
+    };
+    document.getElementById('rv-btn-mob-todo').onclick = (e) => {
+      e.stopPropagation();
+      dropMapa.classList.remove('open');
+      dropTodo.classList.toggle('open');
+    };
+    document.addEventListener('click', () => {
+      dropMapa.classList.remove('open');
+      dropTodo.classList.remove('open');
+    });
+
+    wrap.querySelectorAll('[data-act]').forEach(btn => {
+      btn.onclick = () => {
+        const a = btn.getAttribute('data-act');
+        dropMapa.classList.remove('open');
+        dropTodo.classList.remove('open');
+        if (a === 'indice') clickOriginal('ÍNDICE');
+        else if (a === 'indmapa') clickOriginal('ÍNDICE DEL MAPA');
+        else if (a === 'cargas') clickOriginal('Cargas / Destino');
+        else if (a === 'seguir') clickOriginal('Seguir mi camión');
+        else if (a === 'inst') clickOriginal('INSTRUCCIONES');
+        else if (a === 'vip') clickOriginal('VIP');
+        else if (a === 'voz') clickOriginal('Voz:');
+        else if (a === 'copi') clickOriginal('Copiloto');
+        else if (a === 'manos') clickOriginal('Manos libres');
+        else if (a === 'ia') clickOriginal('IA');
+        else if (a === 'salir') { const s = document.getElementById('btn-salir'); if (s) s.click(); }
+      };
+    });
+  }
+
+  setInterval(initMobileMenus, 700);
+})();
