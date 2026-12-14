@@ -2154,8 +2154,7 @@ setInterval(function() {
     const h = m.querySelector('h2, h3, b');
     const txt = (m.textContent || '');
     if (!txt.includes('Últimos viajes') || m.querySelector('.rt-admin-ficha-bar')) return;
-    const apodoMatch = txt.match(/🚛\s*([^\n\r]+?)\s*Base:/);
-    const apodo = apodoMatch ? apodoMatch[1].trim() : '';
+    const titEl = m.querySelector('b, h2, h3'); const apodo = titEl ? titEl.textContent.trim() : '';
     if (!apodo || apodo.toLowerCase() === String(perfil.apodo || '').toLowerCase()) return;
     const btnCerrar = Array.from(m.querySelectorAll('button')).find(b => (b.textContent || '').trim() === 'Cerrar');
     if (btnCerrar) {
@@ -2169,3 +2168,4 @@ setInterval(function() {
     }
   });
 }, 600);
+
