@@ -757,3 +757,55 @@ setInterval(function() {
 
 
 
+
+// ===== GESTOR UNIVERSAL DE CIERRE DE VENTANAS Y MODALES =====
+(function() {
+  function forzarCierreModal(el) {
+    if (!el) return;
+    el.classList.add('hidden');
+    el.style.display = 'none';
+  }
+
+  const origCerrar = window.cerrarModal;
+  window.cerrarModal = function(id) {
+    if (typeof origCerrar === 'function') { try { origCerrar(id); } catch (_) {} }
+    if (id) {
+      forzarCierreModal(document.getElementById(id));
+    } else {
+      document.querySelectorAll('.overlay, .modal-bg, #modal-vip-proximamente').forEach(forzarCierreModal);
+    }
+  };
+
+  const origAbrir = window.abrirModal;
+  window.abrirModal = function(id) {
+    const el = document.getElementById(id);
+    if (el) { el.style.display = ''; el.classList.remove('hidden'); }
+    if (typeof origAbrir === 'function') { try { origAbrir(id); } catch (_) {} }
+  };
+
+  document.addEventListener('click', function(ev) {
+    const t = ev.target;
+    if (!t) return;
+    // 1. Clic en el fondo oscuro del modal
+    if (t.classList && (t.classList.contains('overlay') || t.classList.contains('modal-bg') || t.id === 'modal-vip-proximamente')) {
+      forzarCierreModal(t);
+      return;
+    }
+    // 2. Clic en cualquier botón ✖ / Cerrar / Entendido dentro de un modal
+    const btn = t.closest('button');
+    if (btn) {
+      const modalPadre = btn.closest('.overlay, .modal-bg, #modal-vip-proximamente');
+      const txt = (btn.textContent || '').trim();
+      const oc = btn.getAttribute('onclick') || '';
+      if (modalPadre && (txt === '✖' || txt === '✕' || /^cerrar$/i.test(txt) || /^entendido/i.test(txt) || oc.includes('cerrarModal') || oc.includes('hidden'))) {
+        forzarCierreModal(modalPadre);
+      }
+    }
+  }, true);
+
+  document.addEventListener('keydown', function(ev) {
+    if (ev.key === 'Escape') {
+      document.querySelectorAll('.overlay:not(.hidden), .modal-bg:not(.hidden), #modal-vip-proximamente:not(.hidden)').forEach(forzarCierreModal);
+    }
+  });
+})();
