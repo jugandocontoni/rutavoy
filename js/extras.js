@@ -637,20 +637,22 @@ setInterval(function() {
 }, 400);
 
 
-/* ===== MENÚ MÓVIL LIMPIO EN 2 DESPLEGABLES (MAPA Y MENÚ) ===== */
+/* ===== MENÚ MÓVIL LIMPIO EN 2 DESPLEGABLES (MAPA/SECCIONES Y CABINA) ===== */
 (function() {
   const style = document.createElement('style');
   style.textContent = `
     .rv-mob-bars { display: none; }
     @media (max-width: 820px) {
-      .topbar .btn, .topbar button, .map-toolbar { display: none !important; }
+      .tabs, .map-toolbar, header button, .header button { display: none !important; }
       .rv-mob-bars {
         display: flex !important;
         gap: 8px;
         width: 100%;
-        margin-top: 6px;
+        padding: 8px 10px;
+        background: #0b1324;
+        border-bottom: 1px solid #1e293b;
         position: relative;
-        z-index: 1200;
+        z-index: 1500;
       }
       .rv-mob-btn {
         flex: 1;
@@ -658,17 +660,17 @@ setInterval(function() {
         color: #facc15;
         border: 1.5px solid #334155;
         border-radius: 10px;
-        padding: 9px 10px;
+        padding: 10px 8px;
         font-weight: 800;
-        font-size: 13px;
+        font-size: 13.5px;
         cursor: pointer;
         text-align: center;
       }
       .rv-mob-drop {
         position: absolute;
-        top: calc(100% + 6px);
-        left: 0;
-        right: 0;
+        top: calc(100% + 4px);
+        left: 8px;
+        right: 8px;
         background: #0b1324;
         border: 1.5px solid #facc15;
         border-radius: 12px;
@@ -676,7 +678,9 @@ setInterval(function() {
         display: none;
         flex-direction: column;
         gap: 6px;
-        box-shadow: 0 14px 30px rgba(0,0,0,0.75);
+        max-height: 72vh;
+        overflow-y: auto;
+        box-shadow: 0 14px 32px rgba(0,0,0,0.85);
       }
       .rv-mob-drop.open { display: flex; }
       .rv-mob-drop button {
@@ -695,38 +699,47 @@ setInterval(function() {
   `;
   document.head.appendChild(style);
 
-  function clickOriginal(texto) {
-    const b = Array.from(document.querySelectorAll('.topbar button, .map-toolbar button')).find(el => (el.textContent || '').includes(texto));
+  function pulsarBoton(texto) {
+    const b = Array.from(document.querySelectorAll('button')).find(el => !el.closest('.rv-mob-bars') && (el.textContent || '').includes(texto));
     if (b) b.click();
   }
 
   function initMobileMenus() {
-    const topbar = document.querySelector('.topbar');
-    if (!topbar || document.getElementById('rv-mob-bars')) return;
+    const tabsEl = document.querySelector('.tabs');
+    if (!tabsEl || document.getElementById('rv-mob-bars')) return;
 
     const wrap = document.createElement('div');
     wrap.id = 'rv-mob-bars';
     wrap.className = 'rv-mob-bars';
     wrap.innerHTML = `
-      <button type="button" class="rv-mob-btn" id="rv-btn-mob-mapa">🗺️ Mapa ▾</button>
-      <button type="button" class="rv-mob-btn" id="rv-btn-mob-todo" style="color:#38bdf8">☰ Menú ▾</button>
+      <button type="button" class="rv-mob-btn" id="rv-btn-mob-mapa">🗺️ Mapa y Secciones ▾</button>
+      <button type="button" class="rv-mob-btn" id="rv-btn-mob-todo" style="color:#38bdf8">☰ Menú Cabina ▾</button>
       <div class="rv-mob-drop" id="rv-drop-mapa">
+        <button type="button" data-tab="mapa">🗺️ Mapa GPS en Vivo</button>
+        <button type="button" data-act="seguir">🎯 Seguir mi camión</button>
+        <button type="button" data-tab="flota">🚛 Flota y Camiones</button>
+        <button type="button" data-tab="nodos">🏭 Nodos y Empresas</button>
+        <button type="button" data-tab="misnodos">⭐ Mis Propiedades</button>
+        <button type="button" data-tab="enviar">🤝 Mercado P2P / Enviar R$</button>
+        <button type="button" data-tab="pasaporte">🎖️ Pasaporte y Ranking</button>
+        <button type="button" data-tab="radio">📻 Radio CB Canal 19</button>
+        <button type="button" data-tab="vtcs">🏢 Empresas VTC</button>
+        <button type="button" data-tab="admin" id="rv-mob-adm">🛡️ Panel Admin</button>
+      </div>
+      <div class="rv-mob-drop" id="rv-drop-todo">
         <button type="button" data-act="indice">📑 Índice / Cabina</button>
         <button type="button" data-act="indmapa">🗺️ Índice del Mapa</button>
         <button type="button" data-act="cargas">📋 Cargas / Destino</button>
-        <button type="button" data-act="seguir">🎯 Seguir mi camión</button>
-      </div>
-      <div class="rv-mob-drop" id="rv-drop-todo">
         <button type="button" data-act="inst">📖 Instrucciones</button>
         <button type="button" data-act="vip">👑 Club VIP</button>
-        <button type="button" data-act="voz">🔊 Voz GPS (Activar / Silenciar)</button>
+        <button type="button" data-act="voz">🔊 Voz GPS (ON / OFF)</button>
         <button type="button" data-act="copi">🎙️ Copiloto por Voz</button>
         <button type="button" data-act="manos">🟢 Manos Libres (ON / OFF)</button>
         <button type="button" data-act="ia">🧠 Configurar IA</button>
         <button type="button" data-act="salir" style="background:#991b1b;border-color:#ef4444">🚪 Cerrar sesión</button>
       </div>
     `;
-    topbar.appendChild(wrap);
+    tabsEl.parentElement.insertBefore(wrap, tabsEl);
 
     const dropMapa = document.getElementById('rv-drop-mapa');
     const dropTodo = document.getElementById('rv-drop-todo');
@@ -735,6 +748,8 @@ setInterval(function() {
       e.stopPropagation();
       dropTodo.classList.remove('open');
       dropMapa.classList.toggle('open');
+      const admBtn = document.getElementById('rv-mob-adm');
+      if (admBtn) admBtn.style.display = (typeof perfil !== 'undefined' && perfil && perfil.es_admin) ? 'block' : 'none';
     };
     document.getElementById('rv-btn-mob-todo').onclick = (e) => {
       e.stopPropagation();
@@ -746,25 +761,33 @@ setInterval(function() {
       dropTodo.classList.remove('open');
     });
 
+    wrap.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.onclick = () => {
+        const t = btn.getAttribute('data-tab');
+        dropMapa.classList.remove('open');
+        if (typeof verTab === 'function') verTab(t, document.querySelector('.tabs button'));
+      };
+    });
+
     wrap.querySelectorAll('[data-act]').forEach(btn => {
       btn.onclick = () => {
         const a = btn.getAttribute('data-act');
         dropMapa.classList.remove('open');
         dropTodo.classList.remove('open');
-        if (a === 'indice') clickOriginal('ÍNDICE');
-        else if (a === 'indmapa') clickOriginal('ÍNDICE DEL MAPA');
-        else if (a === 'cargas') clickOriginal('Cargas / Destino');
-        else if (a === 'seguir') clickOriginal('Seguir mi camión');
-        else if (a === 'inst') clickOriginal('INSTRUCCIONES');
-        else if (a === 'vip') clickOriginal('VIP');
-        else if (a === 'voz') clickOriginal('Voz:');
-        else if (a === 'copi') clickOriginal('Copiloto');
-        else if (a === 'manos') clickOriginal('Manos libres');
-        else if (a === 'ia') clickOriginal('IA');
+        if (a === 'indice') pulsarBoton('ÍNDICE');
+        else if (a === 'indmapa') pulsarBoton('ÍNDICE DEL MAPA');
+        else if (a === 'cargas') pulsarBoton('Cargas / Destino');
+        else if (a === 'seguir') pulsarBoton('Seguir mi camión');
+        else if (a === 'inst') pulsarBoton('INSTRUCCIONES');
+        else if (a === 'vip') pulsarBoton('VIP');
+        else if (a === 'voz') pulsarBoton('Voz:');
+        else if (a === 'copi') pulsarBoton('Copiloto');
+        else if (a === 'manos') pulsarBoton('Manos libres');
+        else if (a === 'ia') pulsarBoton('IA');
         else if (a === 'salir') { const s = document.getElementById('btn-salir'); if (s) s.click(); }
       };
     });
   }
 
-  setInterval(initMobileMenus, 700);
+  setInterval(initMobileMenus, 500);
 })();
