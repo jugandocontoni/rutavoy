@@ -16,7 +16,7 @@ export class GeminiBrain {
 
   hasValidKey() {
     const k = String(this.apiKey || '').trim();
-    return k.length >= 16 && ((k.startsWith('AIza') || k.startsWith('AQ.')) );
+    return k.length >= 16;
   }
 
   promptApiKey() {
