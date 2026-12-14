@@ -1,4 +1,4 @@
-﻿let GEMINI_MODELS = ['gemini-2.5-flash'];
+﻿const GEMINI_MODELS = ['gemini-2.5-flash'];
 
 export class GeminiBrain {
   constructor(options = {}) {
@@ -87,19 +87,6 @@ REGLAS ESTRICTAS:
     const baseUrl = 'https://' + 'generativelanguage.googleapis.com' + '/v1beta/models';
     let lastErr = null;
 
-    if (!this._modelResolved) {
-      try {
-        const mRes = await fetch(`${baseUrl}?key=${encodeURIComponent(this.apiKey)}`);
-        if (mRes.ok) {
-          const mData = await mRes.json();
-          const flash = (mData.models || []).find(m => m.name && m.name.includes('flash') && !/audio|image|tts|live|embedding|robotics/i.test(m.name) && Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'));
-          if (flash) {
-            GEMINI_MODELS = [flash.name.replace(/^models\//, '')];
-            this._modelResolved = true;
-          }
-        }
-      } catch (_) {}
-    }
     this._busy = true;
     try {
     for (const model of GEMINI_MODELS) {
