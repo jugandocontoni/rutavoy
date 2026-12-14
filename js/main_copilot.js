@@ -1,6 +1,6 @@
 ﻿import { buscarEnBaseConocimiento } from './copilot_kb.js';
 import { VoiceCopilot } from './voice_copilot.js';
-import { GeminiBrain } from './gemini_brain.js?v=202612145200';
+import { GeminiBrain } from './gemini_brain.js?v=202612145500';
 import { CopilotMemory } from './copilot_memory.js';
 const mem = new CopilotMemory();
 
@@ -131,59 +131,41 @@ function ejecutarAccionesRutavoy(actions = []) {
       case 'DESFIJAR_RUTA':
         if (typeof window.desfijarRutaYRecomendar === 'function') window.desfijarRutaYRecomendar();
         break;
-      case 'ZOOM_MAPA': {
+            case 'ZOOM_MAPA':
         if (typeof map !== 'undefined' && map) {
-          const zActual = map.getZoom();
-          const minZ = map.getMinZoom ? map.getMinZoom() : 0;
-          const maxZ = map.getMaxZoom ? map.getMaxZoom() : 8;
-          const pct = Math.max(5, Math.min(100, Number(act.porcentaje || 15)));
-          const delta = Math.max(0.5, (maxZ - minZ) * (pct / 100));
-          const nuevoZ = act.direccion === 'bajar'
-            ? Math.max(minZ, Number((zActual - delta).toFixed(2)))
-            : Math.min(maxZ, Number((zActual + delta).toFixed(2)));
-          if (typeof seguirCamion !== 'undefined' && seguirCamion && typeof miMarker !== 'undefined' && miMarker) {
-            map.setView(miMarker.getLatLng(), nuevoZ);
-          } else {
-            map.setZoom(nuevoZ);
-          }
+          if (a.direccion === 'alejar') map.zoomOut(2);
+          else if (a.direccion === 'europa') map.setZoom(4);
+          else if (a.direccion === 'maximo') map.setZoom(11);
+          else map.zoomIn(2);
         }
         break;
-      }
-      case 'SEGUIR_CAMION': {
-        const activar = !!act.activar;
-        if (typeof seguirCamion !== 'undefined' && seguirCamion !== activar && typeof toggleSeguirCamion === 'function') {
-          toggleSeguirCamion();
-        } else if (typeof seguirCamion !== 'undefined') {
-          seguirCamion = activar;
-          const btnS = document.getElementById('btn-seguir');
-          if (btnS) {
-            btnS.classList.toggle('follow-on', seguirCamion);
-            btnS.textContent = seguirCamion ? '🎯 Siguiendo' : '🎯 Seguir mi camión';
-          }
-          if (seguirCamion && typeof miMarker !== 'undefined' && miMarker && typeof map !== 'undefined' && map) {
-            map.setView(miMarker.getLatLng(), Math.max(map.getZoom(), 5));
-          }
+      case 'VER_CIUDAD':
+        if (a.busqueda && typeof nodosCache !== 'undefined' && typeof irAMonumento === 'function') {
+          const q = String(a.busqueda).toLowerCase().trim();
+          const n = nodosCache.find(x => (x.nombre || '').toLowerCase().includes(q));
+          if (n && n.x != null && n.y != null) irAMonumento(n.x, n.y);
         }
         break;
-      }
-      case 'FILTRAR_MAPA': {
-        const filtro = String(act.filtro || 'TODOS').toUpperCase();
-        const mapaTexto = { TODOS: '🌍 Todos', DUENO: '👑 Con dueño', MIOS: '⭐ Mis nodos', GASOLINERA: '⛽ Gasolineras', EMPRESA: '🏢 Empresas', TALLER: '🔧 Talleres' };
-        const objetivo = mapaTexto[filtro] || '🌍 Todos';
-        const btn = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').trim().includes(objetivo));
-        if (btn) btn.click();
+      case 'FILTRAR_MAPA':
+        if (typeof aplicarFiltroMapa === 'function') aplicarFiltroMapa(a.filtro || 'todos');
         break;
-      }
-      case 'ABRIR_MODAL': {
-        if (act.cerrar) {
-          document.querySelectorAll('.modal-bg:not(.hidden)').forEach(m => m.classList.add('hidden'));
-        } else if (typeof abrirModal === 'function' && act.modalId) {
-          abrirModal(act.modalId);
-        }
+      case 'BUSCAR_MEJOR_RUTA':
+        if (typeof generarBolsa === 'function') generarBolsa();
+        const sbEl = document.querySelector('aside.sidebar');
+        if (sbEl) sbEl.classList.add('rv-drawer-open');
         break;
-      }
-      case 'ZOOM_MAPA': if (typeof map !== 'undefined' && map) { if (a.direccion === 'alejar') map.zoomOut(2); else if (a.direccion === 'europa') map.setZoom(4); else map.zoomIn(2); } break;
-      case 'FILTRAR_MAPA': if (typeof aplicarFiltroMapa === 'function') aplicarFiltroMapa(a.filtro || 'todos'); break;
+      case 'ABRIR_MODAL':
+        if (a.modal === 'cerrar') document.querySelectorAll('.overlay:not(.hidden), .modal-bg:not(.hidden)').forEach(m => m.classList.add('hidden'));
+        else if (a.modal === 'instrucciones' && typeof abrirModal === 'function') abrirModal('modal-instrucciones');
+        else if (a.modal === 'vip' && typeof abrirModal === 'function') abrirModal('modal-vip-pro');
+        else if (a.modal === 'soporte' && typeof abrirSoporte === 'function') abrirSoporte();
+        break;
+      case 'CONTROL_VOZ':
+        if (a.modo === 'silenciar' && window.rvVoiceCopilot && window.rvVoiceCopilot.isMuted === false) window.rvVoiceCopilot.toggleMute();
+        else if (a.modo === 'activar' && window.rvVoiceCopilot && window.rvVoiceCopilot.isMuted === true) window.rvVoiceCopilot.toggleMute();
+        else if (a.modo === 'manos_libres_on' && window.rvVoiceCopilot && !window.rvVoiceCopilot.handsFree) window.rvVoiceCopilot.toggleHandsFree();
+        else if (a.modo === 'manos_libres_off' && window.rvVoiceCopilot && window.rvVoiceCopilot.handsFree) window.rvVoiceCopilot.toggleHandsFree();
+        break;
       case 'CENTRAR_CAMION':
         if (typeof centrarCamion === 'function') centrarCamion();
         break;
@@ -461,6 +443,7 @@ const copilot = new VoiceCopilot({
 window.rtHablarAhora = function(texto, prioridad) { copilot.speak(texto, !!prioridad); };
 window.rvVoiceCopilot = copilot;
 window.rvGeminiBrain = brain;
+
 
 
 

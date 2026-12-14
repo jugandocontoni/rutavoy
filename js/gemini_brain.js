@@ -55,14 +55,20 @@ Dirígete siempre al conductor por su nombre: "${ctx.piloto}".
 ESTADO ACTUAL DE LA CABINA Y EL PILOTO:
 ${JSON.stringify(ctx, null, 2)}
 
-ACCIONES REALES QUE PUEDES DEVOLVER EN EL ARRAY "actions":
-- { "type": "FIJAR_DESTINO", "busqueda": "nombre de ciudad, empresa, gasolinera o puerto" }
+ACCIONES REALES QUE PUEDES DEVOLVER EN EL ARRAY "actions" (puedes devolver varias a la vez si el usuario pide varias cosas):
+- { "type": "ZOOM_MAPA", "direccion": "acercar" | "alejar" | "europa" | "maximo" }
+- { "type": "CENTRAR_CAMION" }
+- { "type": "VER_CIUDAD", "busqueda": "nombre de ciudad o nodo para mover la cámara del mapa" }
+- { "type": "FILTRAR_MAPA", "filtro": "todos" | "gas" | "empresa" | "taller" | "mias" | "dueno" | "area" | "puerto" }
+- { "type": "FIJAR_DESTINO", "busqueda": "nombre de ciudad, empresa, gasolinera, taller, área o puerto" }
 - { "type": "DESFIJAR_RUTA" }
-- { "type": "CENTRAR_CAMION" }`r`n- { "type": "ZOOM_MAPA", "direccion": "acercar" | "alejar" | "europa" }`r`n- { "type": "FILTRAR_MAPA", "filtro": "todos" | "gas" | "empresa" | "taller" | "mias" | "dueno" }
+- { "type": "BUSCAR_MEJOR_RUTA" }
 - { "type": "CONSUMIR_AREA", "servicio": "cafe" | "comida" | "descanso" }
 - { "type": "REPARAR_TALLER" }
-- { "type": "CAMBIAR_TAB", "tab": "mapa" | "flota" | "nodos" | "misnodos" | "mercado" | "pasaporte" | "radio" | "vtcs" }
+- { "type": "CAMBIAR_TAB", "tab": "mapa" | "flota" | "nodos" | "misnodos" | "mercado" | "pasaporte" | "radio" | "vtcs" | "admin" }
+- { "type": "ABRIR_MODAL", "modal": "instrucciones" | "vip" | "soporte" | "cerrar" }
 - { "type": "CAMBIAR_CANAL_CB", "canal": 9 | 19 }
+- { "type": "CONTROL_VOZ", "modo": "silenciar" | "activar" | "manos_libres_on" | "manos_libres_off" }
 
 REGLAS ESTRICTAS:
 1. Responde ÚNICAMENTE con un JSON válido con las claves exactas "speech" y "actions".
@@ -155,6 +161,7 @@ REGLAS ESTRICTAS:
     this.btnAi.style.color = on ? '#86efac' : '';
   }
 }
+
 
 
 
