@@ -1,7 +1,7 @@
 ﻿/* ===== MÓDULO RUTAVOY v3 (PARTE 1: CONTROLES, VOZ Y VIP) ===== */
 (function() {
   window.rtVozActiva = localStorage.getItem('rt_voz_gps') !== '0';
-  let ultimoAvisoVoz = 0, escalonEnergia = 100, escalonSed = 100, escalonHambre = 100;
+  let ultimoAvisoVoz = 0, escalonEnergia = 100, escalonSed = 100, escalonHambre = 100, prevSupX = null, prevSupZ = null, kmAcumSupervivencia = 0;
 
   window.rtHablarAhora = function(texto, forzar) {
     if (!window.rtVozActiva && !forzar) return;
@@ -155,19 +155,28 @@
     }
 
     const velActual = Number(ultimaTelemetria.vel_kmh || 0);
-    const kmActual = Number(ultimaTelemetria.km_viaje || 0);
-    if (kmActual <= 0 || kmActual < kmRealesUltimoDesgaste) {
-      kmRealesUltimoDesgaste = kmActual;
-      ultimoHitoKmVoz = 999999;
-    } else if (velActual > 5 && (kmActual - kmRealesUltimoDesgaste) >= 1.5) {
-      // Limitar salto máximo a 3 unidades por ciclo para evitar bajadas bruscas
-      const delta = Math.min(3, kmActual - kmRealesUltimoDesgaste);
-      kmRealesUltimoDesgaste = kmActual;
-      // Desgaste realista: ~10% cada 200 km reales
-      perfil.energia = Math.max(0, Number(perfil.energia ?? 100) - (delta * 0.8));
-      perfil.hambre = Math.max(0, Number(perfil.hambre ?? 100) - (delta * 1.1));
-      perfil.sed = Math.max(0, Number(perfil.sed ?? 100) - (delta * 1.4));
-      await sb.rpc('rt_actualizar_estado_piloto', { p_energia: perfil.energia, p_hambre: perfil.hambre, p_sed: perfil.sed });
+    const curX = Number(ultimaTelemetria.x ?? 0);
+    const curZ = Number(ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0);
+    if (prevSupX !== null && prevSupZ !== null && velActual > 5) {
+      const pasoKm = distKmEts(prevSupX, prevSupZ, curX, curZ);
+      if (pasoKm > 0 && pasoKm < 5) kmAcumSupervivencia += pasoKm;
+    }
+    if (curX !== 0 || curZ !== 0) { prevSupX = curX; prevSupZ = curZ; }
+
+    if ((kmAcumSupervivencia - kmRealesUltimoDesgaste) >= 1.2) {
+      const delta = Math.min(3, kmAcumSupervivencia - kmRealesUltimoDesgaste);
+      kmRealesUltimoDesgaste = kmAcumSupervivencia;
+      perfil.energia = Math.max(0, Number(perfil.energia ?? 100) - (delta * 0.9));
+      perfil.hambre = Math.max(0, Number(perfil.hambre ?? 100) - (delta * 1.2));
+      perfil.sed = Math.max(0, Number(perfil.sed ?? 100) - (delta * 1.5));
+      perfil.desgaste = Math.min(100, Number(perfil.desgaste ?? 0) + (delta * 0.45));
+      if (document.getElementById('ui-desgaste')) document.getElementById('ui-desgaste').textContent = Math.round(perfil.desgaste) + '%';
+      await sb.rpc('rt_actualizar_estado_piloto', {
+        p_energia: perfil.energia,
+        p_hambre: perfil.hambre,
+        p_sed: perfil.sed,
+        p_desgaste: perfil.desgaste
+      });
       const trE = Math.floor(perfil.energia / 10) * 10;
       const trS = Math.floor(perfil.sed / 10) * 10;
       const trH = Math.floor(perfil.hambre / 10) * 10;
@@ -246,5 +255,6 @@
     }
   }, 800);
 })();
+
 
 
