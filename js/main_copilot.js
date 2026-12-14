@@ -1,6 +1,6 @@
 ﻿import { buscarEnBaseConocimiento } from './copilot_kb.js';
 import { VoiceCopilot } from './voice_copilot.js';
-import { GeminiBrain } from './gemini_brain.js?v=202612145700';
+import { GeminiBrain } from './gemini_brain.js?v=202612146100';
 import { CopilotMemory } from './copilot_memory.js';
 const mem = new CopilotMemory();
 
@@ -134,14 +134,14 @@ function ejecutarAccionesRutavoy(actions = []) {
             case 'ZOOM_MAPA': {
         const m = window.map || (typeof map !== 'undefined' ? map : null);
         if (a.direccion === 'alejar') {
-          if (m && m.zoomOut) m.zoomOut(2);
+          if (m && m.setZoom) m.setZoom((m.getZoom() || 5) - 2);
           else { const b = document.querySelector('.leaflet-control-zoom-out'); if (b) { b.click(); b.click(); } }
         } else if (a.direccion === 'europa') {
           if (m && m.setZoom) m.setZoom(4);
         } else if (a.direccion === 'maximo') {
           if (m && m.setZoom) m.setZoom(11);
         } else {
-          if (m && m.zoomIn) m.zoomIn(2);
+          if (m && m.setZoom) m.setZoom((m.getZoom() || 5) + 2);
           else { const b = document.querySelector('.leaflet-control-zoom-in'); if (b) { b.click(); b.click(); } }
         }
         break;
@@ -450,6 +450,7 @@ const copilot = new VoiceCopilot({
 window.rtHablarAhora = function(texto, prioridad) { copilot.speak(texto, !!prioridad); };
 window.rvVoiceCopilot = copilot;
 window.rvGeminiBrain = brain;
+
 
 
 

@@ -784,7 +784,7 @@ async function sincronizarEstadosNodos() {
 
 function initMapa() {
   if (map || typeof L === 'undefined') return;
-  map = L.map('map', {
+  window.map = map = L.map('map', {
     crs: L.CRS.Simple,
     minZoom: Number(CFG.tile_min_zoom || 0),
     maxZoom: 8,
@@ -2334,6 +2334,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
