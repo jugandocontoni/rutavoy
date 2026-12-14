@@ -78,7 +78,8 @@ REGLAS ESTRICTAS:
 
     if (this._busy) return { speech: '', actions: [] };
     const ctx = this.getContext();
-    if (!this.hasValidKey()) return this.fallbackHandler(clean, ctx);
+    if (!this.hasValidKey()) if (this.btnAi && this.hasValidKey()) { this.btnAi.textContent = '🧠 IA: LOCAL (Fallback)'; this.btnAi.style.background = '#78350f'; this.btnAi.style.color = '#fde68a'; }
+    return this.fallbackHandler(clean, ctx);
 
     this.history.push({ role: 'user', parts: [{ text: clean }] });
     if (this.history.length > this.maxHistory) this.history = this.history.slice(-this.maxHistory);
@@ -135,6 +136,7 @@ REGLAS ESTRICTAS:
         };
 
         this.history.push({ role: 'model', parts: [{ text: JSON.stringify(out) }] });
+        if (this.btnAi) { this.btnAi.textContent = '🧠 GEMINI: ' + model; this.btnAi.style.background = '#14532d'; this.btnAi.style.color = '#86efac'; }
         if (this.history.length > this.maxHistory) this.history = this.history.slice(-this.maxHistory);
         return out;
       } catch (err) {
@@ -145,6 +147,7 @@ REGLAS ESTRICTAS:
     console.warn('[GeminiBrain] Error conectando con Google Gemini:', lastErr);
     if (typeof toast === 'function') toast('⚠️ Gemini: ' + (lastErr ? lastErr.message : 'Error de conexión'), 'warn');
     this.history.pop();
+    if (this.btnAi && this.hasValidKey()) { this.btnAi.textContent = '🧠 IA: LOCAL (Fallback)'; this.btnAi.style.background = '#78350f'; this.btnAi.style.color = '#fde68a'; }
     return this.fallbackHandler(clean, ctx);
     } finally { this._busy = false; }
   }
@@ -157,6 +160,7 @@ REGLAS ESTRICTAS:
     this.btnAi.style.color = on ? '#86efac' : '';
   }
 }
+
 
 
 
