@@ -1,4 +1,4 @@
-﻿const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview'];
+﻿let GEMINI_MODELS = ['gemini-2.5-flash'];
 
 export class GeminiBrain {
   constructor(options = {}) {
@@ -10,6 +10,8 @@ export class GeminiBrain {
 
     this.history = [];
     this.maxHistory = 8;
+    this._busy = false;
+    this._modelResolved = false;
 
     this._syncUI();
   }
@@ -74,6 +76,7 @@ REGLAS ESTRICTAS:
     const clean = String(userText || '').trim();
     if (!clean) return { speech: '', actions: [] };
 
+    if (this._busy) return { speech: '', actions: [] };
     const ctx = this.getContext();
     if (!this.hasValidKey()) return this.fallbackHandler(clean, ctx);
 
@@ -83,6 +86,21 @@ REGLAS ESTRICTAS:
     const baseUrl = 'https://' + 'generativelanguage.googleapis.com' + '/v1beta/models';
     let lastErr = null;
 
+    if (!this._modelResolved) {
+      try {
+        const mRes = await fetch(`${baseUrl}?key=${encodeURIComponent(this.apiKey)}`);
+        if (mRes.ok) {
+          const mData = await mRes.json();
+          const flash = (mData.models || []).find(m => m.name && m.name.includes('flash') && Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'));
+          if (flash) {
+            GEMINI_MODELS = [flash.name.replace(/^models\//, '')];
+            this._modelResolved = true;
+          }
+        }
+      } catch (_) {}
+    }
+    this._busy = true;
+    try {
     for (const model of GEMINI_MODELS) {
       try {
         const url = `${baseUrl}/${model}:generateContent?key=${encodeURIComponent(this.apiKey)}`;
@@ -128,6 +146,7 @@ REGLAS ESTRICTAS:
     if (typeof toast === 'function') toast('⚠️ Gemini: ' + (lastErr ? lastErr.message : 'Error de conexión'), 'warn');
     this.history.pop();
     return this.fallbackHandler(clean, ctx);
+    } finally { this._busy = false; }
   }
 
   _syncUI() {
