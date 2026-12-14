@@ -1499,10 +1499,10 @@ function renderFlota() {
       '<div style="flex:1">' +
         '<b>👑 Flota Propia — 45.000 ' + M() + ' (45.000 € pago único)</b><br>' +
         '<small style="color:var(--gold)">Conduciendo: <b>' + esc(nombreActual) + '</b> • Equivalencia <b>1 ' + M() + ' = 1 €</b></small><br>' +
-        '<small style="color:var(--muted)">Compra una sola vez y conduce <b>cualquier camión del juego</b> cobrando el <b>100% de ingresos para siempre</b>, sin limitaciones.</small>' +
+        '<small style="color:var(--muted)">Activa tu suscripción VIP para conducir <b>cualquier camión de ETS2</b> cobrando el <b>100%</b> mientras mantengas el pase VIP activo.</small>' +
       '</div>' +
       '<div>' + (tienePropia
-        ? '<b style="color:var(--green)">👑 En propiedad (100%)</b>'
+        ? '<b style="color:var(--green)">👑 Flota VIP Activa (100%)</b>'
         : '<button type="button" class="btn btn-gold btn-sm" onclick="window.rtComprarFlotaPropia()">🔑 Comprar (45.000 ' + M() + ')</button>') +
       '</div>' +
     '</div>';
@@ -2334,6 +2334,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
