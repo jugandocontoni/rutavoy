@@ -1,6 +1,6 @@
 ﻿import { buscarEnBaseConocimiento } from './copilot_kb.js';
 import { VoiceCopilot } from './voice_copilot.js';
-import { GeminiBrain } from './gemini_brain.js?v=202612142800';
+import { GeminiBrain } from './gemini_brain.js';
 import { CopilotMemory } from './copilot_memory.js';
 const mem = new CopilotMemory();
 
