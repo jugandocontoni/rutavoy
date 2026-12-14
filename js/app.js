@@ -1503,7 +1503,7 @@ function renderFlota() {
       '</div>' +
       '<div>' + (tienePropia
         ? '<b style="color:var(--green)">👑 Flota VIP Activa (100%)</b>'
-        : '<button type="button" class="btn btn-gold btn-sm" onclick="abrirModal('modal-vip-pro')">👑 Ver Pase VIP</button>') +
+        : '<button type="button" class="btn btn-gold btn-sm" onclick="abrirModal(\'modal-vip-pro\')">👑 Ver Pase VIP</button>') +
       '</div>' +
     '</div>';
 
@@ -2334,6 +2334,7 @@ async function tomarAlquilerJugador(alqId) {
   cerrarModal('modal-nodo');
   await cargarPerfil();
 }
+
 
 
 
