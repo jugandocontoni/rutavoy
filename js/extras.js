@@ -726,7 +726,7 @@ setInterval(function() {
         const a = btn.getAttribute('data-act');
         dropMapa.classList.remove('open');
         dropTodo.classList.remove('open');
-        if (a === 'indice') pulsarBoton('ÍNDICE');
+        if (a === 'indice' || a === 'cargas') { const sb = document.querySelector('aside.sidebar'); if (sb) sb.classList.toggle('rv-drawer-open'); }
         else if (a === 'indmapa') pulsarBoton('ÍNDICE DEL MAPA');
         else if (a === 'cargas') pulsarBoton('Cargas / Destino');
         else if (a === 'seguir') pulsarBoton('Seguir mi camión');
@@ -741,5 +741,6 @@ setInterval(function() {
     });
   }
 
-  setInterval(aplicarModoMovil, 300);
+  aplicarModoMovil(); window.addEventListener('resize', aplicarModoMovil);
 })();
+
