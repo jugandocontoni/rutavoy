@@ -53,21 +53,35 @@
     }) || null;
   }
 
-  function buscarNodoPorDistanciaGps(orig, kmObjetivo) {
+    function buscarNodoPorDistanciaGps(orig, kmObjetivo) {
     if (!orig || !kmObjetivo || kmObjetivo < 15 || !Array.isArray(nodosCache)) return null;
-    let mejor = null, menorDiff = Infinity;
+    const hdg = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.hdg != null)
+      ? Number(ultimaTelemetria.hdg) : null;
+    let mejor = null, mejorScore = Infinity;
     nodosCache.forEach(function(n) {
       if (!n || n.codigo === orig.codigo || n.x == null || n.y == null) return;
-      const cat = String(n.categoria || '').toUpperCase(); if (cat === 'GASOLINERA' || cat === 'AREA' || cat === 'TALLER' || cat === 'MIRADOR') return;
+      const cat = String(n.categoria || n.tipo || '').toUpperCase();
+      const nom = String(n.nombre || '').toUpperCase();
+      if (cat.includes('GASOL') || cat.includes('AREA') || cat.includes('TALLER') || cat.includes('MIRADOR')) return;
+      if (nom.startsWith('E.S.') || nom.startsWith('A.S.')) return;
       let dKm = distKmEts(orig.x, orig.y, n.x, n.y) * 1.22;
       if (typeof grafoRutas !== 'undefined' && grafoRutas && typeof calcularRutasAlternativas === 'function') {
         const rs = calcularRutasAlternativas(orig.x, orig.y, n.x, n.y);
         if (rs && rs[0] && rs[0].km) dKm = Number(rs[0].km);
       }
       const diff = Math.abs(dKm - kmObjetivo);
-      if (diff < menorDiff && diff <= Math.max(35, kmObjetivo * 0.18)) {
-        menorDiff = diff;
-        mejor = n;
+      if (diff <= Math.max(35, kmObjetivo * 0.18)) {
+        let penalizacionRumbo = 0;
+        if (hdg !== null && !isNaN(hdg)) {
+          const angDest = (Math.atan2(Number(n.x) - Number(orig.x), -(Number(n.y) - Number(orig.y))) * 180 / Math.PI + 360) % 360;
+          let delta = Math.abs(((angDest - hdg + 540) % 360) - 180);
+          penalizacionRumbo = delta * 0.25;
+        }
+        const score = diff + penalizacionRumbo;
+        if (score < mejorScore) {
+          mejorScore = score;
+          mejor = n;
+        }
       }
     });
     return mejor;
@@ -233,6 +247,7 @@
     }
   }, 1500);
 })();
+
 
 
 
