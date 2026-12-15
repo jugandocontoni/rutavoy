@@ -160,7 +160,7 @@
     } else if (cat === 'TALLER') {
       const desg = Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0));
       if (desg < 0.5) return;
-      const coste = Math.max(20, Math.round(desg * 40));
+      const coste = Math.max(10, Math.round(desg * 20));
       ofertaPendiente = { tipo: 'TALLER', nodo: cercano, importe: coste, detalle: (Math.round(desg * 10) / 10) + '% de desgaste puesto a punto' };
       ultimoNodoAvisado = cercano.codigo;
       ultimoAvisoNodoTs = Date.now();
@@ -197,6 +197,7 @@
   }
   setInterval(iniciarEscuchaComisiones, 3000);
 })();
+
 
 
 

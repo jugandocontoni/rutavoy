@@ -96,7 +96,7 @@
     if (typeof perfil === 'undefined' || !perfil) return;
     const valDesg = Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0));
     const desg = Math.min(100, Math.max(0, Math.round(valDesg * 10) / 10));
-    const coste = Math.round(desg * 40);
+    const coste = Math.round(desg * 20);
     const col = desg >= 25 ? '#ef4444' : desg >= 10 ? '#f59e0b' : '#22c55e';
 
     const elCam = document.getElementById('ui-camion');
@@ -130,4 +130,5 @@
     });
   }, 400);
 })();
+
 
