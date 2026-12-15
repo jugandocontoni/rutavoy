@@ -78,7 +78,7 @@
       if (d > 0.01 && d < 15) {
         kmAcum += d;
         if (kmAcum >= 0.2) {
-          const inc = Math.round((kmAcum / 20) * 100) / 100;
+          const inc = Math.round((kmAcum / 60) * 100) / 100;
           kmAcum = 0;
           const baseActual = Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0));
           const nuevo = Math.min(100, Math.round((baseActual + inc) * 100) / 100);
@@ -130,5 +130,6 @@
     });
   }, 400);
 })();
+
 
 
