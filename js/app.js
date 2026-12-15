@@ -2486,9 +2486,18 @@ async function tomarAlquilerJugador(alqId) {
         const saltoKm = distKmEts(prevGpsX, prevGpsY, cx, cy);
         const hayRuta = Boolean((typeof destinoManualCod !== 'undefined' && destinoManualCod) || tel.viaje_activo);
         if (saltoKm > 25 && hayRuta) {
-          if (typeof window.desfijarRutaYRecomendar === 'function') window.desfijarRutaYRecomendar();
-          if (typeof toast === 'function') toast('⛔ RUTA SUSPENDIDA: Teletransporte detectado (' + Math.round(saltoKm) + ' km de salto).', 'err');
-          if (typeof window.rtHablarAhora === 'function') window.rtHablarAhora('Atención. Ruta suspendida por teletransporte detectado.', true);
+          const cercaPuerto = Array.isArray(nodosCache) && nodosCache.some(function(n) {
+            return String(n.cat || '').toUpperCase() === 'PUERTO' && n.x != null &&
+              (distKmEts(prevGpsX, prevGpsY, n.x, n.y) <= 14 || distKmEts(cx, cy, n.x, n.y) <= 14);
+          });
+          const rutaConFerry = Array.isArray(rutasCalculadas) && rutasCalculadas[0] && Number(rutasCalculadas[0].ferries || 0) > 0;
+          if (cercaPuerto || rutaConFerry) {
+            if (typeof toast === 'function') toast('⛴️ Travesía en ferry registrada (' + Math.round(saltoKm) + ' km).', 'info');
+          } else {
+            if (typeof window.desfijarRutaYRecomendar === 'function') window.desfijarRutaYRecomendar();
+            if (typeof toast === 'function') toast('⛔ RUTA SUSPENDIDA: Teletransporte detectado (' + Math.round(saltoKm) + ' km de salto).', 'err');
+            if (typeof window.rtHablarAhora === 'function') window.rtHablarAhora('Atención. Ruta suspendida por teletransporte detectado.', true);
+          }
         }
       }
       prevGpsX = cx;
@@ -2496,6 +2505,7 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
 
 
 
