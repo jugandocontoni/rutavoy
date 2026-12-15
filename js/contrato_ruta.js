@@ -168,7 +168,7 @@
       }
       const elEst = document.getElementById('ruta-est');
       const textoFijo = '🔒 Contrato: ' + contrato.origenNom + ' ➔ ' + contrato.destinoNom + ' (' + contrato.km + ' km) • Pago fijo: ' + contrato.pago + ' ' + M();
-      if (elEst && elEst.textContent !== textoFijo) {
+      if (false && elEst) {
         elEst.textContent = textoFijo;
       }
     }
@@ -248,6 +248,7 @@
     }
   }, 1500);
 })();
+
 
 
 
