@@ -53,6 +53,26 @@
     }) || null;
   }
 
+  function buscarNodoPorDistanciaGps(orig, kmObjetivo) {
+    if (!orig || !kmObjetivo || kmObjetivo < 15 || !Array.isArray(nodosCache)) return null;
+    let mejor = null, menorDiff = Infinity;
+    nodosCache.forEach(function(n) {
+      if (!n || n.codigo === orig.codigo || n.x == null || n.y == null) return;
+      if (n.categoria !== 'BASE' && n.categoria !== 'PUERTO' && n.categoria !== 'EMPRESA') return;
+      let dKm = distKmEts(orig.x, orig.y, n.x, n.y) * 1.22;
+      if (typeof grafoRutas !== 'undefined' && grafoRutas && typeof calcularRutasAlternativas === 'function') {
+        const rs = calcularRutasAlternativas(orig.x, orig.y, n.x, n.y);
+        if (rs && rs[0] && rs[0].km) dKm = Number(rs[0].km);
+      }
+      const diff = Math.abs(dKm - kmObjetivo);
+      if (diff < menorDiff && diff <= Math.max(35, kmObjetivo * 0.18)) {
+        menorDiff = diff;
+        mejor = n;
+      }
+    });
+    return mejor;
+  }
+
   // Calcular pago estimado fijo desde origen a destino
   function calcularPagoContrato(orig, dest, kmEts) {
     const kmLinea = Math.max(25, Math.round(distKmEts(orig.x, orig.y, dest.x, dest.y))); const km = (Number(kmEts || 0) > 5) ? Math.round(Number(kmEts)) : kmLinea;
@@ -104,18 +124,18 @@
     try { contrato = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
 
     // 1. AUTO-FIJAR DESTINO si arrancas un trabajo y no hay contrato activo
-    const hayTrabajoEts = Boolean(ultimaTelemetria.viaje_activo || (ultimaTelemetria.carga && (ultimaTelemetria.destino_juego || ultimaTelemetria.destino))); if (hayTrabajoEts && !contrato && Array.isArray(nodosCache) && nodosCache.length > 0) {
+    const kmGpsAct = Number(ultimaTelemetria.ruta_gps_km || 0); const hayTrabajoEts = Boolean(ultimaTelemetria.viaje_activo || (ultimaTelemetria.carga && (ultimaTelemetria.destino_juego || ultimaTelemetria.destino)) || kmGpsAct > 15); if (hayTrabajoEts && !contrato && Array.isArray(nodosCache) && nodosCache.length > 0) {
       const px = ultimaTelemetria.x, pz = ultimaTelemetria.z ?? ultimaTelemetria.y;
       const origJuego = buscarNodoPorNombreCiudad(ultimaTelemetria.origen_juego || ultimaTelemetria.origen); const orig = origJuego || ((px != null && pz != null) ? nodoMasCercano(px, pz) : origenViaje);
       let dest = (typeof destinoManualCod !== 'undefined' && destinoManualCod && nodosMap[destinoManualCod])
         ? nodosMap[destinoManualCod]
-        : buscarNodoPorNombreCiudad(ultimaTelemetria.destino_juego || ultimaTelemetria.destino);
+        : (buscarNodoPorNombreCiudad(ultimaTelemetria.destino_juego || ultimaTelemetria.destino) || buscarNodoPorDistanciaGps(orig, kmGpsAct));
 
       if (orig && dest && orig.codigo !== dest.codigo) {
         if (typeof destinoManualCod !== 'undefined') destinoManualCod = dest.codigo; if (typeof rutaCalcClave !== 'undefined') rutaCalcClave = '';
         const inp = document.getElementById('inp-dest-manual');
         if (inp) inp.value = dest.codigo; if (typeof sincronizarRutaRemota === "function") sincronizarRutaRemota(dest.codigo, 0); if (typeof leerSimulador === "function") leerSimulador();
-        contrato = guardarContrato(orig, dest, ultimaTelemetria.km_contrato);
+        contrato = guardarContrato(orig, dest, ultimaTelemetria.km_contrato || kmGpsAct);
         if (contrato) {
           toast('🎯 Destino auto-fijado: ' + contrato.destinoNom + ' (' + contrato.pago + ' ' + M() + ')', 'ok');
           window.rtHablarAhora('He programado automáticamente tu ruta de ' + contrato.origenNom + ' a ' + contrato.destinoNom + '. Cobrarás ' + contrato.pago + ' créditos.', true);
@@ -213,6 +233,7 @@
     }
   }, 1500);
 })();
+
 
 
 
