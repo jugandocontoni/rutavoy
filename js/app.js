@@ -1053,7 +1053,7 @@ function quitarDestinoManual() {
   localStorage.removeItem('rt_contrato_activo');
   localStorage.removeItem('rt_origen_fijo');
   localStorage.removeItem('rt_destino_fijo');
-  if (typeof sb !== 'undefined' && typeof perfil !== 'undefined' && perfil && perfil.id) { sb.from('rt_pilotos').update({ origen_activo: null, destino_activo: null, km_fijados: 0, origen_x: null, origen_y: null }).eq('id', perfil.id).catch(function(){}); }
+  if (typeof sb !== 'undefined' && typeof perfil !== 'undefined' && perfil && perfil.id) { sb.from('rt_pilotos').update({ origen_activo: null, destino_activo: null, km_fijados: 0, origen_x: null, origen_y: null }).eq('id', perfil.id).then(function(){}, function(){}); }
   destinoManualCod = '';
   window._rvRutaTarifaFija = null;
   if (typeof perfil !== 'undefined' && perfil) {
@@ -2261,13 +2261,13 @@ function reproducirMicClick(abrir) {
 function aplicarFiltroRadio(remoteStream) {
   const chk = document.getElementById('chk-efecto-radio'), usarFiltro = chk ? chk.checked : true;
   const audioEl = new Audio(); audioEl.srcObject = remoteStream;
-  if (!usarFiltro) { audioEl.play().catch(function(){}); return; }
+  if (!usarFiltro) { audioEl.play().then(function(){}, function(){}); return; }
   try {
     const AC = window.AudioContext || window.webkitAudioContext; if (!audioCtx) audioCtx = new AC();
     const source = audioCtx.createMediaStreamSource(remoteStream), bandpass = audioCtx.createBiquadFilter();
     bandpass.type = 'bandpass'; bandpass.frequency.value = 1650; bandpass.Q.value = 1.3;
     source.connect(bandpass); bandpass.connect(audioCtx.destination); reproducirMicClick(true);
-  } catch (_) { audioEl.play().catch(function(){}); }
+  } catch (_) { audioEl.play().then(function(){}, function(){}); }
 }
 
 async function unirseCanalVoz(canalId, freq) {
@@ -2495,5 +2495,6 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
 
 

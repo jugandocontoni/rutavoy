@@ -110,7 +110,7 @@
     };
     localStorage.setItem('rt_contrato_activo', JSON.stringify(contrato));
     localStorage.setItem('rt_origen_fijo', orig.codigo);
-    localStorage.setItem('rt_destino_fijo', dest.codigo); if (typeof sb !== 'undefined' && typeof perfil !== 'undefined' && perfil && perfil.id) { sb.from('rt_pilotos').update({ origen_activo: orig.codigo, destino_activo: dest.codigo, km_fijados: calc.km, origen_x: Number(orig.x), origen_y: Number(orig.y) }).eq('id', perfil.id).then(function(){ if (perfil) { perfil.origen_activo = orig.codigo; perfil.destino_activo = dest.codigo; perfil.km_fijados = calc.km; perfil.origen_x = Number(orig.x); perfil.origen_y = Number(orig.y); } }).catch(function(){}); }
+    localStorage.setItem('rt_destino_fijo', dest.codigo); if (typeof sb !== 'undefined' && typeof perfil !== 'undefined' && perfil && perfil.id) { sb.from('rt_pilotos').update({ origen_activo: orig.codigo, destino_activo: dest.codigo, km_fijados: calc.km, origen_x: Number(orig.x), origen_y: Number(orig.y) }).eq('id', perfil.id).then(function(){ if (perfil) { perfil.origen_activo = orig.codigo; perfil.destino_activo = dest.codigo; perfil.km_fijados = calc.km; perfil.origen_x = Number(orig.x); perfil.origen_y = Number(orig.y); } }).then(function(){}, function(){}); }
     return contrato;
   }
 
@@ -184,7 +184,7 @@
     if (!hayTrabajoEts && !ultimaTelemetria.viaje_activo && !ultimaTelemetria.viaje_listo && kmGpsAct <= 2 && contrato) {
       localStorage.removeItem('rt_contrato_activo');
       localStorage.removeItem('rt_origen_fijo');
-      localStorage.removeItem('rt_destino_fijo'); if (typeof sb !== 'undefined' && typeof perfil !== 'undefined' && perfil && perfil.id) { sb.from('rt_pilotos').update({ origen_activo: null, destino_activo: null, km_fijados: 0, origen_x: null, origen_y: null }).eq('id', perfil.id).then(function(){ if (perfil) { perfil.origen_activo = null; perfil.destino_activo = null; perfil.km_fijados = 0; } }).catch(function(){}); }
+      localStorage.removeItem('rt_destino_fijo'); if (typeof sb !== 'undefined' && typeof perfil !== 'undefined' && perfil && perfil.id) { sb.from('rt_pilotos').update({ origen_activo: null, destino_activo: null, km_fijados: 0, origen_x: null, origen_y: null }).eq('id', perfil.id).then(function(){ if (perfil) { perfil.origen_activo = null; perfil.destino_activo = null; perfil.km_fijados = 0; } }).then(function(){}, function(){}); }
     }
   }, 600);
 })();
@@ -215,7 +215,7 @@
           p_origen_txt: c.origenNom, p_destino_txt: c.destinoNom
         });
         if (!error && data && data.ok) {
-          localStorage.removeItem('rt_contrato_activo'); localStorage.removeItem('rt_origen_fijo'); localStorage.removeItem('rt_destino_fijo'); if (typeof sb !== 'undefined' && typeof perfil !== 'undefined' && perfil && perfil.id) { sb.from('rt_pilotos').update({ origen_activo: null, destino_activo: null, km_fijados: 0, origen_x: null, origen_y: null }).eq('id', perfil.id).then(function(){ if (perfil) { perfil.origen_activo = null; perfil.destino_activo = null; perfil.km_fijados = 0; } }).catch(function(){}); }
+          localStorage.removeItem('rt_contrato_activo'); localStorage.removeItem('rt_origen_fijo'); localStorage.removeItem('rt_destino_fijo'); if (typeof sb !== 'undefined' && typeof perfil !== 'undefined' && perfil && perfil.id) { sb.from('rt_pilotos').update({ origen_activo: null, destino_activo: null, km_fijados: 0, origen_x: null, origen_y: null }).eq('id', perfil.id).then(function(){ if (perfil) { perfil.origen_activo = null; perfil.destino_activo = null; perfil.km_fijados = 0; } }).then(function(){}, function(){}); }
           fetch('http://127.0.0', { method: 'POST' }).catch(() => {});
           if (typeof cargarPerfil === 'function') await cargarPerfil();
 
@@ -247,6 +247,7 @@
     }
   }, 1500);
 })();
+
 
 
 
