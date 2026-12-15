@@ -2496,3 +2496,4 @@ async function tomarAlquilerJugador(alqId) {
   }, 2000);
 })();
 
+
