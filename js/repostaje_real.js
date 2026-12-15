@@ -67,8 +67,9 @@
     try {
       const tipoLog = of.tipo === 'GAS' ? 'REPOSTAJE' : 'TALLER';
       const nomEst = of.nodo ? (of.nodo.nombre || tipoLog) : tipoLog;
-      let duenoRealId = (of.nodo && of.nodo.dueno_id) ? of.nodo.dueno_id : null;
-      if (of.nodo && of.nodo.codigo) {
+      const ndMem = (of.nodo && of.nodo.codigo && typeof nodosMap !== 'undefined') ? nodosMap[of.nodo.codigo] : null;
+      let duenoRealId = (ndMem && ndMem.dueno_id !== undefined) ? ndMem.dueno_id : ((of.nodo && of.nodo.dueno_id) ? of.nodo.dueno_id : null);
+      if (of.nodo && of.nodo.codigo && !ndMem) {
         const { data: ndLive } = await sb.from('rt_nodos').select('dueno_id').eq('codigo', of.nodo.codigo).maybeSingle();
         if (ndLive && ndLive.dueno_id) duenoRealId = ndLive.dueno_id;
       }
@@ -196,6 +197,7 @@
   }
   setInterval(iniciarEscuchaComisiones, 3000);
 })();
+
 
 
 

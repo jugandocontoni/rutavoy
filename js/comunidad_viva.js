@@ -65,7 +65,7 @@
 
 /* ===== BARRA DE DESGASTE VISIBLE EN CAMIÓN Y BOCADILLO DEL MAPA ===== */
 (function() {
-  let prevX = null, prevZ = null, kmAcum = 0;
+  let prevX = null, prevZ = null, kmAcum = 0, kmSinSubirDb = 0, desgPendienteDb = false;
 
   setInterval(async function() {
     if (typeof perfil === 'undefined' || !perfil || typeof sb === 'undefined') return;
@@ -77,6 +77,7 @@
       const d = distKmEts(prevX, prevZ, cx, cz);
       if (d > 0.01 && d < 15) {
         kmAcum += d;
+        kmSinSubirDb += d;
         if (kmAcum >= 0.2) {
           const inc = Math.round((kmAcum / 60) * 100) / 100;
           kmAcum = 0;
@@ -84,13 +85,19 @@
           const nuevo = Math.min(100, Math.round((baseActual + inc) * 100) / 100);
           perfil.desgaste_acum = nuevo;
           localStorage.setItem('rt_desgaste_local', String(nuevo));
-          await sb.from('rt_pilotos').update({ desgaste_acum: nuevo }).eq('id', perfil.id);
+          desgPendienteDb = true;
         }
       }
     }
+    const velAct = Number(ultimaTelemetria.vel_kmh || 0);
+    if (desgPendienteDb && (kmSinSubirDb >= 5.0 || velAct < 2)) {
+      kmSinSubirDb = 0;
+      desgPendienteDb = false;
+      await sb.from('rt_pilotos').update({ desgaste_acum: Number(perfil.desgaste_acum || 0) }).eq('id', perfil.id);
+    }
     prevX = cx;
     prevZ = cz;
-  }, 2000);
+  }, 3000);
 
   setInterval(function() {
     if (typeof perfil === 'undefined' || !perfil) return;
@@ -130,6 +137,7 @@
     });
   }, 400);
 })();
+
 
 
 

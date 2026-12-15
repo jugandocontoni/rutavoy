@@ -673,7 +673,7 @@ cargarGrafoRutas();
     cargarMisNodos(); generarDespacho(false); suscribirSoporteRealtime(); contarSoportePendiente(); suscribirChatRealtime(); suscribirRadarPropioRealtime();
     if (perfil.es_admin) { llenarFormsAdminConfig(); poblarSelectFlotaAdmin(); }
     if (!simInterval) simInterval = setInterval(leerSimulador, 2000);
-    if (!radarInterval) radarInterval = setInterval(cargarRadarGlobal, 15000);
+    if (!radarInterval) radarInterval = setInterval(function() { if (!document.hidden) cargarRadarGlobal(); }, 30000);
   } catch (e) {
     document.getElementById('auth-overlay').classList.remove('hidden');
     mostrarAuthMsg('Error al iniciar sesión: ' + (e.message || e), 'err');
@@ -2536,6 +2536,7 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
 
 
 
