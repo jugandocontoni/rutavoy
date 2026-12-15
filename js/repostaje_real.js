@@ -56,8 +56,7 @@
   window.rtTieneOfertaParada = function() { return Boolean(ofertaPendiente); }; window.rtConfirmarServicioParada = async function() {
     const of = ofertaPendiente;
     if (!of || typeof perfil === 'undefined' || !perfil || typeof sb === 'undefined') return;
-    ofertaPendiente = null;
-    pintarBotonConfirmacion();
+    ofertaPendiente = null; ultimoAvisoNodoTs = Date.now() + 900000; pintarBotonConfirmacion();
 
     if (Number(perfil.saldo || 0) < of.importe) {
       if (typeof toast === 'function') toast('⚠️ Saldo insuficiente (' + of.importe + ' R$).', 'err');
@@ -197,6 +196,7 @@
   }
   setInterval(iniciarEscuchaComisiones, 3000);
 })();
+
 
 
 
