@@ -71,93 +71,7 @@
         });
       });
       movs.sort(function(a, b) { return b.ts - a.ts; });
-      const mon = typeof M === 'function' ? M() : 'R
-
-  setInterval(inyectarStockEnFichaNodo, 900);
-  setInterval(actualizarExtractoPiloto, 700);
-})();
-
-
-/* ===== BARRA DE DESGASTE VISIBLE EN CAMIÓN Y BOCADILLO DEL MAPA ===== */
-(function() {
-  let prevX = null, prevZ = null, kmAcum = 0, kmSinSubirDb = 0, desgPendienteDb = false;
-
-  setInterval(async function() {
-    if (typeof perfil === 'undefined' || !perfil || typeof sb === 'undefined') return;
-    if (typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria || !ultimaTelemetria.conectado) return;
-    const cx = Number(ultimaTelemetria.x), cz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
-    if (isNaN(cx) || isNaN(cz)) return;
-
-    if (prevX !== null && prevZ !== null && typeof distKmEts === 'function') {
-      const d = distKmEts(prevX, prevZ, cx, cz);
-      if (d > 0.01 && d < 15) {
-        kmAcum += d;
-        kmSinSubirDb += d;
-        if (kmAcum >= 0.2) {
-          const inc = Math.round((kmAcum / 60) * 100) / 100;
-          kmAcum = 0;
-          const baseActual = Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0));
-          const nuevo = Math.min(100, Math.round((baseActual + inc) * 100) / 100);
-          perfil.desgaste_acum = nuevo;
-          localStorage.setItem('rt_desgaste_local', String(nuevo));
-          desgPendienteDb = true;
-        }
-      }
-    }
-    const velAct = Number(ultimaTelemetria.vel_kmh || 0);
-    if (desgPendienteDb && (kmSinSubirDb >= 20.0 || velAct < 1)) {
-      kmSinSubirDb = 0;
-      desgPendienteDb = false;
-      await sb.from('rt_pilotos').update({ desgaste_acum: Number(perfil.desgaste_acum || 0) }).eq('id', perfil.id);
-    }
-    prevX = cx;
-    prevZ = cz;
-  }, 3000);
-
-  setInterval(function() {
-    if (typeof perfil === 'undefined' || !perfil) return;
-    const valDesg = Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0));
-    const desg = Math.min(100, Math.max(0, Math.round(valDesg * 10) / 10));
-    const coste = Math.round(desg * 20);
-    const col = desg >= 25 ? '#ef4444' : desg >= 10 ? '#f59e0b' : '#22c55e';
-
-    const elCam = document.getElementById('ui-camion');
-    if (elCam && elCam.parentElement) {
-      let tagDesg = document.getElementById('ui-camion-desg');
-      if (!tagDesg) {
-        tagDesg = document.createElement('span');
-        tagDesg.id = 'ui-camion-desg';
-        tagDesg.style.cssText = 'margin-left:6px;padding:1px 6px;border-radius:5px;font-size:11px;font-weight:800';
-        elCam.parentElement.appendChild(tagDesg);
-      }
-      tagDesg.style.background = 'rgba(15,23,42,0.9)';
-      tagDesg.style.color = '#ffffff'; tagDesg.style.fontWeight = '900';
-      tagDesg.textContent = '🔧 ' + desg + '% (' + coste + ' R$)';
-    }
-
-    document.querySelectorAll('.leaflet-popup-content').forEach(function(pop) {
-      if (!pop.textContent.includes('Conductor:') || pop.querySelector('.rv-popup-desgaste')) return;
-      const div = document.createElement('div');
-      div.className = 'rv-popup-desgaste';
-      div.style.cssText = 'margin-top:6px;padding-top:6px;border-top:1px solid #334155;color:#ffffff;font-weight:700';
-      div.innerHTML =
-        '<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">' +
-          '<span>🔧 Desgaste camión:</span>' +
-          '<b style="color:#ffffff;font-weight:900">' + desg + '% (' + coste.toLocaleString('es-ES') + ' R$)</b>' +
-        '</div>' +
-        '<div style="height:7px;background:#1e293b;border-radius:99px;overflow:hidden">' +
-          '<div style="height:100%;width:' + Math.max(5, desg) + '%;background:' + col + '"></div>' +
-        '</div>';
-      (pop.firstElementChild || pop).appendChild(div);
-    });
-  }, 400);
-})();
-
-
-
-
-
-;
+      const mon = typeof M === 'function' ? M() : ('R' + String.fromCharCode(36));
       const htmlItems = movs.slice(0, 50).map(function(m) {
         const pos = m.imp >= 0;
         const fTxt = m.fecha ? ' • ' + m.fecha : '';
@@ -172,7 +86,6 @@
       }
     } catch (_) {}
   }
-
   setInterval(inyectarStockEnFichaNodo, 900);
   setInterval(actualizarExtractoPiloto, 700);
 })();
