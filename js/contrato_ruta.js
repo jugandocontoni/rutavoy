@@ -182,7 +182,7 @@
     }
 
     // 4. LIBERAR CONTRATO SOLO AL COBRAR O CANCELAR SIN CARGA
-    if (!hayTrabajoEts && !ultimaTelemetria.viaje_activo && !ultimaTelemetria.viaje_listo && kmGpsAct <= 2 && contrato) {
+    if (false && !hayTrabajoEts && contrato) {
       localStorage.removeItem('rt_contrato_activo');
       localStorage.removeItem('rt_origen_fijo');
       localStorage.removeItem('rt_destino_fijo'); if (typeof sb !== 'undefined' && typeof perfil !== 'undefined' && perfil && perfil.id) { sb.from('rt_pilotos').update({ origen_activo: null, destino_activo: null, km_fijados: 0, origen_x: null, origen_y: null }).eq('id', perfil.id).then(function(){ if (perfil) { perfil.origen_activo = null; perfil.destino_activo = null; perfil.km_fijados = 0; } }).then(function(){}, function(){}); }
@@ -248,6 +248,7 @@
     }
   }, 1500);
 })();
+
 
 
 

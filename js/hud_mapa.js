@@ -82,7 +82,7 @@ window._rtCrearMenusMapa = function() {
     const origNom = (c && c.origenNom) || (typeof origenViaje !== 'undefined' && origenViaje && (origenViaje.nombre || origenViaje.codigo)) || (perfil.ubicacion || '—');
     const destCod = (c && c.destinoCod) || (typeof destinoManualCod !== 'undefined' ? destinoManualCod : '');
     const destObj = (destCod && typeof nodosMap !== 'undefined') ? nodosMap[destCod] : null;
-    const gpsEtsKm = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && Number(ultimaTelemetria.ruta_gps_km || 0) > 0) ? Math.round(Number(ultimaTelemetria.ruta_gps_km)) : 0; const destNom = (c && c.destinoNom) || (destObj && (destObj.nombre || destCod)) || (gpsEtsKm > 0 ? 'Ruta GPS ETS2' : 'Sin destino');
+    const gpsEtsKm = 0; const destNom = (c && c.destinoNom) || (destObj && (destObj.nombre || destCod)) || 'Sin destino';
 
     let kmTot = (c && c.km ? Number(c.km) : 0) || gpsEtsKm;
     let pagoNeto = c && c.pago ? Number(c.pago) : 0;
@@ -118,7 +118,7 @@ window._rtCrearMenusMapa = function() {
       const kmEf = kmTot <= t1 ? kmTot : kmTot <= t2 ? t1 + (kmTot - t1) * p2 : kmTot <= t3 ? t1 + (t2 - t1) * p2 + (kmTot - t2) * p3 : t1 + (t2 - t1) * p2 + (t3 - t2) * p3 + (kmTot - t3) * p4;
       pagoNeto = Math.min(Number(CFG.tope_base || 65000), Math.round((Number(CFG.tarifa_fija || 350) + kmEf * Number(CFG.tarifa_km || 6.8)) * Number(CFG.mult_evento || 1)));
     }
-    if (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.conectado && ultimaTelemetria.ruta_gps_km != null && Number(ultimaTelemetria.ruta_gps_km) >= 0 && (kmTot > 0 || Number(ultimaTelemetria.ruta_gps_km) > 0)) { kmRest = Math.round(Number(ultimaTelemetria.ruta_gps_km)); }
+    
     const comb = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.comb_l != null) ? Math.round(Number(ultimaTelemetria.comb_l)) + ' L' : '—';
 
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
@@ -130,6 +130,7 @@ window._rtCrearMenusMapa = function() {
 
   setInterval(actualizarHud, 1200);
 })();
+
 
 
 
