@@ -53,7 +53,7 @@
     const ico = ofertaPendiente.tipo === 'GAS' ? '⛽' : '🔧';
     btn.textContent = ico + ' Di "Oye sí" o pulsa: Autorizar (' + ofertaPendiente.importe + ' R$)';
   }
-  window.rtConfirmarServicioParada = async function() {
+  window.rtTieneOfertaParada = function() { return Boolean(ofertaPendiente); }; window.rtConfirmarServicioParada = async function() {
     const of = ofertaPendiente;
     if (!of || typeof perfil === 'undefined' || !perfil || typeof sb === 'undefined') return;
     ofertaPendiente = null;
@@ -156,7 +156,7 @@
       if (typeof window.rtHablarAhora === 'function') {
         window.rtHablarAhora('Hemos parado en ' + (cercano.nombre || 'la gasolinera') + '. Llenar el depósito son ' + faltanL + ' litros y nos costará ' + coste + ' créditos. Si estás de acuerdo, di: Oye, sí.', true);
       }
-      setTimeout(iniciarEscuchaConfirmacion, 3200);
+      
     } else if (cat === 'TALLER') {
       const desg = Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0));
       if (desg < 0.5) return;
@@ -168,7 +168,7 @@
       if (typeof window.rtHablarAhora === 'function') {
         window.rtHablarAhora('Estamos en ' + (cercano.nombre || 'el taller') + '. El camión tiene un ' + (Math.round(desg * 10) / 10) + ' por ciento de desgaste y la revisión cuesta ' + coste + ' créditos. Si quieres que lo reparemos, di: Oye, sí.', true);
       }
-      setTimeout(iniciarEscuchaConfirmacion, 3200);
+      
     }
   }, 2000);
 })();
@@ -197,6 +197,7 @@
   }
   setInterval(iniciarEscuchaComisiones, 3000);
 })();
+
 
 
 

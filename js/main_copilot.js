@@ -258,6 +258,10 @@ function auditarSistemaRutavoy(ctx) {
 function respaldoLocalRutavoy(texto, ctx) {
   const _rawMem = String(texto || '').trim();
   const _tMem = normTxt(_rawMem);
+  if (typeof window.rtTieneOfertaParada === 'function' && window.rtTieneOfertaParada() && /\b(si|vale|adelante|repara|reposta|autorizo|confirmo|hazlo)\b/.test(_tMem)) {
+    window.rtConfirmarServicioParada();
+    return { speech: '', actions: [] };
+  }
 
   const _mAlias = _rawMem.match(/^(?:hola\s+|oye\s+|ey\s+)?(?:aprende|memoriza|recuerda)\s+que\s+(?:cuando\s+diga\s+)?["']?([^"']+?)["']?\s+(?:significa|es|equivale\s+a|quiere\s+decir)\s+["']?(.+?)["']?$/i);
   if (_mAlias && _mAlias[1] && _mAlias[2]) {
@@ -546,6 +550,7 @@ setTimeout(() => {
     bAi.onclick = () => brain.promptApiKey();
   }
 }, 300);
+
 
 
 
