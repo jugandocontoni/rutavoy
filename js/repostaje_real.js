@@ -88,8 +88,8 @@
       const dKm = distKmEts(prevXDesg, prevZDesg, cx, cz);
       if (dKm > 0.05 && dKm < 15) {
         kmSinGuardar += dKm;
-        if (kmSinGuardar >= 8.5) {
-          const incPct = Math.round((kmSinGuardar / 85) * 100) / 100;
+        if (kmSinGuardar >= 2.5) {
+          const incPct = Math.round((kmSinGuardar / 25) * 100) / 100;
           kmSinGuardar = 0;
           const nuevoDesg = Math.min(100, Math.round((Number(perfil.desgaste_acum || 0) + incPct) * 100) / 100);
           perfil.desgaste_acum = nuevoDesg;
@@ -246,5 +246,6 @@
   }
   setInterval(iniciarEscuchaComisiones, 3000);
 })();
+
 
 
