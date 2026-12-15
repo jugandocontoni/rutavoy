@@ -167,16 +167,9 @@
         destinoManualCod = contrato.destinoCod;
       }
       const elEst = document.getElementById('ruta-est');
-      if (elEst) {
-        let badge = document.getElementById('rv-contrato-badge');
-        if (!badge) {
-          badge = document.createElement('div');
-          badge.id = 'rv-contrato-badge';
-          badge.style.cssText = 'margin-bottom:6px;padding:6px 8px;border-radius:8px;background:rgba(250,204,21,0.1);border:1px solid rgba(250,204,21,0.35);font-size:12px;color:var(--gold);font-weight:700';
-          elEst.parentNode.insertBefore(badge, elEst);
-        }
-        const textoFijo = '🔒 Contrato: ' + contrato.origenNom + ' ➔ ' + contrato.destinoNom + ' (' + contrato.km + ' km) • Pago fijo: ' + contrato.pago + ' ' + M();
-        if (badge.textContent !== textoFijo) badge.textContent = textoFijo;
+      const textoFijo = '🔒 Contrato: ' + contrato.origenNom + ' ➔ ' + contrato.destinoNom + ' (' + contrato.km + ' km) • Pago fijo: ' + contrato.pago + ' ' + M();
+      if (elEst && elEst.textContent !== textoFijo) {
+        elEst.textContent = textoFijo;
       }
     }
 
@@ -255,7 +248,6 @@
     }
   }, 1500);
 })();
-
 
 
 
