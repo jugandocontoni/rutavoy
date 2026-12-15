@@ -1076,7 +1076,8 @@ function quitarDestinoManual() {
 window.quitarDestinoManual = quitarDestinoManual;
 window.desfijarRutaYRecomendar = function() {
   quitarDestinoManual();
-  if (typeof toast === 'function') toast('❌ Ruta desfijada', 'info');
+  const dEts = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) ? String(ultimaTelemetria.destino_juego || ultimaTelemetria.destino || '').trim() : '';
+  if (!dEts && typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && Number(ultimaTelemetria.ruta_gps_km || 0) > 2) { if (typeof toast === 'function') toast('⚠️ Esta carga de ETS2 (World of Trucks) no envía destino por telemetría. Márcalo en el mapa.', 'warn'); } else if (typeof toast === 'function') { toast('❌ Ruta desfijada — sincronizando con ETS2...', 'info'); }
 };
 function subirFotoNodo(inp, codigo) {
   if (!inp.files || !inp.files[0]) return;
@@ -2495,6 +2496,7 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
 
 
 

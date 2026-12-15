@@ -39,17 +39,25 @@
   }
 
   // Busca un nodo por nombre de ciudad (ej: "Madrid" -> ES_MADRID)
-  function buscarNodoPorNombreCiudad(nombreCiudad) {
+    function buscarNodoPorNombreCiudad(nombreCiudad) {
     if (!nombreCiudad || !Array.isArray(nodosCache)) return null;
-    const limpio = String(nombreCiudad).trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const limpiar = function(s) {
+      return String(s || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    };
+    const limpio = limpiar(nombreCiudad);
     if (!limpio) return null;
+    const palabras = limpio.split(' ').filter(function(w) { return w.length >= 3; });
     return nodosCache.find(function(n) {
-      const nom = String(n.nombre || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      const cod = String(n.codigo || '').toUpperCase();
-      return (n.categoria === 'BASE' || n.categoria === 'PUERTO') && (nom === limpio || cod.endsWith('_' + limpio) || nom.includes(limpio));
+      const nom = limpiar(n.nombre);
+      const cod = limpiar(n.codigo);
+      return nom === limpio || cod.endsWith(' ' + limpio);
     }) || nodosCache.find(function(n) {
-      const nom = String(n.nombre || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      return nom.includes(limpio);
+      const nom = limpiar(n.nombre);
+      return palabras.length >= 2 && palabras.every(function(w) { return nom.includes(w); });
+    }) || nodosCache.find(function(n) {
+      const nom = limpiar(n.nombre);
+      const cod = limpiar(n.codigo);
+      return nom.includes(limpio) || cod.includes(limpio);
     }) || null;
   }
 
@@ -240,6 +248,7 @@
     }
   }, 1500);
 })();
+
 
 
 
