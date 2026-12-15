@@ -82,9 +82,9 @@ window._rtCrearMenusMapa = function() {
     const origNom = (c && c.origenNom) || (typeof origenViaje !== 'undefined' && origenViaje && (origenViaje.nombre || origenViaje.codigo)) || (perfil.ubicacion || '—');
     const destCod = (c && c.destinoCod) || (typeof destinoManualCod !== 'undefined' ? destinoManualCod : '');
     const destObj = (destCod && typeof nodosMap !== 'undefined') ? nodosMap[destCod] : null;
-    const destNom = (c && c.destinoNom) || (destObj && (destObj.nombre || destCod)) || 'Sin destino';
+    const gpsEtsKm = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && Number(ultimaTelemetria.ruta_gps_km || 0) > 0) ? Math.round(Number(ultimaTelemetria.ruta_gps_km)) : 0; const destNom = (c && c.destinoNom) || (destObj && (destObj.nombre || destCod)) || (gpsEtsKm > 0 ? 'Ruta GPS ETS2' : 'Sin destino');
 
-    let kmTot = c && c.km ? Number(c.km) : 0;
+    let kmTot = (c && c.km ? Number(c.km) : 0) || gpsEtsKm;
     let pagoNeto = c && c.pago ? Number(c.pago) : 0;
     const panelDer = document.querySelector('aside.sidebar');
     const txtDer = panelDer ? (panelDer.innerText || '') : '';
@@ -127,6 +127,7 @@ window._rtCrearMenusMapa = function() {
 
   setInterval(actualizarHud, 1200);
 })();
+
 
 
 
