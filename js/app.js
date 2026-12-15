@@ -1283,7 +1283,7 @@ async function leerSimulador() {
       d = await res.json();
 } catch (_) {
       let rad = ultimoRadMovil;
-      if (!rad || Date.now() - ultimoPollMovilTs >= 10000) {
+      if (!rad || Date.now() - ultimoPollMovilTs >= 2000) {
         ultimoPollMovilTs = Date.now();
         const resRad = await sb.from('rt_radar').select('*').eq('piloto_id', perfil.id).maybeSingle();
         if (resRad && resRad.data) { rad = resRad.data; ultimoRadMovil = rad; }
@@ -2496,6 +2496,7 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
 
 
 
