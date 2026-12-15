@@ -122,3 +122,57 @@
   setInterval(cargarMegaProyecto, 45000);
   setTimeout(cargarMegaProyecto, 2500);
 })();
+  function comprobarTallerCercano() {
+    if (typeof perfil === 'undefined' || !perfil || typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria || !ultimaTelemetria.conectado) return;
+    if (typeof distKmEts !== 'function' || !Array.isArray(nodosCache)) return;
+    const miX = Number(ultimaTelemetria.x), miZ = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
+    const hud = document.getElementById('rv-hud-viaje');
+    if (!hud || isNaN(miX) || isNaN(miZ)) return;
+    const taller = nodosCache.find(function(n) {
+      return String(n.cat || '').toUpperCase() === 'TALLER' && n.x != null && distKmEts(miX, miZ, Number(n.x), Number(n.y)) <= 1.5;
+    });
+    let btn = document.getElementById('rv-btn-reparar-taller');
+    if (taller) {
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.id = 'rv-btn-reparar-taller';
+        btn.type = 'button';
+        btn.className = 'btn btn-sm';
+        btn.style.cssText = 'background:#dc2626;color:#fff;font-weight:800;border:1px solid #fecaca';
+        btn.onclick = function() { window.rtRepararEnTaller(taller.codigo); };
+        hud.appendChild(btn);
+      }
+      btn.textContent = '🔧 Reparar en ' + (taller.nombre || 'Taller') + ' (150 R$)';
+    } else if (btn) {
+      btn.remove();
+    }
+  }
+
+  function inyectarConfigDiscordVtc() {
+    const tabVtc = document.getElementById('tab-vtc');
+    if (!tabVtc || tabVtc.classList.contains('hidden') || document.getElementById('rv-vtc-discord-box')) return;
+    if (typeof perfil === 'undefined' || !perfil || !perfil.vtc_id) return;
+    const box = document.createElement('div');
+    box.id = 'rv-vtc-discord-box';
+    box.className = 'box';
+    box.style.cssText = 'margin-top:10px;border:1px solid #6366f1;background:rgba(99,102,241,0.08)';
+    box.innerHTML =
+      '<b style="color:#a5b4fc;font-size:13px">📣 Webhook de Discord de la VTC</b>' +
+      '<div style="display:flex;gap:6px;margin-top:6px">' +
+        '<input id="inp-vtc-webhook" type="url" placeholder="Pega URL del Webhook de Discord" style="flex:1">' +
+        '<button type="button" class="btn btn-cyan btn-sm" onclick="window.rtGuardarWebhookVtc()">💾 Guardar</button>' +
+      '</div>';
+    tabVtc.appendChild(box);
+  }
+
+  window.rtGuardarWebhookVtc = async function() {
+    const inp = document.getElementById('inp-vtc-webhook');
+    if (!inp || !perfil || !perfil.vtc_id) return;
+    const { error } = await sb.from('rt_vtcs').update({ webhook_discord: inp.value.trim() || null }).eq('id', perfil.vtc_id);
+    if (typeof toast === 'function') toast(error ? 'Solo el fundador/admin puede editar el Webhook.' : '✅ Webhook de Discord guardado.', error ? 'err' : 'ok');
+  };
+
+  setInterval(comprobarTallerCercano, 3000);
+  setInterval(inyectarStockEnFichaNodo, 800);
+  setInterval(inyectarConfigDiscordVtc, 1200);
+})();
