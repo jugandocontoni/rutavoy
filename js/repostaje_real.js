@@ -93,7 +93,7 @@
     prevDanoCamion = danoAct;
 
     // Si el daño del camión baja al menos un 1.5% (reparación en taller ETS2)
-    if (danoReparado >= 1.5 && danoAct <= 1.0) {
+    if ((danoReparado >= 0.2 && danoAct <= 1.0) || (Number(ultimaTelemetria.puntos_reparados || 0) > 0 && danoAct <= 1.0 && prevDanoCamion > 0.1)) { const pctFinalRep = Math.max(0.5, danoReparado || Number(ultimaTelemetria.puntos_reparados || 1));
       procesandoTaller = true;
       try {
         const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
@@ -109,7 +109,7 @@
         }
 
         const esPropio = tallerCercano && tallerCercano.dueno_id === perfil.id;
-        const costeRep = Math.max(50, Math.round(danoReparado * 25));
+        const costeRep = Math.max(50, Math.round(pctFinalRep * 35));
         const nuevoSaldo = Math.max(0, Number(perfil.saldo || 0) - costeRep);
 
         await sb.from('rt_pilotos').update({ saldo: nuevoSaldo, desgaste_acum: 0 }).eq('id', perfil.id);
@@ -179,3 +179,4 @@
   }
   setInterval(iniciarEscuchaComisiones, 3000);
 })();
+
