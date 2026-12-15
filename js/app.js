@@ -1120,7 +1120,7 @@ function htmlPopupCamion(apodo, camion, vel, hdg) {
       + '🎯 Destino: <b style="color:#38bdf8">' + esc(destN.nombre) + '</b><br>'
       + (kmRest !== null ? '📏 Faltan: <b style="color:#facc15">' + kmRest.toLocaleString('es-ES') + ' km</b>' : '');
   }
-  const _esMio = (typeof perfil !== 'undefined' && perfil && String(apodo || '').toLowerCase() === String(perfil.apodo || '').toLowerCase()); const _desgPop = _esMio ? Math.min(100, Math.max(0, Math.round(Number(perfil.desgaste_acum || 0) * 10) / 10)) : 0; const _colPop = _desgPop >= 25 ? '#dc2626' : _desgPop >= 10 ? '#d97706' : '#16a34a'; const _costPop = Math.round(_desgPop * 40); const _barPop = _esMio ? '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #cbd5e1"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span>🔧 Desgaste:</span><b style="color:' + _colPop + '">' + _desgPop + '% (' + _costPop + ' R$)</b></div><div style="height:6px;background:#e2e8f0;border-radius:99px;overflow:hidden"><div style="height:100%;width:' + Math.max(4, _desgPop) + '%;background:' + _colPop + '"></div></div></div>' : ''; return '<div style="min-width:205px"><div style="font-size:13px;margin-bottom:4px">🚛 Conductor: ' + linkPiloto(apodo) + '</div>Modelo: <b>' + esc(camion || '-') + '</b><br>💨 Velocidad: <b>' + Number(vel || 0) + ' km/h</b><br>🧭 Rumbo: <b>' + Number(hdg || 0) + '°</b>' + extraRuta + _barPop + '</div>';
+  const _esMio = (typeof perfil !== 'undefined' && perfil && String(apodo || '').toLowerCase() === String(perfil.apodo || '').toLowerCase()); const _desgPop = _esMio ? Math.min(100, Math.max(0, Math.round(Number(perfil.desgaste_acum || 0) * 10) / 10)) : 0; const _colPop = _desgPop >= 25 ? '#dc2626' : _desgPop >= 10 ? '#d97706' : '#16a34a'; const _costPop = Math.round(_desgPop * 40); const _barPop = _esMio ? '<div style="margin-top:6px;padding-top:6px;border-top:1px solid #cbd5e1"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px"><span>🔧 Desgaste:</span><b style="color:' + _colPop + '">' + _desgPop + '% (' + _costPop + ' R$)</b></div><div style="height:6px;background:#e2e8f0;border-radius:99px;overflow:hidden"><div style="height:100%;width:' + Math.max(4, _desgPop) + '%;background:' + _colPop + '"></div></div></div>' : ''; return '<div style="min-width:205px"><div style="font-size:13px;margin-bottom:4px">🚛 Conductor: ' + linkPiloto(apodo) + '</div>Modelo: <b>' + esc(camion || '-') + '</b><br>💨 Velocidad: <b>' + Number(vel || 0) + ' km/h</b><br>🧭 Rumbo: <b>' + Number(hdg || 0) + '°</b>' + extraRuta + '</div>';
 }
 
 function comprimirImagen(file, cb) {
@@ -2520,6 +2520,7 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
 
 
 

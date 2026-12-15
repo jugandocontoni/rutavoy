@@ -109,7 +109,7 @@
         elCam.parentElement.appendChild(tagDesg);
       }
       tagDesg.style.background = 'rgba(15,23,42,0.9)';
-      tagDesg.style.color = col;
+      tagDesg.style.color = '#ffffff'; tagDesg.style.fontWeight = '900';
       tagDesg.textContent = '🔧 ' + desg + '% (' + coste + ' R$)';
     }
 
@@ -117,16 +117,17 @@
       if (!pop.textContent.includes('Conductor:') || pop.querySelector('.rv-popup-desgaste')) return;
       const div = document.createElement('div');
       div.className = 'rv-popup-desgaste';
-      div.style.cssText = 'margin-top:6px;padding-top:6px;border-top:1px solid #cbd5e1';
+      div.style.cssText = 'margin-top:6px;padding-top:6px;border-top:1px solid #334155;color:#ffffff;font-weight:700';
       div.innerHTML =
         '<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px">' +
           '<span>🔧 Desgaste camión:</span>' +
-          '<b style="color:' + col + '">' + desg + '% (' + coste.toLocaleString('es-ES') + ' R$)</b>' +
+          '<b style="color:#ffffff;font-weight:900">' + desg + '% (' + coste.toLocaleString('es-ES') + ' R$)</b>' +
         '</div>' +
-        '<div style="height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden">' +
+        '<div style="height:7px;background:#1e293b;border-radius:99px;overflow:hidden">' +
           '<div style="height:100%;width:' + Math.max(5, desg) + '%;background:' + col + '"></div>' +
         '</div>';
       (pop.firstElementChild || pop).appendChild(div);
     });
   }, 400);
 })();
+
