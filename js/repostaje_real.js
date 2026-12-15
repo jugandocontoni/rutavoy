@@ -206,22 +206,3 @@
   }
   setInterval(iniciarEscuchaComisiones, 3000);
 })();
-      .on('postgres_changes', {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'rt_comisiones_log',
-        filter: 'dueno_id=eq.' + perfil.id
-      }, async function(payload) {
-        const c = payload && payload.new;
-        if (!c || Number(c.importe || 0) <= 0) return;
-        if (typeof cargarPerfil === 'function') await cargarPerfil();
-        const tipoTxt = c.tipo === 'REPOSTAJE' ? 'repostaje de combustible' : c.tipo === 'TALLER' ? 'reparación mecánica' : 'entrega de mercancía';
-        const detTxt = c.detalle ? ' (' + c.detalle + ')' : '';
-        const mensajeVoz = 'Atención. Has recibido una comisión de ' + c.importe + ' créditos por ' + tipoTxt + detTxt + ' realizada por el conductor ' + c.piloto_apodo + ' en tu establecimiento ' + c.establecimiento + '.';
-        if (typeof toast === 'function') toast('💰 +' + c.importe + ' R$ comisión de ' + c.piloto_apodo + ' en ' + c.establecimiento, 'ok');
-        if (typeof window.rtHablarAhora === 'function') window.rtHablarAhora(mensajeVoz, true);
-      })
-      .subscribe();
-  }
-  setInterval(iniciarEscuchaComisiones, 3000);
-})();
