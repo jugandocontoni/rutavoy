@@ -1295,7 +1295,7 @@ async function leerSimulador() {
           const rIdx = Number(rad.ruta_idx || 0);
           if (rDest !== destinoManualCod || rIdx !== rutaElegidaIdx) {
             destinoManualCod = rDest;
-            rutaElegidaIdx = rIdx;
+            rutaElegidaIdx = 0;
             rutaCalcClave = '';
             const inp = document.getElementById('inp-dest-manual');
             if (inp) inp.value = destinoManualCod;
@@ -2496,6 +2496,7 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
 
 
 
