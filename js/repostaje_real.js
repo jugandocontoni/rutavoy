@@ -55,7 +55,7 @@
           msgExtra = ' (+' + comisionDueno + ' R$ al dueño)'; await sb.from('rt_comisiones_log').insert({ dueno_id: gasCercana.dueno_id, piloto_apodo: perfil.apodo || 'Un piloto', tipo: 'REPOSTAJE', establecimiento: gasCercana.nombre || 'Gasolinera', detalle: deltaLitros + ' litros repostados', importe: comisionDueno });
         }
 
-        const nomEstacion = gasCercana ? gasCercana.nombre : 'Estación de Servicio';
+        const nomEstacion = gasCercana ? gasCercana.nombre : 'Estación de Servicio'; await sb.from('rt_comisiones_log').insert({ dueno_id: perfil.id, piloto_apodo: perfil.apodo || 'Piloto', tipo: 'REPOSTAJE', establecimiento: nomEstacion, detalle: deltaLitros + ' L repostados', importe: -costeTotal });
         if (typeof toast === 'function') {
           toast('⛽ Repostaje: ' + deltaLitros + ' L en ' + nomEstacion + ' (-' + costeTotal + ' R$)' + msgExtra, 'info');
         }
@@ -196,7 +196,7 @@
           msgExtra = ' (+' + comisionDueno + ' R$ al dueño del taller)';
         }
 
-        const nomTaller = tallerCercano ? tallerCercano.nombre : 'Taller Mecánico';
+        const nomTaller = tallerCercano ? tallerCercano.nombre : 'Taller Mecánico'; await sb.from('rt_comisiones_log').insert({ dueno_id: perfil.id, piloto_apodo: perfil.apodo || 'Piloto', tipo: 'TALLER', establecimiento: nomTaller, detalle: (Math.round(desgActual * 10) / 10) + '% desgaste reparado', importe: -costeRep });
         if (typeof toast === 'function') {
           toast('🔧 Puesta a punto (' + (Math.round(desgActual * 10) / 10) + '% desgaste) en ' + nomTaller + ' (-' + costeRep + ' R$)' + msgExtra, 'info');
         }
@@ -246,6 +246,7 @@
   }
   setInterval(iniciarEscuchaComisiones, 3000);
 })();
+
 
 
 
