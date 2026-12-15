@@ -90,7 +90,7 @@
       }
     }
     const velAct = Number(ultimaTelemetria.vel_kmh || 0);
-    if (desgPendienteDb && (kmSinSubirDb >= 5.0 || velAct < 2)) {
+    if (desgPendienteDb && (kmSinSubirDb >= 20.0 || velAct < 1)) {
       kmSinSubirDb = 0;
       desgPendienteDb = false;
       await sb.from('rt_pilotos').update({ desgaste_acum: Number(perfil.desgaste_acum || 0) }).eq('id', perfil.id);
@@ -137,6 +137,7 @@
     });
   }, 400);
 })();
+
 
 
 

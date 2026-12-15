@@ -1309,9 +1309,9 @@ async function leerSimulador() {
       d = await res.json();
 } catch (_) {
       let rad = ultimoRadMovil;
-      if (!rad || Date.now() - ultimoPollMovilTs >= 2000) {
+      if (!document.hidden && (!rad || Date.now() - ultimoPollMovilTs >= 25000)) {
         ultimoPollMovilTs = Date.now();
-        const resRad = await sb.from('rt_radar').select('*').eq('piloto_id', perfil.id).maybeSingle();
+        const resRad = await sb.from('rt_radar').select('x,y,vel,hdg,camion,destino_codigo').eq('piloto_id', perfil.id).maybeSingle();
         if (resRad && resRad.data) { rad = resRad.data; ultimoRadMovil = rad; }
       }
       if (rad) {
@@ -1402,7 +1402,7 @@ async function leerSimulador() {
       const esManual = !dest && !!destinoManualCod;
       if (!dest && destinoManualCod) dest = nodosMap[destinoManualCod] || null;
 
-if (!d._remoto && !document.hidden && Date.now() - ultimoRadarTs > intervaloRadar) {
+const _movRad = (typeof ultimoRadarX !== 'number') || Math.hypot(posX - ultimoRadarX, posY - ultimoRadarY) >= 25 || Number(d.vel || 0) >= 1; if (!d._remoto && !document.hidden && _movRad && Date.now() - ultimoRadarTs > Math.max(25000, Number(intervaloRadar || 0))) {
         ultimoRadarTs = Date.now(); ultimoRadarX = posX; ultimoRadarY = posY;
 sb.from('rt_radar').upsert({
           piloto_id: perfil.id, apodo: perfil.apodo, camion: d.camion || perfil.camion_actual,
@@ -2536,6 +2536,7 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
 
 
 
