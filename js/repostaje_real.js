@@ -52,7 +52,7 @@
           if (dueno) {
             await sb.from('rt_pilotos').update({ saldo: Number(dueno.saldo || 0) + comisionDueno }).eq('id', gasCercana.dueno_id);
           }
-          msgExtra = ' (+' + comisionDueno + ' R$ al dueño)';
+          msgExtra = ' (+' + comisionDueno + ' R$ al dueño)'; await sb.from('rt_comisiones_log').insert({ dueno_id: gasCercana.dueno_id, piloto_apodo: perfil.apodo || 'Un piloto', tipo: 'REPOSTAJE', establecimiento: gasCercana.nombre || 'Gasolinera', detalle: deltaLitros + ' litros repostados', importe: comisionDueno });
         }
 
         const nomEstacion = gasCercana ? gasCercana.nombre : 'Estación de Servicio';
@@ -125,7 +125,7 @@
           if (dueno) {
             await sb.from('rt_pilotos').update({ saldo: Number(dueno.saldo || 0) + comisionDueno }).eq('id', tallerCercano.dueno_id);
           }
-          msgExtra = ' (+' + comisionDueno + ' R$ al dueño del taller)';
+          msgExtra = ' (+' + comisionDueno + ' R$ al dueño del taller)'; await sb.from('rt_comisiones_log').insert({ dueno_id: tallerCercano.dueno_id, piloto_apodo: perfil.apodo || 'Un piloto', tipo: 'TALLER', establecimiento: tallerCercano.nombre || 'Taller', detalle: danoReparado + '% de daño reparado', importe: comisionDueno });
         }
 
         const nomTaller = tallerCercano ? tallerCercano.nombre : 'Taller Mecánico';
@@ -143,4 +143,39 @@
   }
 
   setInterval(comprobarReparacionTaller, 2500);
+})();
+
+
+/* ===== AVISO POR VOZ EN TIEMPO REAL AL RECIBIR CUALQUIER COMISIÓN ===== */
+(function() {
+  let canalComisiones = null;
+  function iniciarEscuchaComisiones() {
+    if (canalComisiones || typeof sb === 'undefined' || typeof perfil === 'undefined' || !perfil || !perfil.id) return;
+    canalComisiones = sb.channel('comisiones-dueno-' + perfil.id)
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'rt_comisiones_log',
+        filter: 'dueno_id=eq.' + perfil.id
+      }, async function(payload) {
+        const c = payload && payload.new;
+        if (!c) return;
+        if (typeof cargarPerfil === 'function') await cargarPerfil();
+
+        const tipoTxt = c.tipo === 'REPOSTAJE' ? 'repostaje de combustible'
+                      : c.tipo === 'TALLER' ? 'reparación mecánica'
+                      : 'entrega de mercancía';
+        const detTxt = c.detalle ? ' (' + c.detalle + ')' : '';
+        const mensajeVoz = 'Atención. Has recibido una comisión de ' + c.importe + ' créditos por ' + tipoTxt + detTxt + ' realizada por el conductor ' + c.piloto_apodo + ' en tu establecimiento ' + c.establecimiento + '.';
+
+        if (typeof toast === 'function') {
+          toast('💰 +' + c.importe + ' R$ comisión de ' + c.piloto_apodo + ' en ' + c.establecimiento + ' (' + c.tipo + ')', 'ok');
+        }
+        if (typeof window.rtHablarAhora === 'function') {
+          window.rtHablarAhora(mensajeVoz, true);
+        }
+      })
+      .subscribe();
+  }
+  setInterval(iniciarEscuchaComisiones, 3000);
 })();

@@ -241,7 +241,7 @@
 
           const vozDetalle = partes.length > 0 ? 'más ' + partes.join(', ') : 'sin bonos adicionales';
           if (window.rtHablarAhora) window.rtHablarAhora('Entrega completada en ' + c.destinoNom + '. Has cobrado ' + base + ' créditos de tarifa base, ' + vozDetalle + '. Total ingresado en tu cuenta: ' + tot + ' créditos.', true);
-          toast('💰 +' + tot + ' ' + M() + ' cobrados', 'ok');
+          toast('💰 +' + tot + ' ' + M() + ' cobrados', 'ok'); if (dest && dest.dueno_id && dest.dueno_id !== perfil.id) { const comEnt = Math.round(base * 0.20); if (comEnt > 0) sb.from('rt_comisiones_log').insert({ dueno_id: dest.dueno_id, piloto_apodo: perfil.apodo || 'Un piloto', tipo: 'ENTREGA', establecimiento: dest.nombre || c.destinoNom, detalle: 'ruta desde ' + c.origenNom + ' (' + c.km + ' km)', importe: comEnt }).then(function(){}, function(){}); }
         } else {
           const mot = (error && error.message) || 'Viaje rechazado';
           toast('⚠️ ' + mot, 'err');
@@ -251,6 +251,7 @@
     }
   }, 1500);
 })();
+
 
 
 
