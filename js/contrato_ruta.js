@@ -138,12 +138,12 @@
     try { contrato = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
 
     // 1. AUTO-FIJAR DESTINO si arrancas un trabajo y no hay contrato activo
-    const kmGpsAct = Number(ultimaTelemetria.ruta_gps_km || 0); const hayTrabajoEts = Boolean(ultimaTelemetria.viaje_activo || (ultimaTelemetria.carga && (ultimaTelemetria.destino_juego || ultimaTelemetria.destino)) || kmGpsAct > 15); if (hayTrabajoEts && !contrato && Array.isArray(nodosCache) && nodosCache.length > 0) {
+    const kmGpsAct = Number(ultimaTelemetria.ruta_gps_km || 0); const destRealEts = String(ultimaTelemetria.destino_juego || ultimaTelemetria.destino || '').trim(); const hayTrabajoEts = Boolean(destRealEts && (ultimaTelemetria.viaje_activo || ultimaTelemetria.carga)); if (hayTrabajoEts && !contrato && Array.isArray(nodosCache) && nodosCache.length > 0) {
       const px = ultimaTelemetria.x, pz = ultimaTelemetria.z ?? ultimaTelemetria.y;
       const origJuego = buscarNodoPorNombreCiudad(ultimaTelemetria.origen_juego || ultimaTelemetria.origen); const orig = origJuego || ((px != null && pz != null) ? nodoMasCercano(px, pz) : origenViaje);
       let dest = (typeof destinoManualCod !== 'undefined' && destinoManualCod && nodosMap[destinoManualCod])
         ? nodosMap[destinoManualCod]
-        : (buscarNodoPorNombreCiudad(ultimaTelemetria.destino_juego || ultimaTelemetria.destino) || buscarNodoPorDistanciaGps(orig, kmGpsAct));
+        : buscarNodoPorNombreCiudad(destRealEts);
 
       if (orig && dest && orig.codigo !== dest.codigo) {
         if (typeof destinoManualCod !== 'undefined') destinoManualCod = dest.codigo; if (typeof rutaCalcClave !== 'undefined') rutaCalcClave = '';
@@ -181,7 +181,7 @@
     }
 
     // 4. LIBERAR CONTRATO SOLO AL COBRAR O CANCELAR SIN CARGA
-    if (!hayTrabajoEts && !ultimaTelemetria.viaje_listo && contrato) {
+    if (!hayTrabajoEts && !ultimaTelemetria.viaje_activo && !ultimaTelemetria.viaje_listo && kmGpsAct <= 2 && contrato) {
       localStorage.removeItem('rt_contrato_activo');
       localStorage.removeItem('rt_origen_fijo');
       localStorage.removeItem('rt_destino_fijo'); if (typeof sb !== 'undefined' && typeof perfil !== 'undefined' && perfil && perfil.id) { sb.from('rt_pilotos').update({ origen_activo: null, destino_activo: null, km_fijados: 0, origen_x: null, origen_y: null }).eq('id', perfil.id).then(function(){ if (perfil) { perfil.origen_activo = null; perfil.destino_activo = null; perfil.km_fijados = 0; } }).catch(function(){}); }
@@ -247,6 +247,7 @@
     }
   }, 1500);
 })();
+
 
 
 
