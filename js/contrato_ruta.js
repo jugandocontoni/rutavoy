@@ -54,8 +54,8 @@
   }
 
   // Calcular pago estimado fijo desde origen a destino
-  function calcularPagoContrato(orig, dest) {
-    const km = Math.max(25, Math.round(distKmEts(orig.x, orig.y, dest.x, dest.y)));
+  function calcularPagoContrato(orig, dest, kmEts) {
+    const kmLinea = Math.max(25, Math.round(distKmEts(orig.x, orig.y, dest.x, dest.y))); const km = (Number(kmEts || 0) > 5) ? Math.round(Number(kmEts)) : kmLinea;
     const base = Number(CFG.tarifa_fija || 120) + (km * Number(CFG.tarifa_km || 2.4));
     const mult = Number(CFG.mult_evento || 1.0);
     const pago = Math.min(Number(CFG.tope_base || 24000), Math.round(base * mult));
@@ -63,9 +63,9 @@
   }
 
   // Bloquear contrato en localStorage
-  function guardarContrato(orig, dest) {
+  function guardarContrato(orig, dest, kmEts) {
     if (!orig || !dest || orig.codigo === dest.codigo) return;
-    const calc = calcularPagoContrato(orig, dest);
+    const calc = calcularPagoContrato(orig, dest, kmEts);
     const contrato = {
       origenCod: orig.codigo,
       origenNom: orig.nombre || orig.codigo,
@@ -76,7 +76,7 @@
     };
     localStorage.setItem('rt_contrato_activo', JSON.stringify(contrato));
     localStorage.setItem('rt_origen_fijo', orig.codigo);
-    localStorage.setItem('rt_destino_fijo', dest.codigo);
+    localStorage.setItem('rt_destino_fijo', dest.codigo); if (typeof sb !== 'undefined' && typeof perfil !== 'undefined' && perfil && perfil.id) { sb.from('rt_pilotos').update({ origen_activo: orig.codigo, destino_activo: dest.codigo, km_fijados: calc.km, origen_x: Number(orig.x), origen_y: Number(orig.y) }).eq('id', perfil.id).then(function(){ if (perfil) { perfil.origen_activo = orig.codigo; perfil.destino_activo = dest.codigo; perfil.km_fijados = calc.km; perfil.origen_x = Number(orig.x); perfil.origen_y = Number(orig.y); } }).catch(function(){}); }
     return contrato;
   }
 
@@ -87,7 +87,7 @@
       setTimeout(function() {
         const px = ultimaTelemetria && ultimaTelemetria.x != null ? ultimaTelemetria.x : null;
         const pz = ultimaTelemetria && (ultimaTelemetria.z ?? ultimaTelemetria.y) != null ? (ultimaTelemetria.z ?? ultimaTelemetria.y) : null;
-        const orig = (px != null && pz != null) ? nodoMasCercano(px, pz) : origenViaje;
+        const origJuego = buscarNodoPorNombreCiudad(ultimaTelemetria.origen_juego || ultimaTelemetria.origen); const orig = origJuego || ((px != null && pz != null) ? nodoMasCercano(px, pz) : origenViaje);
         const dest = (typeof destinoManualCod !== 'undefined' && destinoManualCod && nodosMap[destinoManualCod]) ? nodosMap[destinoManualCod] : null;
         if (orig && dest) {
           const c = guardarContrato(orig, dest);
@@ -104,18 +104,18 @@
     try { contrato = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
 
     // 1. AUTO-FIJAR DESTINO si arrancas un trabajo y no hay contrato activo
-    if (ultimaTelemetria.viaje_activo && !contrato && Array.isArray(nodosCache) && nodosCache.length > 0) {
+    const hayTrabajoEts = Boolean(ultimaTelemetria.viaje_activo || (ultimaTelemetria.carga && (ultimaTelemetria.destino_juego || ultimaTelemetria.destino))); if (hayTrabajoEts && !contrato && Array.isArray(nodosCache) && nodosCache.length > 0) {
       const px = ultimaTelemetria.x, pz = ultimaTelemetria.z ?? ultimaTelemetria.y;
-      const orig = (px != null && pz != null) ? nodoMasCercano(px, pz) : origenViaje;
+      const origJuego = buscarNodoPorNombreCiudad(ultimaTelemetria.origen_juego || ultimaTelemetria.origen); const orig = origJuego || ((px != null && pz != null) ? nodoMasCercano(px, pz) : origenViaje);
       let dest = (typeof destinoManualCod !== 'undefined' && destinoManualCod && nodosMap[destinoManualCod])
         ? nodosMap[destinoManualCod]
-        : buscarNodoPorNombreCiudad(ultimaTelemetria.destino);
+        : buscarNodoPorNombreCiudad(ultimaTelemetria.destino_juego || ultimaTelemetria.destino);
 
       if (orig && dest && orig.codigo !== dest.codigo) {
         if (typeof destinoManualCod !== 'undefined') destinoManualCod = dest.codigo;
         const inp = document.getElementById('inp-dest-manual');
         if (inp) inp.value = dest.codigo;
-        contrato = guardarContrato(orig, dest);
+        contrato = guardarContrato(orig, dest, ultimaTelemetria.km_contrato);
         if (contrato) {
           toast('🎯 Destino auto-fijado: ' + contrato.destinoNom + ' (' + contrato.pago + ' ' + M() + ')', 'ok');
           window.rtHablarAhora('He programado automáticamente tu ruta de ' + contrato.origenNom + ' a ' + contrato.destinoNom + '. Cobrarás ' + contrato.pago + ' créditos.', true);
@@ -147,10 +147,10 @@
     }
 
     // 4. LIBERAR CONTRATO SOLO AL COBRAR O CANCELAR SIN CARGA
-    if (!ultimaTelemetria.viaje_activo && !ultimaTelemetria.viaje_listo && contrato) {
+    if (!hayTrabajoEts && !ultimaTelemetria.viaje_listo && contrato) {
       localStorage.removeItem('rt_contrato_activo');
       localStorage.removeItem('rt_origen_fijo');
-      localStorage.removeItem('rt_destino_fijo');
+      localStorage.removeItem('rt_destino_fijo'); if (typeof sb !== 'undefined' && typeof perfil !== 'undefined' && perfil && perfil.id) { sb.from('rt_pilotos').update({ origen_activo: null, destino_activo: null, km_fijados: 0, origen_x: null, origen_y: null }).eq('id', perfil.id).then(function(){ if (perfil) { perfil.origen_activo = null; perfil.destino_activo = null; perfil.km_fijados = 0; } }).catch(function(){}); }
     }
   }, 600);
 })();
@@ -181,7 +181,7 @@
           p_origen_txt: c.origenNom, p_destino_txt: c.destinoNom
         });
         if (!error && data && data.ok) {
-          localStorage.removeItem('rt_contrato_activo'); localStorage.removeItem('rt_origen_fijo'); localStorage.removeItem('rt_destino_fijo');
+          localStorage.removeItem('rt_contrato_activo'); localStorage.removeItem('rt_origen_fijo'); localStorage.removeItem('rt_destino_fijo'); if (typeof sb !== 'undefined' && typeof perfil !== 'undefined' && perfil && perfil.id) { sb.from('rt_pilotos').update({ origen_activo: null, destino_activo: null, km_fijados: 0, origen_x: null, origen_y: null }).eq('id', perfil.id).then(function(){ if (perfil) { perfil.origen_activo = null; perfil.destino_activo = null; perfil.km_fijados = 0; } }).catch(function(){}); }
           fetch('http://127.0.0', { method: 'POST' }).catch(() => {});
           if (typeof cargarPerfil === 'function') await cargarPerfil();
 
@@ -213,3 +213,4 @@
     }
   }, 1500);
 })();
+
