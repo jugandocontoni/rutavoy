@@ -153,8 +153,9 @@
       paradaObjetivo = null;
       recordatorioCercano = false;
     }
+  }
 
-    setInterval(revisarNecesidadesYCruces, 3000);
+  setInterval(revisarNecesidadesYCruces, 3000);
 })();
 
 /* ===== ENTREGA AUTÓNOMA MANDADA POR RUTAVOY (IGNORA DESTINO ETS2) ===== */
@@ -412,3 +413,4 @@
     }
   }, 400);
 })();
+
