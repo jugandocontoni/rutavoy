@@ -2505,3 +2505,4 @@ async function tomarAlquilerJugador(alqId) {
 
 
 
+
