@@ -1387,10 +1387,13 @@ sb.from('rt_radar').upsert({
       if (lineaDestino) { map.removeLayer(lineaDestino); lineaDestino = null; }
       if (capaRutasGps) capaRutasGps.clearLayers();
 
-      if (enRuta && origenViaje && origenViaje.x != null) {
-        const llOrig = etsToLatLng(origenViaje.x, origenViaje.y);
-        lineaSalida = L.polyline([llOrig, ll], { color: '#38bdf8', weight: 3, opacity: 0.92 }).addTo(map);
-        const origPinIcon = iconoPinRuta('🚛 ' + esc(origenViaje.nombre), 'ap-orig-pin');
+      const oxFijo = (perfil && perfil.origen_x != null) ? Number(perfil.origen_x) : ((origenViaje && origenViaje.x != null) ? origenViaje.x : null);
+      const oyFijo = (perfil && perfil.origen_y != null) ? Number(perfil.origen_y) : ((origenViaje && origenViaje.y != null) ? origenViaje.y : null);
+      if (dest && oxFijo != null && oyFijo != null) {
+        const llOrig = etsToLatLng(oxFijo, oyFijo);
+        lineaSalida = L.polyline([llOrig, ll], { color: '#38bdf8', weight: 3.5, opacity: 0.92 }).addTo(map);
+        const nomOrigPin = (origenViaje && origenViaje.nombre) ? origenViaje.nombre : 'Salida';
+        const origPinIcon = iconoPinRuta('🚩 ' + esc(nomOrigPin), 'ap-orig-pin');
         if (!markerOrigen) markerOrigen = L.marker(llOrig, { icon: origPinIcon, zIndexOffset: 900 }).addTo(map);
         else { markerOrigen.setLatLng(llOrig); markerOrigen.setIcon(origPinIcon); }
       } else if (markerOrigen) { map.removeLayer(markerOrigen); markerOrigen = null; }

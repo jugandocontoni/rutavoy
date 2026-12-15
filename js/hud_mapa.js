@@ -85,16 +85,16 @@ window._rtCrearMenusMapa = function() {
     const destObj = (destCod && typeof nodosMap !== 'undefined') ? nodosMap[destCod] : null;
     const destNom = (c && c.destinoNom) || (destObj && (destObj.nombre || destCod)) || 'Sin destino';
 
-    let kmTot = c && c.km ? Number(c.km) : 0;
-    let pagoNeto = c && c.pago ? Number(c.pago) : 0;
+    const kmDbHud = (typeof perfil !== 'undefined' && perfil && perfil.destino_activo === destCod && Number(perfil.km_fijados || 0) > 0) ? Number(perfil.km_fijados) : 0;
+    const kmMemHud = (window._rvRutaTarifaFija && window._rvRutaTarifaFija.cod === destCod && window._rvRutaTarifaFija.km > 0) ? Number(window._rvRutaTarifaFija.km) : 0;
+    let kmTot = kmDbHud || kmMemHud || (c && c.km ? Number(c.km) : 0);
+    let pagoNeto = 0;
     const panelDer = document.querySelector('aside.sidebar');
     const txtDer = panelDer ? (panelDer.innerText || '') : '';
     if (!kmTot && txtDer) {
-      const mKm = txtDer.match(/Ruta(?:\s*1)?\s*:?\s*~?(\d+)\s*km/i);
+      const mKm = txtDer.match(/Ruta(?:s*1)?s*:?s*~?(d+)s*km/i);
       if (mKm) kmTot = Number(mKm[1]);
-    }
-    if (!pagoNeto && txtDer) {
-      const mTar = txtDer.match(/Tarifa base[\s\S]{0,40}?([\d.]+)\s*R\$/i);
+    }?([\d.]+)\s*R\$/i);
       if (mTar) { const valTar = Number(mTar[1].replace(/\./g, '')); if (valTar > 0) pagoNeto = valTar; }
     }
     let kmRest = 0;
