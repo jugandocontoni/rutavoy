@@ -114,7 +114,7 @@
       if (orig && dest && orig.codigo !== dest.codigo) {
         if (typeof destinoManualCod !== 'undefined') destinoManualCod = dest.codigo;
         const inp = document.getElementById('inp-dest-manual');
-        if (inp) inp.value = dest.codigo;
+        if (inp) inp.value = dest.codigo; if (typeof sincronizarRutaRemota === "function") sincronizarRutaRemota(dest.codigo, 0); if (typeof leerSimulador === "function") leerSimulador();
         contrato = guardarContrato(orig, dest, ultimaTelemetria.km_contrato);
         if (contrato) {
           toast('🎯 Destino auto-fijado: ' + contrato.destinoNom + ' (' + contrato.pago + ' ' + M() + ')', 'ok');
@@ -213,4 +213,5 @@
     }
   }, 1500);
 })();
+
 
