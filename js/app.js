@@ -256,8 +256,23 @@ async function sincronizarRutaRemota(destCod, rIdx) {
     if (mejor) { origCod = mejor.codigo; origenViaje = mejor; }
   }
   if (!origCod) origCod = perfil.ubicacion || null;
-  try { const kmGuardar = (window._rvRutaTarifaFija && window._rvRutaTarifaFija.cod === cod) ? Math.round(window._rvRutaTarifaFija.km) : 0;
-  await sb.rpc('rt_guardar_ruta_activa', { p_origen: cod ? origCod : null, p_destino: cod, p_km: kmGuardar }); } catch (_) {}
+  try { const oxVal = (perfil && perfil.origen_x != null) ? Number(perfil.origen_x) : ((typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null) ? Number(ultimaTelemetria.x) : null);
+  const oyVal = (perfil && perfil.origen_y != null) ? Number(perfil.origen_y) : ((typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && (ultimaTelemetria.z ?? ultimaTelemetria.y) != null) ? Number(ultimaTelemetria.z ?? ultimaTelemetria.y) : null);
+  const kmGuardar = (window._rvRutaTarifaFija && window._rvRutaTarifaFija.cod === cod) ? Math.round(window._rvRutaTarifaFija.km) : Number((perfil && perfil.km_fijados) || 0);
+  if (perfil) {
+    perfil.destino_activo = cod;
+    perfil.origen_activo = cod ? origCod : null;
+    perfil.km_fijados = cod ? kmGuardar : 0;
+    perfil.origen_x = cod ? oxVal : null;
+    perfil.origen_y = cod ? oyVal : null;
+  }
+  await sb.rpc('rt_guardar_ruta_activa', {
+    p_origen: cod ? origCod : null,
+    p_destino: cod,
+    p_km: cod ? kmGuardar : 0,
+    p_ox: cod ? oxVal : null,
+    p_oy: cod ? oyVal : null
+  }); } catch (_) {}
   const idx = Number(rIdx || 0);
 
   try {
@@ -643,7 +658,14 @@ async function restaurarRutaDesdeSupabase() {
   if (!perfil || !perfil.destino_activo || typeof nodosMap === 'undefined' || !nodosMap[perfil.destino_activo]) return;
   if (destinoManualCod === perfil.destino_activo) return;
   destinoManualCod = perfil.destino_activo;
-  if (Number(perfil.km_fijados || 0) > 0) window._rvRutaTarifaFija = { cod: perfil.destino_activo, km: Number(perfil.km_fijados) };
+  if (Number(perfil.km_fijados || 0) > 0) {
+    window._rvRutaTarifaFija = {
+      cod: perfil.destino_activo,
+      km: Number(perfil.km_fijados),
+      ox: perfil.origen_x != null ? Number(perfil.origen_x) : null,
+      oy: perfil.origen_y != null ? Number(perfil.origen_y) : null
+    };
+  }
   if (perfil.origen_activo && nodosMap[perfil.origen_activo]) origenViaje = nodosMap[perfil.origen_activo];
   const inp = document.getElementById('inp-dest-manual'); if (inp) inp.value = destinoManualCod;
   if (typeof leerSimulador === 'function') leerSimulador();
@@ -2430,3 +2452,39 @@ async function tomarAlquilerJugador(alqId) {
 
 
 
+
+
+// ===== DETECTOR ANTI-TELETRANSPORTE Y AVISO DE PUENTE DESCONECTADO =====
+(function() {
+  let prevGpsX = null, prevGpsY = null, avisoPuenteHecho = false, tsInicioCabina = Date.now();
+  setInterval(function() {
+    if (typeof perfil === 'undefined' || !perfil) return;
+    const tel = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) ? ultimaTelemetria : null;
+
+    // 1. Aviso de voz si lleva > 18s en cabina sin abrir puente_rutavoy.exe
+    if ((!tel || !tel.conectado) && !avisoPuenteHecho && (Date.now() - tsInicioCabina) > 18000) {
+      avisoPuenteHecho = true;
+      if (typeof window.rtHablarAhora === 'function') {
+        window.rtHablarAhora('Conductor, el puente de telemetría no está abierto. Ejecuta puente rutavoy en tu PC para registrar la ruta y las ganancias.', true);
+      }
+      if (typeof toast === 'function') toast('⚠️ Ejecuta puente_rutavoy.exe para conectar ETS2', 'warn');
+    }
+    if (tel && tel.conectado) avisoPuenteHecho = false;
+
+    // 2. Anti-teletransporte en tiempo real
+    if (tel && tel.conectado && tel.x != null) {
+      const cx = Number(tel.x), cy = Number(tel.z ?? tel.y ?? 0);
+      if (prevGpsX !== null && prevGpsY !== null && typeof distKmEts === 'function') {
+        const saltoKm = distKmEts(prevGpsX, prevGpsY, cx, cy);
+        const hayRuta = Boolean((typeof destinoManualCod !== 'undefined' && destinoManualCod) || tel.viaje_activo);
+        if (saltoKm > 25 && hayRuta) {
+          if (typeof window.desfijarRutaYRecomendar === 'function') window.desfijarRutaYRecomendar();
+          if (typeof toast === 'function') toast('⛔ RUTA SUSPENDIDA: Teletransporte detectado (' + Math.round(saltoKm) + ' km de salto).', 'err');
+          if (typeof window.rtHablarAhora === 'function') window.rtHablarAhora('Atención. Ruta suspendida por teletransporte detectado.', true);
+        }
+      }
+      prevGpsX = cx;
+      prevGpsY = cy;
+    }
+  }, 2000);
+})();

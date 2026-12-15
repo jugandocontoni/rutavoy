@@ -124,7 +124,9 @@ window._rtCrearMenusMapa = function() {
     set('hud-km-tot', kmTot + ' km'); set('hud-km-rest', kmRest + ' km');
     let pagoFinalHud = (typeof window.rtEsCamionPropio === 'function' && !window.rtEsCamionPropio()) ? Math.round(pagoNeto * 0.80) : pagoNeto;
     let kmTotMostrar = kmTot;
-    if (window._rvRutaTarifaFija && window._rvRutaTarifaFija.km > 0) {
+    const kmDb = (typeof perfil !== 'undefined' && perfil && Number(perfil.km_fijados || 0) > 0 && perfil.destino_activo === destCod) ? Number(perfil.km_fijados) : 0;
+    if ((window._rvRutaTarifaFija && window._rvRutaTarifaFija.km > 0) || kmDb > 0) {
+      if (!window._rvRutaTarifaFija && kmDb > 0) window._rvRutaTarifaFija = { cod: destCod, km: kmDb };
       kmTotMostrar = window._rvRutaTarifaFija.km;
       const t1 = Number(CFG.tramo1_km || 300), t2 = Number(CFG.tramo2_km || 900), t3 = Number(CFG.tramo3_km || 2000);
       const p2 = Number(CFG.tramo2_pct || 0.55), p3 = Number(CFG.tramo3_pct || 0.30), p4 = Number(CFG.tramo4_pct || 0.15);
