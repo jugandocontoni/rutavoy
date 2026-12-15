@@ -196,7 +196,7 @@
     const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y), vel = Number(ultimaTelemetria.vel_kmh || 0);
     if (isNaN(px) || isNaN(pz) || dest.x == null) return;
 
-    if (distKmEts(px, pz, dest.x, dest.y) <= 1.0 && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
+    const llegoNodo = distKmEts(px, pz, dest.x, dest.y) <= 2.5; const entregoEts = Boolean(ultimaTelemetria.viaje_listo || (Number(ultimaTelemetria.ruta_gps_km || 0) <= 0.5 && Number(c.km || 0) > 10)); if ((llegoNodo || entregoEts) && vel < 5) {
       cobrando = true;
       const dano = Number(ultimaTelemetria.dano_carga || 0), vmax = Math.round(Number(ultimaTelemetria.vel_max_viaje || 85));
       try {
@@ -240,6 +240,7 @@
     }
   }, 1500);
 })();
+
 
 
 
