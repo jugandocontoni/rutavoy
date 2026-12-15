@@ -259,9 +259,9 @@ async function sincronizarRutaRemota(destCod, rIdx) {
 
   ultimoSyncCambioTs = Date.now();
 
-  const cod = destCod ? String(destCod).toUpperCase().trim() : null;
+  const cod = destCod ? String(destCod).toUpperCase().trim() : null; let _cFijo = null; try { _cFijo = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {} const _mismoContrato = Boolean(cod && _cFijo && String(_cFijo.destinoCod || '').toUpperCase() === cod && Number(_cFijo.km || 0) > 0 && Number(_cFijo.pago || 0) > 0);
   let origCod = (typeof origenViaje !== 'undefined' && origenViaje && origenViaje.codigo) ? origenViaje.codigo : null;
-  if (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null && typeof nodosCache !== 'undefined' && typeof distKmEts === 'function') {
+  if (_mismoContrato && _cFijo.origenCod) { origCod = _cFijo.origenCod; if (typeof nodosMap !== 'undefined' && nodosMap[origCod]) origenViaje = nodosMap[origCod]; } else if (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null && typeof nodosCache !== 'undefined' && typeof distKmEts === 'function') {
     const cx = ultimaTelemetria.x, cz = ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0;
     let mejor = null, dMin = Infinity;
     for (const n of nodosCache) {
@@ -279,8 +279,8 @@ async function sincronizarRutaRemota(destCod, rIdx) {
     const _rs = calcularRutasAlternativas(nodosMap[origCod].x, nodosMap[origCod].y, nodosMap[cod].x, nodosMap[cod].y);
     if (_rs && _rs[0] && _rs[0].km) kmGrafoReal = Math.round(Number(_rs[0].km));
   }
-  const kmGuardar = kmGrafoReal > 0 ? kmGrafoReal : Number((perfil && perfil.km_fijados) || 0);
-  if (cod && kmGuardar > 0 && typeof nodosMap !== 'undefined' && nodosMap[origCod] && nodosMap[cod]) {
+  const kmGuardar = _mismoContrato ? Math.round(Number(_cFijo.km)) : (kmGrafoReal > 0 ? kmGrafoReal : Number((perfil && perfil.km_fijados) || 0));
+  if (!_mismoContrato && cod && kmGuardar > 0 && typeof nodosMap !== 'undefined' && nodosMap[origCod] && nodosMap[cod]) {
     const _estReal = typeof estimarPremio === 'function' ? estimarPremio(kmGuardar, 0, true, 0) : { pagoBase: Math.round(350 + kmGuardar * 6.8) };
     const _cNuevo = { origenCod: origCod, origenNom: nodosMap[origCod].nombre || origCod, destinoCod: cod, destinoNom: nodosMap[cod].nombre || cod, km: kmGuardar, pago: Number(_estReal.pagoBase || 0), ts: Date.now() };
     localStorage.setItem('rt_contrato_activo', JSON.stringify(_cNuevo));
@@ -2536,6 +2536,7 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
 
 
 

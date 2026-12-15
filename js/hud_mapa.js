@@ -123,13 +123,14 @@ window._rtCrearMenusMapa = function() {
 
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     set('hud-orig', origNom); set('hud-dest', destNom);
-    const kmFaltanFinal = gpsRealEts > 0 ? gpsRealEts : kmRest; set('hud-km-tot', Math.max(kmTot, kmFaltanFinal) + ' km'); set('hud-km-rest', kmFaltanFinal + ' km');
+    const kmFaltanFinal = gpsRealEts > 0 ? gpsRealEts : kmRest; set('hud-km-tot', (kmTot || kmFaltanFinal) + ' km'); set('hud-km-rest', kmFaltanFinal + ' km');
     const pagoFin = pagoNeto; set('hud-pago', '+' + pagoFin + ' ' + M());
         set('hud-comb', comb);
               }
 
   setInterval(actualizarHud, 1200);
 })();
+
 
 
 

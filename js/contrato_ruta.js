@@ -160,7 +160,7 @@
 
     // 2. MANTENER CONGELADO EL CARTEL VISUAL Y ACTUALIZAR SI EL GRAFO TERMINO DE CALCULAR KM REALES
     if (contrato && typeof rutasCalculadas !== 'undefined' && Array.isArray(rutasCalculadas) && rutasCalculadas[0] && rutasCalculadas[0].km && Math.abs(Number(rutasCalculadas[0].km) - Number(contrato.km)) > 15 && typeof nodosMap !== 'undefined' && nodosMap[contrato.origenCod] && nodosMap[contrato.destinoCod]) {
-      contrato = guardarContrato(nodosMap[contrato.origenCod], nodosMap[contrato.destinoCod], Number(rutasCalculadas[0].km));
+      /* contrato congelado: no se recalcula al rodar */
     }
     if (contrato) {
       if (typeof nodosMap !== 'undefined' && nodosMap[contrato.origenCod]) {
@@ -251,6 +251,7 @@
     }
   }, 1500);
 })();
+
 
 
 
