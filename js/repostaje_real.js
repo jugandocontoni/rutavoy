@@ -12,7 +12,7 @@
       if (reconocimientoActivo) { try { reconocimientoActivo.abort(); } catch (_) {} }
       const rec = new SR();
       rec.lang = 'es-ES';
-      rec.interimResults = true;
+      rec.continuous = true; rec.interimResults = true;
       rec.maxAlternatives = 1;
       reconocimientoActivo = rec;
 
@@ -68,12 +68,17 @@
     try {
       const tipoLog = of.tipo === 'GAS' ? 'REPOSTAJE' : 'TALLER';
       const nomEst = of.nodo ? (of.nodo.nombre || tipoLog) : tipoLog;
-      const esAjeno = of.nodo && of.nodo.dueno_id && of.nodo.dueno_id !== perfil.id;
+      let duenoRealId = (of.nodo && of.nodo.dueno_id) ? of.nodo.dueno_id : null;
+      if (of.nodo && of.nodo.codigo) {
+        const { data: ndLive } = await sb.from('rt_nodos').select('dueno_id').eq('codigo', of.nodo.codigo).maybeSingle();
+        if (ndLive && ndLive.dueno_id) duenoRealId = ndLive.dueno_id;
+      }
+      const esAjeno = Boolean(duenoRealId && duenoRealId !== perfil.id);
       const pctCom = of.tipo === 'GAS' ? 0.35 : 0.40;
       const comisionDueno = esAjeno ? Math.max(5, Math.round(of.importe * pctCom)) : 0;
 
       const { error } = await sb.rpc('rt_procesar_servicio_parada', {
-        p_dueno_id: esAjeno ? of.nodo.dueno_id : null,
+        p_dueno_id: esAjeno ? duenoRealId : null,
         p_piloto_apodo: perfil.apodo || 'Piloto',
         p_tipo: tipoLog,
         p_establecimiento: nomEst,
@@ -151,7 +156,7 @@
       if (typeof window.rtHablarAhora === 'function') {
         window.rtHablarAhora('Hemos parado en ' + (cercano.nombre || 'la gasolinera') + '. Llenar el depósito son ' + faltanL + ' litros y nos costará ' + coste + ' créditos. Si estás de acuerdo, di: Oye, sí.', true);
       }
-      setTimeout(iniciarEscuchaConfirmacion, 4500);
+      setTimeout(iniciarEscuchaConfirmacion, 3200);
     } else if (cat === 'TALLER') {
       const desg = Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0));
       if (desg < 0.5) return;
@@ -163,7 +168,7 @@
       if (typeof window.rtHablarAhora === 'function') {
         window.rtHablarAhora('Estamos en ' + (cercano.nombre || 'el taller') + '. El camión tiene un ' + (Math.round(desg * 10) / 10) + ' por ciento de desgaste y la revisión cuesta ' + coste + ' créditos. Si quieres que lo reparemos, di: Oye, sí.', true);
       }
-      setTimeout(iniciarEscuchaConfirmacion, 4500);
+      setTimeout(iniciarEscuchaConfirmacion, 3200);
     }
   }, 2000);
 })();
@@ -192,5 +197,6 @@
   }
   setInterval(iniciarEscuchaComisiones, 3000);
 })();
+
 
 
