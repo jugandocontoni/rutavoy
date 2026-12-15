@@ -177,3 +177,60 @@
   setInterval(inyectarConfigDiscordVtc, 1200);
 })();
 
+
+/* ===== EXTRACTO ÚLTIMOS PAGOS Y COMISIONES EN FICHA DEL PILOTO ===== */
+(function() {
+  let ultimoApodoExtracto = '';
+  setInterval(async function() {
+    const modal = document.getElementById('modal-piloto');
+    const body = document.getElementById('ficha-piloto-body');
+    if (!modal || modal.classList.contains('hidden') || !body || typeof sb === 'undefined') return;
+    const h3 = body.querySelector('h3');
+    if (!h3) return;
+    const apodoAct = h3.textContent.replace(/^[^\w\d]+/, '').trim();
+    if (!apodoAct || (document.getElementById('rv-extracto-piloto') && ultimoApodoExtracto === apodoAct)) return;
+    ultimoApodoExtracto = apodoAct;
+
+    try {
+      const { data: p } = await sb.from('rt_pilotos').select('id').ilike('apodo', apodoAct).maybeSingle();
+      if (!p) return;
+      const { data: viajes } = await sb.from('rt_viajes').select('*').eq('piloto_id', p.id).order('creado_at', { ascending: false }).limit(12);
+      const { data: coms } = await sb.from('rt_comisiones_log').select('*').eq('dueno_id', p.id).order('creado_en', { ascending: false }).limit(15);
+
+      const movs = [];
+      (viajes || []).forEach(function(v) {
+        movs.push({
+          ts: new Date(v.creado_at || 0).getTime(),
+          titulo: '🚛 Entrega: ' + (v.origen_nombre || '') + ' -> ' + (v.destino_nombre || ''),
+          sub: (v.distancia_km || 0) + ' km',
+          imp: Number(v.pago_piloto || 0)
+        });
+      });
+      (coms || []).forEach(function(cm) {
+        const esG = Number(cm.importe || 0) < 0;
+        const ico = cm.tipo === 'REPOSTAJE' ? '⛽' : cm.tipo === 'TALLER' ? '🔧' : '👑';
+        movs.push({
+          ts: new Date(cm.creado_en || 0).getTime(),
+          titulo: ico + ' ' + (esG ? cm.tipo : 'Comisión ' + cm.tipo) + ' • ' + (cm.establecimiento || ''),
+          sub: (esG ? '' : 'Usuario: <b>' + (cm.piloto_apodo || '') + '</b> • ') + (cm.detalle || ''),
+          imp: Number(cm.importe || 0)
+        });
+      });
+      movs.sort(function(a, b) { return b.ts - a.ts; });
+
+      const mon = typeof M === 'function' ? M() : 'R$';
+      const htmlItems = movs.slice(0, 18).map(function(m) {
+        const pos = m.imp >= 0;
+        return '<div class="item" style="font-size:12px"><div><b>' + m.titulo + '</b><br><small style="color:var(--muted)">' + m.sub + '</small></div><b style="color:' + (pos ? 'var(--green)' : 'var(--red)') + '">' + (pos ? '+' : '') + m.imp.toLocaleString('es-ES') + ' ' + mon + '</b></div>';
+      }).join('') || '<small style="color:var(--muted)">Sin movimientos registrados aún</small>';
+
+      const cajas = body.querySelectorAll('.box');
+      if (cajas.length > 0) {
+        cajas[0].id = 'rv-extracto-piloto';
+        cajas[0].style.maxHeight = '260px';
+        cajas[0].style.overflowY = 'auto';
+        cajas[0].innerHTML = '<h3>💰 Últimos pagos y comisiones</h3>' + htmlItems;
+      }
+    } catch (_) {}
+  }, 600);
+})();
