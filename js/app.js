@@ -1621,7 +1621,7 @@ async function abrirFichaCamion(id) {
   const desgAcum = (typeof perfil !== 'undefined' && perfil && perfil.desgaste_acum != null) ? Number(perfil.desgaste_acum) : 0;
   const desgTotal = Math.min(100, Math.round(Math.max(desgEts, desgAcum) * 10) / 10);
   const colorDesg = desgTotal >= 25 ? '#ef4444' : desgTotal >= 10 ? '#f59e0b' : '#22c55e';
-  const barraDesgHtml = '<div class="box" style="margin:8px 0;padding:8px 10px;border:1px solid ' + colorDesg + '"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>🔧 Estado / Desgaste mecánico</span><b style="color:' + colorDesg + '">' + desgTotal + '% desgaste</b></div><div style="height:8px;background:#020617;border-radius:99px;overflow:hidden"><div style="height:100%;width:' + Math.max(4, desgTotal) + '%;background:' + colorDesg + '"></div></div><small style="color:var(--muted);display:block;margin-top:4px">Repara en cualquier Taller (T roja) de ETS2 para ponerlo al 0%.</small></div>';
+  const barraDesgHtml = '<div class="box" style="margin:8px 0;padding:8px 10px;border:1px solid ' + colorDesg + '"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span>🔧 Estado / Desgaste mecánico</span><b style="color:' + colorDesg + '">' + desgTotal + '% desgaste</b></div><div style="height:8px;background:#020617;border-radius:99px;overflow:hidden"><div style="height:100%;width:' + Math.max(4, desgTotal) + '%;background:' + colorDesg + '"></div></div><small style="color:var(--muted);display:block;margin-top:4px">Coste puesta a punto actual: <b>' + costeRepExacto.toLocaleString('es-ES') + ' ' + M() + '</b> (4.000 ' + M() + ' al 100%). Repara en cualquier Taller (T roja) para dejarlo al 0%.</small></div>';
   document.getElementById('ficha-camion-body').innerHTML = foto + '<h3 style="margin-top:0;color:var(--gold)">' + esc(f.n) + '</h3>' + barraDesgHtml + '<p style="font-size:12.5px;color:var(--muted);line-height:1.5">' + esc(f.chasis) + ' • ×' + f.m.toFixed(1) + ' • ⛽ ' + f.maxKM + ' km<br>⚡ ' + esc(f.potencia) + ' • ⚖️ Carga máx: ' + f.pesoMaxT + ' toneladas</p>' + (f.desc ? '<p style="font-size:12px">' + esc(f.desc) + '</p>' : '') + '<div style="font-size:12px;margin:8px 0">' + estadoTexto + '</div>' + bloqueAcciones + bloqueAlquiler + '<button type="button" class="btn btn-dark" style="margin-top:8px" onclick="cerrarModal(\'modal-camion\')">Cerrar</button>';
   document.getElementById('modal-camion').classList.remove('hidden');
 }
@@ -2520,6 +2520,7 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
 
 
 

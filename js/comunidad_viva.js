@@ -142,7 +142,7 @@
         btn.onclick = function() { window.rtRepararEnTaller(taller.codigo); };
         hud.appendChild(btn);
       }
-      btn.textContent = '🔧 Reparar en ' + (taller.nombre || 'Taller') + ' (150 R$)';
+      btn.textContent = '🔧 Reparar en ' + (taller.nombre || 'Taller') + ' (Math.max(20, Math.round(Number(perfil.desgaste_acum || 0) * 40)) R$)';
     } else if (btn) {
       btn.remove();
     }
@@ -176,3 +176,4 @@
   setInterval(inyectarStockEnFichaNodo, 800);
   setInterval(inyectarConfigDiscordVtc, 1200);
 })();
+

@@ -72,32 +72,59 @@
   setInterval(comprobarRepostaje, 2500);
 })();
 
-/* ===== REPARACIÓN AUTOMÁTICA EN TALLERES (T) CON COMISIÓN AL DUEÑO (OTRO USUARIO) ===== */
+/* ===== DESGASTE PROPIO POR KM (4.000 R$ AL 100%) Y REPARACIÓN EN TALLERES (T) ===== */
 (function() {
-  let prevDanoCamion = null;
-  let procesandoTaller = false;
+  let prevXDesg = null, prevZDesg = null, kmSinGuardar = 0;
+  let prevDanoEts = null, procesandoTaller = false;
 
-  async function comprobarReparacionTaller() {
+  // 1. Acumular desgaste propio de RUTAVOY según kilómetros reales conducidos (1% cada 85 km -> 100% = 4.000 R$)
+  setInterval(async function() {
+    if (typeof perfil === 'undefined' || !perfil || typeof sb === 'undefined') return;
+    if (typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria || !ultimaTelemetria.conectado) return;
+    const cx = Number(ultimaTelemetria.x), cz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
+    if (isNaN(cx) || isNaN(cz)) return;
+
+    if (prevXDesg !== null && prevZDesg !== null && typeof distKmEts === 'function') {
+      const dKm = distKmEts(prevXDesg, prevZDesg, cx, cz);
+      if (dKm > 0.05 && dKm < 15) {
+        kmSinGuardar += dKm;
+        if (kmSinGuardar >= 8.5) {
+          const incPct = Math.round((kmSinGuardar / 85) * 100) / 100;
+          kmSinGuardar = 0;
+          const nuevoDesg = Math.min(100, Math.round((Number(perfil.desgaste_acum || 0) + incPct) * 100) / 100);
+          perfil.desgaste_acum = nuevoDesg;
+          await sb.from('rt_pilotos').update({ desgaste_acum: nuevoDesg }).eq('id', perfil.id);
+        }
+      }
+    }
+    prevXDesg = cx;
+    prevZDesg = cz;
+  }, 4000);
+
+  // 2. Cobrar exactamente (desgaste_acum * 40 R$) al reparar en taller ETS2 (independiente del daño de ETS2)
+  async function comprobarTallerProporcional() {
     if (procesandoTaller || typeof perfil === 'undefined' || !perfil || typeof sb === 'undefined') return;
     if (typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria || !ultimaTelemetria.conectado) return;
 
     const danoAct = Number(ultimaTelemetria.dano_camion);
     if (isNaN(danoAct)) return;
+    if (prevDanoEts === null) { prevDanoEts = danoAct; return; }
 
-    if (prevDanoCamion === null) {
-      prevDanoCamion = danoAct;
-      return;
-    }
+    const bajoDanoEts = (prevDanoEts - danoAct) >= 0.05 && danoAct <= 0.5;
+    prevDanoEts = danoAct;
 
-    const danoReparado = Math.round((prevDanoCamion - danoAct) * 10) / 10;
-    prevDanoCamion = danoAct;
-
-    // Si el daño del camión baja al menos un 1.5% (reparación en taller ETS2)
-    if ((danoReparado >= 0.2 && danoAct <= 1.0) || (Number(ultimaTelemetria.puntos_reparados || 0) > 0 && danoAct <= 1.0 && prevDanoCamion > 0.1)) { const pctFinalRep = Math.max(0.5, danoReparado || Number(ultimaTelemetria.puntos_reparados || 1));
+    const desgActual = Number(perfil.desgaste_acum || 0);
+    if (bajoDanoEts && desgActual >= 0.5) {
       procesandoTaller = true;
       try {
+        const costeRep = Math.max(20, Math.round(desgActual * 40));
+        if (Number(perfil.saldo || 0) < costeRep) {
+          if (typeof toast === 'function') toast('⚠️ Saldo insuficiente para cubrir la puesta a punto (' + costeRep + ' R$).', 'err');
+          return;
+        }
+
         const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
-        let tallerCercano = null, minD = 3.5;
+        let tallerCercano = null, minD = 4.0;
         if (Array.isArray(nodosCache) && typeof distKmEts === 'function' && !isNaN(px) && !isNaN(pz)) {
           for (let i = 0; i < nodosCache.length; i++) {
             const n = nodosCache[i];
@@ -108,32 +135,73 @@
           }
         }
 
-        const esPropio = tallerCercano && tallerCercano.dueno_id === perfil.id;
-        const costeRep = Math.max(50, Math.round(pctFinalRep * 35));
         const nuevoSaldo = Math.max(0, Number(perfil.saldo || 0) - costeRep);
-
         await sb.from('rt_pilotos').update({ saldo: nuevoSaldo, desgaste_acum: 0 }).eq('id', perfil.id);
         perfil.saldo = nuevoSaldo;
+        perfil.desgaste_acum = 0;
         if (document.getElementById('ui-saldo')) {
-          document.getElementById('ui-saldo').textContent = nuevoSaldo.toLocaleString('es-ES') + ' ' + (typeof M === 'function' ? M() : 'R$');
+          document.getElementById('ui-saldo').textContent = nuevoSaldo.toLocaleString('es-ES') + ' ' + (typeof M === 'function' ? M() : 'R/* ===== AVISO POR VOZ EN TIEMPO REAL AL RECIBIR CUALQUIER COMISIÓN ===== */
+(function() {
+  let canalComisiones = null;
+  function iniciarEscuchaComisiones() {
+    if (canalComisiones || typeof sb === 'undefined' || typeof perfil === 'undefined' || !perfil || !perfil.id) return;
+    canalComisiones = sb.channel('comisiones-dueno-' + perfil.id)
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'rt_comisiones_log',
+        filter: 'dueno_id=eq.' + perfil.id
+      }, async function(payload) {
+        const c = payload && payload.new;
+        if (!c) return;
+        if (typeof cargarPerfil === 'function') await cargarPerfil();
+
+        const tipoTxt = c.tipo === 'REPOSTAJE' ? 'repostaje de combustible'
+                      : c.tipo === 'TALLER' ? 'reparación mecánica'
+                      : 'entrega de mercancía';
+        const detTxt = c.detalle ? ' (' + c.detalle + ')' : '';
+        const mensajeVoz = 'Atención. Has recibido una comisión de ' + c.importe + ' créditos por ' + tipoTxt + detTxt + ' realizada por el conductor ' + c.piloto_apodo + ' en tu establecimiento ' + c.establecimiento + '.';
+
+        if (typeof toast === 'function') {
+          toast('💰 +' + c.importe + ' R$ comisión de ' + c.piloto_apodo + ' en ' + c.establecimiento + ' (' + c.tipo + ')', 'ok');
+        }
+        if (typeof window.rtHablarAhora === 'function') {
+          window.rtHablarAhora(mensajeVoz, true);
+        }
+      })
+      .subscribe();
+  }
+  setInterval(iniciarEscuchaComisiones, 3000);
+})();
+
+);
         }
 
+        const esPropio = tallerCercano && tallerCercano.dueno_id === perfil.id;
         let msgExtra = '';
         if (tallerCercano && tallerCercano.dueno_id && !esPropio) {
-          const comisionDueno = Math.max(10, Math.round(costeRep * 0.40));
+          const comisionDueno = Math.max(8, Math.round(costeRep * 0.40));
           const { data: dueno } = await sb.from('rt_pilotos').select('saldo').eq('id', tallerCercano.dueno_id).maybeSingle();
           if (dueno) {
             await sb.from('rt_pilotos').update({ saldo: Number(dueno.saldo || 0) + comisionDueno }).eq('id', tallerCercano.dueno_id);
           }
-          msgExtra = ' (+' + comisionDueno + ' R$ al dueño del taller)'; await sb.from('rt_comisiones_log').insert({ dueno_id: tallerCercano.dueno_id, piloto_apodo: perfil.apodo || 'Un piloto', tipo: 'TALLER', establecimiento: tallerCercano.nombre || 'Taller', detalle: danoReparado + '% de daño reparado', importe: comisionDueno });
+          await sb.from('rt_comisiones_log').insert({
+            dueno_id: tallerCercano.dueno_id,
+            piloto_apodo: perfil.apodo || 'Un piloto',
+            tipo: 'TALLER',
+            establecimiento: tallerCercano.nombre || 'Taller',
+            detalle: Math.round(desgActual * 10) / 10 + '% de desgaste puesto a punto',
+            importe: comisionDueno
+          });
+          msgExtra = ' (+' + comisionDueno + ' R$ al dueño del taller)';
         }
 
         const nomTaller = tallerCercano ? tallerCercano.nombre : 'Taller Mecánico';
         if (typeof toast === 'function') {
-          toast('🔧 Reparación (' + danoReparado + '%) en ' + nomTaller + ' (-' + costeRep + ' R$)' + msgExtra, 'info');
+          toast('🔧 Puesta a punto (' + (Math.round(desgActual * 10) / 10) + '% desgaste) en ' + nomTaller + ' (-' + costeRep + ' R$)' + msgExtra, 'info');
         }
         if (typeof window.rtHablarAhora === 'function') {
-          window.rtHablarAhora('Reparación completada en ' + nomTaller + '. Coste: ' + costeRep + ' créditos.', true);
+          window.rtHablarAhora('Puesta a punto completada en ' + nomTaller + '. Desgaste al cero por ciento. Coste: ' + costeRep + ' créditos.', true);
         }
       } catch (_) {
       } finally {
@@ -142,9 +210,8 @@
     }
   }
 
-  setInterval(comprobarReparacionTaller, 2500);
+  setInterval(comprobarTallerProporcional, 2500);
 })();
-
 
 /* ===== AVISO POR VOZ EN TIEMPO REAL AL RECIBIR CUALQUIER COMISIÓN ===== */
 (function() {
@@ -179,4 +246,5 @@
   }
   setInterval(iniciarEscuchaComisiones, 3000);
 })();
+
 
