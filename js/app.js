@@ -1050,6 +1050,10 @@ function fijarDestinoInput() {
 }
 
 function quitarDestinoManual() {
+  localStorage.removeItem('rt_contrato_activo');
+  localStorage.removeItem('rt_origen_fijo');
+  localStorage.removeItem('rt_destino_fijo');
+  if (typeof sb !== 'undefined' && typeof perfil !== 'undefined' && perfil && perfil.id) { sb.from('rt_pilotos').update({ origen_activo: null, destino_activo: null, km_fijados: 0, origen_x: null, origen_y: null }).eq('id', perfil.id).catch(function(){}); }
   destinoManualCod = '';
   window._rvRutaTarifaFija = null;
   if (typeof perfil !== 'undefined' && perfil) {
@@ -2491,3 +2495,4 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
