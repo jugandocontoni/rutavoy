@@ -1,0 +1,124 @@
+﻿/* ===== MÓDULO COMUNIDAD VIVA: CONVOY EN VIVO, MEGAPROYECTO, OFERTA/DEMANDA Y DISCORD VTC ===== */
+(function() {
+  let megaProyectoActivo = null;
+  let convoyDetectado = false;
+  let companerosConvoy = [];
+
+  // 1. Cargar Mega-Proyecto Comunitario activo desde Supabase
+  async function cargarMegaProyecto() {
+    if (typeof sb === 'undefined') return;
+    try {
+      const { data } = await sb.from('rt_megaproyectos').select('*').eq('activo', true).limit(1).maybeSingle();
+      if (data) {
+        megaProyectoActivo = data;
+        window._rvMegaProyecto = data;
+        renderWidgetMegaProyecto();
+      }
+    } catch (_) {}
+  }
+
+  function renderWidgetMegaProyecto() {
+    if (!megaProyectoActivo) return;
+    const panelDer = document.querySelector('aside.sidebar');
+    if (!panelDer) return;
+    let box = document.getElementById('rv-megaproyecto-box');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'rv-megaproyecto-box';
+      box.className = 'box';
+      box.style.cssText = 'border:1px solid #38bdf8;background:rgba(14,165,233,0.08);margin-top:8px';
+      const cobroLog = document.getElementById('cobro-log');
+      if (cobroLog && cobroLog.parentNode === panelDer) {
+        panelDer.insertBefore(box, cobroLog.nextSibling);
+      } else {
+        panelDer.appendChild(box);
+      }
+    }
+    const obj = Math.max(1, Number(megaProyectoActivo.toneladas_objetivo || 2500));
+    const act = Math.min(obj, Number(megaProyectoActivo.toneladas_actuales || 0));
+    const pct = Math.min(100, Math.round((act / obj) * 100));
+    const bonusTxt = '+' + Math.round(Number(megaProyectoActivo.bonus_pct || 0.25) * 100) + '%';
+    box.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">' +
+        '<b style="color:#38bdf8;font-size:12px">🌍 Mega-Proyecto Comunitario</b>' +
+        '<span class="pill" style="background:rgba(16,185,129,0.2);color:#4ade80;font-weight:800">' + bonusTxt + ' extra</span>' +
+      '</div>' +
+      '<div style="font-size:12px;font-weight:700;color:#f8fafc;margin:4px 0">' + (megaProyectoActivo.titulo || '') + '</div>' +
+      '<div style="height:8px;background:#0f172a;border-radius:99px;overflow:hidden;border:1px solid #1e293b;margin:5px 0">' +
+        '<div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#0284c7,#38bdf8)"></div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)">' +
+        '<span>📦 ' + act.toLocaleString('es-ES') + ' / ' + obj.toLocaleString('es-ES') + ' t (' + pct + '%)</span>' +
+        '<button type="button" class="btn btn-cyan btn-sm" onclick="if(typeof fijarDestinoManual===\'function\')fijarDestinoManual(\'' + (megaProyectoActivo.destino_codigo || '') + '\')">🎯 Ir (' + (megaProyectoActivo.destino_nombre || '') + ')</button>' +
+      '</div>';
+  }
+
+  // 2. Detección automática de Convoy en ruta (<= 3 km de otro piloto RUTAVOY)
+  function comprobarConvoyEnVivo() {
+    if (typeof perfil === 'undefined' || !perfil || typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria || !ultimaTelemetria.conectado) return;
+    if (typeof distKmEts !== 'function') return;
+    const miX = Number(ultimaTelemetria.x), miZ = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
+    if (isNaN(miX) || isNaN(miZ)) return;
+
+    const listaRadar = (typeof radarGlobalCache !== 'undefined' && Array.isArray(radarGlobalCache)) ? radarGlobalCache : [];
+    const cercanos = [];
+    for (let i = 0; i < listaRadar.length; i++) {
+      const r = listaRadar[i];
+      if (!r || r.piloto_id === perfil.id || r.x == null || r.y == null) continue;
+      const d = distKmEts(miX, miZ, Number(r.x), Number(r.y));
+      if (d <= 3.0) {
+        cercanos.push({ apodo: r.apodo || 'Piloto', km: d.toFixed(1) });
+      }
+    }
+
+    convoyDetectado = cercanos.length > 0;
+    companerosConvoy = cercanos;
+    window._rvConvoyActivo = convoyDetectado;
+
+    const hud = document.getElementById('rv-hud-viaje');
+    if (hud) {
+      let badgeConvoy = document.getElementById('hud-convoy-badge');
+      if (convoyDetectado) {
+        if (!badgeConvoy) {
+          badgeConvoy = document.createElement('span');
+          badgeConvoy.id = 'hud-convoy-badge';
+          badgeConvoy.style.cssText = 'background:rgba(16,185,129,0.22);border:1px solid #4ade80;color:#4ade80;padding:2px 7px;border-radius:6px;font-weight:800;font-size:11px';
+          hud.appendChild(badgeConvoy);
+        }
+        badgeConvoy.textContent = '🚛 Convoy (+15%): ' + cercanos.map(function(x) { return x.apodo; }).join(', ');
+      } else if (badgeConvoy) {
+        badgeConvoy.remove();
+      }
+    }
+  }
+
+  // 3. Envío de anuncio automático a Webhook de Discord de la VTC al completar entrega
+  window.rtNotificarDiscordVtc = async function(resumenViaje) {
+    try {
+      if (typeof perfil === 'undefined' || !perfil || !perfil.vtc_id || typeof sb === 'undefined') return;
+      const { data: vtc } = await sb.from('rt_vtcs').select('nombre,tag,webhook_discord').eq('id', perfil.vtc_id).maybeSingle();
+      if (!vtc || !vtc.webhook_discord || !vtc.webhook_discord.startsWith('https://discord.com')) return;
+      await fetch(vtc.webhook_discord, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: 'RUTAVOY — ' + (vtc.nombre || 'VTC'),
+          embeds: [{
+            title: '🚛 Entrega Completada en RUTAVOY',
+            color: 16434453,
+            fields: [
+              { name: 'Conductor', value: String(perfil.apodo || 'Piloto'), inline: true },
+              { name: 'Ruta', value: String(resumenViaje.ruta || '-'), inline: true },
+              { name: 'Ganancia Neta', value: '+' + Number(resumenViaje.total || 0).toLocaleString('es-ES') + ' R$', inline: true }
+            ],
+            footer: { text: 'rutavoy.com — Economía Persistente ETS2' }
+          }]
+        })
+      });
+    } catch (_) {}
+  };
+
+  setInterval(comprobarConvoyEnVivo, 3000);
+  setInterval(cargarMegaProyecto, 45000);
+  setTimeout(cargarMegaProyecto, 2500);
+})();
