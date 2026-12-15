@@ -150,7 +150,7 @@
         if (typeof destinoManualCod !== 'undefined') destinoManualCod = dest.codigo; if (typeof rutaCalcClave !== 'undefined') rutaCalcClave = '';
         const inp = document.getElementById('inp-dest-manual');
         if (inp) inp.value = dest.codigo; if (typeof sincronizarRutaRemota === "function") sincronizarRutaRemota(dest.codigo, 0); if (typeof leerSimulador === "function") leerSimulador();
-        contrato = guardarContrato(orig, dest, ultimaTelemetria.km_contrato || kmGpsAct);
+        const _ultCob = Number(localStorage.getItem('rt_ultimo_cobro_ts') || 0); const _ultDestCob = localStorage.getItem('rt_ultimo_cobro_dest') || ''; if ((Date.now() - _ultCob < 45000 && _ultDestCob === dest.codigo) || (dest.x != null && distKmEts(px, pz, dest.x, dest.y) <= 2.5)) { return; } contrato = guardarContrato(orig, dest, ultimaTelemetria.km_contrato || kmGpsAct);
         if (contrato) {
           toast('🎯 Destino auto-fijado: ' + contrato.destinoNom + ' (' + contrato.pago + ' ' + M() + ')', 'ok');
           window.rtHablarAhora('He programado automáticamente tu ruta de ' + contrato.origenNom + ' a ' + contrato.destinoNom + '. Cobrarás ' + contrato.pago + ' créditos.', true);
@@ -248,6 +248,7 @@
     }
   }, 1500);
 })();
+
 
 
 
