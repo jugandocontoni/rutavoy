@@ -1289,7 +1289,7 @@ async function leerSimulador() {
         if (resRad && resRad.data) { rad = resRad.data; ultimoRadMovil = rad; }
       }
       if (rad) {
-        d = { conectado: true, en_ruta: Number(rad.vel || 0) > 2 || !!rad.destino_codigo, camion: rad.camion || perfil.camion_actual, x: rad.x, z: rad.y, vel: rad.vel || 0, hdg: rad.hdg || 0, _remoto: true };
+        d = { conectado: true, en_ruta: Number(rad.vel || 0) > 2 || !!rad.destino_codigo, camion: rad.camion || perfil.camion_actual, x: rad.x, z: rad.y, vel: rad.vel || 0, hdg: rad.hdg || 0, _remoto: true, _remotoTs: rad.updated_at || rad.created_at || null };
         if (Date.now() - ultimoSyncCambioTs > 3000) {
           const rDest = rad.destino_codigo ? String(rad.destino_codigo).toUpperCase().trim() : '';
           const rIdx = Number(rad.ruta_idx || 0);
@@ -2496,6 +2496,7 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
 
 
 
