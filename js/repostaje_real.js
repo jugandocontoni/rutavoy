@@ -110,11 +110,11 @@
     if (isNaN(danoAct)) return;
     if (prevDanoEts === null) { prevDanoEts = danoAct; return; }
 
-    const bajoDanoEts = (prevDanoEts - danoAct) >= 0.05 && danoAct <= 0.5;
+    const bajoDanoEts = (prevDanoEts - danoAct) >= 0.05 && danoAct <= 0.5; const velActT = Number(ultimaTelemetria.vel_kmh || 0);
     prevDanoEts = danoAct;
 
-    const desgActual = Number(perfil.desgaste_acum || 0);
-    if (bajoDanoEts && desgActual >= 0.5) {
+    const desgActual = Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0)); let enTallerParado = false; if (velActT < 5 && Array.isArray(nodosCache) && typeof distKmEts === 'function') { enTallerParado = nodosCache.some(function(n) { return String(n.cat || '').toUpperCase() === 'TALLER' && n.x != null && distKmEts(Number(ultimaTelemetria.x), Number(ultimaTelemetria.z ?? ultimaTelemetria.y), Number(n.x), Number(n.y)) <= 0.8; }); }
+    if ((bajoDanoEts || enTallerParado) && desgActual >= 0.2) {
       procesandoTaller = true;
       try {
         const costeRep = Math.max(20, Math.round(desgActual * 40));
@@ -138,7 +138,7 @@
         const nuevoSaldo = Math.max(0, Number(perfil.saldo || 0) - costeRep);
         await sb.from('rt_pilotos').update({ saldo: nuevoSaldo, desgaste_acum: 0 }).eq('id', perfil.id);
         perfil.saldo = nuevoSaldo;
-        perfil.desgaste_acum = 0;
+        perfil.desgaste_acum = 0; localStorage.setItem('rt_desgaste_local', '0');
         if (document.getElementById('ui-saldo')) {
           document.getElementById('ui-saldo').textContent = nuevoSaldo.toLocaleString('es-ES') + ' ' + (typeof M === 'function' ? M() : 'R/* ===== AVISO POR VOZ EN TIEMPO REAL AL RECIBIR CUALQUIER COMISIÓN ===== */
 (function() {
@@ -246,6 +246,7 @@
   }
   setInterval(iniciarEscuchaComisiones, 3000);
 })();
+
 
 
 
