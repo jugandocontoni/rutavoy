@@ -59,10 +59,7 @@ window._rtCrearMenusMapa = function() {
 (function() {
   function actualizarHud() {
     if (window._rtCrearMenusMapa) window._rtCrearMenusMapa();
-    const elMapaVis = document.getElementById('map'); if (elMapaVis && elMapaVis.offsetParent !== null) { document.body.classList.remove('en-tab-no-mapa'); }
-    const hudExist = document.getElementById('rv-hud-viaje'); if (hudExist && !document.body.classList.contains('en-tab-no-mapa')) { hudExist.style.setProperty('display', 'flex', 'important'); }
     if (typeof perfil === "undefined" || !perfil) return;
-    const elMapaVis = document.getElementById('map'); if (elMapaVis && elMapaVis.offsetParent !== null) { document.body.classList.remove('en-tab-no-mapa'); }
 
     if (!document.getElementById('rv-hud-viaje')) {
       const hud = document.createElement('div');
@@ -133,8 +130,6 @@ window._rtCrearMenusMapa = function() {
 
   setInterval(actualizarHud, 1200);
 })();
-
-
 
 
 
