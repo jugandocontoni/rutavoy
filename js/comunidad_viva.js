@@ -62,11 +62,11 @@
   setInterval(actualizarExtractoPiloto, 700);
 })();
 
+
 /* ===== BARRA DE DESGASTE VISIBLE EN CAMIÓN Y BOCADILLO DEL MAPA ===== */
 (function() {
   let prevX = null, prevZ = null, kmAcum = 0;
 
-  // 1. Acumular desgaste cada 0.5 km conducidos (1% cada 25 km -> 40 R$ por 1% -> 4.000 R$ al 100%)
   setInterval(async function() {
     if (typeof perfil === 'undefined' || !perfil || typeof sb === 'undefined') return;
     if (typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria || !ultimaTelemetria.conectado) return;
@@ -75,25 +75,27 @@
 
     if (prevX !== null && prevZ !== null && typeof distKmEts === 'function') {
       const d = distKmEts(prevX, prevZ, cx, cz);
-      if (d > 0.02 && d < 15) {
+      if (d > 0.01 && d < 15) {
         kmAcum += d;
-        if (kmAcum >= 0.5) {
-          const inc = Math.round((kmAcum / 25) * 1000) / 1000;
+        if (kmAcum >= 0.2) {
+          const inc = Math.round((kmAcum / 20) * 100) / 100;
           kmAcum = 0;
-          const nuevo = Math.min(100, Math.round((Number(perfil.desgaste_acum || 0) + inc) * 100) / 100);
+          const baseActual = Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0));
+          const nuevo = Math.min(100, Math.round((baseActual + inc) * 100) / 100);
           perfil.desgaste_acum = nuevo;
+          localStorage.setItem('rt_desgaste_local', String(nuevo));
           await sb.from('rt_pilotos').update({ desgaste_acum: nuevo }).eq('id', perfil.id);
         }
       }
     }
     prevX = cx;
     prevZ = cz;
-  }, 3000);
+  }, 2000);
 
-  // 2. Mostrar desgaste en la barra superior y dentro del bocadillo del camión al pincharlo
   setInterval(function() {
     if (typeof perfil === 'undefined' || !perfil) return;
-    const desg = Math.min(100, Math.max(0, Math.round(Number(perfil.desgaste_acum || 0) * 10) / 10));
+    const valDesg = Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0));
+    const desg = Math.min(100, Math.max(0, Math.round(valDesg * 10) / 10));
     const coste = Math.round(desg * 40);
     const col = desg >= 25 ? '#ef4444' : desg >= 10 ? '#f59e0b' : '#22c55e';
 
@@ -106,15 +108,13 @@
         tagDesg.style.cssText = 'margin-left:6px;padding:1px 6px;border-radius:5px;font-size:11px;font-weight:800';
         elCam.parentElement.appendChild(tagDesg);
       }
-      tagDesg.style.background = 'rgba(15,23,42,0.85)';
+      tagDesg.style.background = 'rgba(15,23,42,0.9)';
       tagDesg.style.color = col;
-      tagDesg.textContent = '🔧 ' + desg + '%';
+      tagDesg.textContent = '🔧 ' + desg + '% (' + coste + ' R$)';
     }
 
-    const popups = document.querySelectorAll('.leaflet-popup-content');
-    popups.forEach(function(pop) {
+    document.querySelectorAll('.leaflet-popup-content').forEach(function(pop) {
       if (!pop.textContent.includes('Conductor:') || pop.querySelector('.rv-popup-desgaste')) return;
-      if (perfil.apodo && !pop.textContent.includes(perfil.apodo)) return;
       const div = document.createElement('div');
       div.className = 'rv-popup-desgaste';
       div.style.cssText = 'margin-top:6px;padding-top:6px;border-top:1px solid #cbd5e1';
@@ -124,9 +124,9 @@
           '<b style="color:' + col + '">' + desg + '% (' + coste.toLocaleString('es-ES') + ' R$)</b>' +
         '</div>' +
         '<div style="height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden">' +
-          '<div style="height:100%;width:' + Math.max(4, desg) + '%;background:' + col + '"></div>' +
+          '<div style="height:100%;width:' + Math.max(5, desg) + '%;background:' + col + '"></div>' +
         '</div>';
-      pop.firstElementChild ? pop.firstElementChild.appendChild(div) : pop.appendChild(div);
+      (pop.firstElementChild || pop).appendChild(div);
     });
-  }, 500);
+  }, 400);
 })();
