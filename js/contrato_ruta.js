@@ -131,12 +131,12 @@
     try { contrato = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
 
     // 1. AUTO-FIJAR DESTINO si arrancas un trabajo y no hay contrato activo
-    const kmGpsAct = Number(ultimaTelemetria.ruta_gps_km || 0); const destRealEts = String(ultimaTelemetria.destino_juego || ultimaTelemetria.destino || '').trim(); const hayTrabajoEts = Boolean((destRealEts && (ultimaTelemetria.viaje_activo || ultimaTelemetria.carga)) || kmGpsAct > 15); if (hayTrabajoEts && !contrato && Array.isArray(nodosCache) && nodosCache.length > 0) {
+    const kmGpsAct = Number(ultimaTelemetria.ruta_gps_km || 0); const destRealEts = String(ultimaTelemetria.destino_juego || ultimaTelemetria.destino || '').trim(); const empDestEts = String(ultimaTelemetria.empresa_destino || '').trim(); const hayTrabajoEts = Boolean(destRealEts && (ultimaTelemetria.viaje_activo || ultimaTelemetria.carga)); if (hayTrabajoEts && !contrato && Array.isArray(nodosCache) && nodosCache.length > 0) {
       const px = ultimaTelemetria.x, pz = ultimaTelemetria.z ?? ultimaTelemetria.y;
       const origJuego = buscarNodoPorNombreCiudad(ultimaTelemetria.origen_juego || ultimaTelemetria.origen); const orig = origJuego || ((px != null && pz != null) ? nodoMasCercano(px, pz) : origenViaje);
       let dest = (typeof destinoManualCod !== 'undefined' && destinoManualCod && nodosMap[destinoManualCod])
         ? nodosMap[destinoManualCod]
-        : (buscarNodoPorNombreCiudad(destRealEts) || buscarNodoPorDistanciaGps(orig, kmGpsAct));
+        : (buscarNodoPorNombreCiudad(empDestEts + ' ' + destRealEts) || buscarNodoPorNombreCiudad(destRealEts));
 
       if (orig && dest && orig.codigo !== dest.codigo) {
         if (typeof destinoManualCod !== 'undefined') destinoManualCod = dest.codigo; if (typeof rutaCalcClave !== 'undefined') rutaCalcClave = '';
@@ -196,7 +196,7 @@
     const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y), vel = Number(ultimaTelemetria.vel_kmh || 0);
     if (isNaN(px) || isNaN(pz) || dest.x == null) return;
 
-    const llegoNodo = distKmEts(px, pz, dest.x, dest.y) <= 2.5; const entregoEts = Boolean(ultimaTelemetria.viaje_listo || (Number(ultimaTelemetria.ruta_gps_km || 0) <= 0.5 && Number(c.km || 0) > 10)); if ((llegoNodo || entregoEts) && vel < 5) {
+    if (distKmEts(px, pz, dest.x, dest.y) <= 1.0 && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
       cobrando = true;
       const dano = Number(ultimaTelemetria.dano_carga || 0), vmax = Math.round(Number(ultimaTelemetria.vel_max_viaje || 85));
       try {
@@ -240,6 +240,7 @@
     }
   }, 1500);
 })();
+
 
 
 
