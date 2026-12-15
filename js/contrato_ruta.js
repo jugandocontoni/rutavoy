@@ -58,7 +58,7 @@
     let mejor = null, menorDiff = Infinity;
     nodosCache.forEach(function(n) {
       if (!n || n.codigo === orig.codigo || n.x == null || n.y == null) return;
-      if (n.categoria !== 'BASE' && n.categoria !== 'PUERTO' && n.categoria !== 'EMPRESA') return;
+      const cat = String(n.categoria || '').toUpperCase(); if (cat === 'GASOLINERA' || cat === 'AREA' || cat === 'TALLER' || cat === 'MIRADOR') return;
       let dKm = distKmEts(orig.x, orig.y, n.x, n.y) * 1.22;
       if (typeof grafoRutas !== 'undefined' && grafoRutas && typeof calcularRutasAlternativas === 'function') {
         const rs = calcularRutasAlternativas(orig.x, orig.y, n.x, n.y);
@@ -233,6 +233,7 @@
     }
   }, 1500);
 })();
+
 
 
 
