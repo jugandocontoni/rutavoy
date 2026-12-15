@@ -53,14 +53,12 @@
     }) || null;
   }
 
-    function buscarNodoPorDistanciaGps(orig, kmObjetivo) {
+      function buscarNodoPorDistanciaGps(orig, kmObjetivo) {
     if (!orig || !kmObjetivo || kmObjetivo < 15 || !Array.isArray(nodosCache)) return null;
-    const hdg = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.hdg != null)
-      ? Number(ultimaTelemetria.hdg) : null;
     let mejor = null, mejorScore = Infinity;
     nodosCache.forEach(function(n) {
       if (!n || n.codigo === orig.codigo || n.x == null || n.y == null) return;
-      const cat = String(n.categoria || n.tipo || '').toUpperCase();
+      const cat = String(n.cat || n.categoria || n.tipo || '').toUpperCase();
       const nom = String(n.nombre || '').toUpperCase();
       if (cat.includes('GASOL') || cat.includes('AREA') || cat.includes('TALLER') || cat.includes('MIRADOR')) return;
       if (nom.startsWith('E.S.') || nom.startsWith('A.S.')) return;
@@ -70,14 +68,9 @@
         if (rs && rs[0] && rs[0].km) dKm = Number(rs[0].km);
       }
       const diff = Math.abs(dKm - kmObjetivo);
-      if (diff <= Math.max(35, kmObjetivo * 0.18)) {
-        let penalizacionRumbo = 0;
-        if (hdg !== null && !isNaN(hdg)) {
-          const angDest = (Math.atan2(Number(n.x) - Number(orig.x), -(Number(n.y) - Number(orig.y))) * 180 / Math.PI + 360) % 360;
-          let delta = Math.abs(((angDest - hdg + 540) % 360) - 180);
-          penalizacionRumbo = delta * 0.25;
-        }
-        const score = diff + penalizacionRumbo;
+      if (diff <= Math.max(30, kmObjetivo * 0.15)) {
+        const bonusCat = (cat === 'BASE' || cat === 'PUERTO') ? -12 : (cat === 'EMPRESA' ? -5 : 0);
+        const score = diff + bonusCat;
         if (score < mejorScore) {
           mejorScore = score;
           mejor = n;
@@ -138,12 +131,12 @@
     try { contrato = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
 
     // 1. AUTO-FIJAR DESTINO si arrancas un trabajo y no hay contrato activo
-    const kmGpsAct = Number(ultimaTelemetria.ruta_gps_km || 0); const destRealEts = String(ultimaTelemetria.destino_juego || ultimaTelemetria.destino || '').trim(); const hayTrabajoEts = Boolean(destRealEts && (ultimaTelemetria.viaje_activo || ultimaTelemetria.carga)); if (hayTrabajoEts && !contrato && Array.isArray(nodosCache) && nodosCache.length > 0) {
+    const kmGpsAct = Number(ultimaTelemetria.ruta_gps_km || 0); const destRealEts = String(ultimaTelemetria.destino_juego || ultimaTelemetria.destino || '').trim(); const hayTrabajoEts = Boolean((destRealEts && (ultimaTelemetria.viaje_activo || ultimaTelemetria.carga)) || kmGpsAct > 15); if (hayTrabajoEts && !contrato && Array.isArray(nodosCache) && nodosCache.length > 0) {
       const px = ultimaTelemetria.x, pz = ultimaTelemetria.z ?? ultimaTelemetria.y;
       const origJuego = buscarNodoPorNombreCiudad(ultimaTelemetria.origen_juego || ultimaTelemetria.origen); const orig = origJuego || ((px != null && pz != null) ? nodoMasCercano(px, pz) : origenViaje);
       let dest = (typeof destinoManualCod !== 'undefined' && destinoManualCod && nodosMap[destinoManualCod])
         ? nodosMap[destinoManualCod]
-        : buscarNodoPorNombreCiudad(destRealEts);
+        : (buscarNodoPorNombreCiudad(destRealEts) || buscarNodoPorDistanciaGps(orig, kmGpsAct));
 
       if (orig && dest && orig.codigo !== dest.codigo) {
         if (typeof destinoManualCod !== 'undefined') destinoManualCod = dest.codigo; if (typeof rutaCalcClave !== 'undefined') rutaCalcClave = '';
@@ -247,6 +240,7 @@
     }
   }, 1500);
 })();
+
 
 
 
