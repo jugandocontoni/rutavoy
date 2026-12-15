@@ -1339,7 +1339,7 @@ async function leerSimulador() {
     st.innerHTML = (coincideNave ? '🟢' : '🟡') + ' <b>' + esc(d.camion) + '</b> <small style="color:var(--muted)">(' + esc(infoFlota.chasis) + ' • ⛽ ' + infoFlota.maxKM + ' km • máx ' + infoFlota.pesoMaxT + 't)</small><br>' +
       ubicLiveTxt + '<br>' +
       'Vel: <b>' + (d.vel || 0) + ' km/h</b>' + (enRuta ? ' (Máx: <b>' + (d.vel_max || 0) + ' km/h</b>)' : '') + ' | Comb: <b>' + (d.comb_l || 0) + ' L</b><br>' +
-      (enRuta ? '📦 Carga: <b>' + esc(d.carga || '-') + ' (' + (d.masa_t || 0) + ' t)</b> | Daño: <b>' + (d.dano_carga || 0) + '%</b> | Multas: <b>' + (d.multas || 0) + '</b>' : '🅿️ Sin trabajo activo (busca carga en ETS2)') +
+      (function(){ let cAct = null; try { cAct = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch(_) {} if (enRuta) return '📦 Carga: <b>' + esc(d.carga || (cAct && cAct.destinoNom) || '-') + ' (' + (d.masa_t || 0) + ' t)</b> | Daño: <b>' + (d.dano_carga || 0) + '%</b> | Multas: <b>' + (d.multas || 0) + '</b>'; if (cAct && cAct.destinoNom) return '<span style="color:var(--green);font-weight:700">🚛 Contrato activo: ' + esc(cAct.origenNom || '') + ' ➔ ' + esc(cAct.destinoNom) + ' (' + cAct.km + ' km • ' + cAct.pago + ' ' + M() + ')</span>'; if (destinoManualCod && nodosMap[destinoManualCod]) return '<span style="color:var(--green);font-weight:700">🚛 Ruta fijada: ➔ ' + esc(nodosMap[destinoManualCod].nombre || destinoManualCod) + '</span>'; return '🅿️ Sin trabajo activo (busca carga en ETS2)'; })() +
       avisoDiscrepanciaHtml +
       (d.trampa ? '<br><span style="color:var(--red)">⚠️ ' + esc(d.trampa) + '</span>' : '');
 
@@ -2496,6 +2496,7 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
 
 
 
