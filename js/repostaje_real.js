@@ -71,3 +71,76 @@
 
   setInterval(comprobarRepostaje, 2500);
 })();
+
+/* ===== REPARACIÓN AUTOMÁTICA EN TALLERES (T) CON COMISIÓN AL DUEÑO (OTRO USUARIO) ===== */
+(function() {
+  let prevDanoCamion = null;
+  let procesandoTaller = false;
+
+  async function comprobarReparacionTaller() {
+    if (procesandoTaller || typeof perfil === 'undefined' || !perfil || typeof sb === 'undefined') return;
+    if (typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria || !ultimaTelemetria.conectado) return;
+
+    const danoAct = Number(ultimaTelemetria.dano_camion);
+    if (isNaN(danoAct)) return;
+
+    if (prevDanoCamion === null) {
+      prevDanoCamion = danoAct;
+      return;
+    }
+
+    const danoReparado = Math.round((prevDanoCamion - danoAct) * 10) / 10;
+    prevDanoCamion = danoAct;
+
+    // Si el daño del camión baja al menos un 1.5% (reparación en taller ETS2)
+    if (danoReparado >= 1.5 && danoAct <= 1.0) {
+      procesandoTaller = true;
+      try {
+        const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
+        let tallerCercano = null, minD = 3.5;
+        if (Array.isArray(nodosCache) && typeof distKmEts === 'function' && !isNaN(px) && !isNaN(pz)) {
+          for (let i = 0; i < nodosCache.length; i++) {
+            const n = nodosCache[i];
+            if (String(n.cat || '').toUpperCase() === 'TALLER' && n.x != null) {
+              const d = distKmEts(px, pz, Number(n.x), Number(n.y));
+              if (d < minD) { minD = d; tallerCercano = n; }
+            }
+          }
+        }
+
+        const esPropio = tallerCercano && tallerCercano.dueno_id === perfil.id;
+        const costeRep = Math.max(50, Math.round(danoReparado * 25));
+        const nuevoSaldo = Math.max(0, Number(perfil.saldo || 0) - costeRep);
+
+        await sb.from('rt_pilotos').update({ saldo: nuevoSaldo, desgaste_acum: 0 }).eq('id', perfil.id);
+        perfil.saldo = nuevoSaldo;
+        if (document.getElementById('ui-saldo')) {
+          document.getElementById('ui-saldo').textContent = nuevoSaldo.toLocaleString('es-ES') + ' ' + (typeof M === 'function' ? M() : 'R$');
+        }
+
+        let msgExtra = '';
+        if (tallerCercano && tallerCercano.dueno_id && !esPropio) {
+          const comisionDueno = Math.max(10, Math.round(costeRep * 0.40));
+          const { data: dueno } = await sb.from('rt_pilotos').select('saldo').eq('id', tallerCercano.dueno_id).maybeSingle();
+          if (dueno) {
+            await sb.from('rt_pilotos').update({ saldo: Number(dueno.saldo || 0) + comisionDueno }).eq('id', tallerCercano.dueno_id);
+          }
+          msgExtra = ' (+' + comisionDueno + ' R$ al dueño del taller)';
+        }
+
+        const nomTaller = tallerCercano ? tallerCercano.nombre : 'Taller Mecánico';
+        if (typeof toast === 'function') {
+          toast('🔧 Reparación (' + danoReparado + '%) en ' + nomTaller + ' (-' + costeRep + ' R$)' + msgExtra, 'info');
+        }
+        if (typeof window.rtHablarAhora === 'function') {
+          window.rtHablarAhora('Reparación completada en ' + nomTaller + '. Coste: ' + costeRep + ' créditos.', true);
+        }
+      } catch (_) {
+      } finally {
+        setTimeout(function() { procesandoTaller = false; }, 5000);
+      }
+    }
+  }
+
+  setInterval(comprobarReparacionTaller, 2500);
+})();
