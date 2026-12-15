@@ -177,7 +177,6 @@
   setInterval(inyectarConfigDiscordVtc, 1200);
 })();
 
-
 /* ===== EXTRACTO ÚLTIMOS PAGOS Y COMISIONES EN FICHA DEL PILOTO ===== */
 (function() {
   let ultimoApodoExtracto = '';
