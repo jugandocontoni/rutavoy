@@ -109,6 +109,8 @@ window._rtCrearMenusMapa = function() {
         kmRest = Math.max(0, Math.round(distKmEts(px, pz, destObj.x, destObj.y)));
         if (!kmTot) kmTot = kmRest;
       }
+    } else if (gpsEtsKm > 0) {
+      kmRest = gpsEtsKm;
     }
     if (!pagoNeto && kmTot > 0 && typeof CFG !== 'undefined') {
       const t1 = Number(CFG.tramo1_km || 300), t2 = Number(CFG.tramo2_km || 900), t3 = Number(CFG.tramo3_km || 2000);
@@ -127,6 +129,7 @@ window._rtCrearMenusMapa = function() {
 
   setInterval(actualizarHud, 1200);
 })();
+
 
 
 

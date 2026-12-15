@@ -112,7 +112,7 @@
         : buscarNodoPorNombreCiudad(ultimaTelemetria.destino_juego || ultimaTelemetria.destino);
 
       if (orig && dest && orig.codigo !== dest.codigo) {
-        if (typeof destinoManualCod !== 'undefined') destinoManualCod = dest.codigo;
+        if (typeof destinoManualCod !== 'undefined') destinoManualCod = dest.codigo; if (typeof rutaCalcClave !== 'undefined') rutaCalcClave = '';
         const inp = document.getElementById('inp-dest-manual');
         if (inp) inp.value = dest.codigo; if (typeof sincronizarRutaRemota === "function") sincronizarRutaRemota(dest.codigo, 0); if (typeof leerSimulador === "function") leerSimulador();
         contrato = guardarContrato(orig, dest, ultimaTelemetria.km_contrato);
@@ -213,5 +213,6 @@
     }
   }, 1500);
 })();
+
 
 
