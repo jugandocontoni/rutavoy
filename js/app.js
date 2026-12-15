@@ -258,7 +258,17 @@ async function sincronizarRutaRemota(destCod, rIdx) {
   if (!origCod) origCod = perfil.ubicacion || null;
   try { const oxVal = (perfil && perfil.origen_x != null) ? Number(perfil.origen_x) : ((typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null) ? Number(ultimaTelemetria.x) : null);
   const oyVal = (perfil && perfil.origen_y != null) ? Number(perfil.origen_y) : ((typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && (ultimaTelemetria.z ?? ultimaTelemetria.y) != null) ? Number(ultimaTelemetria.z ?? ultimaTelemetria.y) : null);
-  const kmGuardar = (window._rvRutaTarifaFija && window._rvRutaTarifaFija.cod === cod) ? Math.round(window._rvRutaTarifaFija.km) : Number((perfil && perfil.km_fijados) || 0);
+    let kmGrafoReal = (window._rvRutaTarifaFija && window._rvRutaTarifaFija.cod === cod) ? Math.round(window._rvRutaTarifaFija.km) : 0;
+  if (cod && !kmGrafoReal && typeof nodosMap !== 'undefined' && nodosMap[origCod] && nodosMap[cod] && typeof calcularRutasAlternativas === 'function') {
+    const _rs = calcularRutasAlternativas(nodosMap[origCod].x, nodosMap[origCod].y, nodosMap[cod].x, nodosMap[cod].y);
+    if (_rs && _rs[0] && _rs[0].km) kmGrafoReal = Math.round(Number(_rs[0].km));
+  }
+  const kmGuardar = kmGrafoReal > 0 ? kmGrafoReal : Number((perfil && perfil.km_fijados) || 0);
+  if (cod && kmGuardar > 0 && typeof nodosMap !== 'undefined' && nodosMap[origCod] && nodosMap[cod]) {
+    const _estReal = typeof estimarPremio === 'function' ? estimarPremio(kmGuardar, 0, true, 0) : { pagoBase: Math.round(350 + kmGuardar * 6.8) };
+    const _cNuevo = { origenCod: origCod, origenNom: nodosMap[origCod].nombre || origCod, destinoCod: cod, destinoNom: nodosMap[cod].nombre || cod, km: kmGuardar, pago: Number(_estReal.pagoBase || 0), ts: Date.now() };
+    localStorage.setItem('rt_contrato_activo', JSON.stringify(_cNuevo));
+  }
   if (perfil) {
     perfil.destino_activo = cod;
     perfil.origen_activo = cod ? origCod : null;
@@ -2505,6 +2515,7 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
 
 
 
