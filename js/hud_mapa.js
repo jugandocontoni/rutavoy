@@ -60,6 +60,7 @@ window._rtCrearMenusMapa = function() {
   function actualizarHud() {
     if (window._rtCrearMenusMapa) window._rtCrearMenusMapa();
     if (typeof perfil === "undefined" || !perfil) return;
+    const elMapaVis = document.getElementById('map'); if (elMapaVis && elMapaVis.offsetParent !== null) { document.body.classList.remove('en-tab-no-mapa'); }
 
     if (!document.getElementById('rv-hud-viaje')) {
       const hud = document.createElement('div');
@@ -130,6 +131,7 @@ window._rtCrearMenusMapa = function() {
 
   setInterval(actualizarHud, 1200);
 })();
+
 
 
 
