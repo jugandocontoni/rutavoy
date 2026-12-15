@@ -174,33 +174,27 @@
 })();
 
 (function() {
-  let canalComisiones = null;
-  function iniciarEscuchaComisiones() {
-    if (canalComisiones || typeof sb === 'undefined' || typeof perfil === 'undefined' || !perfil || !perfil.id) return;
-    canalComisiones = sb.channel('comisiones-dueno-' + perfil.id)
-      .on('postgres_changes', {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'rt_comisiones_log',
-        filter: 'dueno_id=eq.' + perfil.id
-      }, async function(payload) {
-        const c = payload && payload.new;
-        if (!c || Number(c.importe || 0) <= 0) return;
-        if (typeof cargarPerfil === 'function') await cargarPerfil();
+  let ultimaFechaCom = new Date().toISOString();
+  setInterval(async function() {
+    if (document.hidden || typeof sb === 'undefined' || typeof perfil === 'undefined' || !perfil || !perfil.id) return;
+    try {
+      const { data } = await sb.from('rt_comisiones_log')
+        .select('tipo,establecimiento,detalle,piloto_apodo,importe,creado_en')
+        .eq('dueno_id', perfil.id)
+        .gt('importe', 0)
+        .gt('creado_en', ultimaFechaCom)
+        .order('creado_en', { ascending: true })
+        .limit(5);
+      if (!data || !data.length) return;
+      ultimaFechaCom = data[data.length - 1].creado_en || new Date().toISOString();
+      if (typeof cargarPerfil === 'function') await cargarPerfil();
+      data.forEach(function(c) {
         const tipoTxt = c.tipo === 'REPOSTAJE' ? 'repostaje de combustible' : c.tipo === 'TALLER' ? 'reparación mecánica' : 'entrega de mercancía';
         const detTxt = c.detalle ? ' (' + c.detalle + ')' : '';
         const mensajeVoz = 'Atención. Has recibido una comisión de ' + c.importe + ' créditos por ' + tipoTxt + detTxt + ' realizada por el conductor ' + c.piloto_apodo + ' en tu establecimiento ' + c.establecimiento + '.';
         if (typeof toast === 'function') toast('💰 +' + c.importe + ' R$ comisión de ' + c.piloto_apodo + ' en ' + c.establecimiento, 'ok');
         if (typeof window.rtHablarAhora === 'function') window.rtHablarAhora(mensajeVoz, true);
-      })
-      .subscribe();
-  }
-  setInterval(iniciarEscuchaComisiones, 3000);
+      });
+    } catch (_) {}
+  }, 90000);
 })();
-
-
-
-
-
-
-
