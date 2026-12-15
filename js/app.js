@@ -1279,7 +1279,7 @@ async function leerSimulador() {
   try {
     let d = null;
     try {
-      const res = await fetch(HL + '/telemetry', { signal: AbortSignal.timeout(2500) });
+      const res = await fetch(HL + '/telemetry', { targetAddressSpace: 'local', signal: AbortSignal.timeout(2500) });
       d = await res.json();
 } catch (_) {
       let rad = ultimoRadMovil;
@@ -2496,6 +2496,7 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
 
 
 
