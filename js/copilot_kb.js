@@ -49,7 +49,7 @@
   },
   {
     claves: ['vip', '4,99', '40', 'anual', 'mensual', 'corona', 'concesion', 'concesión', 'suscripcion', 'suscripción'],
-    respuesta: 'El Club VIP cuesta cuatro con noventa y nueve euros al mes o cuarenta euros al año. Incluye Flota Propia al cien por cien, más quince por ciento en viajes, VTC gratis, Corona dorada y dos empresas más dos gasolineras acumulables cada mes, o veinticuatro de cada una al instante en el plan anual.'
+    respuesta: 'RUTAVOY es cien por cien gratuito para todos los jugadores. Tienes acceso libre a toda la flota, el mapa GPS, el copiloto por voz y la Radio CB sin ningún coste ni suscripción.'
   },
   {
     claves: ['tres meses', '3 meses', 'inactividad', 'abandonada', 'caduca', 'perder propiedades'],
@@ -97,4 +97,5 @@ export function buscarEnBaseConocimiento(textoNormalizado) {
   }
   return null;
 }
+
 

@@ -1333,7 +1333,7 @@ async function leerSimulador() {
 
     let avisoDiscrepanciaHtml = '';
     if (!coincideNave) {
-      const esPropiaSim = (typeof window.rtEsCamionPropio === "function") ? window.rtEsCamionPropio() : false; if (!esPropiaSim) { avisoDiscrepanciaHtml = '<div style="margin-top:6px;padding:6px 10px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid #f59e0b;color:#fde68a;font-size:11.5px;font-weight:700">🏢 Cabina en alquiler en ruta (-20% tarifa base)</div>'; }
+      const esPropiaSim = true; if (!esPropiaSim) { avisoDiscrepanciaHtml = '<div style="margin-top:6px;padding:6px 10px;border-radius:8px;background:rgba(245,158,11,0.14);border:1px solid #f59e0b;color:#fde68a;font-size:11.5px;font-weight:700">🏢 Cabina en alquiler en ruta (-20% tarifa base)</div>'; }
     }
 
     st.innerHTML = (coincideNave ? '🟢' : '🟡') + ' <b>' + esc(d.camion) + '</b> <small style="color:var(--muted)">(' + esc(infoFlota.chasis) + ' • ⛽ ' + infoFlota.maxKM + ' km • máx ' + infoFlota.pesoMaxT + 't)</small><br>' +
@@ -1582,7 +1582,7 @@ function renderFlota() {
     '<div class="item" style="' + (tienePropia ? 'border:1.5px solid var(--green);background:rgba(34,197,94,0.08)' : 'border:1.5px solid var(--gold);background:rgba(250,204,21,0.07)') + '">' +
       fotoPropia +
       '<div style="flex:1">' +
-        '<b>👑 Flota Propia VIP (100% ingresos con cualquier camión)</b><br>' +
+        '<b>🚛 Flota Propia 100% Gratuita (Todos los camiones al 100%)</b><br>' +
         '<small style="color:var(--gold)">Conduciendo: <b>' + esc(nombreActual) + '</b> • Exclusivo con Pase VIP</small><br>' +
         '<small style="color:var(--muted)">Activa tu suscripción VIP para conducir <b>cualquier camión de ETS2</b> cobrando el <b>100%</b> mientras mantengas el pase VIP activo.</small>' +
       '</div>' +
@@ -2496,6 +2496,7 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
 
 
 
