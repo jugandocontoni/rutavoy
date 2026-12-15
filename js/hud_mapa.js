@@ -84,7 +84,7 @@ window._rtCrearMenusMapa = function() {
     const destObj = (destCod && typeof nodosMap !== 'undefined') ? nodosMap[destCod] : null;
     const gpsEtsKm = 0; const destNom = (c && c.destinoNom) || (destObj && (destObj.nombre || destCod)) || 'Sin destino';
 
-    let kmTot = (c && c.km ? Number(c.km) : 0) || gpsEtsKm;
+    const gpsRealEts = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.conectado && Number(ultimaTelemetria.ruta_gps_km || 0) > 0) ? Math.round(Number(ultimaTelemetria.ruta_gps_km)) : 0; let kmTot = (c && c.km ? Number(c.km) : 0) || gpsRealEts;
     let pagoNeto = c && c.pago ? Number(c.pago) : 0;
     const panelDer = document.querySelector('aside.sidebar');
     const txtDer = panelDer ? (panelDer.innerText || '') : '';
@@ -130,6 +130,7 @@ window._rtCrearMenusMapa = function() {
 
   setInterval(actualizarHud, 1200);
 })();
+
 
 
 

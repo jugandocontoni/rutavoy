@@ -196,7 +196,23 @@ function calcularRutaAStar(startIdx, goalIdx, penSet) {
     prevU = nodeSeq[i];
   }
 
-  return { km: Math.max(1, Math.round(totalKm)), ferries: ferries, edges: edgeSeq, latLngs: latLngs };
+    const curvas = [];
+  if (latLngs.length >= 2) {
+    curvas.push(latLngs[0]);
+    for (let i = 0; i < latLngs.length - 1; i++) {
+      const p0 = latLngs[Math.max(0, i - 1)];
+      const p1 = latLngs[i];
+      const p2 = latLngs[i + 1];
+      const p3 = latLngs[Math.min(latLngs.length - 1, i + 2)];
+      for (let step = 1; step <= 4; step++) {
+        const t = step / 4, t2 = t * t, t3 = t2 * t;
+        const lat = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
+        const lng = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
+        curvas.push([lat, lng]);
+      }
+    }
+  }
+  return { km: Math.max(1, Math.round(totalKm)), ferries: ferries, edges: edgeSeq, latLngs: curvas.length ? curvas : latLngs };
 }
 
 function calcularRutasAlternativas(x1, y1, x2, y2) {
@@ -2520,6 +2536,7 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
 
 
 
