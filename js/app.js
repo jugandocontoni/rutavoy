@@ -13,9 +13,9 @@ let CFG = {
   duro_dano_min: 5.0, duro_pct: 0.25,
   caliente_pct: 0, caliente_tope: 0, caliente_cantidad: 0,
   min_km_bono: 25, cooldown_dueno_horas: 4,
-  dueno_area_pct: 0.15, dueno_area_tope: 500, piloto_area_pct: 0.20, piloto_area_tope: 15000,
-  dueno_base_pct: 0.20, dueno_base_tope: 1200, piloto_base_pct: 0.20, piloto_base_tope: 15000,
-  dueno_puerto_pct: 0.25, dueno_puerto_tope: 2200, piloto_puerto_pct: 0.20, piloto_puerto_tope: 15000,
+  dueno_area_pct: 0.20, dueno_area_tope: 15000, piloto_area_pct: 0.20, piloto_area_tope: 15000,
+  dueno_base_pct: 0.20, dueno_base_tope: 15000, piloto_base_pct: 0.20, piloto_base_tope: 15000,
+  dueno_puerto_pct: 0.20, dueno_puerto_tope: 15000, piloto_puerto_pct: 0.20, piloto_puerto_tope: 15000,
 precio_gasolinera: 35000, precio_area: 45000, precio_empresa: 65000, precio_taller: 90000, precio_base: 220000, precio_puerto: 550000,
   precio_gasolinera_eur: 1.50, precio_area_eur: 2.00, precio_empresa_eur: 2.50, precio_taller_eur: 3.50, precio_base_eur: 6.00, precio_puerto_eur: 12.00,
   icon_size_puerto: 26, icon_size_base: 20, icon_size_area: 14, icon_size_gas: 16, icon_size_empresa: 15, icon_size_taller: 17,
@@ -2515,6 +2515,7 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
 
 
 
