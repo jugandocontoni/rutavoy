@@ -66,49 +66,35 @@
     }
 
     try {
-      const nuevoSaldo = Math.max(0, Number(perfil.saldo || 0) - of.importe);
-      const updPiloto = { saldo: nuevoSaldo };
+      const tipoLog = of.tipo === 'GAS' ? 'REPOSTAJE' : 'TALLER';
+      const nomEst = of.nodo ? (of.nodo.nombre || tipoLog) : tipoLog;
+      const esAjeno = of.nodo && of.nodo.dueno_id && of.nodo.dueno_id !== perfil.id;
+      const pctCom = of.tipo === 'GAS' ? 0.35 : 0.40;
+      const comisionDueno = esAjeno ? Math.max(5, Math.round(of.importe * pctCom)) : 0;
+
+      const { error } = await sb.rpc('rt_procesar_servicio_parada', {
+        p_dueno_id: esAjeno ? of.nodo.dueno_id : null,
+        p_piloto_apodo: perfil.apodo || 'Piloto',
+        p_tipo: tipoLog,
+        p_establecimiento: nomEst,
+        p_detalle: of.detalle,
+        p_coste: of.importe,
+        p_comision: comisionDueno,
+        p_limpiar_desgaste: of.tipo === 'TALLER'
+      });
+
+      if (error) {
+        if (typeof toast === 'function') toast('⚠️ ' + error.message, 'err');
+        return;
+      }
+
       if (of.tipo === 'TALLER') {
-        updPiloto.desgaste_acum = 0;
         perfil.desgaste_acum = 0;
         localStorage.setItem('rt_desgaste_local', '0');
       }
-      await sb.from('rt_pilotos').update(updPiloto).eq('id', perfil.id);
-      perfil.saldo = nuevoSaldo;
-      if (document.getElementById('ui-saldo')) {
-        document.getElementById('ui-saldo').textContent = nuevoSaldo.toLocaleString('es-ES') + ' ' + (typeof M === 'function' ? M() : 'R$');
-      }
+      if (typeof cargarPerfil === 'function') await cargarPerfil();
 
-      const tipoLog = of.tipo === 'GAS' ? 'REPOSTAJE' : 'TALLER';
-      const nomEst = of.nodo ? (of.nodo.nombre || tipoLog) : tipoLog;
-      await sb.from('rt_comisiones_log').insert({
-        dueno_id: perfil.id,
-        piloto_apodo: perfil.apodo || 'Piloto',
-        tipo: tipoLog,
-        establecimiento: nomEst,
-        detalle: of.detalle,
-        importe: -of.importe
-      });
-
-      let msgExtra = '';
-      if (of.nodo && of.nodo.dueno_id && of.nodo.dueno_id !== perfil.id) {
-        const pctCom = of.tipo === 'GAS' ? 0.35 : 0.40;
-        const comisionDueno = Math.max(5, Math.round(of.importe * pctCom));
-        const { data: dueno } = await sb.from('rt_pilotos').select('saldo').eq('id', of.nodo.dueno_id).maybeSingle();
-        if (dueno) {
-          await sb.from('rt_pilotos').update({ saldo: Number(dueno.saldo || 0) + comisionDueno }).eq('id', of.nodo.dueno_id);
-        }
-        await sb.from('rt_comisiones_log').insert({
-          dueno_id: of.nodo.dueno_id,
-          piloto_apodo: perfil.apodo || 'Un piloto',
-          tipo: tipoLog,
-          establecimiento: nomEst,
-          detalle: of.detalle,
-          importe: comisionDueno
-        });
-        msgExtra = ' (+' + comisionDueno + ' R$ al dueño)';
-      }
-
+      const msgExtra = comisionDueno > 0 ? ' (+' + comisionDueno + ' R$ al dueño)' : '';
       if (typeof toast === 'function') toast('✅ ' + of.detalle + ' en ' + nomEst + ' (-' + of.importe + ' R$)' + msgExtra, 'ok');
       if (typeof window.rtHablarAhora === 'function') {
         const respVoz = of.tipo === 'GAS'
@@ -206,3 +192,4 @@
   }
   setInterval(iniciarEscuchaComisiones, 3000);
 })();
+
