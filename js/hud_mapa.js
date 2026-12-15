@@ -57,7 +57,6 @@ window._rtCrearMenusMapa = function() {
 
 /* ===== HUD MAPA (PARTE 2: BARRA INFERIOR EN VIVO) ===== */
 (function() {
-  let _hudClaveRuta = '', _hudKmFijo = 0, _hudPagoFijo = 0;
   function actualizarHud() {
     if (window._rtCrearMenusMapa) window._rtCrearMenusMapa();
     if (typeof perfil === "undefined" || !perfil) return;
@@ -85,16 +84,16 @@ window._rtCrearMenusMapa = function() {
     const destObj = (destCod && typeof nodosMap !== 'undefined') ? nodosMap[destCod] : null;
     const destNom = (c && c.destinoNom) || (destObj && (destObj.nombre || destCod)) || 'Sin destino';
 
-    const kmDbHud = (typeof perfil !== 'undefined' && perfil && perfil.destino_activo === destCod && Number(perfil.km_fijados || 0) > 0) ? Number(perfil.km_fijados) : 0;
-    const kmMemHud = (window._rvRutaTarifaFija && window._rvRutaTarifaFija.cod === destCod && window._rvRutaTarifaFija.km > 0) ? Number(window._rvRutaTarifaFija.km) : 0;
-    let kmTot = kmDbHud || kmMemHud || (c && c.km ? Number(c.km) : 0);
-    let pagoNeto = 0;
+    let kmTot = c && c.km ? Number(c.km) : 0;
+    let pagoNeto = c && c.pago ? Number(c.pago) : 0;
     const panelDer = document.querySelector('aside.sidebar');
     const txtDer = panelDer ? (panelDer.innerText || '') : '';
     if (!kmTot && txtDer) {
-      const mKm = txtDer.match(/Ruta(?:s*1)?s*:?s*~?(d+)s*km/i);
+      const mKm = txtDer.match(/Ruta(?:\s*1)?\s*:?\s*~?(\d+)\s*km/i);
       if (mKm) kmTot = Number(mKm[1]);
-    }?([\d.]+)\s*R\$/i);
+    }
+    if (!pagoNeto && txtDer) {
+      const mTar = txtDer.match(/Tarifa base[\s\S]{0,40}?([\d.]+)\s*R\$/i);
       if (mTar) { const valTar = Number(mTar[1].replace(/\./g, '')); if (valTar > 0) pagoNeto = valTar; }
     }
     let kmRest = 0;
@@ -122,20 +121,7 @@ window._rtCrearMenusMapa = function() {
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     set('hud-orig', origNom); set('hud-dest', destNom);
     set('hud-km-tot', kmTot + ' km'); set('hud-km-rest', kmRest + ' km');
-    let pagoFinalHud = (typeof window.rtEsCamionPropio === 'function' && !window.rtEsCamionPropio()) ? Math.round(pagoNeto * 0.80) : pagoNeto;
-    let kmTotMostrar = kmTot;
-    const kmDb = (typeof perfil !== 'undefined' && perfil && Number(perfil.km_fijados || 0) > 0 && perfil.destino_activo === destCod) ? Number(perfil.km_fijados) : 0;
-    if ((window._rvRutaTarifaFija && window._rvRutaTarifaFija.km > 0) || kmDb > 0) {
-      if (!window._rvRutaTarifaFija && kmDb > 0) window._rvRutaTarifaFija = { cod: destCod, km: kmDb };
-      kmTotMostrar = window._rvRutaTarifaFija.km;
-      const t1 = Number(CFG.tramo1_km || 300), t2 = Number(CFG.tramo2_km || 900), t3 = Number(CFG.tramo3_km || 2000);
-      const p2 = Number(CFG.tramo2_pct || 0.55), p3 = Number(CFG.tramo3_pct || 0.30), p4 = Number(CFG.tramo4_pct || 0.15);
-      const kmEfFijo = kmTotMostrar <= t1 ? kmTotMostrar : kmTotMostrar <= t2 ? t1 + (kmTotMostrar - t1) * p2 : kmTotMostrar <= t3 ? t1 + (t2 - t1) * p2 + (kmTotMostrar - t2) * p3 : t1 + (t2 - t1) * p2 + (t3 - t2) * p3 + (kmTotMostrar - t3) * p4;
-      const baseFijo = Math.min(Number(CFG.tope_base || 65000), Math.round((Number(CFG.tarifa_fija || 350) + kmEfFijo * Number(CFG.tarifa_km || 6.8)) * Number(CFG.mult_evento || 1)));
-      pagoFinalHud = (typeof window.rtEsCamionPropio === 'function' && !window.rtEsCamionPropio()) ? Math.round(baseFijo * 0.80) : baseFijo;
-    }
-    set('hud-km-tot', kmTotMostrar + ' km');
-    set('hud-pago', '+' + pagoFinalHud + ' ' + M());
+    const pagoFin = (typeof window.rtEsCamionPropio === 'function' && !window.rtEsCamionPropio()) ? Math.round(pagoNeto * 0.80) : pagoNeto; set('hud-pago', '+' + pagoFin + ' ' + M());
         set('hud-comb', comb);
               }
 
