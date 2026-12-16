@@ -1,4 +1,4 @@
-﻿/* ===== PORTADA UNICA EN UNA COLUMNA: HERO -> ENTRAR/REGISTRARSE -> 10 GUIAS ===== */
+/* ===== PORTADA UNICA EN UNA COLUMNA: HERO -> ENTRAR/REGISTRARSE -> 10 GUIAS ===== */
 body:not(.en-app) {
   display: block !important;
   overflow-x: hidden !important;
@@ -110,4 +110,8 @@ body:has(#app-main:not(.hidden)) #rv-btn-ir-acceso {
   visibility: visible !important;
   opacity: 1 !important;
   transform: none !important;
+}
+body.en-app .rv-solo-portada,
+body:has(#app-main:not(.hidden)) .rv-solo-portada {
+  display: none !important;
 }
