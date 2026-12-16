@@ -529,10 +529,6 @@ async function cargarConfig(forzar) {
     if (data) { Object.assign(CFG, data); configCargadaTs = Date.now(); }
   } catch (_) {}
   document.querySelectorAll('.ui-moneda').forEach(function(el) { el.textContent = M(); });
-  if (CFG.portada_badge) document.getElementById('hero-badge').textContent = CFG.portada_badge;
-  if (CFG.portada_titulo) document.getElementById('hero-title').textContent = CFG.portada_titulo;
-  if (CFG.portada_sub) document.getElementById('hero-sub').textContent = CFG.portada_sub;
-  if (CFG.portada_beta) document.getElementById('hero-beta').textContent = CFG.portada_beta;
 
   const nb = document.getElementById('notam-bar');
   if (nb) {
@@ -2726,6 +2722,7 @@ window.rtDesgloseViajeHtml = function(v) {
   }
   return '<div style="font-size:11px;color:#94a3b8;margin-top:3px">' + partes.join(' • ') + '</div>';
 };
+
 
 
 

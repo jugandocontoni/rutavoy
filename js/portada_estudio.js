@@ -72,7 +72,8 @@
   }
 
   document.addEventListener('DOMContentLoaded', pulirPortada);
-  setInterval(pulirPortada, 900);
+  window.addEventListener('load', pulirPortada);
 })();
+
 
 
