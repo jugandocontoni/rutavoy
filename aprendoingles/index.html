@@ -1,0 +1,98 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APRENDOINGLES — Tutor de voz desde cero</title>
+  <link rel="stylesheet" href="css/styles.css?v=1">
+</head>
+<body>
+  <div id="progreso-track"><div id="progreso-fill"></div></div>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">EN</span>
+      <div><h1>APRENDOINGLES</h1><small>Voz inteligente desde nivel 0</small></div>
+    </div>
+    <div class="stats">
+      <div class="pill">Nivel: <b id="ui-nivel">1</b></div>
+      <div class="pill">Aciertos: <b id="ui-aciertos">0</b></div>
+      <div class="pill">Racha: <b id="ui-racha">0</b></div>
+    </div>
+  </header>
+  <main class="container">
+    <section class="niveles" id="selector-niveles">
+      <button type="button" class="lvl-btn active" data-nivel="1">1. Palabras</button>
+      <button type="button" class="lvl-btn" data-nivel="2">2. Combinaciones</button>
+      <button type="button" class="lvl-btn" data-nivel="3">3. Frases</button>
+    </section>
+    <div class="temas-bar" id="selector-temas">
+      <button type="button" class="tema-btn active" data-tema="Todos">Todos</button>
+      <button type="button" class="tema-btn" data-tema="Viajes">Viajes</button>
+      <button type="button" class="tema-btn" data-tema="Trabajo">Trabajo</button>
+      <button type="button" class="tema-btn" data-tema="Compras">Compras</button>
+      <button type="button" class="tema-btn" data-tema="Restaurante">Restaurante</button>
+      <button type="button" id="btn-modo-libre" class="tema-btn tema-libre">💬 Conversación libre</button>
+    </div>
+    <div id="panel-chat-libre" class="chat-libre hidden"></div>
+    <section class="card">
+      <div class="card-head">
+        <span id="ui-categoria" class="tag">Saludos</span>
+        <span id="ui-estado-repaso" class="tag tag-muted">Nuevo</span>
+      </div>
+      <div id="ui-en" class="target-en">hello</div>
+      <div id="ui-pron" class="target-pron">je-LOU</div>
+      <div id="ui-es" class="target-es">hola</div>
+      <div class="audio-row">
+        <button type="button" id="btn-lento" class="btn btn-dark">🐢 Despacio (0.75x)</button>
+        <button type="button" id="btn-normal" class="btn btn-dark">🔊 Normal (1.0x)</button>
+        <button type="button" id="btn-pista" class="btn btn-dark">💡 Pista</button>
+      </div>
+      <div class="voice-controls">
+        <label class="select-wrap"><span>Acento:</span><select id="sel-acento"><option value="en-US">EE. UU. (en-US)</option><option value="en-GB">Reino Unido (en-GB)</option></select></label>
+        <label class="select-wrap"><span>Escucha:</span><select id="sel-idioma-escucha"><option value="en">Practicar inglés</option><option value="es-ES">Preguntar en español</option></select></label>
+        <label class="check-wrap"><input type="checkbox" id="chk-manos-libres"><span>Manos libres</span></label>
+      </div>
+      <button type="button" id="btn-mic" class="btn-mic">🎤 Pulsar para hablar</button>
+      <div id="ui-escucha-estado" class="listen-status">Listo. Comandos: repetir, más despacio, pista, traducir, siguiente o pausar.</div>
+      <form id="form-texto" class="text-form">
+        <input type="text" id="inp-texto" placeholder="O escribe aquí en inglés o pregunta en español..." autocomplete="off">
+        <button type="submit" class="btn btn-primary">Comprobar</button>
+      </form>
+      <div id="ui-feedback" class="feedback hidden"></div>
+      <div class="nav-row">
+        <button type="button" id="btn-anterior" class="btn btn-dark">← Anterior</button>
+        <button type="button" id="btn-siguiente" class="btn btn-gold">Siguiente →</button>
+      </div>
+    </section>
+    <section class="footer-tools">
+      <button type="button" id="btn-exportar" class="btn btn-dark btn-sm">⬇ Exportar (.json)</button>
+      <label class="btn btn-dark btn-sm file-label">⬆ Importar (.json)<input type="file" id="inp-importar" accept="application/json" hidden></label>
+      <button type="button" id="btn-reset" class="btn btn-dark btn-sm">↺ Reiniciar</button>
+    </section>
+    <details class="card" style="margin-top:14px;padding:14px 16px">
+      <summary style="cursor:pointer;font-weight:800;font-size:14px">Instrucciones de uso y nota metodológica (para revisión docente)</summary>
+      <div style="margin-top:10px;color:#cbd5e1;font-size:13.5px;line-height:1.55">
+        <p style="margin:0 0 8px"><b>Cómo practicar desde cero (5 minutos al día):</b></p>
+        <ol style="margin:0 0 10px;padding-left:18px">
+          <li>Pulsa <b>Despacio (0.75x)</b> dos veces mirando la pronunciación aproximada en amarillo.</li>
+          <li>Pulsa <b>Normal (1.0x)</b> una vez para fijar el ritmo real (puedes alternar <code>en-US</code> y <code>en-GB</code>).</li>
+          <li>Pulsa <b>Pulsar para hablar</b> y repite en voz alta (o escríbelo en el cuadro inferior si no hay micrófono).</li>
+          <li>Comandos de voz directos sin ratón: <code>repetir</code>, <code>más despacio</code>, <code>pista</code>, <code>traducir</code>, <code>siguiente</code> y <code>pausar</code>.</li>
+        </ol>
+        <p style="margin:0 0 8px"><b>Criterio pedagógico del prototipo:</b></p>
+        <ul style="margin:0;padding-left:18px">
+          <li><b>Secuencia léxica acumulativa:</b> Nivel 1 (24 palabras núcleo) → Nivel 2 (18 colocaciones construidas con ese léxico) → Nivel 3 (18 oraciones funcionales de viaje, trabajo, compras y restaurante).</li>
+          <li><b>Repaso espaciado local (SRS):</b> cada elemento guarda <code>aciertos</code>, <code>fallos</code>, <code>racha</code> y <code>proximoRepaso</code> en <code>localStorage</code>; los fallos reaparecen a los 30 s y los aciertos amplían el intervalo.</li>
+          <li><b>Evaluación local determinista:</b> compara palabra por palabra la transcripción normalizada contra el objetivo y señala exactamente qué palabras faltan, sin coste ni latencia de APIs externas.</li>
+        </ul>
+      </div>
+    </details>
+  </main>
+  <script src="js/curriculum.js?v=1"></script>
+  <script src="js/voice.js?v=1"></script>
+  <script src="js/app.js?v=1"></script><script src="js/tema_libre.js?v=1"></script>
+</body>
+</html>
+
+
+
