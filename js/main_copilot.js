@@ -450,9 +450,6 @@ function respaldoLocalRutavoy(texto, ctx) {
     const esDormir = /(dormir|descans|cansad|sueno|sueño)/.test(t) && !/(cafe|café)/.test(t);
     return { speech: esDormir ? 'Buscando área cercana para descansar.' : 'Marchando un café bien cargado en el área cercana.', actions: [{ type: 'CONSUMIR_AREA', servicio: esDormir ? 'descanso' : 'cafe' }] };
   }
-  if (/(comer|comida|
-    return { speech: 'Pidiendo comida en el área cercana.', actions: [{ type: 'CONSUMIR_AREA', servicio: 'comida' }] };
-  }
   if (/(repara|arregla|taller|averia|avería|roto)/.test(t)) {
     return { speech: 'Comprobando taller cercano para reparar el camión.', actions: [{ type: 'REPARAR_TALLER' }] };
   }
@@ -682,6 +679,7 @@ setTimeout(() => {
     bAi.onclick = () => brain.promptApiKey();
   }
 }, 300);
+
 
 
 
