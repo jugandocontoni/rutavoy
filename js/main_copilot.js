@@ -450,7 +450,7 @@ function respaldoLocalRutavoy(texto, ctx) {
     const esDormir = /(dormir|descans|cansad|sueno|sueño)/.test(t) && !/(cafe|café)/.test(t);
     return { speech: esDormir ? 'Buscando área cercana para descansar.' : 'Marchando un café bien cargado en el área cercana.', actions: [{ type: 'CONSUMIR_AREA', servicio: esDormir ? 'descanso' : 'cafe' }] };
   }
-  if (/(comer|comida|hambre|bocadillo|menu|menú|cenar|almorzar)/.test(t)) {
+  if (/(comer|comida|
     return { speech: 'Pidiendo comida en el área cercana.', actions: [{ type: 'CONSUMIR_AREA', servicio: 'comida' }] };
   }
   if (/(repara|arregla|taller|averia|avería|roto)/.test(t)) {
@@ -473,8 +473,8 @@ function respaldoLocalRutavoy(texto, ctx) {
   if (/(ruta activa|donde voy|adonde voy|cuanto falta|destino actual)/.test(t)) {
     return { speech: ctx.ruta_activa === 'Sin ruta fijada' ? 'Ahora mismo no tienes ruta fijada.' : `Tu ruta actual es ${ctx.ruta_activa}.`, actions: [] };
   }
-  if (/(saldo|dinero|credito|crédito|estado|como voy|resumen|desgaste|hambre|sed|energia|energía|combustible|gasoil)/.test(t)) {
-    return { speech: `Tienes ${ctx.saldo_R$.toLocaleString('es-ES')} créditos. Energía al ${ctx.energia_pct} por ciento, hambre al ${ctx.hambre_pct} por ciento, sed al ${ctx.sed_pct} por ciento y desgaste al ${ctx.desgaste_pct} por ciento.`, actions: [] };
+  if (/(saldo|dinero|credito|crédito|estado|como voy|resumen|desgaste|
+    return { speech: `Tienes ${ctx.saldo_R$.toLocaleString('es-ES')} créditos. Energía al ${ctx.energia_pct} por ciento`, actions: [] };
   }
   if (/(ayuda|que sabes|comandos|ordenes|órdenes|funciones)/.test(t)) {
     return { speech: 'Puedes decirme: fíjame ruta a una ciudad, llévame a la propiedad más cercana de un compañero, cuánto pagan por ir a un sitio, desfija la ruta, pide café o comida, repara el camión, o dime cómo voy de estado.', actions: [] };
@@ -521,7 +521,7 @@ function respaldoLocalRutavoy(texto, ctx) {
     }
   }
 
-  if (/(descans|cafe|café|comer|hambre|sed|fatiga|cansad|area|área)/.test(t)) {
+  if (/(descans|cafe|café|comer|
     const ar = masCercano('AREA');
     const ir = /(lleva|lléva|fija|ruta|pon|ve|ir)/.test(t);
     if (ar) {
@@ -682,6 +682,7 @@ setTimeout(() => {
     bAi.onclick = () => brain.promptApiKey();
   }
 }, 300);
+
 
 
 

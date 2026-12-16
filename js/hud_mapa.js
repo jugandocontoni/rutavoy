@@ -163,3 +163,33 @@ window._rtCrearMenusMapa = function() {
 
 
 
+
+(function() {
+  function actualizarBarraDesgasteHud() {
+    const hud = document.getElementById('rv-hud-viaje');
+    if (!hud) return;
+    let wrap = document.getElementById('hud-desg-wrap');
+    if (!wrap) {
+      wrap = document.createElement('span');
+      wrap.id = 'hud-desg-wrap';
+      wrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px';
+      wrap.innerHTML = '| 🔧 Desgaste: <span style="display:inline-block;width:64px;height:8px;border-radius:99px;background:rgba(148,163,184,0.22);overflow:hidden;vertical-align:middle"><span id="hud-desg-bar" style="display:block;height:100%;width:0%;background:#22c55e;transition:width 0.3s ease,background 0.3s ease"></span></span> <b id="hud-desg-pct">0.0%</b>';
+      hud.appendChild(wrap);
+    }
+    const pDesg = (typeof perfil !== 'undefined' && perfil) ? Number(perfil.desgaste_acum || 0) : 0;
+    const lDesg = Number(localStorage.getItem('rt_desgaste_local') || 0);
+    const desg = Math.max(0, Math.min(100, Math.max(isNaN(pDesg) ? 0 : pDesg, isNaN(lDesg) ? 0 : lDesg)));
+    const critico = desg >= 80;
+    const bar = document.getElementById('hud-desg-bar');
+    const pct = document.getElementById('hud-desg-pct');
+    if (bar) {
+      bar.style.width = desg.toFixed(1) + '%';
+      bar.style.background = critico ? '#ef4444' : '#22c55e';
+    }
+    if (pct) {
+      pct.textContent = desg.toFixed(1) + '%';
+      pct.style.color = critico ? '#ef4444' : '#22c55e';
+    }
+  }
+  setInterval(actualizarBarraDesgasteHud, 1200);
+})();
