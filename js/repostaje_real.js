@@ -1,37 +1,11 @@
-﻿/* ===== CONFIRMACIÓN POR VOZ ("OYE SÍ") EN GASOLINERAS (G) Y TALLERES (T) ===== */
+﻿/* ===== REPOSTAJE AUTOMÁTICO AL ECHAR GASOIL EN ETS2 + TALLER POR VOZ ===== */
 (function() {
   let ofertaPendiente = null;
-  let ultimoAvisoNodoTs = 0;
-  let ultimoNodoAvisado = '';
-  let reconocimientoActivo = null;
-
-  function iniciarEscuchaConfirmacion() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR || !ofertaPendiente) return;
-    try {
-      if (reconocimientoActivo) { try { reconocimientoActivo.abort(); } catch (_) {} }
-      const rec = new SR();
-      rec.lang = 'es-ES';
-      rec.continuous = true; rec.interimResults = true;
-      rec.maxAlternatives = 1;
-      reconocimientoActivo = rec;
-
-      rec.onresult = function(ev) {
-        if (!ofertaPendiente) return;
-        for (let i = ev.resultIndex; i < ev.results.length; i++) {
-          const txt = String(ev.results[i][0].transcript || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-          if (txt.includes('oye si') || txt.includes('si') || txt.includes('vale') || txt.includes('adelante') || txt.includes('autorizo') || txt.includes('confirmo')) {
-            try { rec.stop(); } catch (_) {}
-            window.rtConfirmarServicioParada();
-            break;
-          }
-        }
-      };
-      rec.onerror = function() {};
-      rec.start();
-      setTimeout(function() { try { rec.stop(); } catch (_) {} }, 14000);
-    } catch (_) {}
-  }
+  let ultimoAvisoTallerTs = 0;
+  let ultimoTallerAvisado = '';
+  let prevCombL = null;
+  let avisoReservaHecho = false;
+  let procesandoGas = false;
 
   function pintarBotonConfirmacion() {
     const hud = document.getElementById('rv-hud-viaje');
@@ -50,50 +24,44 @@
       btn.onclick = function() { window.rtConfirmarServicioParada(); };
       hud.appendChild(btn);
     }
-    const ico = ofertaPendiente.tipo === 'GAS' ? '⛽' : '🔧';
-    btn.textContent = ico + ' Di "Oye sí" o pulsa: Autorizar (' + ofertaPendiente.importe + ' R$)';
+    btn.textContent = '🔧 Di "Oye sí" o pulsa: Autorizar taller (' + ofertaPendiente.importe + ' R$)';
   }
-  window.rtTieneOfertaParada = function() { return Boolean(ofertaPendiente); }; window.rtConfirmarServicioParada = async function() {
+
+  window.rtTieneOfertaParada = function() {
+    return Boolean(ofertaPendiente);
+  };
+
+  window.rtConfirmarServicioParada = async function() {
     const of = ofertaPendiente;
     if (!of || typeof perfil === 'undefined' || !perfil || typeof sb === 'undefined') return;
-    ofertaPendiente = null; ultimoAvisoNodoTs = Date.now() + 900000; pintarBotonConfirmacion();
+    ofertaPendiente = null;
+    ultimoAvisoTallerTs = Date.now() + 900000;
+    pintarBotonConfirmacion();
 
     if (Number(perfil.saldo || 0) < of.importe) {
       if (typeof toast === 'function') toast('⚠️ Saldo insuficiente (' + of.importe + ' R$).', 'err');
-      if (typeof window.rtHablarAhora === 'function') window.rtHablarAhora('No tienes saldo suficiente para autorizar este servicio.', true);
+      if (typeof window.rtHablarAhora === 'function') window.rtHablarAhora('No tienes saldo suficiente para autorizar la reparación.', true);
       return;
     }
 
     try {
-      const tipoLog = of.tipo === 'GAS' ? 'REPOSTAJE' : 'TALLER';
-      const nomEst = of.nodo ? (of.nodo.nombre || tipoLog) : tipoLog;
+      const nomEst = of.nodo ? (of.nodo.nombre || 'TALLER') : 'TALLER';
       const ndMem = (of.nodo && of.nodo.codigo && typeof nodosMap !== 'undefined') ? nodosMap[of.nodo.codigo] : null;
-      let duenoRealId = (ndMem && ndMem.dueno_id !== undefined) ? ndMem.dueno_id : ((of.nodo && of.nodo.dueno_id) ? of.nodo.dueno_id : null);
-      if (of.nodo && of.nodo.codigo && !ndMem) {
-        const { data: ndLive } = await sb.from('rt_nodos').select('dueno_id').eq('codigo', of.nodo.codigo).maybeSingle();
-        if (ndLive && ndLive.dueno_id) duenoRealId = ndLive.dueno_id;
-      }
+      const duenoRealId = (ndMem && ndMem.dueno_id !== undefined) ? ndMem.dueno_id : ((of.nodo && of.nodo.dueno_id) ? of.nodo.dueno_id : null);
       const esAjeno = Boolean(duenoRealId && duenoRealId !== perfil.id);
-      const pctCom = of.tipo === 'GAS' ? 0.35 : 0.40;
-      const comisionDueno = esAjeno ? Math.max(5, Math.round(of.importe * pctCom)) : 0;
+      const comisionDueno = esAjeno ? Math.max(5, Math.round(of.importe * 0.40)) : 0;
+      const desgSync = Math.min(100, Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0)));
 
-      if (of.tipo === 'TALLER') {
-        const desgSync = Math.min(100, Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0)));
-        if (desgSync >= 0.5) {
-          await sb.from('rt_pilotos').update({ desgaste_acum: desgSync }).eq('id', perfil.id);
-          perfil.desgaste_acum = desgSync;
-        }
-      }
       const { error } = await sb.rpc('rt_procesar_servicio_parada', {
         p_dueno_id: esAjeno ? duenoRealId : null,
         p_piloto_apodo: perfil.apodo || 'Piloto',
-        p_tipo: tipoLog,
+        p_tipo: 'TALLER',
         p_establecimiento: nomEst,
         p_detalle: of.detalle,
         p_coste: of.importe,
         p_comision: comisionDueno,
-        p_limpiar_desgaste: of.tipo === 'TALLER',
-        p_desgaste: of.tipo === 'TALLER' ? Math.min(100, Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0))) : null
+        p_limpiar_desgaste: true,
+        p_desgaste: desgSync
       });
 
       if (error) {
@@ -101,82 +69,117 @@
         return;
       }
 
-      if (of.tipo === 'TALLER') {
-        perfil.desgaste_acum = 0;
-        localStorage.setItem('rt_desgaste_local', '0');
-      }
+      perfil.desgaste_acum = 0;
+      localStorage.setItem('rt_desgaste_local', '0');
       if (typeof cargarPerfil === 'function') await cargarPerfil();
 
       const msgExtra = comisionDueno > 0 ? ' (+' + comisionDueno + ' R$ al dueño)' : '';
       if (typeof toast === 'function') toast('✅ ' + of.detalle + ' en ' + nomEst + ' (-' + of.importe + ' R$)' + msgExtra, 'ok');
       if (typeof window.rtHablarAhora === 'function') {
-        const respVoz = of.tipo === 'GAS'
-          ? 'Repostaje autorizado en ' + nomEst + '. Ya puedes llenar el depósito en el juego. Se han descontado ' + of.importe + ' créditos.'
-          : 'Puesta a punto completada en ' + nomEst + '. Desgaste al cero por ciento. Se han descontado ' + of.importe + ' créditos.';
-        window.rtHablarAhora(respVoz, true);
+        window.rtHablarAhora('Puesta a punto completada en ' + nomEst + '. Desgaste al cero por ciento. Se han descontado ' + of.importe + ' créditos.', true);
       }
     } catch (_) {}
   };
 
-  setInterval(function() {
+  setInterval(async function() {
     if (typeof perfil === 'undefined' || !perfil || typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria || !ultimaTelemetria.conectado) return;
     if (!Array.isArray(nodosCache) || typeof distKmEts !== 'function') return;
 
-    const vel = Number(ultimaTelemetria.vel_kmh || 0);
     const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
-    if (isNaN(px) || isNaN(pz)) return;
+    const combAct = Number(ultimaTelemetria.comb_l);
+    const combCap = Math.max(100, Number(ultimaTelemetria.comb_cap || 800));
 
+    // 1. Gasoil: aviso unico solo al <= 20% y cobro automatico unicamente al subir comb_l en ETS2
+    if (!isNaN(combAct) && combAct >= 0) {
+      const pctComb = (combAct / combCap) * 100;
+      if (pctComb <= 20 && !avisoReservaHecho) {
+        avisoReservaHecho = true;
+        if (typeof window.rtHablarAhora === 'function') {
+          window.rtHablarAhora('Aviso de reserva: te queda un ' + Math.round(pctComb) + ' por ciento de combustible.', true);
+        }
+      } else if (pctComb > 25) {
+        avisoReservaHecho = false;
+      }
+
+      if (prevCombL !== null && !procesandoGas && (combAct - prevCombL) >= 10) {
+        const litrosCargados = Math.round(combAct - prevCombL);
+        prevCombL = combAct;
+        procesandoGas = true;
+        try {
+          let gasCercana = null, minG = 1.5;
+          if (!isNaN(px) && !isNaN(pz)) {
+            for (let i = 0; i < nodosCache.length; i++) {
+              const n = nodosCache[i];
+              if (String(n.cat || '').toUpperCase() === 'GASOLINERA' && n.x != null) {
+                const d = distKmEts(px, pz, Number(n.x), Number(n.y));
+                if (d < minG) { minG = d; gasCercana = n; }
+              }
+            }
+          }
+          const ndMem = (gasCercana && gasCercana.codigo && typeof nodosMap !== 'undefined') ? nodosMap[gasCercana.codigo] : null;
+          const duenoGas = (ndMem && ndMem.dueno_id !== undefined) ? ndMem.dueno_id : ((gasCercana && gasCercana.dueno_id) ? gasCercana.dueno_id : null);
+          const esPropia = Boolean(duenoGas && duenoGas === perfil.id);
+          const esAjena = Boolean(duenoGas && duenoGas !== perfil.id);
+          const costeGas = Math.min(2025, Math.max(15, Math.round(litrosCargados * (esPropia ? 1.15 : 1.35))));
+          const comGas = esAjena ? Math.max(5, Math.round(costeGas * 0.35)) : 0;
+          const nomGas = gasCercana ? (gasCercana.nombre || 'Gasolinera') : 'Gasolinera';
+
+          const { error: errG } = await sb.rpc('rt_procesar_servicio_parada', {
+            p_dueno_id: esAjena ? duenoGas : null,
+            p_piloto_apodo: perfil.apodo || 'Piloto',
+            p_tipo: 'REPOSTAJE',
+            p_establecimiento: nomGas,
+            p_detalle: litrosCargados + ' L de diésel',
+            p_coste: costeGas,
+            p_comision: comGas,
+            p_limpiar_desgaste: false,
+            p_desgaste: null
+          });
+          if (!errG) {
+            if (typeof cargarPerfil === 'function') await cargarPerfil();
+            if (typeof toast === 'function') toast('⛽ Repostados ' + litrosCargados + ' L en ' + nomGas + ' (-' + costeGas + ' R$)', 'info');
+          }
+        } catch (_) {
+        } finally {
+          setTimeout(function() { procesandoGas = false; }, 22000);
+        }
+      } else {
+        prevCombL = combAct;
+      }
+    }
+
+    // 2. Taller (T): mantiene oferta por voz / boton al detenerse
+    if (isNaN(px) || isNaN(pz)) return;
     if (ofertaPendiente && ofertaPendiente.nodo) {
-      const dSal = distKmEts(px, pz, Number(ofertaPendiente.nodo.x), Number(ofertaPendiente.nodo.y));
-      if (dSal > 1.2) {
+      if (distKmEts(px, pz, Number(ofertaPendiente.nodo.x), Number(ofertaPendiente.nodo.y)) > 1.2) {
         ofertaPendiente = null;
         pintarBotonConfirmacion();
       }
       return;
     }
 
-    if (vel >= 4) return;
+    if (Number(ultimaTelemetria.vel_kmh || 0) >= 4) return;
 
-    let cercano = null, minD = 0.8;
+    let taller = null, minT = 0.8;
     for (let i = 0; i < nodosCache.length; i++) {
       const n = nodosCache[i];
-      const cat = String(n.cat || '').toUpperCase();
-      if ((cat === 'GASOLINERA' || cat === 'TALLER') && n.x != null) {
+      if (String(n.cat || '').toUpperCase() === 'TALLER' && n.x != null) {
         const d = distKmEts(px, pz, Number(n.x), Number(n.y));
-        if (d < minD) { minD = d; cercano = n; }
+        if (d < minT) { minT = d; taller = n; }
       }
     }
-    if (!cercano) return;
-    if (ultimoNodoAvisado === cercano.codigo && (Date.now() - ultimoAvisoNodoTs) < 60000) return;
+    if (!taller) return;
+    if (ultimoTallerAvisado === taller.codigo && (Date.now() - ultimoAvisoTallerTs) < 60000) return;
 
-    const cat = String(cercano.cat || '').toUpperCase();
-    if (cat === 'GASOLINERA') {
-      const combAct = Number(ultimaTelemetria.comb_l || 0);
-      const combCap = Number(ultimaTelemetria.comb_cap || 800);
-      const faltanL = Math.max(0, Math.round(combCap - combAct));
-      if (faltanL < 25) return;
-      const esPropia = cercano.dueno_id === perfil.id;
-      const coste = Math.max(15, Math.round(faltanL * (esPropia ? 1.15 : 1.35)));
-      ofertaPendiente = { tipo: 'GAS', nodo: cercano, importe: coste, detalle: faltanL + ' L de diésel' };
-      ultimoNodoAvisado = cercano.codigo;
-      ultimoAvisoNodoTs = Date.now();
-      pintarBotonConfirmacion();
-      if (typeof window.rtHablarAhora === 'function') {
-        window.rtHablarAhora('Hemos parado en ' + (cercano.nombre || 'la gasolinera') + '. Llenar el depósito son ' + faltanL + ' litros y nos costará ' + coste + ' créditos. Si estás de acuerdo, di: Oye, sí.', true);
-      }
-      
-    } else if (cat === 'TALLER') {
-      const desg = Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0));
-      if (desg < 0.5) return;
-      const coste = Math.max(10, Math.round(desg * 20));
-      ofertaPendiente = { tipo: 'TALLER', nodo: cercano, importe: coste, detalle: (Math.round(desg * 10) / 10) + '% de desgaste puesto a punto' };
-      ultimoNodoAvisado = cercano.codigo;
-      ultimoAvisoNodoTs = Date.now();
-      pintarBotonConfirmacion();
-      if (typeof window.rtHablarAhora === 'function') {
-        window.rtHablarAhora('Estamos en ' + (cercano.nombre || 'el taller') + '. El camión tiene un ' + (Math.round(desg * 10) / 10) + ' por ciento de desgaste y la revisión cuesta ' + coste + ' créditos. Si quieres que lo reparemos, di: Oye, sí.', true);
-      }
-      
+    const desg = Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0));
+    if (desg < 0.5) return;
+    const coste = Math.max(10, Math.round(desg * 20));
+    ofertaPendiente = { tipo: 'TALLER', nodo: taller, importe: coste, detalle: (Math.round(desg * 10) / 10) + '% de desgaste puesto a punto' };
+    ultimoTallerAvisado = taller.codigo;
+    ultimoAvisoTallerTs = Date.now();
+    pintarBotonConfirmacion();
+    if (typeof window.rtHablarAhora === 'function') {
+      window.rtHablarAhora('Estamos en ' + (taller.nombre || 'el taller') + '. El camión tiene un ' + (Math.round(desg * 10) / 10) + ' por ciento de desgaste y la revisión cuesta ' + coste + ' créditos. Si quieres que lo reparemos, di: Oye, sí.', true);
     }
   }, 2000);
 })();
@@ -206,5 +209,3 @@
     } catch (_) {}
   }, 90000);
 })();
-
-
