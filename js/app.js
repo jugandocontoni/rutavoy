@@ -2586,3 +2586,9 @@ async function tomarAlquilerJugador(alqId) {
 
 
 
+
+window._rvSyncNodosTimer = setInterval(function() {
+  if (!document.hidden && typeof perfil !== 'undefined' && perfil && typeof sincronizarEstadosNodos === 'function') {
+    sincronizarEstadosNodos();
+  }
+}, 90000);
