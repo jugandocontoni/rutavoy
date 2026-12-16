@@ -319,6 +319,7 @@ window._rtInitUI = function() {
 
     const nom = (perfil.apodo || 'Toni').split('_')[0];
     if (c && c.destinoNom && c.pago && 'speechSynthesis' in window) {
+      saludoPendiente = false;
       window.rtEsperarMaximoPro(function(_mp) { if (_mp > 0) window.rtHablarAhora('Hola ' + nom + ', tienes un viaje preparado hacia ' + c.destinoNom + ' por un total máximo pro de ' + _mp + ' R$. Adelante y buena ruta.', true); });
     }
   }
