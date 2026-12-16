@@ -213,9 +213,42 @@ function ejecutarAccionesRutavoy(actions = []) {
           break;
         }
         case 'REPARAR_TALLER': {
+          if (typeof window.rtTieneOfertaParada === 'function' && window.rtTieneOfertaParada()) {
+            window.rtConfirmarServicioParada();
+            break;
+          }
           const taller = buscarNodoCercanoPorCategoria(['TALLER', 'BASE']);
-          if (taller && typeof repararEnTaller === 'function') repararEnTaller(taller.codigo);
-          else copilot.speak('No detecto ningún taller cercano a menos de 5 kilómetros.', true);
+          if (!taller) {
+            copilot.speak('No detecto ningún taller cercano a menos de 5 kilómetros.', true);
+            break;
+          }
+          const desgAct = Math.min(100, Math.max(Number((perfil && perfil.desgaste_acum) || 0), Number(localStorage.getItem('rt_desgaste_local') || 0)));
+          if (desgAct < 0.5) {
+            copilot.speak('El camión no tiene desgaste suficiente para reparar.', true);
+            break;
+          }
+          await sb.from('rt_pilotos').update({ desgaste_acum: desgAct }).eq('id', perfil.id);
+          const costeT = Math.max(10, Math.round(desgAct * 20));
+          const esAjenoT = Boolean(taller.dueno_id && taller.dueno_id !== perfil.id);
+          const comT = esAjenoT ? Math.max(5, Math.round(costeT * 0.40)) : 0;
+          const { error: errT } = await sb.rpc('rt_procesar_servicio_parada', {
+            p_dueno_id: esAjenoT ? taller.dueno_id : null,
+            p_piloto_apodo: perfil.apodo || 'Piloto',
+            p_tipo: 'TALLER',
+            p_establecimiento: taller.nombre || 'Taller',
+            p_detalle: (Math.round(desgAct * 10) / 10) + '% de desgaste puesto a punto',
+            p_coste: costeT,
+            p_comision: comT,
+            p_limpiar_desgaste: true
+          });
+          if (errT) {
+            if (typeof toast === 'function') toast(errT.message, 'err');
+          } else {
+            perfil.desgaste_acum = 0;
+            localStorage.setItem('rt_desgaste_local', '0');
+            if (typeof cargarPerfil === 'function') await cargarPerfil();
+            copilot.speak('Puesta a punto completada en ' + (taller.nombre || 'el taller') + '. Desgaste al cero por ciento por ' + costeT + ' créditos.', true);
+          }
           break;
         }
         case 'CAMBIAR_TAB':
@@ -550,6 +583,7 @@ setTimeout(() => {
     bAi.onclick = () => brain.promptApiKey();
   }
 }, 300);
+
 
 
 
