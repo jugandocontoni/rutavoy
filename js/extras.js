@@ -1,4 +1,4 @@
-window.rtLeerMaximoPro = function() {
+﻿window.rtLeerMaximoPro = function() {
   const sidebar = document.querySelector('aside.sidebar');
   const txt = sidebar ? (sidebar.innerText || '') : '';
   const m = txt.match(/Máximo Pro[^\d]{0,30}([\d.]+)/i);
@@ -715,7 +715,7 @@ setInterval(function() {
         dropMapa.classList.remove('open');
         dropTodo.classList.remove('open');
         if (a === 'indice' || a === 'cargas') { const sb = document.querySelector('aside.sidebar'); if (sb) sb.classList.toggle('rv-drawer-open'); }
-        else if (a === 'indmapa') pulsarBoton('ÍNDICE DEL MAPA');
+        else if (a === 'indmapa') { const tb = document.querySelector('.map-toolbar'); if (tb) { tb.classList.toggle('rv-mob-filtros-on'); } else { pulsarBoton('ÍNDICE DEL MAPA'); } }
         else if (a === 'cargas') pulsarBoton('Cargas / Destino');
         else if (a === 'seguir') pulsarBoton('Seguir mi camión');
         else if (a === 'inst') pulsarBoton('INSTRUCCIONES');
@@ -747,6 +747,7 @@ setInterval(function() {
     ? '<b style="color:var(--green)">👑 ESTADO ACTUAL: MIEMBRO VIP PRO ACTIVO</b> (Válido hasta: <b>' + fechaTxt + '</b>)<br><small style="color:#cbd5e1">Todos los camiones disponibles al 100%.</small>'
     : '<b style="color:var(--gold)">👤 ESTADO ACTUAL: CUENTA ESTÁNDAR GRATUITA</b><br><small style="color:#cbd5e1">Todos los camiones de ETS2 están desbloqueados al 100% para todos los conductores.</small>';
 }, 900);
+
 
 
 
