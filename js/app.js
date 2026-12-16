@@ -1888,7 +1888,7 @@ async function cargarPasaporte() {
   const { data: misViajes } = await sb.from('rt_viajes').select('*').eq('piloto_id', perfil.id).order('creado_at', { ascending: false }).limit(20);
   document.getElementById('logbook-stats').innerHTML = 'Viajes: <b>' + Number(perfil.viajes_totales || 0).toLocaleString('es-ES') + '</b> • Kilómetros: <b>' + Number(perfil.km_totales || 0).toLocaleString('es-ES') + ' km</b> • Mejor racha: <b>🔥 ' + Number(perfil.mejor_racha || 0) + '</b>';
   document.getElementById('lista-logbook').innerHTML = (misViajes || []).slice(0, 10).map(function(v) {
-    return '<div class="item" style="font-size:12px"><div><b>' + esc(v.origen_nombre) + ' ➔ ' + esc(v.destino_nombre) + '</b><br><small style="color:var(--muted)">🚛 ' + esc(v.camion) + ' • ' + v.distancia_km + ' km</small></div><div style="text-align:right"><b style="color:var(--green)">+' + Number(v.pago_piloto).toLocaleString('es-ES') + ' ' + M() + '</b><br>' + calificarEntrega(v.dano_carga, v.multas) + '</div></div>';
+    return '<div class="item" style="font-size:12px;flex-direction:column;align-items:stretch"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>' + esc(v.origen_nombre) + ' ➔ ' + esc(v.destino_nombre) + '</b><br><small style="color:var(--muted)">🚛 ' + esc(v.camion) + ' • ' + v.distancia_km + ' km</small></div><div style="text-align:right"><b style="color:var(--green)">+' + Number(v.pago_piloto).toLocaleString('es-ES') + ' ' + M() + '</b><br>' + calificarEntrega(v.dano_carga, v.multas) + '</div></div>' + window.rtDesgloseViajeHtml(v) + '</div>';
   }).join('') || '<span style="color:var(--muted);font-size:12px">Aún no tienes entregas registradas</span>';
 
   const { data: top } = await sb.from('rt_pilotos').select('id,apodo,viajes_totales,km_totales,es_pro').order('viajes_totales', { ascending: false }).limit(15);
@@ -1925,7 +1925,7 @@ async function abrirFichaPiloto(apodo) {
   const { data: viajes } = await sb.from('rt_viajes').select('*').eq('piloto_id', p.id).order('creado_at', { ascending: false }).limit(12);
   const btnFoto = puedoFoto ? '<input id="inp-foto-piloto" type="file" accept="image/*" class="hidden" onchange="subirFotoPiloto(this,\'' + p.id + '\',' + argEnc(p.apodo) + ')"><button type="button" class="btn btn-dark btn-sm" style="margin-top:6px" onclick="document.getElementById(\'inp-foto-piloto\').click()">📷 Cambiar Foto WebP</button>' : '';
 
-  body.innerHTML = '<div style="display:flex;gap:14px;align-items:center;margin-bottom:12px"><img src="' + fotoSrc + '" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)"><div><h3 style="margin:0;color:var(--gold)">🚛 ' + esc(p.apodo) + '</h3><small style="color:var(--muted)">Base: <b>' + esc(p.ubicacion) + '</b> • Camión: <b>' + esc(p.camion_actual) + '</b></small>' + btnFoto + '</div></div><div class="stat-grid" style="margin-bottom:10px"><div class="stat-card"><small>Viajes</small><b>' + Number(p.viajes_totales || 0) + '</b></div><div class="stat-card"><small>Kilómetros</small><b>' + Number(p.km_totales || 0).toLocaleString('es-ES') + ' km</b></div><div class="stat-card"><small>Propiedades</small><b>' + nodos.length + '</b></div><div class="stat-card"><small>Mejor Racha</small><b>🔥 ' + Number(p.mejor_racha || 0) + '</b></div></div><div class="box"><h3>Últimos viajes</h3>' + ((viajes || []).map(function(v) { return '<div class="item" style="font-size:12px"><div><b>' + esc(v.origen_nombre) + ' ➔ ' + esc(v.destino_nombre) + '</b> (' + v.distancia_km + ' km)</div><b style="color:var(--green)">+' + Number(v.pago_piloto).toLocaleString('es-ES') + ' ' + M() + '</b></div>'; }).join('') || '<small style="color:var(--muted)">Sin viajes aún</small>') + '</div>' + ((perfil && perfil.es_admin && perfil.id !== p.id) ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button type="button" class="btn btn-sm" style="background:#eab308;color:#0f172a;font-weight:800" onclick="window.rtAdminDarVipFicha(\'' + esc(p.apodo) + '\')">👑 Dar VIP</button><button type="button" class="btn btn-sm" style="background:#475569;color:#fff;font-weight:800" onclick="window.rtAdminQuitarVipFicha(\'' + esc(p.apodo) + '\')">❌ Quitar VIP</button><button type="button" class="btn btn-sm" style="background:#b45309;color:#fff;font-weight:800" onclick="window.rtAdminBanearFicha(\'' + esc(p.apodo) + '\',\'' + p.id + '\')">🚫 Banear</button><button type="button" class="btn btn-sm" style="background:#b91c1c;color:#fff;font-weight:800" onclick="window.rtAdminEliminarFicha(\'' + esc(p.apodo) + '\')">🗑️ Eliminar cuenta</button></div>' : '') + '<button type="button" class="btn btn-dark" style="margin-top:10px" onclick="cerrarModal(\'modal-piloto\')">Cerrar</button>';
+  body.innerHTML = '<div style="display:flex;gap:14px;align-items:center;margin-bottom:12px"><img src="' + fotoSrc + '" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)"><div><h3 style="margin:0;color:var(--gold)">🚛 ' + esc(p.apodo) + '</h3><small style="color:var(--muted)">Base: <b>' + esc(p.ubicacion) + '</b> • Camión: <b>' + esc(p.camion_actual) + '</b></small>' + btnFoto + '</div></div><div class="stat-grid" style="margin-bottom:10px"><div class="stat-card"><small>Viajes</small><b>' + Number(p.viajes_totales || 0) + '</b></div><div class="stat-card"><small>Kilómetros</small><b>' + Number(p.km_totales || 0).toLocaleString('es-ES') + ' km</b></div><div class="stat-card"><small>Propiedades</small><b>' + nodos.length + '</b></div><div class="stat-card"><small>Mejor Racha</small><b>🔥 ' + Number(p.mejor_racha || 0) + '</b></div></div><div class="box"><h3>Últimos viajes</h3>' + ((viajes || []).map(function(v) { return '<div class="item" style="font-size:12px;flex-direction:column;align-items:stretch"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>' + esc(v.origen_nombre) + ' ➔ ' + esc(v.destino_nombre) + '</b> (' + v.distancia_km + ' km)</div><b style="color:var(--green)">+' + Number(v.pago_piloto).toLocaleString('es-ES') + ' ' + M() + '</b></div>' + window.rtDesgloseViajeHtml(v) + '</div>'; }).join('') || '<small style="color:var(--muted)">Sin viajes aún</small>') + '</div>' + ((perfil && perfil.es_admin && perfil.id !== p.id) ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button type="button" class="btn btn-sm" style="background:#b45309;color:#fff;font-weight:800" onclick="window.rtAdminBanearFicha(\'' + esc(p.apodo) + '\',\'' + p.id + '\')">🚫 Banear</button><button type="button" class="btn btn-sm" style="background:#b91c1c;color:#fff;font-weight:800" onclick="window.rtAdminEliminarFicha(\'' + esc(p.apodo) + '\')">🗑️ Eliminar cuenta</button></div>' : '') + '<button type="button" class="btn btn-dark" style="margin-top:10px" onclick="cerrarModal(\'modal-piloto\')">Cerrar</button>';
 }
 
 function subirFotoPiloto(inp, pilotoId, apodo) {
@@ -2676,3 +2676,23 @@ setInterval(function() {
 }, 2000);
 
 
+
+window.rtDesgloseViajeHtml = function(v) {
+  if (!v) return '';
+  const partes = [];
+  const base = Number(v.pago_base || 0);
+  const bDueno = Number(v.bonus_dueno || 0);
+  const pDueno = Number(v.pago_dueno || 0);
+  const bRacha = Number(v.bonus_racha || 0);
+  const bConvoy = Number(v.bonus_convoy || 0);
+  if (base > 0) partes.push('Base: +' + base.toLocaleString('es-ES') + ' ' + M());
+  if (bDueno > 0) partes.push('Bonus propiedad destino (+20%): +' + bDueno.toLocaleString('es-ES') + ' ' + M());
+  if (bRacha > 0) partes.push('Racha limpia: +' + bRacha.toLocaleString('es-ES') + ' ' + M());
+  if (bConvoy > 0) partes.push('Convoy: +' + bConvoy.toLocaleString('es-ES') + ' ' + M());
+  if (pDueno > 0) partes.push('Tasa dueño nodo: +' + pDueno.toLocaleString('es-ES') + ' ' + M());
+  if (!partes.length) {
+    const dano = Number(v.dano_carga || 0);
+    partes.push('Entrega de ' + (v.distancia_km || 0) + ' km (' + dano + '% daño)');
+  }
+  return '<div style="font-size:11px;color:#94a3b8;margin-top:3px">' + partes.join(' • ') + '</div>';
+};
