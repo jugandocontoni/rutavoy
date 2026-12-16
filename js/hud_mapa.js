@@ -119,7 +119,23 @@ window._rtCrearMenusMapa = function() {
       pagoNeto = Math.min(Number(CFG.tope_base || 65000), Math.round((Number(CFG.tarifa_fija || 350) + kmEf * Number(CFG.tarifa_km || 6.8)) * Number(CFG.mult_evento || 1)));
     }
     
-    const comb = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.comb_l != null) ? Math.round(Number(ultimaTelemetria.comb_l)) + ' L' : '—';
+    if (!window._rvCombPoll && typeof fetch === 'function') {
+      window._rvCombPoll = setInterval(async function() {
+        try {
+          const r = await fetch('http://127.0.0', { cache: 'no-store' });
+          if (!r.ok) return;
+          const j = await r.json();
+          if (j && j.comb_l != null) {
+            window._rvCombVivo = Math.round(Number(j.comb_l));
+            if (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) ultimaTelemetria.comb_l = j.comb_l;
+          }
+        } catch (_) {}
+      }, 2000);
+    }
+    const combVal = (window._rvCombVivo != null)
+      ? window._rvCombVivo
+      : ((typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.comb_l != null) ? Math.round(Number(ultimaTelemetria.comb_l)) : null);
+    const comb = combVal != null ? combVal + ' L' : '—';
 
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     set('hud-orig', origNom); set('hud-dest', destNom);
