@@ -68,7 +68,6 @@ window._rtCrearMenusMapa = function() {
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
           '<span>🚩 <b id="hud-orig" style="color:#fff">—</b> ➔ 🎯 <b id="hud-dest" style="color:var(--gold)">Sin destino</b></span>' +
           '<span>| 📏 Total: <b id="hud-km-tot" style="color:#38bdf8">0 km</b> • Faltan: <b id="hud-km-rest" style="color:#fbbf24">0 km</b></span>' +
-          '<span>| 💰 Neto: <b id="hud-pago" style="color:var(--green)">0 R$</b></span>' +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
           '<span>⛽ <b id="hud-comb">—</b></span>' +
@@ -140,12 +139,13 @@ window._rtCrearMenusMapa = function() {
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     set('hud-orig', origNom); set('hud-dest', destNom);
     const kmFaltanFinal = gpsRealEts > 0 ? gpsRealEts : kmRest; set('hud-km-tot', (kmTot || kmFaltanFinal) + ' km'); set('hud-km-rest', kmFaltanFinal + ' km');
-    const pagoFin = pagoNeto; set('hud-pago', '+' + pagoFin + ' ' + M());
+    
         set('hud-comb', comb);
               }
 
   setInterval(actualizarHud, 1200);
 })();
+
 
 
 
