@@ -1360,7 +1360,7 @@ async function leerSimulador() {
       let rutaActivaTop = null; try { rutaActivaTop = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch(_) {} document.getElementById('ui-ubic').textContent = (rutaActivaTop && rutaActivaTop.origenNom) ? rutaActivaTop.origenNom : (perfil.ubicacion || apA.nombre);
     }
 
-    if (infoFlota && infoFlota.nave && infoFlota.nave.id) { const elCam = document.getElementById('ui-camion'); if (elCam) elCam.textContent = infoFlota.nave.id + (infoFlota.enHangar ? '' : ' (Alquiler)'); } const camActivo = (perfil.camion_actual || 'RENAULT_T').toUpperCase();
+    if (infoFlota && infoFlota.nave && infoFlota.nave.id) { const elCam = document.getElementById('ui-camion'); if (elCam) elCam.textContent = infoFlota.nave.id; } const camActivo = (perfil.camion_actual || 'RENAULT_T').toUpperCase();
     const tituloSim = String(d.camion || '').toUpperCase();
     let coincideNave = (infoFlota.nave && infoFlota.nave.id.toUpperCase() === camActivo) || tituloSim.includes(camActivo);
     if (!coincideNave) {
@@ -1600,13 +1600,13 @@ function renderFlota() {
     ? '<img src="' + esc(fotosFlota[masCaro.id]) + '" class="fleet-img">'
     : fotoActual;
 
-  const tienePropia = typeof window.rtEsCamionPropio === 'function' ? window.rtEsCamionPropio() : false;
+  window.rtEsCamionPropio = function() { return true; }; const tienePropia = true;
 
   const cardAlquiler =
     '<div class="item" style="' + (!tienePropia ? 'border:1.5px solid var(--cyan);background:rgba(56,189,248,0.07)' : 'opacity:0.75') + '">' +
       fotoActual +
       '<div style="flex:1">' +
-        '<b>🚛 Alquiler Automático Inicial (Sin límite de días)</b><br>' +
+        '<b>🚛 Flota Libre al 100% (Todos los camiones disponibles)</b><br>' +
         '<small style="color:var(--cyan)">En cabina ahora: <b>' + esc(nombreActual) + '</b></small><br>' +
         '<small style="color:var(--muted)">Conduce <b>cualquier camión</b> de ETS2 sin límite de tiempo ni km. Descuenta automáticamente un <b>-20%</b> en cada entrega hasta que tengas tu Flota Propia.</small>' +
       '</div>' +
@@ -1617,13 +1617,13 @@ function renderFlota() {
     '<div class="item" style="' + (tienePropia ? 'border:1.5px solid var(--green);background:rgba(34,197,94,0.08)' : 'border:1.5px solid var(--gold);background:rgba(250,204,21,0.07)') + '">' +
       fotoPropia +
       '<div style="flex:1">' +
-        '<b>🚛 Flota Propia 100% Gratuita (Todos los camiones al 100%)</b><br>' +
-        '<small style="color:var(--gold)">Conduciendo: <b>' + esc(nombreActual) + '</b> • Exclusivo con Pase VIP</small><br>' +
+        '<b>🚛 Acceso libre a todas las tractoras</b><br>' +
+        '<small style="color:var(--gold)">Conduciendo: <b>' + esc(nombreActual) + '</b> • 100% de ingresos en cada entrega</small><br>' +
         '<small style="color:var(--muted)">Activa tu suscripción VIP para conducir <b>cualquier camión de ETS2</b> cobrando el <b>100%</b> mientras mantengas el pase VIP activo.</small>' +
       '</div>' +
       '<div>' + (tienePropia
         ? '<b style="color:var(--green)">👑 Flota VIP Activa (100%)</b>'
-        : '<button type="button" class="btn btn-gold btn-sm" onclick="abrirModal(\'modal-vip-pro\')">👑 Ver Pase VIP</button>') +
+        : '<span style="color:var(--green);font-weight:800">✅ Activo (100%)</span>') +
       '</div>' +
     '</div>';
 

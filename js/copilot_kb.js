@@ -17,7 +17,7 @@
   },
   {
     claves: ['flota', 'camion', 'camiones', 'alquiler', '45000', '45.000', 'tractora', 'comprar camion'],
-    respuesta: 'Puedes conducir cualquier camión de ETS2 desde el primer día en modo alquiler automático con un descuento del veinte por ciento, sin límite de días ni kilómetros. La única forma de tener Flota Propia al cien por cien es mediante el Pase VIP, activo mientras mantengas tu suscripción.'
+    respuesta: 'Cualquier conductor puede usar cualquier camión de ETS2 desde el primer día cobrando el cien por cien de cada viaje, sin alquileres ni pases VIP.'
   },
   {
     claves: ['propiedad', 'comprar empresa', 'gasolinera', 'area', 'área', 'taller', 'puerto', 'comision', 'comisión', 'pasivo', 'negocio'],

@@ -68,7 +68,7 @@ window.repararEnTaller = async function(pctManual) {
 };
 
 /* ===== RUTAVOY EXTRAS (BLOQUE 2: UI Y VIP) ===== */
-window.abrirModalVip = function() { if (typeof abrirModal === 'function') abrirModal('modal-vip-pro'); };
+window.abrirModalVip = function() {};
 
 window._rtInitUI = function() {
   const header = document.querySelector('header');
@@ -733,8 +733,8 @@ setInterval(function() {
   const fechaTxt = perfil.vip_hasta ? new Date(perfil.vip_hasta).toLocaleDateString('es-ES') : 'Activo';
   box.style.display = 'block';
   box.innerHTML = esVip
-    ? '<b style="color:var(--green)">👑 ESTADO ACTUAL: MIEMBRO VIP PRO ACTIVO</b> (Válido hasta: <b>' + fechaTxt + '</b>)<br><small style="color:#cbd5e1">Tus concesiones activas: <b>' + emp + ' Empresas</b> y <b>' + gas + ' Gasolineras</b> + Flota Propia 100% + Bonus +15% viajes.</small>'
-    : '<b style="color:var(--gold)">👤 ESTADO ACTUAL: CUENTA ESTÁNDAR GRATUITA</b><br><small style="color:#cbd5e1">Activa el Club VIP PRO para desbloquear tu Flota Propia 100%, +15% en viajes, VTC gratis y recibir 2 Empresas + 2 Gasolineras cada mes.</small>';
+    ? '<b style="color:var(--green)">👑 ESTADO ACTUAL: MIEMBRO VIP PRO ACTIVO</b> (Válido hasta: <b>' + fechaTxt + '</b>)<br><small style="color:#cbd5e1">Todos los camiones disponibles al 100%.</small>'
+    : '<b style="color:var(--gold)">👤 ESTADO ACTUAL: CUENTA ESTÁNDAR GRATUITA</b><br><small style="color:#cbd5e1">Todos los camiones de ETS2 están desbloqueados al 100% para todos los conductores.</small>';
 }, 900);
 
 

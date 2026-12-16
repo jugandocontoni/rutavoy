@@ -1,6 +1,6 @@
 ﻿import { buscarEnBaseConocimiento } from './copilot_kb.js';
-import { VoiceCopilot } from './voice_copilot.js?v=20261216114033';
-import { GeminiBrain } from './gemini_brain.js?v=20261216114033';
+import { VoiceCopilot } from './voice_copilot.js?v=20261216114254';
+import { GeminiBrain } from './gemini_brain.js?v=20261216114254';
 import { CopilotMemory } from './copilot_memory.js';
 const mem = new CopilotMemory();
 
@@ -208,7 +208,6 @@ function ejecutarAccionesRutavoy(actions = []) {
         case 'ABRIR_MODAL':
           if (act.modal === 'cerrar') document.querySelectorAll('.overlay:not(.hidden), .modal-bg:not(.hidden)').forEach(m => m.classList.add('hidden'));
           else if (act.modal === 'instrucciones' && typeof abrirModal === 'function') abrirModal('modal-instrucciones');
-          else if (act.modal === 'vip' && typeof abrirModal === 'function') abrirModal('modal-vip-pro');
           else if (act.modal === 'soporte' && typeof abrirSoporte === 'function') abrirSoporte();
           break;
         case 'CONTROL_VOZ':
@@ -376,7 +375,6 @@ function respaldoLocalRutavoy(texto, ctx) {
     return { speech: 'Cerrando ventana.', actions: [{ type: 'ABRIR_MODAL', cerrar: true }] };
   }
   if (/(abre|ver|ensena|enseña)\s+(?:las\s+|el\s+)?(instrucciones|manual|vip|cargas)/.test(t)) {
-    const idMod = t.includes('vip') ? 'modal-vip-pro' : t.includes('cargas') ? 'modal-cargas' : 'modal-instrucciones';
     return { speech: 'Abriendo ventana.', actions: [{ type: 'ABRIR_MODAL', modalId: idMod }] };
   }
   if (/(cuanto tardo|cuánto tardo|hora de llegada|tiempo restante|cuanto queda de ruta|cuánto queda de ruta)/.test(t)) {
@@ -608,6 +606,7 @@ setTimeout(() => {
     bAi.onclick = () => brain.promptApiKey();
   }
 }, 300);
+
 
 
 
