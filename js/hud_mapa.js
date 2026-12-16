@@ -122,7 +122,7 @@ window._rtCrearMenusMapa = function() {
     if (!window._rvCombPoll && typeof fetch === 'function') {
       window._rvCombPoll = setInterval(async function() {
         try {
-          const r = await fetch('http://127.0.0', { cache: 'no-store' });
+          const r = await fetch("http://127.0.0.1:8765/telemetry", { cache: 'no-store' });
           if (!r.ok) return;
           const j = await r.json();
           if (j && j.comb_l != null) {
