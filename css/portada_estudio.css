@@ -196,3 +196,16 @@ body:not(.en-app) > *:not(#btn-soporte-float):not(.overlay) {
   visibility: visible !important;
   opacity: 1 !important;
 }
+
+/* Ocultar siempre metricas y guias de portada en cuanto se inicia sesion */
+body:has(#app-main:not(.hidden)) #rv-footer-guias,
+body:has(#app-main:not(.hidden)) #rv-banda-metricas,
+body.en-app #rv-footer-guias,
+body.en-app #rv-banda-metricas {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}

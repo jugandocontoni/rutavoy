@@ -72,8 +72,26 @@
   }
 
   document.addEventListener('DOMContentLoaded', pulirPortada);
+  function vigilarLogin() {
+    const main = document.getElementById('app-main');
+    if (!main) return;
+    const limpiarSiLogueado = function() {
+      const logueado = !main.classList.contains('hidden');
+      document.body.classList.toggle('en-app', logueado);
+      if (logueado) {
+        const fg = document.getElementById('rv-footer-guias');
+        const bm = document.getElementById('rv-banda-metricas');
+        if (fg) fg.remove();
+        if (bm) bm.remove();
+      }
+    };
+    limpiarSiLogueado();
+    new MutationObserver(limpiarSiLogueado).observe(main, { attributes: true, attributeFilter: ['class', 'style'] });
+  }
+  document.addEventListener('DOMContentLoaded', vigilarLogin);
   window.addEventListener('load', pulirPortada);
 })();
+
 
 
 
