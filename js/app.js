@@ -2175,6 +2175,14 @@ async function enviarSoporte() {
   if (error) toast(error.message, 'err'); else { document.getElementById('soporte-txt').value = ''; toast('📩 Enviado', 'ok'); abrirSoporte(true); }
 }
 
+window.borrarTicketSoporte = async function borrarTicketSoporte(id) {
+  if (!perfil || !perfil.es_admin) return;
+  const { error } = await sb.rpc('rt_admin_borrar_soporte', { p_id: String(id) });
+  if (error) { toast(error.message, 'err'); return; }
+  toast('🗑️ Mensaje eliminado', 'ok');
+  contarSoportePendiente();
+  abrirSoporte(true);
+};
 async function responderSopInline(id) {
   const inp = document.getElementById('resp-inp-' + id), r = inp ? inp.value.trim() : ''; if (!r) return;
   const { error } = await sb.rpc('rt_admin_responder_soporte', { p_id: id, p_respuesta: r });
@@ -2708,4 +2716,5 @@ window.rtDesgloseViajeHtml = function(v) {
   }
   return '<div style="font-size:11px;color:#94a3b8;margin-top:3px">' + partes.join(' • ') + '</div>';
 };
+
 
