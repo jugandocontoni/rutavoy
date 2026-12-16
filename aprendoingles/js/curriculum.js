@@ -22,4 +22,6 @@
   { id: 'w21', nivel: 1, cat: 'Compras', en: 'bag', pron: 'bag', es: 'bolsa' },
   { id: 'w22', nivel: 1, cat: 'Restaurante', en: 'menu', pron: 'ME-niuu', es: 'carta / menú' },
   { id: 'w23', nivel: 1, cat: 'Restaurante', en: 'table', pron: 'TEI-bol', es: 'mesa' },
-  { id: 'w24', nivel: 1, cat: 'Restaurante', en: 'bill', pron: 'bil', es: 'la cuenta' },
+  { id: 'w24', nivel: 1, cat: 'Restaurante', en: 'bill', pron: 'bil', es: 'la cuenta' }
+];
+
