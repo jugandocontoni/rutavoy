@@ -1194,7 +1194,7 @@ function calcularEstimacionViaje(kmTotales, infoFlota, dest, masaT) {
   window._rvDuenoVerificado = window._rvDuenoVerificado || {};
   if (codDestNorm && !(destLive && destLive.dueno_id) && !window._rvDuenoVerificado[codDestNorm] && typeof sb !== 'undefined') {
     window._rvDuenoVerificado[codDestNorm] = true;
-    sb.from('rt_nodos').select('codigo,dueno_id,dueno_apodo').eq('codigo', codDestNorm).maybeSingle().then(function(r) {
+    sb.from('rt_nodos').select('codigo,nombre,dueno_id,dueno_apodo').or('codigo.eq.' + codDestNorm + ',nombre.eq."' + String((dest && dest.nombre) || '').replace(/"/g, '') + '"').limit(1).maybeSingle().then(function(r) {
       if (r && r.data && r.data.dueno_id && nodosMap[codDestNorm]) {
         nodosMap[codDestNorm].dueno_id = r.data.dueno_id;
         nodosMap[codDestNorm].dueno_apodo = r.data.dueno_apodo || null;
@@ -2633,7 +2633,8 @@ setInterval(function() {
     if (existente) existente.remove();
     return;
   }
-  const desconectado = !!window._rvPuenteOffTs && (Date.now() - window._rvPuenteOffTs) < 600000;
+  if (typeof window._rvPuenteOffTs === "undefined") window._rvPuenteOffTs = Date.now();
+  const desconectado = window._rvPuenteOffTs > 0;
   if (!desconectado) {
     if (existente) existente.remove();
     return;
@@ -2645,7 +2646,8 @@ setInterval(function() {
       box.id = 'rv-aviso-puente-pc';
       box.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(245,158,11,0.14);border:1px solid #f59e0b;border-radius:8px;padding:7px 9px;margin:6px 0;font-size:12px;color:#fde68a';
       box.innerHTML = '<span>⚠️ Puente desconectado en PC</span><button type="button" class="btn btn-gold btn-sm" style="white-space:nowrap" onclick="window.rvConectarPuenteAhora()">🔌 Conectar puente</button>';
-      st.insertAdjacentElement('beforebegin', box);
+      const boxEts = st.closest('.box') || st;
+      boxEts.insertAdjacentElement('beforebegin', box);
     }
   }
 }, 2000);
