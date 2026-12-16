@@ -1576,10 +1576,16 @@ async function procesarEntrega(v) {
       const premio = (data && data.premio) ? data.premio : 0;
       const extras = '' +
                      (data.bonus_convoy ? ' | 🚛 Convoy: +' + data.bonus_convoy : '') +
-                     (data.bonus_racha ? ' | 🔥 Racha (' + data.racha_limpia + '): +' + data.bonus_racha : '') +
                      (data.bonus_emergencia ? ' | 🚨 Urgente ×3: +' + data.bonus_emergencia : '');
       msg.innerHTML = '🏁 <b>' + esc(data.origen || v.origen) + ' ➔ ' + esc(data.destino || v.destino) + '</b> (' + v.km + ' km)<br>' + calificarEntrega(v.dano, v.multas) + '<br><small style="color:var(--muted)">Base: ' + Number(data.pago_base || 0).toLocaleString('es-ES') + extras + '</small><br>Total ganado: <b style="color:var(--green)">+' + Number(premio).toLocaleString('es-ES') + ' ' + M() + '</b>';
       toast('💰 +' + Number(premio).toLocaleString('es-ES') + ' ' + M() + ' cobrados (' + v.km + ' km)', 'ok');
+      if (window.rvVoiceCopilot && typeof window.rvVoiceCopilot.speak === 'function') {
+        const oriVoz = String(data.origen || v.origen || 'origen');
+        const dstVoz = String(data.destino || v.destino || 'destino');
+        const kmVoz = Math.round(Number(v.km || 0));
+        const rVoz = Math.round(Number(premio || 0)).toLocaleString('es-ES');
+        window.rvVoiceCopilot.speak('Entrega completada de ' + oriVoz + ' a ' + dstVoz + ', ' + kmVoz + ' kilómetros, cobrados ' + rVoz + ' créditos R$.');
+      }
       await cargarPerfil(); await sincronizarEstadosNodos();
     }
   } finally { cobrando = false; }

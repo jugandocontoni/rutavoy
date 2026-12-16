@@ -575,21 +575,9 @@ window._rtInitUI = function() {
 })();
 
 
-window.rtAdminDarVipFicha = async function(apodo) {
-  const op = prompt('¿Qué plan VIP quieres activar para ' + apodo + '?\nEscribe 1 para Mensual (2 Emp + 2 Gas)\nEscribe 12 para Anual (24 Emp + 24 Gas)', '1');
-  if (op === null) return;
-  const meses = (parseInt(op, 10) === 12) ? 12 : 1;
-  const { error } = await sb.rpc('rt_admin_dar_vip', { p_apodo: apodo, p_meses: meses });
-  if (error) return toast(error.message, 'err');
-  toast('👑 VIP activado (' + meses + ' mes/es) para ' + apodo, 'ok');
-};
+window.rtAdminDarVipFicha = async function() { toast('RUTAVOY es 100% gratis desde el primer kilómetro.', 'ok'); };
 
-window.rtAdminQuitarVipFicha = async function(apodo) {
-  if (!confirm('¿Liberar propiedades asignadas a "' + apodo + '" y liberar sus propiedades VIP?')) return;
-  const { error } = await sb.rpc('rt_admin_quitar_vip', { p_apodo: apodo });
-  if (error) return toast(error.message, 'err');
-  toast('❌ Propiedades liberadas de ' + apodo, 'ok');
-};
+window.rtAdminQuitarVipFicha = async function() { toast('RUTAVOY es 100% gratis desde el primer kilómetro.', 'ok'); };
 
 window.rtAdminBanearFicha = async function(apodo, uid) {
   const motivo = prompt('Motivo del baneo para ' + apodo + ' (opcional):', 'Incumplimiento de normas');
