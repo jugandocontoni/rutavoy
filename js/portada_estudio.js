@@ -35,6 +35,15 @@
       }
     });
 
+    document.querySelectorAll('h2, h3').forEach(function(h) {
+      if (/RUTAVOY Academy|Guías Oficiales/i.test(h.textContent || '')) {
+        const contGuias = h.closest('section, footer, div');
+        if (contGuias && contGuias !== document.body && !contGuias.closest('#app-main')) {
+          if (logueado) contGuias.style.setProperty('display', 'none', 'important');
+          else contGuias.style.removeProperty('display');
+        }
+      }
+    });
     if (logueado || !authCard || !authCard.parentElement) return;
 
     const cont = authCard.parentElement;
@@ -71,3 +80,4 @@
     attributeFilter: ['class', 'style']
   });
 })();
+
