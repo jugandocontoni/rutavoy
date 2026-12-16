@@ -121,7 +121,7 @@ window._rtInitUI = function() {
           const pago = mBase ? Number(mBase[1].replace(/\./g, '')) : Math.min(Number(CFG.tope_base || 65000), Math.round((Number(CFG.tarifa_fija || 350) + km * Number(CFG.tarifa_km || 6.8)) * Number(CFG.mult_evento || 1)));
           const c = { origenCod: origenViaje.codigo, origenNom: origenViaje.nombre || origenViaje.codigo, destinoCod: dest.codigo, destinoNom: dest.nombre || dest.codigo, km: km, pago: pago };
           localStorage.setItem('rt_contrato_activo', JSON.stringify(c));
-          const _hudP = (document.getElementById('hud-pago')?.textContent || '').replace(/[^\d]/g, ''); const _pagoVoz = Number(_hudP) > 0 ? Number(_hudP) : c.pago; window.rtHablarAhora('ruta fijada de ' + c.origenNom + ' a ' + c.destinoNom + ' por ' + _pagoVoz + ' créditos.', true);
+          const _hudP = (document.getElementById('hud-pago')?.textContent || '').replace(/[^\d]/g, ''); const _pagoVoz = Number(_hudP) > 0 ? Number(_hudP) : c.pago; window.rtHablarAhora('ruta fijada de ' + c.origenNom + ' a ' + c.destinoNom + ' por ' + _pagoVoz + ' R$.', true);
         }
       }, 250);
     }
@@ -189,7 +189,7 @@ window._rtInitUI = function() {
             if (msg) msg.innerHTML = '✅ <b>' + c.origenNom + ' ➔ ' + c.destinoNom + '</b> • Total: <b style="color:var(--green)">+' + tot + ' ' + M() + '</b>';
              destinoManualCod = '';
             if (typeof limpiarLineasRuta === 'function') limpiarLineasRuta();
-            window.rtHablarAhora('entrega completada en ' + c.destinoNom + '. Base ' + base + ' créditos, total ingresado ' + tot + ' créditos.', true);
+            window.rtHablarAhora('entrega completada en ' + c.destinoNom + '. Base ' + base + ' créditos, total ingresado ' + tot + ' R$.', true);
             toast('💰 +' + tot + ' ' + M(), 'ok');
           } else { toast('⚠️ ' + ((error && error.message) || 'Viaje rechazado'), 'err'); }
         } finally { setTimeout(() => { cobrando = false; }, 10000); }
@@ -303,7 +303,7 @@ window._rtInitUI = function() {
 
     const nom = (perfil.apodo || 'Toni').split('_')[0];
     if (c && c.destinoNom && c.pago && 'speechSynthesis' in window) {
-      const msg = 'Hola ' + nom + ', tienes un viaje preparado hacia ' + c.destinoNom + ' y listo para entregar por la cantidad de ' + c.pago + ' créditos. Adelante y buena ruta.';
+      const _hpIni = (document.getElementById('hud-pago')?.textContent || '').replace(/[^\d]/g, ''); const _pIni = Number(_hpIni) > 0 ? Number(_hpIni) : c.pago; const msg = 'Hola ' + nom + ', tienes un viaje preparado hacia ' + c.destinoNom + ' y listo para entregar por ' + _pIni + ' R$. Adelante y buena ruta.';
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(msg);
       u.lang = 'es-ES';

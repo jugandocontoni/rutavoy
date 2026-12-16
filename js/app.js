@@ -1187,7 +1187,7 @@ function calcularEstimacionViaje(kmTotales, infoFlota, dest, masaT) {
   const multEv = Number(CFG.mult_evento || 1.0);
   const pagoBase = Math.min(Number(CFG.tope_base || 65000), Math.round((Number(CFG.tarifa_fija || 350) + kmEf * Number(CFG.tarifa_km || 6.8)) * infoFlota.mult * multEv));
   const propinaVip = 0;
-  const bonusRealista = Math.round(pagoBase * Number(CFG.realista_pct || 0.20));
+  const bonusRealista = 0;
   const penDuro = Math.round(pagoBase * Number(CFG.duro_pct || 0.25));
   const rachaPct = Math.min(0.50, Number((perfil && perfil.racha_limpia) || 0) * 0.05);
   const bonusRacha = 0;

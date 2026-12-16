@@ -13,7 +13,7 @@
   },
   {
     claves: ['moneda', 'euro', 'vale un', 'cuanto vale', 'tarifa', 'como se paga', 'cobro', 'credito', 'crédito'],
-    respuesta: 'En Ruta Voy todo funciona con créditos virtuales R$ que ganas conduciendo en ETS2. El único pago opcional en euros es el Pase VIP, que incluye Flota Propia al cien por cien y concesiones mensuales.'
+    respuesta: 'En Ruta Voy todo funciona con R$, la moneda virtual del juego que ganas conduciendo en ETS2. Todos los camiones están libres al cien por cien sin alquileres ni pases VIP.'
   },
   {
     claves: ['flota', 'camion', 'camiones', 'alquiler', '45000', '45.000', 'tractora', 'comprar camion'],

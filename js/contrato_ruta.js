@@ -126,7 +126,7 @@
         const dest = (typeof destinoManualCod !== 'undefined' && destinoManualCod && nodosMap[destinoManualCod]) ? nodosMap[destinoManualCod] : null;
         if (orig && dest) {
           const c = guardarContrato(orig, dest);
-          if (c) setTimeout(function() { const _hp = (document.getElementById('hud-pago')?.textContent || '').replace(/[^\d]/g, ''); const _pv = Number(_hp) > 0 ? Number(_hp) : c.pago; window.rtHablarAhora('Contrato fijado de ' + c.origenNom + ' a ' + c.destinoNom + ' por ' + _pv + ' créditos.', true); }, 450);
+          if (c) setTimeout(function() { const _hp = (document.getElementById('hud-pago')?.textContent || '').replace(/[^\d]/g, ''); const _pv = Number(_hp) > 0 ? Number(_hp) : c.pago; window.rtHablarAhora('Contrato fijado de ' + c.origenNom + ' a ' + c.destinoNom + ' por ' + _pv + ' R$.', true); }, 450);
         }
       }, 250);
     }
@@ -153,7 +153,7 @@
         const _ultCob = Number(localStorage.getItem('rt_ultimo_cobro_ts') || 0); const _ultDestCob = localStorage.getItem('rt_ultimo_cobro_dest') || ''; if ((Date.now() - _ultCob < 45000 && _ultDestCob === dest.codigo) || (dest.x != null && distKmEts(px, pz, dest.x, dest.y) <= 2.5)) { return; } contrato = guardarContrato(orig, dest, ultimaTelemetria.km_contrato || kmGpsAct);
         if (contrato) {
           toast('🎯 Destino auto-fijado: ' + contrato.destinoNom + ' (' + contrato.pago + ' ' + M() + ')', 'ok');
-          setTimeout(function() { const _hp = (document.getElementById('hud-pago')?.textContent || '').replace(/[^\d]/g, ''); const _pv = Number(_hp) > 0 ? Number(_hp) : contrato.pago; window.rtHablarAhora('He programado automáticamente tu ruta de ' + contrato.origenNom + ' a ' + contrato.destinoNom + '. Cobrarás ' + _pv + ' créditos.', true); }, 450);
+          setTimeout(function() { const _hp = (document.getElementById('hud-pago')?.textContent || '').replace(/[^\d]/g, ''); const _pv = Number(_hp) > 0 ? Number(_hp) : contrato.pago; window.rtHablarAhora('He programado automáticamente tu ruta de ' + contrato.origenNom + ' a ' + contrato.destinoNom + '. Cobrarás ' + _pv + ' R$.', true); }, 450);
         }
       }
     }
@@ -238,7 +238,7 @@
           if (typeof limpiarLineasRuta === 'function') limpiarLineasRuta();
 
           const vozDetalle = partes.length > 0 ? 'más ' + partes.join(', ') : 'sin bonos adicionales';
-          if (window.rtHablarAhora) window.rtHablarAhora('Entrega completada en ' + c.destinoNom + '. Has cobrado ' + base + ' créditos de tarifa base, ' + vozDetalle + '. Total ingresado en tu cuenta: ' + tot + ' créditos.', true);
+          if (window.rtHablarAhora) window.rtHablarAhora('Entrega completada en ' + c.destinoNom + '. Has cobrado ' + base + ' R$ de tarifa base, ' + vozDetalle + '. Total ingresado en tu cuenta: ' + tot + ' R$.', true);
           toast('💰 +' + tot + ' ' + M() + ' cobrados', 'ok'); if (dest && dest.dueno_id && dest.dueno_id !== perfil.id) { const comEnt = Math.round(base * 0.20); if (comEnt > 0) sb.from('rt_comisiones_log').insert({ dueno_id: dest.dueno_id, piloto_apodo: perfil.apodo || 'Un piloto', tipo: 'ENTREGA', establecimiento: dest.nombre || c.destinoNom, detalle: 'ruta desde ' + c.origenNom + ' (' + c.km + ' km)', importe: comEnt }).then(function(){}, function(){}); }
         } else {
           const mot = (error && error.message) || 'Viaje rechazado';
