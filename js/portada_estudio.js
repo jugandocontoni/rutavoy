@@ -62,10 +62,11 @@
         '<div class="rv-guias-grid">' +
         GUIAS.map(function(g) { return '<a href="' + g[0] + '">' + g[1] + '</a>'; }).join('') +
         '</div>';
-      document.body.appendChild(foot);
+      const _cont = document.getElementById('auth-screen') || document.getElementById('login-screen') || document.body; _cont.appendChild(foot);
     }
   }
 
   document.addEventListener('DOMContentLoaded', pulirPortada);
   setInterval(pulirPortada, 900);
 })();
+
