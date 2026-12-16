@@ -295,3 +295,7 @@ html body #auth-overlay.hero-overlay {
   width: 100%;
   height: auto;
 }
+/* ===== RESERVA DE PROPORCION SIN SALTO EN PORTADA ===== */
+.rv-hero-foto-completa img[src*="portada-rutavoy"] {
+  aspect-ratio: 16 / 9;
+}
