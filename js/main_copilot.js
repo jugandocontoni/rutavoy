@@ -1,6 +1,6 @@
 ﻿import { buscarEnBaseConocimiento } from './copilot_kb.js';
-import { VoiceCopilot } from './voice_copilot.js?v=20261216114605';
-import { GeminiBrain } from './gemini_brain.js?v=20261216114605';
+import { VoiceCopilot } from './voice_copilot.js?v=20261216114810';
+import { GeminiBrain } from './gemini_brain.js?v=20261216114810';
 import { CopilotMemory } from './copilot_memory.js';
 const mem = new CopilotMemory();
 
@@ -542,12 +542,12 @@ const brain = new GeminiBrain({
   getContext: obtenerContextoRutavoy,
   fallbackHandler: respaldoLocalExclusivo
 });
-const _origBrainAsk = brain.ask.bind(brain);
-brain.ask = async function(texto) {
+const _origProcessCommand = brain.processCommand.bind(brain);
+brain.processCommand = async function(texto) {
   if (window.rvGeminiPausada()) {
     return respaldoLocalRutavoy(texto, obtenerContextoRutavoy());
   }
-  return _origBrainAsk(texto);
+  return _origProcessCommand(texto);
 };
 window.rvGeminiPausada = function() {
   return localStorage.getItem('rv_gemini_pausada') === '1';
@@ -660,6 +660,7 @@ setTimeout(() => {
     bAi.onclick = () => brain.promptApiKey();
   }
 }, 300);
+
 
 
 
