@@ -177,10 +177,11 @@
   function ocultarVipYRacha() {
     document.querySelectorAll('#tab-flota .box, #tab-flota .card, #tab-flota button, #modal-instrucciones li, #modal-instrucciones p, #modal-instrucciones .box').forEach(function(el) {
       const t = (el.textContent || '');
-      if (/pase\s*vip|activar\s*vip|comprar\s*vip|suscripci[oó]n\s*vip/i.test(t) && t.length < 450) {
+      if (/pase\s*vip|activar\s*vip|comprar\s*vip|suscripci[oó]n\s*vip|entrega\s+impecable/i.test(t) && t.length < 450) {
         el.style.display = 'none';
       }
     });
   }
   setInterval(ocultarVipYRacha, 1200);
 })();
+

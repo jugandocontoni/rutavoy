@@ -402,7 +402,7 @@ function formatEur(val) { return Number(val || 0).toFixed(2).replace('.', ',') +
 
 function calificarEntrega(dano, multas) {
   const d = Number(dano ?? 0), m = Number(multas ?? 0);
-  if (d === 0 && m === 0) return '<span class="fpm-badge fpm-mantequilla">✅ Entrega impecable (0% daño)</span>';
+  if (d === 0 && m === 0) return '';
   if (d <= 0.5 && m === 0) return '<span class="fpm-badge fpm-limpio">✅ Limpia (' + d + '% daño)</span>';
   if (d < 5) return '<span class="fpm-badge fpm-firme">⚠️ Con roces (' + d + '% | ' + m + ' multas)</span>';
   return '<span class="fpm-badge fpm-duro">💥 Siniestro (' + d + '% daño)</span>';
@@ -1854,7 +1854,7 @@ async function cargarTransf() {
 function renderMedallasHtml(viajesTotales, mejorDano, numNodos, mejorRacha, numPostales) {
   return [
     { n: '🚛 Primer Porte', ok: (viajesTotales || 0) >= 1 },
-    { n: '✅ Entrega impecable (0%)', ok: mejorDano === 0 && (viajesTotales || 0) > 0 },
+    { n: '✅ ', ok: mejorDano === 0 && (viajesTotales || 0) > 0 },
     { n: '🔥 Racha de Acero (5)', ok: Number(mejorRacha || 0) >= 5 },
     { n: '📸 Fotógrafo (3 miradores)', ok: Number(numPostales || 0) >= 3 },
     { n: '🏭 Magnate Logístico', ok: (numNodos || 0) >= 1 },
@@ -2674,3 +2674,4 @@ setInterval(function() {
     }
   }
 }, 2000);
+
