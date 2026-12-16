@@ -585,10 +585,10 @@ window.rtAdminDarVipFicha = async function(apodo) {
 };
 
 window.rtAdminQuitarVipFicha = async function(apodo) {
-  if (!confirm('¿Retirar el pase VIP a "' + apodo + '" y liberar sus propiedades VIP?')) return;
+  if (!confirm('¿Liberar propiedades asignadas a "' + apodo + '" y liberar sus propiedades VIP?')) return;
   const { error } = await sb.rpc('rt_admin_quitar_vip', { p_apodo: apodo });
   if (error) return toast(error.message, 'err');
-  toast('❌ Pase VIP retirado a ' + apodo, 'ok');
+  toast('❌ Propiedades liberadas de ' + apodo, 'ok');
 };
 
 window.rtAdminBanearFicha = async function(apodo, uid) {
@@ -765,4 +765,5 @@ setInterval(function() {
   }
   setInterval(ocultarAdminNoAutorizado, 800);
 })();
+
 

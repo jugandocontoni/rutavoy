@@ -1665,7 +1665,7 @@ function renderFlota() {
       '<div style="flex:1">' +
         '<b>🚛 Acceso libre a todas las tractoras</b><br>' +
         '<small style="color:var(--gold)">Conduciendo: <b>' + esc(nombreActual) + '</b> • 100% de ingresos en cada entrega</small><br>' +
-        '<small style="color:var(--muted)">Activa tu suscripción VIP para conducir <b>cualquier camión de ETS2</b> cobrando el <b>100%</b> mientras mantengas el pase VIP activo.</small>' +
+        '<small style="color:var(--muted)">Conduce <b>cualquier camión de ETS2</b> gratis desde el primer segundo cobrando el <b>100%</b> de la tarifa.</small>' +
       '</div>' +
       '<div>' + (tienePropia
         ? '<b style="color:var(--green)">👑 Flota VIP Activa (100%)</b>'
@@ -1682,7 +1682,7 @@ async function abrirFichaCamion(id) {
   const foto = fotosFlota[f.id] ? '<img src="' + esc(fotosFlota[f.id]) + '" class="fleet-img-lg">' : '<div class="fleet-img-lg" style="display:flex;align-items:center;justify-content:center;font-size:48px">🚛</div>';
   let estadoTexto = '<span style="color:var(--muted)">No está en tu garaje</span>';
   if (est.tipo === 'propiedad') estadoTexto = '👑 <b style="color:var(--green)">En propiedad permanente</b>';
-  else if (est.tipo === 'aprendiz') estadoTexto = '🎓 <b style="color:var(--cyan)">Licencia Aprendiz:</b> quedan <b>' + est.vuelos + '</b> viaje(s) gratis';
+  else if (est.tipo === 'aprendiz') estadoTexto = '🎓 <b style="color:var(--cyan)">Licencia Aprendiz:</b> acceso gratuito al 100% sin límite de viajes';
   else if (est.tipo === 'alquiler') estadoTexto = '⏳ <b style="color:var(--gold)">Alquilado:</b> quedan <b>' + est.restante + '</b>';
 
   const bloqueAcciones = est.activo ? (uso ? '<div class="btn btn-green" style="cursor:default">✅ Camión actualmente en uso</div>' : '<button type="button" class="btn btn-gold" onclick="usarCamion(' + argEnc(f.id) + ');cerrarModal(\'modal-camion\')">Subir a este camión</button>') : '';
@@ -2726,6 +2726,7 @@ window.rtDesgloseViajeHtml = function(v) {
   }
   return '<div style="font-size:11px;color:#94a3b8;margin-top:3px">' + partes.join(' • ') + '</div>';
 };
+
 
 
 
