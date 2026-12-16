@@ -78,7 +78,7 @@ window._rtCrearMenusMapa = function() {
     }
 
     if (typeof perfil === 'undefined' || !perfil) return;
-    let c = null; try { c = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
+    let c = null;
     const origNom = (c && c.origenNom) || (typeof origenViaje !== 'undefined' && origenViaje && (origenViaje.nombre || origenViaje.codigo)) || (perfil.ubicacion || '—');
     const destCod = (c && c.destinoCod) || (typeof destinoManualCod !== 'undefined' ? destinoManualCod : '');
     const destObj = (destCod && typeof nodosMap !== 'undefined') ? nodosMap[destCod] : null;
