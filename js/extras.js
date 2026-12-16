@@ -719,7 +719,6 @@ setInterval(function() {
         else if (a === 'cargas') pulsarBoton('Cargas / Destino');
         else if (a === 'seguir') pulsarBoton('Seguir mi camión');
         else if (a === 'inst') pulsarBoton('INSTRUCCIONES');
-        else if (a === 'vip') pulsarBoton('VIP');
         else if (a === 'voz') pulsarBoton('Voz:');
         else if (a === 'copi') pulsarBoton('Copiloto');
         else if (a === 'manos') pulsarBoton('Manos libres');
@@ -766,3 +765,4 @@ setInterval(function() {
   }
   setInterval(ocultarAdminNoAutorizado, 800);
 })();
+

@@ -66,7 +66,7 @@ ACCIONES REALES QUE PUEDES DEVOLVER EN EL ARRAY "actions" (puedes devolver varia
 - { "type": "BUSCAR_GASOLINERA" } (úsala cuando pida o confirme ir a repostar o recargar combustible; recuerda que el cobro del gasoil es automático al repostar en ETS2)
 - { "type": "REPARAR_TALLER" }
 - { "type": "CAMBIAR_TAB", "tab": "mapa" | "flota" | "nodos" | "misnodos" | "mercado" | "pasaporte" | "radio" | "vtcs" | "admin" }
-- { "type": "ABRIR_MODAL", "modal": "instrucciones" | "vip" | "soporte" | "cerrar" }
+- { "type": "ABRIR_MODAL", "modal": "instrucciones" | "soporte" | "cerrar" }
 - { "type": "CAMBIAR_CANAL_CB", "canal": 9 | 19 }
 - { "type": "CONTROL_VOZ", "modo": "silenciar" | "activar" | "manos_libres_on" | "manos_libres_off" }
 - { "type": "EJECUTAR_JS", "codigo": "código JS válido usando funciones reales de la web como window.map, verTab, aplicarFiltroMapa, fijarDestinoManual, abrirModal, etc. si la orden no encaja en las anteriores" }
@@ -162,6 +162,7 @@ REGLAS ESTRICTAS:
     this.btnAi.style.color = on ? '#86efac' : '';
   }
 }
+
 
 
 
