@@ -751,3 +751,18 @@ setInterval(function() {
 
 
 
+
+
+(function() {
+  function ocultarAdminNoAutorizado() {
+    const esAdm = Boolean(typeof perfil !== 'undefined' && perfil && perfil.es_admin);
+    document.querySelectorAll('#rv-dropdown-indice button, #rv-drop-todo button, nav.tabs button').forEach(function(b) {
+      const txt = (b.textContent || '').trim();
+      const dt = String(b.dataset && b.dataset.tab || '').toLowerCase();
+      if (dt === 'admin' || /\badmin\b/i.test(txt)) {
+        b.style.display = esAdm ? '' : 'none';
+      }
+    });
+  }
+  setInterval(ocultarAdminNoAutorizado, 800);
+})();
