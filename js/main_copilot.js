@@ -518,7 +518,7 @@ function respaldoLocalRutavoy(texto, ctx) {
     }
   }
 
-  if (/(descans|cafe|café|comer|
+  if (/(descans|cafe|café|comer|)/.test(t)) {
     const ar = masCercano('AREA');
     const ir = /(lleva|lléva|fija|ruta|pon|ve|ir)/.test(t);
     if (ar) {
@@ -679,6 +679,7 @@ setTimeout(() => {
     bAi.onclick = () => brain.promptApiKey();
   }
 }, 300);
+
 
 
 
