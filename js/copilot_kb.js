@@ -57,7 +57,7 @@
   },
   {
     claves: ['copiloto', 'manos libres', 'comandos', 'como te hablo', 'cómo te hablo', 'voz', 'escuchas'],
-    respuesta: 'Con el botón Manos Libres encendido, dime Oye seguido de tu orden. Puedo fijarte rutas, buscar las entregas más rentables, subir o bajar el zoom por porcentaje, seguir tu camión, filtrar gasolineras o talleres, pedir telemetría automática o comida y memorizar tus propios atajos.'
+    respuesta: 'Con el botón Manos Libres encendido, dime Oye seguido de tu orden. Puedo fijarte rutas, buscar las entregas más rentables, subir o bajar el zoom por porcentaje, seguir tu camión, filtrar gasolineras o talleres, pedir telemetría automática, consultar tu saldo, reparar en taller y memorizar tus propios atajos.'
   }
 ];
 
@@ -97,6 +97,7 @@ export function buscarEnBaseConocimiento(textoNormalizado) {
   }
   return null;
 }
+
 
 
 

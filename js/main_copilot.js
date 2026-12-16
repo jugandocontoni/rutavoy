@@ -470,9 +470,7 @@ function respaldoLocalRutavoy(texto, ctx) {
   if (/(ruta activa|donde voy|adonde voy|cuanto falta|destino actual)/.test(t)) {
     return { speech: ctx.ruta_activa === 'Sin ruta fijada' ? 'Ahora mismo no tienes ruta fijada.' : `Tu ruta actual es ${ctx.ruta_activa}.`, actions: [] };
   }
-  if (/(saldo|dinero|credito|crédito|estado|como voy|resumen|desgaste)/.test(t)) {
-    return { speech: `Tienes ${ctx.saldo_R$.toLocaleString('es-ES')} créditos. Energía al ${ctx.energia_pct} por ciento`, actions: [] };
-  }
+  if (/(saldo|dinero|credito|crédito|estado|como voy|resumen)/.test(t)) { const _s = Math.round(Number((typeof perfil !== "undefined" && perfil && perfil.saldo) || 0)); return { speech: "Tu saldo actual es de " + _s.toLocaleString("es-ES") + " créditos.", actions: [] }; }
   if (/(ayuda|que sabes|comandos|ordenes|órdenes|funciones)/.test(t)) {
     return { speech: 'Puedes decirme: fíjame ruta a una ciudad, llévame a la propiedad más cercana de un compañero, cuánto pagan por ir a un sitio, desfija la ruta, pide café o comida, repara el camión, o dime cómo voy de estado.', actions: [] };
   }
@@ -679,6 +677,7 @@ setTimeout(() => {
     bAi.onclick = () => brain.promptApiKey();
   }
 }, 300);
+
 
 
 
