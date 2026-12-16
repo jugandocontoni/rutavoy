@@ -77,6 +77,13 @@
       const pctCom = of.tipo === 'GAS' ? 0.35 : 0.40;
       const comisionDueno = esAjeno ? Math.max(5, Math.round(of.importe * pctCom)) : 0;
 
+      if (of.tipo === 'TALLER') {
+        const desgSync = Math.min(100, Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0)));
+        if (desgSync >= 0.5) {
+          await sb.from('rt_pilotos').update({ desgaste_acum: desgSync }).eq('id', perfil.id);
+          perfil.desgaste_acum = desgSync;
+        }
+      }
       const { error } = await sb.rpc('rt_procesar_servicio_parada', {
         p_dueno_id: esAjeno ? duenoRealId : null,
         p_piloto_apodo: perfil.apodo || 'Piloto',
@@ -198,3 +205,4 @@
     } catch (_) {}
   }, 90000);
 })();
+
