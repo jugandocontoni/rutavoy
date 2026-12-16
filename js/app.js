@@ -910,6 +910,18 @@ function aplicarFiltroMapa(filtro, btn) {
   cargarNodosZona();
 }
 
+window.rtFijarSeguimiento = function(activar) {
+  seguirCamion = Boolean(activar);
+  const btn = document.getElementById('btn-seguir');
+  if (btn) {
+    btn.classList.toggle('follow-on', seguirCamion);
+    btn.textContent = seguirCamion ? '🎯 Siguiendo' : '🎯 Seguir mi camión';
+  }
+  if (seguirCamion && miMarker && map) {
+    map.invalidateSize();
+    map.setView(miMarker.getLatLng(), Math.max(map.getZoom(), 5), { animate: true });
+  }
+};
 window.toggleSeguirCamion = function toggleSeguirCamion() {
   seguirCamion = !seguirCamion;
   const btn = document.getElementById('btn-seguir');
@@ -2696,3 +2708,4 @@ window.rtDesgloseViajeHtml = function(v) {
   }
   return '<div style="font-size:11px;color:#94a3b8;margin-top:3px">' + partes.join(' • ') + '</div>';
 };
+

@@ -1,34 +1,7 @@
 ﻿window.rtActivarSeguimientoMapa = function() {
   const btnMapa = Array.from(document.querySelectorAll('.tabs button')).find(function(b) { return (b.textContent || '').includes('Mapa'); });
   if (btnMapa && document.body.classList.contains('en-tab-no-mapa')) btnMapa.click();
-  if (typeof seguirCamion !== 'undefined') seguirCamion = true;
-  if (typeof map !== 'undefined' && map) {
-    map.invalidateSize();
-    if (!map._rtDragStopBound) {
-      map._rtDragStopBound = true;
-      map.on('dragstart', function() {
-        if (window._rtSeguirMapaTimer) {
-          clearInterval(window._rtSeguirMapaTimer);
-          window._rtSeguirMapaTimer = null;
-        }
-      });
-    }
-    const centrarAhora = function(zoomMin) {
-      let ll = null;
-      if (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null && typeof etsToLatLng === 'function') {
-        ll = etsToLatLng(Number(ultimaTelemetria.x), Number(ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0));
-      } else if (typeof marcadorCamion !== 'undefined' && marcadorCamion && typeof marcadorCamion.getLatLng === 'function') {
-        ll = marcadorCamion.getLatLng();
-      }
-      if (ll) {
-        if (zoomMin) map.setView(ll, Math.max(map.getZoom(), zoomMin), { animate: true });
-        else map.panTo(ll, { animate: true, duration: 0.45 });
-      }
-    };
-    centrarAhora(6);
-    if (window._rtSeguirMapaTimer) clearInterval(window._rtSeguirMapaTimer);
-    window._rtSeguirMapaTimer = setInterval(function() { centrarAhora(0); }, 1000);
-  }
+  if (typeof window.rtFijarSeguimiento === 'function') window.rtFijarSeguimiento(true);
 };
 import { buscarEnBaseConocimiento } from './copilot_kb.js';
 import { VoiceCopilot } from './voice_copilot.js?v=20261216154805';
@@ -255,7 +228,7 @@ function ejecutarAccionesRutavoy(actions = []) {
             const btn = document.getElementById('btn-seguir');
             if (btn) btn.classList.add('follow-on');
           } else {
-            if (typeof seguirCamion !== 'undefined') seguirCamion = false;
+            if (typeof window.rtFijarSeguimiento === 'function') window.rtFijarSeguimiento(false);
             if (window._rtSeguirMapaTimer) {
               clearInterval(window._rtSeguirMapaTimer);
               window._rtSeguirMapaTimer = null;
@@ -709,6 +682,7 @@ setTimeout(() => {
     bAi.onclick = () => brain.promptApiKey();
   }
 }, 300);
+
 
 
 
