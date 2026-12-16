@@ -816,6 +816,15 @@ function aplicarEstadosEnMemoria(lista) {
       const emerActiva = !!d.es_emergencia && (!d.emergencia_hasta || new Date(d.emergencia_hasta).getTime() > Date.now());
       a.es_emergencia = emerActiva; a.emergencia_hasta = d.emergencia_hasta || null; a.emergencia_tipo = d.emergencia_tipo || null;
       a.visitas = d.visitas || 0;
+      if (d.dueno_id && a.nombre) {
+        const nomGem = String(a.nombre).toLowerCase().trim();
+        nodosCache.forEach(function(g) {
+          if (!g.dueno_id && g.cat === a.cat && String(g.nombre || '').toLowerCase().trim() === nomGem) {
+            g.dueno_id = d.dueno_id;
+            g.dueno_apodo = d.dueno_apodo || null;
+          }
+        });
+      }
     }
   });
 }
@@ -1197,7 +1206,7 @@ function calcularEstimacionViaje(kmTotales, infoFlota, dest, masaT) {
     sb.from('rt_nodos').select('codigo,nombre,dueno_id,dueno_apodo').eq('codigo', codDestNorm).maybeSingle().then(async function(r) {
       let row = r && r.data ? r.data : null;
       if ((!row || !row.dueno_id) && dest && dest.nombre) {
-        const r2 = await sb.from('rt_nodos').select('codigo,nombre,dueno_id,dueno_apodo').eq('nombre', dest.nombre).limit(1).maybeSingle();
+        const r2 = await sb.from('rt_nodos').select('codigo,nombre,dueno_id,dueno_apodo').eq('nombre', dest.nombre).not('dueno_id', 'is', null).limit(1).maybeSingle();
         if (r2 && r2.data && r2.data.dueno_id) row = r2.data;
       }
       if (row && row.dueno_id) {
