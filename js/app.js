@@ -1194,10 +1194,19 @@ function calcularEstimacionViaje(kmTotales, infoFlota, dest, masaT) {
   window._rvDuenoVerificado = window._rvDuenoVerificado || {};
   if (codDestNorm && !(destLive && destLive.dueno_id) && !window._rvDuenoVerificado[codDestNorm] && typeof sb !== 'undefined') {
     window._rvDuenoVerificado[codDestNorm] = true;
-    sb.from('rt_nodos').select('codigo,nombre,dueno_id,dueno_apodo').or('codigo.eq.' + codDestNorm + ',nombre.eq."' + String((dest && dest.nombre) || '').replace(/"/g, '') + '"').limit(1).maybeSingle().then(function(r) {
-      if (r && r.data && r.data.dueno_id && nodosMap[codDestNorm]) {
-        nodosMap[codDestNorm].dueno_id = r.data.dueno_id;
-        nodosMap[codDestNorm].dueno_apodo = r.data.dueno_apodo || null;
+    sb.from('rt_nodos').select('codigo,nombre,dueno_id,dueno_apodo').eq('codigo', codDestNorm).maybeSingle().then(async function(r) {
+      let row = r && r.data ? r.data : null;
+      if ((!row || !row.dueno_id) && dest && dest.nombre) {
+        const r2 = await sb.from('rt_nodos').select('codigo,nombre,dueno_id,dueno_apodo').eq('nombre', dest.nombre).limit(1).maybeSingle();
+        if (r2 && r2.data && r2.data.dueno_id) row = r2.data;
+      }
+      if (row && row.dueno_id) {
+        if (nodosMap[codDestNorm]) {
+          nodosMap[codDestNorm].dueno_id = row.dueno_id;
+          nodosMap[codDestNorm].dueno_apodo = row.dueno_apodo || null;
+        }
+        dest.dueno_id = row.dueno_id;
+        dest.dueno_apodo = row.dueno_apodo || null;
         if (typeof leerSimulador === 'function') leerSimulador();
       }
     });
@@ -1327,7 +1336,7 @@ async function leerSimulador() {
   try {
     let d = null;
     try {
-      if (!window._rvForzarPuente && window._rvPuenteOffTs && (Date.now() - window._rvPuenteOffTs) < 20000) {
+      if (!window._rvForzarPuente && window._rvPuenteOffTs) {
         throw new Error('puente_en_pausa');
       }
       window._rvForzarPuente = false;
@@ -2609,21 +2618,26 @@ window._rvSyncNodosTimer = setInterval(function() {
 
 
 window.rvConectarPuenteAhora = async function() {
-  window._rvForzarPuente = true;
-  window._rvPuenteOffTs = 0;
-  try {
+  const probar = async function() {
     const r = await fetch(HL + '/telemetry', { signal: AbortSignal.timeout(1500), cache: 'no-store' });
-    if (r.ok) {
-      window._rvPuenteOffTs = 0;
-      const b = document.getElementById('rv-aviso-puente-pc');
-      if (b) b.remove();
-      if (typeof toast === 'function') toast('✅ Puente conectado con ETS2', 'ok');
-      if (typeof leerSimulador === 'function') leerSimulador();
-      return;
-    }
-  } catch (_) {}
+    if (!r.ok) return false;
+    window._rvPuenteOffTs = 0;
+    window._rvCombFalloTs = 0;
+    const b = document.getElementById('rv-aviso-puente-pc');
+    if (b) b.remove();
+    if (typeof toast === 'function') toast('✅ Puente conectado con ETS2', 'ok');
+    if (typeof leerSimulador === 'function') leerSimulador();
+    return true;
+  };
+  window._rvForzarPuente = true;
+  try { if (await probar()) return; } catch (_) {}
   window._rvPuenteOffTs = Date.now();
-  if (typeof toast === 'function') toast('Abre puente_rutavoy.exe en tu PC (o descarga RUTAVOY_Instalador.exe) y pulsa Conectar de nuevo.', 'warn');
+  try { window.location.href = 'rutavoy://iniciar'; } catch (_) {}
+  if (typeof toast === 'function') toast('Abriendo puente_rutavoy.exe...', 'info');
+  setTimeout(async function() {
+    window._rvForzarPuente = true;
+    try { await probar(); } catch (_) { window._rvPuenteOffTs = Date.now(); }
+  }, 1800);
 };
 
 setInterval(function() {
