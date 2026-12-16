@@ -248,6 +248,23 @@ function ejecutarAccionesRutavoy(actions = []) {
           else if (act.modo === 'manos_libres_on' && window.rvVoiceCopilot && !window.rvVoiceCopilot.handsFree) window.rvVoiceCopilot.toggleHandsFree();
           else if (act.modo === 'manos_libres_off' && window.rvVoiceCopilot && window.rvVoiceCopilot.handsFree) window.rvVoiceCopilot.toggleHandsFree();
           break;
+        case 'SEGUIR_CAMION': {
+          const activar = act.activar !== false;
+          if (activar) {
+            if (typeof window.rtActivarSeguimientoMapa === 'function') window.rtActivarSeguimientoMapa();
+            const btn = document.getElementById('btn-seguir');
+            if (btn) btn.classList.add('follow-on');
+          } else {
+            if (typeof seguirCamion !== 'undefined') seguirCamion = false;
+            if (window._rtSeguirMapaTimer) {
+              clearInterval(window._rtSeguirMapaTimer);
+              window._rtSeguirMapaTimer = null;
+            }
+            const btn = document.getElementById('btn-seguir');
+            if (btn) btn.classList.remove('follow-on');
+          }
+          break;
+        }
         case 'CENTRAR_CAMION': {
           const btnSeg = document.getElementById('btn-seguir');
           if (typeof seguirCamion !== 'undefined' && !seguirCamion && typeof toggleSeguirCamion === 'function') {
@@ -692,6 +709,7 @@ setTimeout(() => {
     bAi.onclick = () => brain.promptApiKey();
   }
 }, 300);
+
 
 
 
