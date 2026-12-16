@@ -159,7 +159,7 @@ function ejecutarAccionesRutavoy(actions = []) {
         case 'ZOOM_MAPA': {
           const m = window.map || (typeof map !== 'undefined' ? map : null);
           const dir = String(act.direccion || 'acercar').toLowerCase();
-          if (dir === 'alejar') {
+          if (dir === 'alejar' || dir === 'bajar' || dir === 'reducir' || dir === 'menos') {
             if (m && m.setZoom) m.setZoom((m.getZoom() || 5) - 2);
             else { const b = document.querySelector('.leaflet-control-zoom-out'); if (b) { b.click(); b.click(); } }
           } else if (dir === 'europa') {
@@ -682,6 +682,7 @@ setTimeout(() => {
     bAi.onclick = () => brain.promptApiKey();
   }
 }, 300);
+
 
 
 
