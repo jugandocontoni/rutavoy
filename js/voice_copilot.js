@@ -69,7 +69,7 @@
 
   speak(text, priority = false) {
     if (this.muted || !text || !('speechSynthesis' in window)) return;
-    const clean = String(text).trim();
+    const clean = String(text).replace(/R\$/g, 'erre dólar').trim();
     if (!clean) return;
 
     const now = Date.now();

@@ -1,6 +1,6 @@
 ﻿import { buscarEnBaseConocimiento } from './copilot_kb.js';
-import { VoiceCopilot } from './voice_copilot.js?v=20261216153933';
-import { GeminiBrain } from './gemini_brain.js?v=20261216153933';
+import { VoiceCopilot } from './voice_copilot.js?v=20261216154805';
+import { GeminiBrain } from './gemini_brain.js?v=20261216154805';
 import { CopilotMemory } from './copilot_memory.js';
 const mem = new CopilotMemory();
 
@@ -660,6 +660,7 @@ setTimeout(() => {
     bAi.onclick = () => brain.promptApiKey();
   }
 }, 300);
+
 
 
 
