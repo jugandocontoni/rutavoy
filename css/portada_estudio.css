@@ -29,7 +29,7 @@ body:not(.en-app) {
 }
 
 .rv-portada-columna .auth-card {
-  order: 2 !important;
+  order: 3 !important;
 }
 
 #rv-btn-ir-acceso {
@@ -93,8 +93,8 @@ body:not(.en-app) {
 
 body.en-app #rv-guias-portada,
 body.en-app #rv-btn-ir-acceso,
-body:has(#app-main:not(.hidden)) #rv-guias-portada,
-body:has(#app-main:not(.hidden)) #rv-btn-ir-acceso {
+body.en-app #rv-guias-portada,
+body.en-app #rv-btn-ir-acceso {
   display: none !important;
 }
 
@@ -112,7 +112,7 @@ body:has(#app-main:not(.hidden)) #rv-btn-ir-acceso {
   transform: none !important;
 }
 body.en-app .rv-solo-portada,
-body:has(#app-main:not(.hidden)) .rv-solo-portada {
+body.en-app .rv-solo-portada {
   display: none !important;
 }
 #app-main > header {
@@ -298,4 +298,11 @@ html body #auth-overlay.hero-overlay {
 /* ===== RESERVA DE PROPORCION SIN SALTO EN PORTADA ===== */
 .rv-hero-foto-completa img[src*="portada-rutavoy"] {
   aspect-ratio: 16 / 9;
+}
+.rv-portada-columna .hero-copy {
+  order: 1 !important;
+}
+.rv-portada-columna .rv-preview-mapa {
+  order: 2 !important;
+  display: block !important;
 }
