@@ -470,7 +470,7 @@ function respaldoLocalRutavoy(texto, ctx) {
   if (/(ruta activa|donde voy|adonde voy|cuanto falta|destino actual)/.test(t)) {
     return { speech: ctx.ruta_activa === 'Sin ruta fijada' ? 'Ahora mismo no tienes ruta fijada.' : `Tu ruta actual es ${ctx.ruta_activa}.`, actions: [] };
   }
-  if (/(saldo|dinero|credito|crédito|estado|como voy|resumen|desgaste|
+  if (/(saldo|dinero|credito|crédito|estado|como voy|resumen|desgaste)/.test(t)) {
     return { speech: `Tienes ${ctx.saldo_R$.toLocaleString('es-ES')} créditos. Energía al ${ctx.energia_pct} por ciento`, actions: [] };
   }
   if (/(ayuda|que sabes|comandos|ordenes|órdenes|funciones)/.test(t)) {
@@ -679,6 +679,7 @@ setTimeout(() => {
     bAi.onclick = () => brain.promptApiKey();
   }
 }, 300);
+
 
 
 
