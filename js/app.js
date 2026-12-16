@@ -402,7 +402,7 @@ function formatEur(val) { return Number(val || 0).toFixed(2).replace('.', ',') +
 
 function calificarEntrega(dano, multas) {
   const d = Number(dano ?? 0), m = Number(multas ?? 0);
-  if (d === 0 && m === 0) return '<span class="fpm-badge fpm-mantequilla">🧈 Guante Blanco (0% daño)</span>';
+  if (d === 0 && m === 0) return '<span class="fpm-badge fpm-mantequilla">✅ Entrega impecable (0% daño)</span>';
   if (d <= 0.5 && m === 0) return '<span class="fpm-badge fpm-limpio">✅ Limpia (' + d + '% daño)</span>';
   if (d < 5) return '<span class="fpm-badge fpm-firme">⚠️ Con roces (' + d + '% | ' + m + ' multas)</span>';
   return '<span class="fpm-badge fpm-duro">💥 Siniestro (' + d + '% daño)</span>';
@@ -1177,8 +1177,8 @@ function calcularEstimacionViaje(kmTotales, infoFlota, dest, masaT) {
   const kmEf = km <= t1 ? km : km <= t2 ? t1 + (km - t1) * p2 : km <= t3 ? t1 + (t2 - t1) * p2 + (km - t2) * p3 : t1 + (t2 - t1) * p2 + (t3 - t2) * p3 + (km - t3) * p4;
   const multEv = Number(CFG.mult_evento || 1.0);
   const pagoBase = Math.min(Number(CFG.tope_base || 65000), Math.round((Number(CFG.tarifa_fija || 350) + kmEf * Number(CFG.tarifa_km || 6.8)) * infoFlota.mult * multEv));
-  const propinaVip = Math.round(pagoBase * Number(CFG.vip_pct || 0.15));
-  const bonusRealista = Math.round(pagoBase * Number(CFG.realista_pct || 0.20));
+  const propinaVip = 0;
+  const bonusRealista = 0;
   const penDuro = Math.round(pagoBase * Number(CFG.duro_pct || 0.25));
   const rachaPct = Math.min(0.50, Number((perfil && perfil.racha_limpia) || 0) * 0.05);
   const bonusRacha = 0;
@@ -1490,8 +1490,6 @@ sb.from('rt_radar').upsert({
           }).join('') + '</div>' : '') +    
 (esManual ? '<div style="background:rgba(56,189,248,0.12);border:1px solid #38bdf8;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:11.5px;color:#bae6fd">💡 <b>Ruta GPS fijada:</b> coge una carga en ETS2 hacia este destino para cobrarla al entregar.</div>' : '') + '<div class="calc-box">' +
             '<div class="calc-row"><span>Tarifa base ×' + infoFlota.mult.toFixed(1) + '</span><b>' + est.pagoBase.toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
-            '<div class="calc-row"><span>🧈 Guante Blanco (0% daño, 0 multas)</span><b>+' + est.propinaVip.toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
-            '<div class="calc-row"><span>🧭 Realista (≤' + CFG.realista_vel_max + ' km/h)</span><b>+' + est.bonusRealista.toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
             (est.bonusRacha ? '<div class="calc-row"><span>🔥 Racha Limpia (' + Number(perfil.racha_limpia || 0) + ')</span><b>+' + est.bonusRacha.toLocaleString('es-ES') + ' ' + M() + '</b></div>' : '') +
             '<div class="calc-row"><span>🤝 Bonus propiedad de jugador (+' + Math.round((est.pctPiloto || 0.20) * 100) + '%)</span><b>+' + (est.bonusDueno + est.bonusCaliente).toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
             (est.bonusEmergencia ? '<div class="calc-row" style="color:#fca5a5"><span>🚨 Urgente (×3)</span><b>+' + est.bonusEmergencia.toLocaleString('es-ES') + ' ' + M() + '</b></div>' : '') +
@@ -1534,7 +1532,7 @@ async function procesarEntrega(v) {
       toast(error.message, 'err');
     } else {
       const premio = (data && data.premio) ? data.premio : 0;
-      const extras = (data.bonus_realista ? ' | 🧭 Realista: +' + data.bonus_realista : '') +
+      const extras = '' +
                      (data.bonus_convoy ? ' | 🚛 Convoy: +' + data.bonus_convoy : '') +
                      (data.bonus_racha ? ' | 🔥 Racha (' + data.racha_limpia + '): +' + data.bonus_racha : '') +
                      (data.bonus_emergencia ? ' | 🚨 Urgente ×3: +' + data.bonus_emergencia : '');
@@ -1822,7 +1820,7 @@ async function cargarTransf() {
 function renderMedallasHtml(viajesTotales, mejorDano, numNodos, mejorRacha, numPostales) {
   return [
     { n: '🚛 Primer Porte', ok: (viajesTotales || 0) >= 1 },
-    { n: '🧈 Guante Blanco (0%)', ok: mejorDano === 0 && (viajesTotales || 0) > 0 },
+    { n: '✅ Entrega impecable (0%)', ok: mejorDano === 0 && (viajesTotales || 0) > 0 },
     { n: '🔥 Racha de Acero (5)', ok: Number(mejorRacha || 0) >= 5 },
     { n: '📸 Fotógrafo (3 miradores)', ok: Number(numPostales || 0) >= 3 },
     { n: '🏭 Magnate Logístico', ok: (numNodos || 0) >= 1 },

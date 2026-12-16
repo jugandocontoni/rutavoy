@@ -226,8 +226,6 @@
           const base = Number(data.pago_base || c.pago);
           const tot = Number(data.premio || base);
           const partes = [];
-          if (Number(data.propina_vip || 0) > 0) partes.push(data.propina_vip + ' de guante blanco');
-          if (Number(data.bonus_realista || 0) > 0) partes.push(data.bonus_realista + ' por conducción realista');
           if (Number(data.bonus_racha || 0) > 0) partes.push(data.bonus_racha + ' por racha limpia');
           if (Number(data.bonus_convoy || 0) > 0) partes.push(data.bonus_convoy + ' por convoy');
           if (Number(data.bonus_emergencia || 0) > 0) partes.push(data.bonus_emergencia + ' por emergencia');

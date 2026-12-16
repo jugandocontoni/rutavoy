@@ -28,8 +28,8 @@
     respuesta: 'Los iconos dorados del mapa pertenecen a otros jugadores. Si entregas una carga en cualquiera de ellos cobras automáticamente un veinte por ciento extra en tu tarifa y el dueño recibe su comisión pasiva.'
   }
   ,{
-    claves: ['guante blanco', 'racha', 'dano', 'daño', 'multa', 'realista', '92', 'convoy'],
-    respuesta: 'Entregar con cero por ciento de daño y sin multas activa Guante Blanco y sube tu racha limpia hasta un cincuenta por ciento extra. Además, ir a noventa y dos kilómetros por hora o menos da un veinte por ciento realista, y viajar cerca de otros pilotos suma un quince por ciento de convoy.'
+    claves: ['racha', 'dano', 'daño', 'convoy'],
+    respuesta: 'Entregar con cero por ciento de daño sube tu racha limpia hasta un cincuenta por ciento extra, y viajar cerca de otros pilotos suma un quince por ciento de convoy.'
   },
   {
     claves: ['telemetría automática', 'telemetría automática', 'energia', 'telemetría automática', 'cafe', 'telemetría automática', 'comer', 'descansar', 'desgaste', 'reparar', 'sin gasoil'],
