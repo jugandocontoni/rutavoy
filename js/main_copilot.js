@@ -1,6 +1,6 @@
 ﻿import { buscarEnBaseConocimiento } from './copilot_kb.js';
-import { VoiceCopilot } from './voice_copilot.js?v=202612142114';
-import { GeminiBrain } from './gemini_brain.js?v=202612142114';
+import { VoiceCopilot } from './voice_copilot.js?v=20261216110126';
+import { GeminiBrain } from './gemini_brain.js?v=20261216110126';
 import { CopilotMemory } from './copilot_memory.js';
 const mem = new CopilotMemory();
 
@@ -177,6 +177,28 @@ function ejecutarAccionesRutavoy(actions = []) {
         case 'FILTRAR_MAPA':
           if (typeof aplicarFiltroMapa === 'function') aplicarFiltroMapa(act.filtro || 'todos');
           break;
+        case 'BUSCAR_GASOLINERA': {
+          const tel = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) ? ultimaTelemetria : null;
+          const cx = (tel && tel.x != null) ? Number(tel.x) : null;
+          const cz = (tel && (tel.z ?? tel.y) != null) ? Number(tel.z ?? tel.y) : null;
+          let mejorGas = null, dMin = Infinity;
+          if (typeof nodosCache !== 'undefined' && typeof distKmEts === 'function' && cx !== null && cz !== null) {
+            for (const n of nodosCache) {
+              if (String(n.cat || '').toUpperCase() !== 'GASOLINERA' || n.x == null || n.y == null) continue;
+              const d = distKmEts(cx, cz, n.x, n.y);
+              if (d < dMin) { dMin = d; mejorGas = n; }
+            }
+          }
+          if (typeof aplicarFiltroMapa === 'function') aplicarFiltroMapa('gas');
+          if (mejorGas) {
+            if (typeof irAMonumento === 'function') irAMonumento(mejorGas.x, mejorGas.y);
+            if (typeof abrirFichaNodo === 'function') abrirFichaNodo(mejorGas.codigo);
+            copilot.speak('Gasolinera más cercana: ' + (mejorGas.nombre || mejorGas.codigo) + ', a ' + Math.max(1, Math.round(dMin)) + ' kilómetros. Al repostar en ETS2 y arrancar se cobrará automáticamente.', true);
+          } else {
+            copilot.speak('He filtrado las gasolineras en el mapa. Reposta directamente en ETS2 y el cobro será automático al arrancar.', true);
+          }
+          break;
+        }
         case 'BUSCAR_MEJOR_RUTA': {
           if (typeof generarBolsa === 'function') generarBolsa();
           const sbEl = document.querySelector('aside.sidebar');
@@ -586,6 +608,7 @@ setTimeout(() => {
     bAi.onclick = () => brain.promptApiKey();
   }
 }, 300);
+
 
 
 

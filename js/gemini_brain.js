@@ -63,6 +63,7 @@ ACCIONES REALES QUE PUEDES DEVOLVER EN EL ARRAY "actions" (puedes devolver varia
 - { "type": "FIJAR_DESTINO", "busqueda": "nombre de ciudad, empresa, gasolinera, taller, área o puerto" }
 - { "type": "DESFIJAR_RUTA" }
 - { "type": "BUSCAR_MEJOR_RUTA" }
+- { "type": "BUSCAR_GASOLINERA" } (úsala cuando pida o confirme ir a repostar o recargar combustible; recuerda que el cobro del gasoil es automático al repostar en ETS2)
 - { "type": "REPARAR_TALLER" }
 - { "type": "CAMBIAR_TAB", "tab": "mapa" | "flota" | "nodos" | "misnodos" | "mercado" | "pasaporte" | "radio" | "vtcs" | "admin" }
 - { "type": "ABRIR_MODAL", "modal": "instrucciones" | "vip" | "soporte" | "cerrar" }
