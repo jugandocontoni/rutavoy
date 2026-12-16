@@ -29,20 +29,6 @@
       }
     });
 
-    if (logueado || !authCard || !authCard.parentElement) return;
-
-    const cont = authCard.parentElement;
-    cont.classList.add('rv-portada-columna');
-    authCard.id = 'rv-acceso-bloque';
-
-    const heroTitle = document.getElementById('hero-title');
-    if (heroTitle && heroTitle.parentElement && !document.getElementById('rv-btn-ir-acceso')) {
-      const cta = document.createElement('a');
-      cta.id = 'rv-btn-ir-acceso';
-      cta.href = '#rv-acceso-bloque';
-      cta.textContent = 'Entrar o registrarse';
-      heroTitle.parentElement.appendChild(cta);
-    }
   }
 
   document.addEventListener('DOMContentLoaded', function() {
