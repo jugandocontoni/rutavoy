@@ -306,3 +306,12 @@ html body #auth-overlay.hero-overlay {
   order: 2 !important;
   display: block !important;
 }
+/* ===== OCULTAR PORTADA Y GUIAS CUANDO SE ENTRA AL MAPA ===== */
+body.en-app .rv-solo-portada,
+body.en-app section:has(a[href*="guias/"]),
+body:has(#auth-overlay.hidden) .rv-solo-portada,
+body:has(#auth-overlay.hidden) section:has(a[href*="guias/"]),
+body:has(#auth-overlay[style*="display: none"]) .rv-solo-portada,
+body:has(#auth-overlay[style*="display: none"]) section:has(a[href*="guias/"]) {
+  display: none !important;
+}

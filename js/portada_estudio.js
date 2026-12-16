@@ -37,5 +37,9 @@
     if (main) {
       new MutationObserver(sincronizar).observe(main, { attributes: true, attributeFilter: ['class'] });
     }
+    const authOv = document.getElementById('auth-overlay');
+    if (authOv) {
+      new MutationObserver(sincronizar).observe(authOv, { attributes: true, attributeFilter: ['class', 'style'] });
+    }
   });
 })();
