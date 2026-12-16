@@ -1191,6 +1191,17 @@ function calcularEstimacionViaje(kmTotales, infoFlota, dest, masaT) {
     : ((nomDestNorm && typeof nodosCache !== 'undefined')
       ? nodosCache.find(function(n) { return String(n.nombre || '').toLowerCase().trim() === nomDestNorm; })
       : dest);
+  window._rvDuenoVerificado = window._rvDuenoVerificado || {};
+  if (codDestNorm && !(destLive && destLive.dueno_id) && !window._rvDuenoVerificado[codDestNorm] && typeof sb !== 'undefined') {
+    window._rvDuenoVerificado[codDestNorm] = true;
+    sb.from('rt_nodos').select('codigo,dueno_id,dueno_apodo').eq('codigo', codDestNorm).maybeSingle().then(function(r) {
+      if (r && r.data && r.data.dueno_id && nodosMap[codDestNorm]) {
+        nodosMap[codDestNorm].dueno_id = r.data.dueno_id;
+        nodosMap[codDestNorm].dueno_apodo = r.data.dueno_apodo || null;
+        if (typeof leerSimulador === 'function') leerSimulador();
+      }
+    });
+  }
   const duenoId = (destLive && destLive.dueno_id) || (dest && dest.dueno_id) || null;
   const minKmBonoDueno = Math.min(10, minKmBono);
   let bonusDueno = 0, pctPiloto = 0, capPiloto = 0;
@@ -1316,7 +1327,12 @@ async function leerSimulador() {
   try {
     let d = null;
     try {
-      let res = null; try { res = await fetch('http://localhost:8765/telemetry', { signal: AbortSignal.timeout(1500) }); } catch(_) { res = await fetch(HL + '/telemetry', { signal: AbortSignal.timeout(1500) }); }
+      if (!window._rvForzarPuente && window._rvPuenteOffTs && (Date.now() - window._rvPuenteOffTs) < 20000) {
+        throw new Error('puente_en_pausa');
+      }
+      window._rvForzarPuente = false;
+      const res = await fetch(HL + '/telemetry', { signal: AbortSignal.timeout(1200) });
+      window._rvPuenteOffTs = 0;
       d = await res.json();
 } catch (_) {
       let rad = ultimoRadMovil;
@@ -2591,3 +2607,45 @@ window._rvSyncNodosTimer = setInterval(function() {
   }
 }, 90000);
 
+
+window.rvConectarPuenteAhora = async function() {
+  window._rvForzarPuente = true;
+  window._rvPuenteOffTs = 0;
+  try {
+    const r = await fetch(HL + '/telemetry', { signal: AbortSignal.timeout(1500), cache: 'no-store' });
+    if (r.ok) {
+      window._rvPuenteOffTs = 0;
+      const b = document.getElementById('rv-aviso-puente-pc');
+      if (b) b.remove();
+      if (typeof toast === 'function') toast('✅ Puente conectado con ETS2', 'ok');
+      if (typeof leerSimulador === 'function') leerSimulador();
+      return;
+    }
+  } catch (_) {}
+  window._rvPuenteOffTs = Date.now();
+  if (typeof toast === 'function') toast('Abre puente_rutavoy.exe en tu PC (o descarga RUTAVOY_Instalador.exe) y pulsa Conectar de nuevo.', 'warn');
+};
+
+setInterval(function() {
+  const esMovil = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || window.innerWidth < 700;
+  const existente = document.getElementById('rv-aviso-puente-pc');
+  if (esMovil || typeof perfil === 'undefined' || !perfil) {
+    if (existente) existente.remove();
+    return;
+  }
+  const desconectado = !!window._rvPuenteOffTs && (Date.now() - window._rvPuenteOffTs) < 600000;
+  if (!desconectado) {
+    if (existente) existente.remove();
+    return;
+  }
+  if (!existente) {
+    const st = document.getElementById('sim-status');
+    if (st && st.parentElement) {
+      const box = document.createElement('div');
+      box.id = 'rv-aviso-puente-pc';
+      box.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(245,158,11,0.14);border:1px solid #f59e0b;border-radius:8px;padding:7px 9px;margin:6px 0;font-size:12px;color:#fde68a';
+      box.innerHTML = '<span>⚠️ Puente desconectado en PC</span><button type="button" class="btn btn-gold btn-sm" style="white-space:nowrap" onclick="window.rvConectarPuenteAhora()">🔌 Conectar puente</button>';
+      st.insertAdjacentElement('beforebegin', box);
+    }
+  }
+}, 2000);
