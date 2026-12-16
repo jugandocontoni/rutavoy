@@ -73,7 +73,6 @@
     // 3. Aviso de exceso de velocidad (> 93 km/h)
     if (vel > 93 && Date.now() - ultimoAvisoVel > 120000) {
       ultimoAvisoVel = Date.now();
-      window.rtHablarAhora(nombre + ', moderación. Superas los noventa kilómetros por hora y puedes perder el bono realista.', true);
     }
 
     // Calcular vector de dirección real del camión

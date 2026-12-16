@@ -1525,7 +1525,7 @@ sb.from('rt_radar').upsert({
 (esManual ? '<div style="background:rgba(56,189,248,0.12);border:1px solid #38bdf8;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:11.5px;color:#bae6fd">💡 <b>Ruta GPS fijada:</b> coge una carga en ETS2 hacia este destino para cobrarla al entregar.</div>' : '') + '<div class="calc-box">' +
             '<div class="calc-row"><span>Tarifa base ×' + infoFlota.mult.toFixed(1) + '</span><b>' + est.pagoBase.toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
             (est.bonusRacha ? '<div class="calc-row"><span>🔥 Racha Limpia (' + Number(perfil.racha_limpia || 0) + ')</span><b>+' + est.bonusRacha.toLocaleString('es-ES') + ' ' + M() + '</b></div>' : '') +
-            (est.bonusRealista ? '<div class="calc-row"><span>🧭 Conducción realista (+' + Math.round(Number(CFG.realista_pct || 0.20) * 100) + '%)</span><b>+' + est.bonusRealista.toLocaleString('es-ES') + ' ' + M() + '</b></div>' : '') + '<div class="calc-row"><span>🤝 Bonus propiedad de jugador (+' + Math.round((est.pctPiloto || 0.20) * 100) + '%)</span><b>+' + (est.bonusDueno + est.bonusCaliente).toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
+            '<div class="calc-row"><span>🤝 Bonus propiedad de jugador (+' + Math.round((est.pctPiloto || 0.20) * 100) + '%)</span><b>+' + (est.bonusDueno + est.bonusCaliente).toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
             (est.bonusEmergencia ? '<div class="calc-row" style="color:#fca5a5"><span>🚨 Urgente (×3)</span><b>+' + est.bonusEmergencia.toLocaleString('es-ES') + ' ' + M() + '</b></div>' : '') +
             '<div class="calc-total"><span>Máximo Pro</span><span>+' + est.totalPro.toLocaleString('es-ES') + ' ' + M() + '</span></div>' +
           '</div>';
