@@ -1527,7 +1527,7 @@ sb.from('rt_radar').upsert({
             (est.bonusRacha ? '<div class="calc-row"><span>🔥 Racha Limpia (' + Number(perfil.racha_limpia || 0) + ')</span><b>+' + est.bonusRacha.toLocaleString('es-ES') + ' ' + M() + '</b></div>' : '') +
             '<div class="calc-row"><span>🤝 Bonus propiedad de jugador (+' + Math.round((est.pctPiloto || 0.20) * 100) + '%)</span><b>+' + (est.bonusDueno + est.bonusCaliente).toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
             (est.bonusEmergencia ? '<div class="calc-row" style="color:#fca5a5"><span>🚨 Urgente (×3)</span><b>+' + est.bonusEmergencia.toLocaleString('es-ES') + ' ' + M() + '</b></div>' : '') +
-            '<div class="calc-total"><span>Máximo Pro (con Convoy +15% extra)</span><span>+' + est.totalPro.toLocaleString('es-ES') + ' ' + M() + '</span></div>' +
+            '<div class="calc-total"><span>Máximo Pro</span><span>+' + est.totalPro.toLocaleString('es-ES') + ' ' + M() + '</span></div>' +
           '</div>';
       } else {
         if (markerDestino) { map.removeLayer(markerDestino); markerDestino = null; }

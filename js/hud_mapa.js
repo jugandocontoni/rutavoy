@@ -93,7 +93,7 @@ window._rtCrearMenusMapa = function() {
       if (mKm) kmTot = Number(mKm[1]);
     }
     if (!pagoNeto && txtDer) {
-      const mTar = txtDer.match(/Tarifa base[\s\S]{0,40}?([\d.]+)\s*R\$/i);
+      const mTar = txtDer.match(/Máximo Pro[\s\S]{0,40}?([\d.]+)\s*R\$/i) || txtDer.match(/Tarifa base[\s\S]{0,40}?([\d.]+)\s*R\$/i);
       if (mTar) { const valTar = Number(mTar[1].replace(/\./g, '')); if (valTar > 0) pagoNeto = valTar; }
     }
     let kmRest = 0;
