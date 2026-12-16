@@ -1175,7 +1175,7 @@ function detectarCamionFlota(tituloSim) {
     if (f.id.toUpperCase() === up || f.alias.some(function(k) { return up.includes(k); })) { nave = f; break; }
   }
   const enHangar = nave ? (perfil.camiones.includes(nave.id) || estadoHangarCamion(nave).activo) : false;
-  if (nave) return { nave: nave, enHangar: enHangar, mult: enHangar ? nave.m : 1.0, maxKM: nave.maxKM, pesoMaxT: nave.pesoMaxT, chasis: nave.chasis, aviso: enHangar ? '' : '⚠️ No tienes activo el <b>' + esc(nave.n) + '</b> en tu flota.' };
+  if (nave) return { nave: nave, enHangar: enHangar, mult: nave.m, maxKM: nave.maxKM, pesoMaxT: nave.pesoMaxT, chasis: nave.chasis, aviso: enHangar ? '' : '⚠️ No tienes activo el <b>' + esc(nave.n) + '</b> en tu flota.' };
   return { nave: null, enHangar: false, mult: 1.0, maxKM: 1400, pesoMaxT: 24, chasis: '4x2', aviso: 'ℹ️ Camión "' + esc(tituloSim || 'Desconocido') + '" sin ficha oficial: referencia <b>x1.0</b>.' };
 }
 
@@ -1187,7 +1187,7 @@ function calcularEstimacionViaje(kmTotales, infoFlota, dest, masaT) {
   const multEv = Number(CFG.mult_evento || 1.0);
   const pagoBase = Math.min(Number(CFG.tope_base || 65000), Math.round((Number(CFG.tarifa_fija || 350) + kmEf * Number(CFG.tarifa_km || 6.8)) * infoFlota.mult * multEv));
   const propinaVip = 0;
-  const bonusRealista = 0;
+  const bonusRealista = Math.round(pagoBase * Number(CFG.realista_pct || 0.20));
   const penDuro = Math.round(pagoBase * Number(CFG.duro_pct || 0.25));
   const rachaPct = Math.min(0.50, Number((perfil && perfil.racha_limpia) || 0) * 0.05);
   const bonusRacha = 0;
@@ -1525,7 +1525,7 @@ sb.from('rt_radar').upsert({
 (esManual ? '<div style="background:rgba(56,189,248,0.12);border:1px solid #38bdf8;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:11.5px;color:#bae6fd">💡 <b>Ruta GPS fijada:</b> coge una carga en ETS2 hacia este destino para cobrarla al entregar.</div>' : '') + '<div class="calc-box">' +
             '<div class="calc-row"><span>Tarifa base ×' + infoFlota.mult.toFixed(1) + '</span><b>' + est.pagoBase.toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
             (est.bonusRacha ? '<div class="calc-row"><span>🔥 Racha Limpia (' + Number(perfil.racha_limpia || 0) + ')</span><b>+' + est.bonusRacha.toLocaleString('es-ES') + ' ' + M() + '</b></div>' : '') +
-            '<div class="calc-row"><span>🤝 Bonus propiedad de jugador (+' + Math.round((est.pctPiloto || 0.20) * 100) + '%)</span><b>+' + (est.bonusDueno + est.bonusCaliente).toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
+            (est.bonusRealista ? '<div class="calc-row"><span>🧭 Conducción realista (+' + Math.round(Number(CFG.realista_pct || 0.20) * 100) + '%)</span><b>+' + est.bonusRealista.toLocaleString('es-ES') + ' ' + M() + '</b></div>' : '') + '<div class="calc-row"><span>🤝 Bonus propiedad de jugador (+' + Math.round((est.pctPiloto || 0.20) * 100) + '%)</span><b>+' + (est.bonusDueno + est.bonusCaliente).toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
             (est.bonusEmergencia ? '<div class="calc-row" style="color:#fca5a5"><span>🚨 Urgente (×3)</span><b>+' + est.bonusEmergencia.toLocaleString('es-ES') + ' ' + M() + '</b></div>' : '') +
             '<div class="calc-total"><span>Máximo Pro</span><span>+' + est.totalPro.toLocaleString('es-ES') + ' ' + M() + '</span></div>' +
           '</div>';
@@ -2674,4 +2674,5 @@ setInterval(function() {
     }
   }
 }, 2000);
+
 
