@@ -1,4 +1,4 @@
-﻿export const RUTAVOY_KB = [
+export const RUTAVOY_KB = [
   {
     claves: ['conectar', 'dll', 'plugin', 'puente', '8765', 'no se mueve', 'no detecta', 'sdk', 'instalar', 'exe'],
     respuesta: 'Para conectar Euro Truck Simulator 2 descarga el conector ZIP, copia scs-telemetry.dll dentro de la carpeta bin win_x64 plugins de tu juego, abre puente_rutavoy.exe en segundo plano y pulsa Aceptar en el aviso de SDK al entrar a conducir.'
@@ -53,7 +53,7 @@
   },
   {
     claves: ['tres meses', '3 meses', 'inactividad', 'abandonada', 'caduca', 'perder propiedades'],
-    respuesta: 'Si un jugador pasa tres meses sin conectarse, sus propiedades compradas con créditos se venden al sistema devolviéndole el setenta por ciento en su saldo. En cuentas VIP, si dejas de renovar, a los tres meses se liberan las concesiones VIP pero conservas siempre todo tu saldo ganado.'
+    respuesta: 'Si un jugador pasa tres meses sin conectarse, sus propiedades compradas con créditos se venden al sistema devolviéndole el setenta por ciento en su saldo.'
   },
   {
     claves: ['copiloto', 'manos libres', 'comandos', 'como te hablo', 'cómo te hablo', 'voz', 'escuchas'],

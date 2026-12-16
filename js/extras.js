@@ -1,4 +1,4 @@
-﻿window.rtLeerMaximoPro = function() {
+window.rtLeerMaximoPro = function() {
   const sidebar = document.querySelector('aside.sidebar');
   const txt = sidebar ? (sidebar.innerText || '') : '';
   const m = txt.match(/Máximo Pro[^\d]{0,30}([\d.]+)/i);
@@ -743,7 +743,7 @@ setInterval(function() {
   const fechaTxt = perfil.vip_hasta ? new Date(perfil.vip_hasta).toLocaleDateString('es-ES') : 'Activo';
   box.style.display = 'block';
   box.innerHTML = esVip
-    ? '<b style="color:var(--green)">👑 ESTADO ACTUAL: MIEMBRO VIP PRO ACTIVO</b> (Válido hasta: <b>' + fechaTxt + '</b>)<br><small style="color:#cbd5e1">Todos los camiones disponibles al 100%.</small>'
+    ? '<b style="color:var(--green)">✅ FLOTA 100% GRATIS ACTIVA</b><br><small style="color:#cbd5e1">Todos los camiones disponibles al 100%.</small>'
     : '<b style="color:var(--gold)">👤 ESTADO ACTUAL: CUENTA ESTÁNDAR GRATUITA</b><br><small style="color:#cbd5e1">Todos los camiones de ETS2 están desbloqueados al 100% para todos los conductores.</small>';
 }, 900);
 

@@ -1,4 +1,4 @@
-﻿const HL = "http://127.0.0.1:8765";
+const HL = "http://127.0.0.1:8765";
 const SB_URL = "https://dbpfmdxmssiwlcacctec.supabase.co";
 const SB_KEY = "sb_publishable_EvCwe5H5O0okTMO-eiyXxw_-E1vWdx5";
 const CACHE_KEY = 'rt_nodos_v1';
@@ -1578,7 +1578,7 @@ async function procesarEntrega(v) {
                      (data.bonus_convoy ? ' | 🚛 Convoy: +' + data.bonus_convoy : '') +
                      (data.bonus_racha ? ' | 🔥 Racha (' + data.racha_limpia + '): +' + data.bonus_racha : '') +
                      (data.bonus_emergencia ? ' | 🚨 Urgente ×3: +' + data.bonus_emergencia : '');
-      msg.innerHTML = '🏁 <b>' + esc(data.origen || v.origen) + ' ➔ ' + esc(data.destino || v.destino) + '</b> (' + v.km + ' km)<br>' + calificarEntrega(v.dano, v.multas) + '<br><small style="color:var(--muted)">Base: ' + Number(data.pago_base || 0).toLocaleString('es-ES') + ' | VIP: +' + Number(data.propina_vip || 0).toLocaleString('es-ES') + extras + '</small><br>Total ganado: <b style="color:var(--green)">+' + Number(premio).toLocaleString('es-ES') + ' ' + M() + '</b>';
+      msg.innerHTML = '🏁 <b>' + esc(data.origen || v.origen) + ' ➔ ' + esc(data.destino || v.destino) + '</b> (' + v.km + ' km)<br>' + calificarEntrega(v.dano, v.multas) + '<br><small style="color:var(--muted)">Base: ' + Number(data.pago_base || 0).toLocaleString('es-ES') + extras + '</small><br>Total ganado: <b style="color:var(--green)">+' + Number(premio).toLocaleString('es-ES') + ' ' + M() + '</b>';
       toast('💰 +' + Number(premio).toLocaleString('es-ES') + ' ' + M() + ' cobrados (' + v.km + ' km)', 'ok');
       await cargarPerfil(); await sincronizarEstadosNodos();
     }
@@ -1664,7 +1664,7 @@ function renderFlota() {
         '<small style="color:var(--muted)">Conduce <b>cualquier camión de ETS2</b> gratis desde el primer segundo cobrando el <b>100%</b> de la tarifa.</small>' +
       '</div>' +
       '<div>' + (tienePropia
-        ? '<b style="color:var(--green)">👑 Flota VIP Activa (100%)</b>'
+        ? '<b style="color:var(--green)">✅ Flota Libre Activa (100%)</b>'
         : '<span style="color:var(--green);font-weight:800">✅ Activo (100%)</span>') +
       '</div>' +
     '</div>';
