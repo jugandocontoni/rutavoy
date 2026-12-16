@@ -1195,7 +1195,7 @@ function calcularEstimacionViaje(kmTotales, infoFlota, dest, masaT) {
   const minKmBonoDueno = Math.min(10, minKmBono);
   let bonusDueno = 0, pctPiloto = 0, capPiloto = 0;
   if (duenoId && km >= minKmBonoDueno) {
-    if (perfil && duenoId === perfil.id) { pctPiloto = 0.10; capPiloto = 600; }
+    if (perfil && duenoId === perfil.id) { pctPiloto = 0.20; capPiloto = 15000; }
     else if (catDest === 'AREA' || catDest === 'GASOLINERA') { pctPiloto = Number(CFG.piloto_area_pct) > 0 ? Number(CFG.piloto_area_pct) : 0.20; capPiloto = Number(CFG.piloto_area_tope) > 0 ? Number(CFG.piloto_area_tope) : 15000; }
     else if (catDest === 'BASE') { pctPiloto = Number(CFG.piloto_base_pct) > 0 ? Number(CFG.piloto_base_pct) : 0.20; capPiloto = Number(CFG.piloto_base_tope) > 0 ? Number(CFG.piloto_base_tope) : 15000; }
     else { pctPiloto = Number(CFG.piloto_puerto_pct) > 0 ? Number(CFG.piloto_puerto_pct) : 0.20; capPiloto = Number(CFG.piloto_puerto_tope) > 0 ? Number(CFG.piloto_puerto_tope) : 15000; }
@@ -1608,9 +1608,9 @@ function renderFlota() {
       '<div style="flex:1">' +
         '<b>🚛 Flota Libre al 100% (Todos los camiones disponibles)</b><br>' +
         '<small style="color:var(--cyan)">En cabina ahora: <b>' + esc(nombreActual) + '</b></small><br>' +
-        '<small style="color:var(--muted)">Conduce <b>cualquier camión</b> de ETS2 sin límite de tiempo ni km. Descuenta automáticamente un <b>-20%</b> en cada entrega hasta que tengas tu Flota Propia.</small>' +
+        '<small style="color:var(--muted)">Conduce <b>cualquier camión</b> de ETS2 sin límite de tiempo ni km. 100% de tarifa base en cada entrega desde el primer kilómetro.</small>' +
       '</div>' +
-      '<div>' + (!tienePropia ? '<b style="color:var(--cyan)">✅ Activo (-20%)</b>' : '<span style="color:var(--muted);font-size:12px">Superado</span>') + '</div>' +
+      '<div>' + (!tienePropia ? '<b style="color:var(--cyan)">✅ Activo (100%)</b>' : '<span style="color:var(--muted);font-size:12px">Superado</span>') + '</div>' +
     '</div>';
 
   const cardPropia =
@@ -2590,3 +2590,4 @@ window._rvSyncNodosTimer = setInterval(function() {
     sincronizarEstadosNodos();
   }
 }, 90000);
+
