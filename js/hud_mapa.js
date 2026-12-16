@@ -64,7 +64,7 @@ window._rtCrearMenusMapa = function() {
     if (!document.getElementById('rv-hud-viaje')) {
       const hud = document.createElement('div');
       hud.id = 'rv-hud-viaje';
-      hud.innerHTML =
+      hud.innerHTML = '<div id="hud-progreso-track"><div id="hud-progreso-fill"></div></div>' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
           '<span>🚩 <b id="hud-orig" style="color:#fff">—</b> ➔ 🎯 <b id="hud-dest" style="color:var(--gold)">Sin destino</b></span>' +
           '<span>| 📏 Total: <b id="hud-km-tot" style="color:#38bdf8">0 km</b> • Faltan: <b id="hud-km-rest" style="color:#fbbf24">0 km</b></span>' +
@@ -140,11 +140,12 @@ window._rtCrearMenusMapa = function() {
     set('hud-orig', origNom); set('hud-dest', destNom);
     const kmFaltanFinal = gpsRealEts > 0 ? gpsRealEts : kmRest; set('hud-km-tot', (kmTot || kmFaltanFinal) + ' km'); set('hud-km-rest', kmFaltanFinal + ' km');
     
-        set('hud-comb', comb);
+        set('hud-comb', comb); const _pf = document.getElementById('hud-progreso-fill'); if (_pf) { const _pct = (kmTot > 0 && kmFaltanFinal >= 0) ? Math.max(0, Math.min(100, Math.round(((kmTot - kmFaltanFinal) / kmTot) * 100))) : 0; _pf.style.width = _pct + '%'; }
               }
 
   setInterval(actualizarHud, 1200);
 })();
+
 
 
 

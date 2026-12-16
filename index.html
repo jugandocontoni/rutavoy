@@ -21,7 +21,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"RUTAVOY","url":"https://rutavoy.com","description":"Plataforma de economía persistente, mapa GPS en vivo, gestión de VTC, compraventa de empresas y Radio CB para Euro Truck Simulator 2.","genre":["Simulation","Truck Simulator","Economy"],"gamePlatform":"PC","applicationCategory":"Game","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
 </script>
-<link rel="stylesheet" href="css/portada.css?v=20261216172408">
+<link rel="stylesheet" href="css/portada.css?v=20261216172511">
 <meta name="description" content="Conecta tu Euro Truck Simulator 2 (ETS2) y próximamente American Truck Simulator (ATS) en tiempo real. Compra gasolineras, empresas y puertos, crea tu VTC, habla por Radio CB Canal 19 y usa tu móvil como GPS con copiloto por voz. ¡100% Gratis!">
 <meta name="keywords" content="Euro Truck Simulator 2, ETS2 economía virtual, ETS2 multijugador, VTC ETS2, telemetría ETS2, GPS móvil ETS2, Radio CB ETS2, simulador camiones online, Rutavoy">
 <meta name="robots" content="index, follow">
@@ -39,7 +39,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"RUTAVOY","url":"https://rutavoy.com","description":"Plataforma de economía persistente, mapa GPS en vivo, gestión de VTC y Radio CB para Euro Truck Simulator 2.","genre":["Simulation","Truck Simulator","Economy"],"gamePlatform":"PC","applicationCategory":"Game"}
 </script>
-<link rel="stylesheet" href="css/portada.css?v=20261216172408">
+<link rel="stylesheet" href="css/portada.css?v=20261216172511">
 <meta name="description" content="Conecta Euro Truck Simulator 2 en tiempo real con RUTAVOY. Conducción limpia, Radio CB Canal 19, compra ciudades, puertos y gasolineras y cobra R$ por tus entregas.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#060910">
@@ -215,10 +215,77 @@
   .leaflet-popup-content, .leaflet-popup-content b, .leaflet-popup-content span, .leaflet-popup-content a { color: #ffffff !important; font-weight: 800 !important; }
   .leaflet-popup-close-button { color: #94a3b8 !important; }
   .ap-route-pin { display: none !important; }
+  /* ===== PULIDO VISUAL CABINA RUTAVOY ===== */
+  #rv-hud-viaje {
+    position: relative;
+    background: rgba(9, 13, 24, 0.84) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.22) !important;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.55) !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  #hud-progreso-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  #hud-progreso-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8 0%, #f59e0b 65%, #22c55e 100%);
+    transition: width 0.5s ease;
+  }
+  #rv-top-indices button {
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
+  }
+  .ap-libre {
+    opacity: 0.78;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .ap-libre:hover {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  .ap-dueno {
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.85), 0 0 12px rgba(250, 204, 21, 0.45) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ap-dueno:hover {
+    transform: scale(1.16);
+    box-shadow: 0 0 0 2px #fde047, 0 0 18px rgba(250, 204, 21, 0.75) !important;
+  }
+  .leaflet-overlay-pane svg path.leaflet-interactive {
+    filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.55));
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  #rv-extracto-piloto .item {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    padding: 8px 4px !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  #rv-extracto-piloto .item:last-child {
+    border-bottom: none !important;
+  }
+  #rv-extracto-piloto::-webkit-scrollbar {
+    width: 6px;
+  }
+  #rv-extracto-piloto::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 99px;
+  }
 </style>
-<link rel="stylesheet" href="css/movil.css?v=20261216172408">
+<link rel="stylesheet" href="css/movil.css?v=20261216172511">
 
-<link rel="stylesheet" href="css/hud_mapa.css?v=20261216172408">
+<link rel="stylesheet" href="css/hud_mapa.css?v=20261216172511">
   <meta property="og:image:secure_url" content="https://rutavoy.com">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -233,6 +300,73 @@
   .leaflet-popup-content, .leaflet-popup-content b, .leaflet-popup-content span, .leaflet-popup-content a { color: #ffffff !important; font-weight: 800 !important; }
   .leaflet-popup-close-button { color: #94a3b8 !important; }
   .ap-route-pin { display: none !important; }
+  /* ===== PULIDO VISUAL CABINA RUTAVOY ===== */
+  #rv-hud-viaje {
+    position: relative;
+    background: rgba(9, 13, 24, 0.84) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.22) !important;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.55) !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  #hud-progreso-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  #hud-progreso-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8 0%, #f59e0b 65%, #22c55e 100%);
+    transition: width 0.5s ease;
+  }
+  #rv-top-indices button {
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
+  }
+  .ap-libre {
+    opacity: 0.78;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .ap-libre:hover {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  .ap-dueno {
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.85), 0 0 12px rgba(250, 204, 21, 0.45) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ap-dueno:hover {
+    transform: scale(1.16);
+    box-shadow: 0 0 0 2px #fde047, 0 0 18px rgba(250, 204, 21, 0.75) !important;
+  }
+  .leaflet-overlay-pane svg path.leaflet-interactive {
+    filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.55));
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  #rv-extracto-piloto .item {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    padding: 8px 4px !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  #rv-extracto-piloto .item:last-child {
+    border-bottom: none !important;
+  }
+  #rv-extracto-piloto::-webkit-scrollbar {
+    width: 6px;
+  }
+  #rv-extracto-piloto::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 99px;
+  }
 </style>
 <style id="rv-inline-movil">
   .rv-mob-bars { display: none; }
@@ -254,6 +388,73 @@
   .leaflet-popup-content, .leaflet-popup-content b, .leaflet-popup-content span, .leaflet-popup-content a { color: #ffffff !important; font-weight: 800 !important; }
   .leaflet-popup-close-button { color: #94a3b8 !important; }
   .ap-route-pin { display: none !important; }
+  /* ===== PULIDO VISUAL CABINA RUTAVOY ===== */
+  #rv-hud-viaje {
+    position: relative;
+    background: rgba(9, 13, 24, 0.84) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.22) !important;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.55) !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  #hud-progreso-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  #hud-progreso-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8 0%, #f59e0b 65%, #22c55e 100%);
+    transition: width 0.5s ease;
+  }
+  #rv-top-indices button {
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
+  }
+  .ap-libre {
+    opacity: 0.78;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .ap-libre:hover {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  .ap-dueno {
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.85), 0 0 12px rgba(250, 204, 21, 0.45) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ap-dueno:hover {
+    transform: scale(1.16);
+    box-shadow: 0 0 0 2px #fde047, 0 0 18px rgba(250, 204, 21, 0.75) !important;
+  }
+  .leaflet-overlay-pane svg path.leaflet-interactive {
+    filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.55));
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  #rv-extracto-piloto .item {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    padding: 8px 4px !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  #rv-extracto-piloto .item:last-child {
+    border-bottom: none !important;
+  }
+  #rv-extracto-piloto::-webkit-scrollbar {
+    width: 6px;
+  }
+  #rv-extracto-piloto::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 99px;
+  }
 </style>
 </head>
 <body>
@@ -840,12 +1041,12 @@
 <button id="btn-soporte-float" type="button" onclick="abrirSoporte()">
   💬 Soporte <span id="sop-badge" class="badge-sop hidden">0</span>
 </button>
-<script src="js/app.js?v=20261216172408"></script>
-<script src="js/extras.js?v=20261216172408"></script>
+<script src="js/app.js?v=20261216172511"></script>
+<script src="js/extras.js?v=20261216172511"></script>
 
 
 
-<script src="js/hud_mapa.js?v=20261216172408"></script>
+<script src="js/hud_mapa.js?v=20261216172511"></script>
 <script>
 (function() {
   let bienvenidaReproducida = false;
@@ -921,10 +1122,10 @@
   });
 })();
 </script>
-<script src="js/repostaje_real.js?v=20261216172408"></script>
-<script src="js/comunidad_viva.js?v=20261216172408"></script>
-<script src="js/contrato_ruta.js?v=20261216172408"></script>
-<script type="module" src="js/main_copilot.js?v=20261216172408"></script>
+<script src="js/repostaje_real.js?v=20261216172511"></script>
+<script src="js/comunidad_viva.js?v=20261216172511"></script>
+<script src="js/contrato_ruta.js?v=20261216172511"></script>
+<script type="module" src="js/main_copilot.js?v=20261216172511"></script>
 <script>
 (function(){
   const V_ACT = '20261216155633';
@@ -961,6 +1162,7 @@
 })();
 </script>
 </body>
+
 
 
 
