@@ -2177,12 +2177,18 @@ async function enviarSoporte() {
 
 window.borrarTicketSoporte = async function borrarTicketSoporte(id) {
   if (!perfil || !perfil.es_admin) { toast('Solo admin puede eliminar tickets', 'err'); return; }
-  let { error } = await sb.rpc('rt_admin_borrar_soporte', { p_id: String(id) });
-  if (error) {
-    const resDel = await sb.from('rt_soporte').delete().eq('id', id);
-    error = resDel.error;
+  const { data: borradosRpc, error: errRpc } = await sb.rpc('rt_admin_borrar_soporte', { p_id: String(id) });
+  if (!errRpc && Number(borradosRpc || 0) > 0) {
+    toast('🗑️ Mensaje eliminado', 'ok');
+    contarSoportePendiente();
+    abrirSoporte(true);
+    return;
   }
-  if (error) { toast('Error al eliminar: ' + error.message, 'err'); return; }
+  const { data: delRows, error: errDel } = await sb.from('rt_soporte').delete().eq('id', id).select('id');
+  if (errDel || !delRows || !delRows.length) {
+    toast('No se borró en Supabase: ' + ((errDel && errDel.message) || (errRpc && errRpc.message) || '0 filas afectadas (revisa política DELETE)'), 'err');
+    return;
+  }
   toast('🗑️ Mensaje eliminado', 'ok');
   contarSoportePendiente();
   abrirSoporte(true);
@@ -2720,6 +2726,7 @@ window.rtDesgloseViajeHtml = function(v) {
   }
   return '<div style="font-size:11px;color:#94a3b8;margin-top:3px">' + partes.join(' • ') + '</div>';
 };
+
 
 
 
