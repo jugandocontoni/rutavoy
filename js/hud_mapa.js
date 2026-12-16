@@ -67,7 +67,7 @@ window._rtCrearMenusMapa = function() {
       hud.innerHTML = '<div id="hud-progreso-track"><div id="hud-progreso-fill"></div></div>' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
           '<span>🚩 <b id="hud-orig" style="color:#fff">—</b> ➔ 🎯 <b id="hud-dest" style="color:var(--gold)">Sin destino</b></span>' +
-          '<span>| 📏 Total: <b id="hud-km-tot" style="color:#38bdf8">0 km</b> • Faltan: <b id="hud-km-rest" style="color:#fbbf24">0 km</b></span>' +
+          '<span>| 📏 <b id="hud-km-tot" style="display:none">0 km</b>Faltan: <b id="hud-km-rest" style="color:#fbbf24">0 km</b></span>' +
         '</div>' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
           '<span>⛽ <b id="hud-comb">—</b></span>' +
@@ -193,3 +193,4 @@ window._rtCrearMenusMapa = function() {
   }
   setInterval(actualizarBarraDesgasteHud, 1200);
 })();
+
