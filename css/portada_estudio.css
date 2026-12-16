@@ -127,3 +127,53 @@ body:has(#app-main:not(.hidden)) .rv-solo-portada {
 #app-main > header > * {
   flex-shrink: 0;
 }
+/* ===== HERO PORTADA 2 COLUMNAS CON CAMION COMPLETO ===== */
+.rv-hero-foto-completa {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(300px, 520px);
+  gap: 28px;
+  align-items: center;
+  max-width: 1120px;
+  margin: 0 auto 22px;
+  padding: 26px 28px;
+  border-radius: 22px;
+  background: radial-gradient(circle at 82% 28%, rgba(250, 204, 21, 0.14), transparent 52%),
+              linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(9, 13, 22, 0.96));
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+}
+.rv-hero-foto-completa .rv-hero-izq {
+  text-align: left;
+}
+.rv-hero-foto-completa .rv-hero-der {
+  width: 100%;
+  max-width: 520px;
+  justify-self: end;
+  border-radius: 18px;
+  padding: 10px;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.92));
+  border: 1px solid rgba(250, 204, 21, 0.28);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+}
+.rv-hero-foto-completa img[src*="portada-rutavoy"] {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: 330px !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  border-radius: 12px !important;
+  background: #070b14;
+  margin: 0 auto !important;
+}
+@media (max-width: 860px) {
+  .rv-hero-foto-completa {
+    grid-template-columns: 1fr;
+    padding: 18px 16px;
+    gap: 18px;
+  }
+  .rv-hero-foto-completa .rv-hero-der {
+    max-width: 100%;
+    justify-self: stretch;
+  }
+}
