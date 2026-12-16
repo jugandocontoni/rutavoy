@@ -115,3 +115,15 @@ body.en-app .rv-solo-portada,
 body:has(#app-main:not(.hidden)) .rv-solo-portada {
   display: none !important;
 }
+#app-main > header {
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+#app-main > header::-webkit-scrollbar {
+  display: none;
+}
+#app-main > header > * {
+  flex-shrink: 0;
+}

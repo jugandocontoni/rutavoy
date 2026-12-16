@@ -134,25 +134,28 @@ export class VoiceCopilot {
   }
 
   toggleHandsFree() {
+    this._hfGen = (this._hfGen || 0) + 1;
+    const gen = this._hfGen;
     this.handsFree = !this.handsFree;
     localStorage.setItem(this.storageHandsFreeKey, this.handsFree ? '1' : '0');
-    this._syncUI();
-    if (!this.recognition && typeof this._initRecognition === 'function') this._initRecognition();
     if (this._hfRestartTimer) {
       clearTimeout(this._hfRestartTimer);
       this._hfRestartTimer = null;
     }
+    if (!this.recognition && typeof this._initRecognition === 'function') this._initRecognition();
     if (this.recognition) {
       this.recognition.continuous = this.handsFree;
-      try { this.recognition.stop(); } catch (_) {}
       if (this.handsFree) {
         this._hfRestartTimer = setTimeout(() => {
           this._hfRestartTimer = null;
-          if (this.handsFree && !this.listening) {
-            try { this.recognition.start(); } catch (_) {}
-          }
-        }, 350);
+          if (this._hfGen !== gen || !this.handsFree || this.listening) return;
+          try { this.recognition.start(); } catch (_) {}
+        }, 450);
         this.speak('Manos libres activo. Di Oye o Copiloto para hablarme sin tocar nada.', true);
+      } else {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        this.speaking = false;
+        try { this.recognition.abort(); } catch (_) {}
       }
     }
     this._syncUI();
@@ -237,6 +240,7 @@ export class VoiceCopilot {
     };
 
     rec.onend = () => {
+      const gen = this._hfGen || 0;
       this.listening = false;
       this._syncUI();
       if (this._hfRestartTimer) {
@@ -244,13 +248,12 @@ export class VoiceCopilot {
         this._hfRestartTimer = null;
       }
       if (this.handsFree) {
-        const espera = this._hfBackoffMs || 350;
+        const espera = this._hfBackoffMs || 450;
         this._hfBackoffMs = 0;
         this._hfRestartTimer = setTimeout(() => {
           this._hfRestartTimer = null;
-          if (this.handsFree && !this.listening) {
-            try { rec.start(); } catch (_) {}
-          }
+          if ((this._hfGen || 0) !== gen || !this.handsFree || this.listening) return;
+          try { rec.start(); } catch (_) {}
         }, espera);
       }
     };
