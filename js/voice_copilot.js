@@ -1,4 +1,4 @@
-﻿export class VoiceCopilot {
+export class VoiceCopilot {
   constructor(options = {}) {
     this.storageNameKey = options.storageNameKey || 'rv_nombre_copiloto';
     this.storageHandsFreeKey = 'rv_manos_libres';
@@ -138,11 +138,20 @@
     localStorage.setItem(this.storageHandsFreeKey, this.handsFree ? '1' : '0');
     this._syncUI();
     if (!this.recognition && typeof this._initRecognition === 'function') this._initRecognition();
+    if (this._hfRestartTimer) {
+      clearTimeout(this._hfRestartTimer);
+      this._hfRestartTimer = null;
+    }
     if (this.recognition) {
-      try { this.recognition.stop(); } catch (_) {}
       this.recognition.continuous = this.handsFree;
+      try { this.recognition.stop(); } catch (_) {}
       if (this.handsFree) {
-        setTimeout(() => { try { this.recognition.start(); } catch (_) {} }, 150);
+        this._hfRestartTimer = setTimeout(() => {
+          this._hfRestartTimer = null;
+          if (this.handsFree && !this.listening) {
+            try { this.recognition.start(); } catch (_) {}
+          }
+        }, 350);
         this.speak('Manos libres activo. Di Oye o Copiloto para hablarme sin tocar nada.', true);
       }
     }
@@ -212,20 +221,37 @@
     };
 
     rec.onerror = (ev) => {
-      if (ev.error === 'not-allowed') {
+      const err = ev && ev.error;
+      if (err === 'not-allowed' || err === 'service-not-allowed') {
         this.handsFree = false;
         localStorage.setItem(this.storageHandsFreeKey, '0');
+        if (this._hfRestartTimer) {
+          clearTimeout(this._hfRestartTimer);
+          this._hfRestartTimer = null;
+        }
         this.listening = false;
         this._syncUI();
+      } else if (err === 'audio-capture' || err === 'network') {
+        this._hfBackoffMs = 1500;
       }
     };
 
     rec.onend = () => {
       this.listening = false;
       this._syncUI();
-      // Reactivación inmediata dentro del mismo evento onend (permitido por Chrome sin clic)
+      if (this._hfRestartTimer) {
+        clearTimeout(this._hfRestartTimer);
+        this._hfRestartTimer = null;
+      }
       if (this.handsFree) {
-        try { rec.start(); } catch (_) {}
+        const espera = this._hfBackoffMs || 350;
+        this._hfBackoffMs = 0;
+        this._hfRestartTimer = setTimeout(() => {
+          this._hfRestartTimer = null;
+          if (this.handsFree && !this.listening) {
+            try { rec.start(); } catch (_) {}
+          }
+        }, espera);
       }
     };
 
@@ -277,13 +303,23 @@
   _syncUI() {
     const btnHF = document.getElementById('btn-voice-handsfree');
     if (this.btnMic) {
-      this.btnMic.style.border = this.listening ? '1.5px solid #ef4444' : '';
+      this.btnMic.style.boxSizing = 'border-box';
+      this.btnMic.style.width = '132px';
+      this.btnMic.style.minWidth = '132px';
+      this.btnMic.style.whiteSpace = 'nowrap';
+      this.btnMic.style.textAlign = 'center';
+      this.btnMic.style.border = this.listening ? '1.5px solid #ef4444' : '1.5px solid transparent';
       this.btnMic.style.color = this.listening ? '#fca5a5' : '';
       this.btnMic.textContent = this.listening ? '🔴 Escuchando' : '🎙️ Copiloto';
     }
     if (btnHF) {
+      btnHF.style.boxSizing = 'border-box';
+      btnHF.style.width = '156px';
+      btnHF.style.minWidth = '156px';
+      btnHF.style.whiteSpace = 'nowrap';
+      btnHF.style.textAlign = 'center';
       btnHF.textContent = this.handsFree ? '🟢 Manos libres: ON' : '⚪ Manos libres';
-      btnHF.style.border = this.handsFree ? '1.5px solid #22c55e' : '';
+      btnHF.style.border = this.handsFree ? '1.5px solid #22c55e' : '1.5px solid transparent';
       btnHF.style.color = this.handsFree ? '#86efac' : '';
     }
     if (this.btnMute) this.btnMute.textContent = this.muted ? '🔇 Voz: OFF' : '🔊 Voz: ON';
