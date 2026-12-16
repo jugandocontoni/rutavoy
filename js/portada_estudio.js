@@ -81,7 +81,7 @@
       if (logueado) {
         const fg = document.getElementById('rv-footer-guias');
         const bm = document.getElementById('rv-banda-metricas');
-        if (fg) fg.remove();
+        if (fg) fg.remove(); document.querySelectorAll('a[href*="/guias/"]').forEach(function(a) { const p = a.closest('section, footer, div'); if (p && !p.closest('#app-main')) p.style.display = 'none'; });
         if (bm) bm.remove();
       }
     };
@@ -91,6 +91,7 @@
   document.addEventListener('DOMContentLoaded', vigilarLogin);
   window.addEventListener('load', pulirPortada);
 })();
+
 
 
 

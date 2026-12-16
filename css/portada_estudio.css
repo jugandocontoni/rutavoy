@@ -209,3 +209,11 @@ body.en-app #rv-banda-metricas {
   padding: 0 !important;
   overflow: hidden !important;
 }
+
+/* Ocultar cualquier bloque estatico de guias cuando el usuario esta dentro de la app */
+body:has(#app-main:not(.hidden)) div:has(> a[href*="/guias/"]),
+body:has(#app-main:not(.hidden)) section:has(a[href*="/guias/"]),
+body.en-app div:has(> a[href*="/guias/"]),
+body.en-app section:has(a[href*="/guias/"]) {
+  display: none !important;
+}
