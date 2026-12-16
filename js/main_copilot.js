@@ -240,7 +240,8 @@ function ejecutarAccionesRutavoy(actions = []) {
               p_detalle: (Math.round(desgAct * 10) / 10) + '% de desgaste puesto a punto',
               p_coste: costeT,
               p_comision: comT,
-              p_limpiar_desgaste: true
+              p_limpiar_desgaste: true,
+              p_desgaste: desgAct
             });
             if (errT) {
               if (typeof toast === 'function') toast(errT.message, 'err');
@@ -585,6 +586,7 @@ setTimeout(() => {
     bAi.onclick = () => brain.promptApiKey();
   }
 }, 300);
+
 
 
 

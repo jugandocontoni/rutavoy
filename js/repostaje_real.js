@@ -92,7 +92,8 @@
         p_detalle: of.detalle,
         p_coste: of.importe,
         p_comision: comisionDueno,
-        p_limpiar_desgaste: of.tipo === 'TALLER'
+        p_limpiar_desgaste: of.tipo === 'TALLER',
+        p_desgaste: of.tipo === 'TALLER' ? Math.min(100, Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0))) : null
       });
 
       if (error) {
@@ -205,4 +206,5 @@
     } catch (_) {}
   }, 90000);
 })();
+
 
