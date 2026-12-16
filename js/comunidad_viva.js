@@ -145,7 +145,7 @@
       }
       tagDesg.style.background = 'rgba(15,23,42,0.9)';
       tagDesg.style.color = '#ffffff'; tagDesg.style.fontWeight = '900';
-      tagDesg.textContent = '🔧 ' + desg + '% (' + coste + ' R$)';
+      tagDesg.textContent = ''; tagDesg.style.display = 'none';
     }
 
     document.querySelectorAll('.leaflet-popup-content').forEach(function(pop) {

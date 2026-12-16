@@ -120,16 +120,16 @@ window._rtCrearMenusMapa = function() {
     }
     
     if (!window._rvCombPoll && typeof fetch === 'function') {
-      window._rvCombPoll = setInterval(async function() {
+      window._rvCombPoll = setInterval(async function() { if (window._rvCombFalloTs && (Date.now() - window._rvCombFalloTs) < 15000) return;
         try {
           const r = await fetch("http://127.0.0.1:8765/telemetry", { cache: 'no-store' });
           if (!r.ok) return;
           const j = await r.json();
-          if (j && j.comb_l != null) {
+          window._rvCombFalloTs = 0; if (j && j.comb_l != null) {
             window._rvCombVivo = Math.round(Number(j.comb_l));
             if (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) ultimaTelemetria.comb_l = j.comb_l;
           }
-        } catch (_) {}
+        } catch (_) { window._rvCombFalloTs = Date.now(); }
       }, 2000);
     }
     const combVal = (window._rvCombVivo != null)
