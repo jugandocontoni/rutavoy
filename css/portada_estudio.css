@@ -268,3 +268,30 @@ html body #auth-overlay.hero-overlay {
   font-weight: 600 !important;
   letter-spacing: 0.01em;
 }
+/* ===== VISTA PREVIA MAPA EN PORTADA ===== */
+.rv-preview-mapa {
+  max-width: 1120px;
+  margin: 18px auto 22px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #070b14;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.5);
+}
+.rv-preview-mapa-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(15, 23, 42, 0.94);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 12px;
+  color: #cbd5e1;
+  font-weight: 700;
+}
+.rv-preview-mapa img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
