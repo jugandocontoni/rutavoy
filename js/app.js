@@ -713,7 +713,7 @@ async function cargarPerfil() {
   document.getElementById('ui-camion').textContent = perfil.camion_actual || 'RENAULT_T';
   const rachaActual = Number(perfil.racha_limpia || 0);
   const multRacha = 1 + Math.min(0.50, rachaActual * 0.05);
-  document.getElementById('ui-racha').textContent = rachaActual + (rachaActual > 0 ? ' (×' + multRacha.toFixed(2) + ')' : '');
+  if (document.getElementById('ui-racha')) document.getElementById('ui-racha').textContent = '0';
 const desgVal = Number((perfil.hangares && perfil.hangares[perfil.camion_actual] && perfil.hangares[perfil.camion_actual].desgaste) || 0);
   const elDesg = document.getElementById('ui-desgaste');
   if (elDesg) {
@@ -1181,7 +1181,7 @@ function calcularEstimacionViaje(kmTotales, infoFlota, dest, masaT) {
   const bonusRealista = Math.round(pagoBase * Number(CFG.realista_pct || 0.20));
   const penDuro = Math.round(pagoBase * Number(CFG.duro_pct || 0.25));
   const rachaPct = Math.min(0.50, Number((perfil && perfil.racha_limpia) || 0) * 0.05);
-  const bonusRacha = Math.round(pagoBase * rachaPct);
+  const bonusRacha = 0;
   const catDest = String(dest.cat || '').toUpperCase();
 
   let bonusDueno = 0, pctPiloto = 0, capPiloto = 0;
@@ -2538,6 +2538,7 @@ async function tomarAlquilerJugador(alqId) {
     }
   }, 2000);
 })();
+
 
 
 
