@@ -161,3 +161,38 @@ body.en-app #rv-banda-metricas,
 body.en-app #rv-footer-guias {
   display: none !important;
 }
+
+/* ===== PORTADA UN SOLO BLOQUE + SOPORTE FLOTANTE FIJO + GUIAS ===== */
+body:not(.en-app) > *:not(#btn-soporte-float):not(.overlay) {
+  position: relative;
+  z-index: 1;
+}
+
+.rv-bloque-unico {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  grid-template-columns: 1fr !important;
+  max-width: 820px !important;
+  width: calc(100% - 32px) !important;
+  margin: 22px auto 0 !important;
+  gap: 18px !important;
+}
+
+.rv-bloque-unico > *,
+.auth-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+#btn-soporte-float {
+  position: fixed !important;
+  right: 16px !important;
+  bottom: calc(14px + env(safe-area-inset-bottom)) !important;
+  z-index: 12000 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}

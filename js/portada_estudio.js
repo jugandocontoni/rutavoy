@@ -62,11 +62,17 @@
         '<div class="rv-guias-grid">' +
         GUIAS.map(function(g) { return '<a href="' + g[0] + '">' + g[1] + '</a>'; }).join('') +
         '</div>';
-      const _cont = document.getElementById('auth-screen') || document.getElementById('login-screen') || document.body; _cont.appendChild(foot);
+          const authCard = document.querySelector('.auth-card');
+    if (authCard && authCard.parentElement) {
+      authCard.parentElement.classList.add('rv-bloque-unico');
+    }
+    const _cont = (authCard && authCard.parentElement) || document.body;
+    _cont.appendChild(foot);
     }
   }
 
   document.addEventListener('DOMContentLoaded', pulirPortada);
   setInterval(pulirPortada, 900);
 })();
+
 
