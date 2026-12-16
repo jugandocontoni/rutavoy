@@ -1,3 +1,19 @@
+window.rtLeerMaximoPro = function() {
+  const sidebar = document.querySelector('aside.sidebar');
+  const txt = sidebar ? (sidebar.innerText || '') : '';
+  const m = txt.match(/Máximo Pro[^\d]{0,30}([\d.]+)/i);
+  if (m) {
+    const n = Number(m[1].replace(/\./g, ''));
+    if (n > 0) return n;
+  }
+  const hp = (document.getElementById('hud-pago')?.textContent || '').replace(/[^\d]/g, '');
+  return Number(hp) > 0 ? Number(hp) : 0;
+};
+window.rtEsperarMaximoPro = function(cb, intentos) {
+  const v = window.rtLeerMaximoPro();
+  if (v > 0 || (intentos || 0) >= 16) { cb(v); return; }
+  setTimeout(function() { window.rtEsperarMaximoPro(cb, (intentos || 0) + 1); }, 250);
+};
 ﻿/* ===== RUTAVOY EXTRAS (BLOQUE 1) ===== */
 window.rtVozActiva = localStorage.getItem('rt_voz_gps') !== '0';
 window._rtUltimoAvisoVoz = 0;
@@ -121,7 +137,7 @@ window._rtInitUI = function() {
           const pago = mBase ? Number(mBase[1].replace(/\./g, '')) : Math.min(Number(CFG.tope_base || 65000), Math.round((Number(CFG.tarifa_fija || 350) + km * Number(CFG.tarifa_km || 6.8)) * Number(CFG.mult_evento || 1)));
           const c = { origenCod: origenViaje.codigo, origenNom: origenViaje.nombre || origenViaje.codigo, destinoCod: dest.codigo, destinoNom: dest.nombre || dest.codigo, km: km, pago: pago };
           localStorage.setItem('rt_contrato_activo', JSON.stringify(c));
-          const _hudP = (document.getElementById('hud-pago')?.textContent || '').replace(/[^\d]/g, ''); const _pagoVoz = Number(_hudP) > 0 ? Number(_hudP) : c.pago; window.rtHablarAhora('ruta fijada de ' + c.origenNom + ' a ' + c.destinoNom + ' por ' + _pagoVoz + ' R$.', true);
+          window.rtEsperarMaximoPro(function(_mp) { if (_mp > 0) window.rtHablarAhora('ruta fijada de ' + c.origenNom + ' a ' + c.destinoNom + ' por ' + _mp + ' R$.', true); });
         }
       }, 250);
     }
@@ -303,13 +319,7 @@ window._rtInitUI = function() {
 
     const nom = (perfil.apodo || 'Toni').split('_')[0];
     if (c && c.destinoNom && c.pago && 'speechSynthesis' in window) {
-      const _hpIni = (document.getElementById('hud-pago')?.textContent || '').replace(/[^\d]/g, ''); const _pIni = Number(_hpIni) > 0 ? Number(_hpIni) : c.pago; const msg = 'Hola ' + nom + ', tienes un viaje preparado hacia ' + c.destinoNom + ' y listo para entregar por ' + _pIni + ' R$. Adelante y buena ruta.';
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(msg);
-      u.lang = 'es-ES';
-      u.rate = 1.03;
-      u.onstart = function() { saludoPendiente = false; };
-      window.speechSynthesis.speak(u);
+      window.rtEsperarMaximoPro(function(_mp) { if (_mp > 0) window.rtHablarAhora('Hola ' + nom + ', tienes un viaje preparado hacia ' + c.destinoNom + ' por un total máximo pro de ' + _mp + ' R$. Adelante y buena ruta.', true); });
     }
   }
 
