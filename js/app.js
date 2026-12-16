@@ -2176,9 +2176,13 @@ async function enviarSoporte() {
 }
 
 window.borrarTicketSoporte = async function borrarTicketSoporte(id) {
-  if (!perfil || !perfil.es_admin) return;
-  const { error } = await sb.rpc('rt_admin_borrar_soporte', { p_id: String(id) });
-  if (error) { toast(error.message, 'err'); return; }
+  if (!perfil || !perfil.es_admin) { toast('Solo admin puede eliminar tickets', 'err'); return; }
+  let { error } = await sb.rpc('rt_admin_borrar_soporte', { p_id: String(id) });
+  if (error) {
+    const resDel = await sb.from('rt_soporte').delete().eq('id', id);
+    error = resDel.error;
+  }
+  if (error) { toast('Error al eliminar: ' + error.message, 'err'); return; }
   toast('🗑️ Mensaje eliminado', 'ok');
   contarSoportePendiente();
   abrirSoporte(true);
@@ -2716,5 +2720,6 @@ window.rtDesgloseViajeHtml = function(v) {
   }
   return '<div style="font-size:11px;color:#94a3b8;margin-top:3px">' + partes.join(' • ') + '</div>';
 };
+
 
 
