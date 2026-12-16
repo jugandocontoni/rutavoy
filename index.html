@@ -21,7 +21,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"RUTAVOY","url":"https://rutavoy.com","description":"Plataforma de economía persistente, mapa GPS en vivo, gestión de VTC, compraventa de empresas y Radio CB para Euro Truck Simulator 2.","genre":["Simulation","Truck Simulator","Economy"],"gamePlatform":"PC","applicationCategory":"Game","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
 </script>
-<link rel="stylesheet" href="css/portada.css?v=20261216114254">
+<link rel="stylesheet" href="css/portada.css?v=20261216114605">
 <meta name="description" content="Conecta tu Euro Truck Simulator 2 (ETS2) y próximamente American Truck Simulator (ATS) en tiempo real. Compra gasolineras, empresas y puertos, crea tu VTC, habla por Radio CB Canal 19 y usa tu móvil como GPS con copiloto por voz. ¡100% Gratis!">
 <meta name="keywords" content="Euro Truck Simulator 2, ETS2 economía virtual, ETS2 multijugador, VTC ETS2, telemetría ETS2, GPS móvil ETS2, Radio CB ETS2, simulador camiones online, Rutavoy">
 <meta name="robots" content="index, follow">
@@ -39,7 +39,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"VideoGame","name":"RUTAVOY","url":"https://rutavoy.com","description":"Plataforma de economía persistente, mapa GPS en vivo, gestión de VTC y Radio CB para Euro Truck Simulator 2.","genre":["Simulation","Truck Simulator","Economy"],"gamePlatform":"PC","applicationCategory":"Game"}
 </script>
-<link rel="stylesheet" href="css/portada.css?v=20261216114254">
+<link rel="stylesheet" href="css/portada.css?v=20261216114605">
 <meta name="description" content="Conecta Euro Truck Simulator 2 en tiempo real con RUTAVOY. Conducción limpia, Radio CB Canal 19, compra ciudades, puertos y gasolineras y cobra R$ por tus entregas.">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#060910">
@@ -216,9 +216,9 @@
   .leaflet-popup-close-button { color: #94a3b8 !important; }
   .ap-route-pin { display: none !important; }
 </style>
-<link rel="stylesheet" href="css/movil.css?v=20261216114254">
+<link rel="stylesheet" href="css/movil.css?v=20261216114605">
 
-<link rel="stylesheet" href="css/hud_mapa.css?v=20261216114254">
+<link rel="stylesheet" href="css/hud_mapa.css?v=20261216114605">
   <meta property="og:image:secure_url" content="https://rutavoy.com">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -364,69 +364,22 @@
 <div id="modal-instrucciones" class="overlay hidden" style="z-index:100002">
   <div class="modal" style="max-width:600px;max-height:88vh;overflow-y:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <h3 style="margin:0;color:var(--gold);font-size:18px">📖 Manual del Transportista — RUTAVOY</h3>
+      <h3 style="margin:0;color:var(--gold);font-size:18px">📖 Cómo funciona RUTAVOY</h3>
       <button type="button" class="btn btn-dark btn-sm" onclick="cerrarModal('modal-instrucciones')">✖</button>
     </div>
-
-    <!-- CAJA DE DESCARGA RÁPIDA -->
-    <div class="box" style="background:rgba(250,204,21,0.08);border:1.5px solid var(--gold);text-align:center;padding:14px;margin-bottom:12px">
-      <div style="font-weight:900;font-size:14px;margin-bottom:6px;color:#fff">📦 Conector Oficial para ETS2</div>
-      <p style="font-size:12px;color:#cbd5e1;margin:0 0 10px">Descarga el instalador automático único (.exe): detecta tu Euro Truck Simulator 2 en cualquier disco, instala el plugin DLL e instala C:\RUTAVOY con acceso directo en tu Escritorio.</p>
-      <a href="RUTAVOY_Instalador.exe" download class="btn btn-gold" style="text-decoration:none;font-size:14px;font-weight:900;padding:12px;box-shadow:0 4px 15px rgba(250,204,21,0.35)">
-        📥 DESCARGAR INSTALADOR AUTOMÁTICO (.EXE)
-      </a>
+    <div style="background:rgba(56,189,248,0.10);border:1px solid var(--cyan);border-radius:10px;padding:12px;margin-bottom:12px;font-size:13px;line-height:1.55">
+      <b>1. Conecta ETS2 una sola vez:</b> descarga e instala <a href="RUTAVOY_Instalador.exe" style="color:var(--cyan);font-weight:800">RUTAVOY_Instalador.exe</a> y ábrelo antes de rodar.<br>
+      <b>2. Flota 100% libre:</b> conduce cualquier camión de ETS2 desde el primer día cobrando el <b>100%</b>, sin alquileres ni pases VIP.<br>
+      <b>3. Rutas y pagos automáticos:</b> coge cualquier carga en ETS2 y RUTAVOY fija origen, destino y pago neto desde el primer kilómetro. Al descargar cobras solo.<br>
+      <b>4. Propiedades en el mapa:</b>
+      <ul style="margin:6px 0 0 18px;padding:0">
+        <li><b>⛽ Gasolineras:</b> el dueño cobra el <b>25%</b> cuando otro piloto reposta en ETS2 y arranca.</li>
+        <li><b>🔧 Talleres:</b> el dueño cobra el <b>40%</b> cuando otro piloto repara daños reales en ETS2.</li>
+        <li><b>⛴️ Puertos:</b> el dueño cobra el <b>25%</b> cuando otro piloto embarca en ferry o tren.</li>
+        <li><b>🏢 Empresas:</b> entregar en una propiedad de otro jugador suma <b>+20%</b> extra (+10% si es tuya).</li>
+      </ul>
     </div>
-
-    <div style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;line-height:1.55;color:#e2e8f0">
-
-      <!-- PASO 1 -->
-      <div class="box">
-        <h4 style="margin:0 0 6px;color:var(--cyan)">1️⃣ Conexión con Euro Truck Simulator 2 (Solo una vez)</h4>
-        <ol style="margin:0;padding-left:18px">
-          <li>Descarga el instalador automático (.exe) con el botón amarillo de arriba y haz doble clic.</li>
-          <li>Copia <code>scs-telemetry.dll</code> dentro de la carpeta de plugins de tu juego:<br>
-            <small style="color:var(--muted)"><code>...\Euro Truck Simulator 2\bin\win_x64\plugins\</code></small>
-          </li>
-          <li>El instalador arranca automáticamente <b>puente_rutavoy.exe</b> y te crea un acceso directo en tu Escritorio para próximas sesiones.</li>
-          <li>Al entrar a ETS2, pulsa <b>"Aceptar"</b> en el aviso de SDK avanzado.</li>
-        </ol>
-      </div>
-
-      <!-- PASO 2 -->
-      <div class="box">
-        <h4 style="margin:0 0 6px;color:var(--green)">2️⃣ Cabina GPS, Copiloto por Voz y Bonificaciones</h4>
-        <ul style="margin:0;padding-left:18px">
-          <li><b>🧠 Copiloto IA Avanzado (Opcional y 100% Gratuito):</b> El Copiloto por Voz ya funciona <b>sin configurar nada</b> para órdenes rápidas (gasolineras, talleres, mejores rutas y estado). Si además quieres <b>conversación libre total, razonamiento estratégico y memoria en ruta</b>, pulsa el botón <b>🧠 IA</b> arriba y pega una clave gratuita de <b>Google AI Studio</b> (se guarda solo en tu navegador y nunca caduca).</li>
-      <li><b>🧭 Copiloto GPS Inteligente:</b> Activa <b>🔊 Voz GPS: ON</b> arriba. Te llamará por tu nombre y te avisará en carretera de <b>miradores cercanos, compañeros en el Canal 19, propiedades de otros jugadores, zonas calientes y autonomía de gasoil</b>.</li>
-          <li><b>🎛️ Controles rápidos en mapa:</b> Usa los botones superiores (<b>📑 ÍNDICE</b>, <b>🗺️ ÍNDICE DEL MAPA</b>, <b>📋 Cargas / Destino</b>, <b>🔊 Voz GPS</b> y <b>🎯 Seguir camión</b>) o pulsa en <b>Sin destino</b> abajo para fijar ruta al instante.</li>
-          <li><b>🚦 Modo Realista (≤ 92 km/h) y Convoy:</b> Mantenerte a ≤ 92 km/h da un <b>+20% extra</b>, y viajar cerca de otros camioneros suma otro <b>+15%</b>.</li>
-        </ul>
-      </div>
-
-      <!-- PASO 3 -->
-      <div class="box">
-        <h4 style="margin:0 0 6px;color:var(--gold)">3️⃣ Gasoil, Talleres, Propiedades y Comisiones Reales</h4>
-        <ul style="margin:0;padding-left:18px">
-          <li><b>⛽ Gasolineras (25% comisión):</b> Al repostar en ETS2 y arrancar se descuentan los litros automáticamente. Si la gasolinera tiene dueño, cobra el <b>25%</b> al instante.</li>
-          <li><b>⛴️ Puertos y Ferries (25% comisión):</b> Al embarcar en un ferry o Eurotúnel en ETS2 se descuenta el billete automáticamente y el dueño del puerto más cercano cobra el <b>25%</b> al instante.</li>
-          <li><b>🔧 Talleres Automáticos (40% comisión):</b> Al reparar daños reales de tu camión dentro de un taller de ETS2 se cobra la reparación en R$ automáticamente y el dueño del taller más cercano cobra el <b>40%</b> (además resetea tu revisión de odómetro cada 15.000 km).</li>
-          <li><b>🏭 Empresas, Gasolineras, Talleres, Áreas y Puertos (créditos R$ del juego):</b> Cómpralos con <b>R$</b> en el mapa y cobra tasas pasivas cada vez que carguen (<b>12%</b>) o entreguen (<b>15%–25%</b>) en tus instalaciones.</li>
-          <li><b>⏳ Regla de Actividad (3 meses):</b> Para evitar propiedades abandonadas, si un jugador pasa <b>3 meses sin conectarse</b>, sus propiedades compradas se venden automáticamente al sistema ingresándole el <b>70% de su valor</b> en su saldo. En cuentas VIP, tras 3 meses sin renovar, sus concesiones VIP se liberan sin reembolso.</li>
-        </ul>
-      </div>
-
-      <!-- PASO 4 -->
-      <div class="box">
-        <h4 style="margin:0 0 6px;color:#c084fc">4️⃣ Radio CB en Vivo, VTCs, Miradores y Mercado P2P</h4>
-        <ul style="margin:0;padding-left:18px">
-          <li><b>📻 Radio CB Canal 19:</b> Entra en la pestaña <b>Radio CB</b>, selecciona tu micrófono en el desplegable y mantén pulsado <b>ESPACIO</b> (verás moverse la barra verde de voz) para hablar en directo con otros transportistas.</li>
-          <li><b>📸 Miradores (Postales):</b> Pasa a menos de 95 km/h junto a los miradores morados para sellar postales en tu Pasaporte y ganar <b>R$</b> al instante.</li>
-          <li><b>🏢 Empresas Virtuales (VTC) y Mercado P2P:</b> Únete o crea tu propia VTC. Al completar 5 viajes desbloqueas la compraventa libre de camiones y nodos con otros jugadores.</li>
-        </ul>
-      </div>
-
-    </div>
-
+    <p style="font-size:12.5px;color:var(--muted);margin:0">🎙️ <b>Copiloto por voz:</b> si configuras tu clave de Gemini, la IA local se desactiva sola. Usa el botón <b>Gemini: ON / IA Local: ON</b> de la barra superior para alternar cuando quieras.</p>
     <button type="button" class="btn btn-gold" style="width:100%;margin-top:12px;font-weight:800" onclick="cerrarModal('modal-instrucciones')">Entendido, ¡a la carretera!</button>
   </div>
 </div>
@@ -516,8 +469,7 @@
         </div>
         <div id="sim-status" style="font-size:13px;color:var(--muted);margin-top:6px">Buscando puente_rutavoy.exe (C:\RUTAVOY) en puerto 8765...</div>
         <div style="display:flex;gap:6px;margin-top:8px">
-          <input id="inp-dest-manual" type="text" maxlength="28" autocomplete="off" spellcheck="false" placeholder="Destino (ej: MADRID o ES_MADRID)" style="margin-top:0;text-transform:uppercase" onkeydown="if(event.key==='Enter')fijarDestinoInput()">
-          <button type="button" class="btn btn-cyan btn-sm" onclick="fijarDestinoInput()">🎯 Fijar</button><button type="button" class="btn btn-red btn-sm" style="margin-left:4px" onclick="desfijarRutaYRecomendar()">❌ Desfijar</button>
+          <span style="font-size:12px;color:var(--muted)">🚛 La ruta y el pago se cargan automáticamente al coger carga en ETS2.</span>
         </div>
         <div id="ruta-est" style="margin-top:8px;font-size:13px;color:var(--gold)"></div>
       </div>
@@ -900,12 +852,12 @@
 <button id="btn-soporte-float" type="button" onclick="abrirSoporte()">
   💬 Soporte <span id="sop-badge" class="badge-sop hidden">0</span>
 </button>
-<script src="js/app.js?v=20261216114254"></script>
-<script src="js/extras.js?v=20261216114254"></script>
+<script src="js/app.js?v=20261216114605"></script>
+<script src="js/extras.js?v=20261216114605"></script>
 
 
 
-<script src="js/hud_mapa.js?v=20261216114254"></script>
+<script src="js/hud_mapa.js?v=20261216114605"></script>
 <script>
 (function() {
   let bienvenidaReproducida = false;
@@ -981,13 +933,13 @@
   });
 })();
 </script>
-<script src="js/repostaje_real.js?v=20261216114254"></script>
-<script src="js/comunidad_viva.js?v=20261216114254"></script>
-<script src="js/contrato_ruta.js?v=20261216114254"></script>
-<script type="module" src="js/main_copilot.js?v=20261216114254"></script>
+<script src="js/repostaje_real.js?v=20261216114605"></script>
+<script src="js/comunidad_viva.js?v=20261216114605"></script>
+<script src="js/contrato_ruta.js?v=20261216114605"></script>
+<script type="module" src="js/main_copilot.js?v=20261216114605"></script>
 <script>
 (function(){
-  const V_ACT = '20261216114254';
+  const V_ACT = '20261216114605';
   let syncEnCurso = false;
   let avisoMostrado = false;
 
@@ -1021,4 +973,5 @@
 })();
 </script>
 </body>
+
 

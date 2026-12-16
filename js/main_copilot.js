@@ -1,6 +1,6 @@
 ﻿import { buscarEnBaseConocimiento } from './copilot_kb.js';
-import { VoiceCopilot } from './voice_copilot.js?v=20261216114254';
-import { GeminiBrain } from './gemini_brain.js?v=20261216114254';
+import { VoiceCopilot } from './voice_copilot.js?v=20261216114605';
+import { GeminiBrain } from './gemini_brain.js?v=20261216114605';
 import { CopilotMemory } from './copilot_memory.js';
 const mem = new CopilotMemory();
 
@@ -379,7 +379,7 @@ function respaldoLocalRutavoy(texto, ctx) {
   }
   if (/(cuanto tardo|cuánto tardo|hora de llegada|tiempo restante|cuanto queda de ruta|cuánto queda de ruta)/.test(t)) {
     let contrato = null;
-    try { contrato = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
+    contrato = (typeof window._rvContratoEts2 !== 'undefined' && window._rvContratoEts2) ? window._rvContratoEts2 : null;
     if (!contrato) return { speech: 'No tienes ninguna ruta fijada ahora mismo.', actions: [] };
     const vel = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && Number(ultimaTelemetria.vel_kmh) > 15) ? Number(ultimaTelemetria.vel_kmh) : 80;
     const mins = Math.max(1, Math.round((Number(contrato.km || 100) / vel) * 60));
@@ -531,7 +531,49 @@ function respaldoLocalRutavoy(texto, ctx) {
   return { speech: `${nombre}, dime qué necesitas: puedo buscarte gasolineras, talleres, áreas, fijar destinos, consultar tu estado o buscar las rutas más rentables.`, actions: [] };
 }
 
-const brain = new GeminiBrain({ btnAiId: 'btn-gemini-ai', getContext: obtenerContextoRutavoy, fallbackHandler: respaldoLocalRutavoy });
+const respaldoLocalExclusivo = function(texto, ctx) {
+  if (window.rvGeminiActivo()) {
+    return { speech: 'Gemini no ha podido responder en este momento. Pulsa el botón Gemini ON para cambiar a la IA local.', actions: [] };
+  }
+  return respaldoLocalRutavoy(texto, ctx);
+};
+const brain = new GeminiBrain({
+  btnAiId: 'btn-gemini-ai',
+  getContext: obtenerContextoRutavoy,
+  fallbackHandler: respaldoLocalExclusivo
+});
+const _origBrainAsk = brain.ask.bind(brain);
+brain.ask = async function(texto) {
+  if (window.rvGeminiPausada()) {
+    return respaldoLocalRutavoy(texto, obtenerContextoRutavoy());
+  }
+  return _origBrainAsk(texto);
+};
+window.rvGeminiPausada = function() {
+  return localStorage.getItem('rv_gemini_pausada') === '1';
+};
+window.rvGeminiActivo = function() {
+  return !window.rvGeminiPausada() && typeof brain !== 'undefined' && !!brain.apiKey;
+};
+window.rvToggleGeminiTemporal = function() {
+  const pausar = !window.rvGeminiPausada();
+  localStorage.setItem('rv_gemini_pausada', pausar ? '1' : '0');
+  if (typeof window.rvActualizarBtnGeminiToggle === 'function') window.rvActualizarBtnGeminiToggle();
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  if (typeof copilot !== 'undefined' && copilot) {
+    copilot.speak(pausar ? 'Gemini en pausa. IA local activada.' : 'Gemini activado. IA local desactivada.', true);
+  }
+};
+window.rvActualizarBtnGeminiToggle = function() {
+  const b = document.getElementById('btn-gemini-toggle');
+  if (!b) return;
+  const tieneKey = typeof brain !== 'undefined' && !!brain.apiKey;
+  const activa = tieneKey && !window.rvGeminiPausada();
+  b.textContent = activa ? '✨ Gemini: ON' : '🤖 IA Local: ON';
+  b.style.color = activa ? '#38bdf8' : '#fbbf24';
+  b.title = activa ? 'Pulsa para pausar Gemini temporalmente y usar la IA local' : 'Pulsa para activar Gemini (si tienes API Key configurada)';
+};
+
 const copilot = new VoiceCopilot({
   btnMicId: 'btn-voice-mic', btnMuteId: 'btn-voice-mute', btnNameId: 'btn-voice-name', inputCmdId: 'input-text-cmd', defaultName: 'Toni',
   onCommand: async (spokenOrTyped) => {
@@ -601,11 +643,24 @@ setTimeout(() => {
     bMute.onclick = () => copilot.toggleMute();
   }
   const bAi = document.getElementById('btn-gemini-ai');
+  if (bAi && !document.getElementById('btn-gemini-toggle') && bAi.parentElement) {
+    const bTog = document.createElement('button');
+    bTog.id = 'btn-gemini-toggle';
+    bTog.type = 'button';
+    bTog.className = 'pill';
+    bTog.style.cursor = 'pointer';
+    bTog.style.fontWeight = '700';
+    bTog.onclick = function() { window.rvToggleGeminiTemporal(); };
+    bAi.insertAdjacentElement('afterend', bTog);
+    window.rvActualizarBtnGeminiToggle();
+  }
+  window.rvActualizarBtnGeminiToggle();
   if (bAi && !bAi.dataset.rvBound) {
     bAi.dataset.rvBound = '1';
     bAi.onclick = () => brain.promptApiKey();
   }
 }, 300);
+
 
 
 
