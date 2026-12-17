@@ -178,7 +178,7 @@
       const pool = jugConDemanda.length ? jugConDemanda : (jug.length ? jug : (sisConDemanda.length ? sisConDemanda : enRango));
       let pick = pool[Math.floor(Math.random() * pool.length)] || null;
       if (!pick) {
-        const resto = candidatas.filter(function(c) { return !usadas.has(c.nodo.codigo); });
+        const resto = candidatas.filter(function(c) { return !usadas.has(c.nodo.codigo) && c.km >= 50; });
         const rJug = resto.filter(function(c) { return c.esOtroJugador; });
         pick = (rJug.length ? rJug : resto)[0] || null;
       }
@@ -186,7 +186,7 @@
       return pick;
     }
 
-    const corta = elegir(0, 450);
+    const corta = elegir(50, 450);
     const media = elegir(451, 1100);
     const larga = elegir(1101, 99999);
     const opciones = [

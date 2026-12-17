@@ -1154,7 +1154,7 @@ window.rtProponerRutaPorVoz = function(retrasoMs) {
       const pool = jugadores.length ? jugadores : enRango;
       let pick = pool[Math.floor(Math.random() * pool.length)] || null;
       if (!pick) {
-        const resto = candidatas.filter(function(c) { return !usadas.has(c.nodo.codigo); });
+        const resto = candidatas.filter(function(c) { return !usadas.has(c.nodo.codigo) && c.km >= 50; });
         const restoJug = resto.filter(function(c) { return c.esOtroJugador; });
         const poolResto = restoJug.length ? restoJug : resto;
         pick = poolResto[0] || null;
@@ -1163,7 +1163,7 @@ window.rtProponerRutaPorVoz = function(retrasoMs) {
       return pick;
     }
 
-    const corta = elegir(0, 450);
+    const corta = elegir(50, 450);
     const media = elegir(451, 1100);
     const larga = elegir(1101, 99999);
     const tarifaKm = (typeof CFG !== 'undefined' && CFG && Number(CFG.pago_km || CFG.tarifa_km)) ? Number(CFG.pago_km || CFG.tarifa_km) : 12;
