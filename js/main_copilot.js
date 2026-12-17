@@ -380,15 +380,8 @@ function respaldoLocalRutavoy(texto, ctx) {
     if (_tMem.includes('taller') || _tMem.includes('camion') || _tMem.includes('camión')) return { speech: 'Sobre talleres y camión puedo: mostrar solo talleres en el mapa, decirte tu velocidad y desgaste, o reparar el camión si estás a menos de 5 kilómetros de un taller.', actions: [] };
   }
   texto = mem.traducirAlias(_tMem);
-  const raw = String(texto || '').trim();
-  const t = normTxt(raw);
-
-  if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|que tal|como estas|ey|hey)\b/.test(t)) {
-    return {
-      speech: `¡Muy buenas! Aquí estoy en cabina listo. Llevas ${ctx.camion_actual} y tienes ${ctx.saldo_R$.toLocaleString('es-ES')} créditos. ¿Adónde ponemos rumbo?`,
-      actions: []
-    };
-  }
+  {
+    const t = String(texto || '').toLowerCase().trim();
   const tLimpio = String(t || '').replace(/^[,.;:!\s]+/, '').trim();
   let idxOpcion = -1;
   if (/^(?:oye\s+|copiloto\s+)?(?:opcion\s*|opción\s*|la\s*|el\s*|numero\s*|número\s*)?(1|uno|una|primera|si|sí|acepto|aceptar|vale|vamos|dale)\b/.test(tLimpio)) idxOpcion = 0;
@@ -398,6 +391,8 @@ function respaldoLocalRutavoy(texto, ctx) {
   if (idxOpcion >= 0 && window._rvPropuestasRuta && Date.now() < window._rvPropuestasRuta.expira && window._rvPropuestasRuta.opciones[idxOpcion]) {
     const pack = window._rvPropuestasRuta;
     const elegida = pack.opciones[idxOpcion];
+    ultimasOpcionesLocales = [];
+    if (window._rvCadenaActiva) { window._rvCadenaActiva.fase = 'entrega'; window._rvCadenaActiva.cargado = true; }
     window._rvPropuestasRuta = null;
     window._rvPropuestaRuta = null;
     window._rvRutaActiva = {
@@ -427,6 +422,16 @@ function respaldoLocalRutavoy(texto, ctx) {
     const pct = mPct ? Math.max(5, Math.min(100, Number(mPct[1]))) : 20;
     const bajar = /(baja|bajar|disminuye|disminuir|aleja|alejar|reduce|reducir|menos|quitar|vista general)/.test(t);
     return { speech: bajar ? `Bajando el zoom un ${pct} por ciento.` : `Subiendo el zoom un ${pct} por ciento.`, actions: [{ type: 'ZOOM_MAPA', direccion: bajar ? 'bajar' : 'subir', porcentaje: pct }] };
+  }
+  }
+  const raw = String(texto || '').trim();
+  const t = normTxt(raw);
+
+  if (/^(hola|buenas|buenos dias|buenas tardes|buenas noches|que tal|como estas|ey|hey)\b/.test(t)) {
+    return {
+      speech: `¡Muy buenas! Aquí estoy en cabina listo. Llevas ${ctx.camion_actual} y tienes ${ctx.saldo_R$.toLocaleString('es-ES')} créditos. ¿Adónde ponemos rumbo?`,
+      actions: []
+    };
   }
   if (/(deja de seguir|no sigas|suelta el camion|suelta el camión|mapa libre|dejar de seguir)/.test(t)) {
     return { speech: 'Seguimiento desactivado, mapa libre.', actions: [{ type: 'SEGUIR_CAMION', activar: false }] };
