@@ -100,8 +100,8 @@ export class VoiceCopilot {
 
     const finishSpeaking = () => {
       clearTimeout(this.speakWatchdog);
-      this.muteListenUntil = Date.now() + 1800;
-      setTimeout(() => { this.speaking = false; }, 1800);
+      this.muteListenUntil = Date.now() + 2200;
+      setTimeout(() => { this.speaking = false; }, 2200);
     };
 
     clearTimeout(this.speakWatchdog);
@@ -188,7 +188,7 @@ export class VoiceCopilot {
 
     rec.onresult = (event) => {
       // Ignorar eco mientras el copiloto habla, sin apagar el micrófono
-      const ttsActivo = Boolean(window.speechSynthesis && window.speechSynthesis.speaking); if (ttsActivo || (this.speaking && Date.now() < this.muteListenUntil)) return;
+      const ttsActivo = Boolean(window.speechSynthesis && window.speechSynthesis.speaking); if (ttsActivo || Date.now() < this.muteListenUntil) return;
 
       let interim = '', finalTranscript = '';
       for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -200,7 +200,7 @@ export class VoiceCopilot {
       const inp = this.inputCmd || document.getElementById("input-text-cmd"); if (inp && liveTxt) { this.inputCmd = inp; inp.value = liveTxt; }
 
       if (finalTranscript.trim()) {
-        let cmd = finalTranscript.trim();
+        let cmd = finalTranscript.trim(); const cmdLow = cmd.toLowerCase(); if (this.lastSpokenFull && cmdLow.length >= 6 && this.lastSpokenFull.includes(cmdLow)) { if (this.inputCmd) this.inputCmd.value = ""; return; }
         if (this.handsFree) {
           cmd = this._aplicarAliasWake(cmd);
           const soloWake = /^(?:oye|eh|ey|copiloto|ruta\s*voy|rutavoy|asistente)[.!?,\s]*$/i;
@@ -220,7 +220,7 @@ export class VoiceCopilot {
             this.wakeWindowUntil = 0; this.muteListenUntil = 0; this.lastSpokenFull = '';
           } else if (Date.now() < this.wakeWindowUntil) {
             this.wakeWindowUntil = 0; this.muteListenUntil = 0; this.lastSpokenFull = '';
-          } else if (/(zoom|acerca|aleja|amplia|reduce|sigue\s+(?:al|mi)\s+cami|seguir\s+cami|suelta\s+el\s+cami|mapa\s+libre|saldo|gasoil|combustible|taller|repar|desgaste|velocidad|desfija|centra|pagan m|demanda alta|cargas calientes|^(?:si|sí|acepto|vale|vamos|uno|dos|tres|1|2|3|opcion\s*[123]|opción\s*[123]|la\s*(?:uno|dos|tres|1|2|3))\b)/i.test(cmd)) {
+          } else if (/(zoom|acerca|aleja|amplia|reduce|sigue\s+(?:al|mi)\s+cami|seguir\s+cami|suelta\s+el\s+cami|mapa\s+libre|saldo|gasoil|combustible|desgaste|velocidad|desfija|centra|pagan m|demanda alta|cargas calientes|^(?:si|sí|acepto|vale|vamos|uno|dos|tres|1|2|3|opcion\s*[123]|opción\s*[123]|la\s*(?:uno|dos|tres|1|2|3))\b)/i.test(cmd)) {
             this.wakeWindowUntil = 0; this.muteListenUntil = 0; this.lastSpokenFull = '';
           } else {
             if (this.inputCmd) this.inputCmd.value = '';
