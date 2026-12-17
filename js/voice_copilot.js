@@ -135,33 +135,37 @@ export class VoiceCopilot {
 
   toggleHandsFree() {
     this._hfGen = (this._hfGen || 0) + 1;
-    const gen = this._hfGen;
+    this._hfFastEnds = 0;
     this.handsFree = !this.handsFree;
     localStorage.setItem(this.storageHandsFreeKey, this.handsFree ? '1' : '0');
     if (this._hfRestartTimer) {
       clearTimeout(this._hfRestartTimer);
       this._hfRestartTimer = null;
     }
-    if (!this.recognition && typeof this._initRecognition === 'function') this._initRecognition();
     if (this.recognition) {
-      this.recognition.continuous = this.handsFree;
-      if (this.handsFree) {
-        this.speaking = false;
-        this.muteListenUntil = 0;
-        this.wakeWindowUntil = Date.now() + 20000;
-        if (!this.listening) {
-          try {
-            this.recognition.start();
-          } catch (e) {
-            console.warn('[RV-VOZ] start directo:', e && e.message);
-          }
-        }
-        this.speak('Manos libres activo. Di Oye o Copiloto para hablarme sin tocar nada.', true);
-      } else {
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        this.speaking = false;
-        try { this.recognition.abort(); } catch (_) {}
+      const prev = this.recognition;
+      prev.onstart = null;
+      prev.onresult = null;
+      prev.onerror = null;
+      prev.onend = null;
+      try { prev.abort(); } catch (_) {}
+      this.recognition = null;
+    }
+    this.listening = false;
+    this._createPersistentRecognition();
+    if (this.handsFree && this.recognition) {
+      this.speaking = false;
+      this.muteListenUntil = 0;
+      this.wakeWindowUntil = Date.now() + 30000;
+      try {
+        this.recognition.start();
+      } catch (e) {
+        console.warn('[RV-VOZ] start:', e && e.message);
       }
+      this.speak('Manos libres activo. Te escucho.', true);
+    } else {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      this.speaking = false;
     }
     this._syncUI();
   }
@@ -177,6 +181,7 @@ export class VoiceCopilot {
     rec.maxAlternatives = 1;
 
     rec.onstart = () => {
+      this._hfStartedAt = Date.now();
       this.listening = true;
       this._syncUI();
     };
@@ -246,21 +251,32 @@ export class VoiceCopilot {
 
     rec.onend = () => {
       const gen = this._hfGen || 0;
+      const dur = Date.now() - (this._hfStartedAt || 0);
       this.listening = false;
-      this._syncUI();
       if (this._hfRestartTimer) {
         clearTimeout(this._hfRestartTimer);
         this._hfRestartTimer = null;
       }
-      if (this.handsFree) {
-        const espera = this._hfBackoffMs || 450;
-        this._hfBackoffMs = 0;
-        this._hfRestartTimer = setTimeout(() => {
-          this._hfRestartTimer = null;
-          if ((this._hfGen || 0) !== gen || !this.handsFree || this.listening) return;
-          try { rec.start(); } catch (_) {}
-        }, espera);
+      if (!this.handsFree) {
+        this._syncUI();
+        return;
       }
+      this._hfFastEnds = dur < 800 ? (this._hfFastEnds || 0) + 1 : 0;
+      if (this._hfFastEnds >= 3) {
+        this.handsFree = false;
+        localStorage.setItem(this.storageHandsFreeKey, '0');
+        const inp = this.inputCmd || document.getElementById('input-text-cmd');
+        if (inp) inp.placeholder = 'Micrófono bloqueado o sin señal';
+        this._syncUI();
+        return;
+      }
+      const espera = this._hfBackoffMs || 600;
+      this._hfBackoffMs = 0;
+      this._hfRestartTimer = setTimeout(() => {
+        this._hfRestartTimer = null;
+        if ((this._hfGen || 0) !== gen || !this.handsFree || this.listening || this.recognition !== rec) return;
+        try { rec.start(); } catch (_) {}
+      }, espera);
     };
 
     this.recognition = rec;
