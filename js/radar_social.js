@@ -57,11 +57,20 @@
       if (!txt) return;
       ultimoEnvioMs = ahora;
       inp.value = '';
-      await sb.from('rt_chat_mapa').insert({
+      const { error } = await sb.from('rt_chat_mapa').insert({
         piloto_id: perfil.id,
         apodo: String(perfil.apodo || 'Piloto').slice(0, 40),
         mensaje: txt
       });
+      if (error) {
+        const msgErr = String(error.message || '');
+        if (msgErr.includes('RV_LINK_AVISO_1')) {
+          agregarAvisoSistema('Aviso: no se permiten enlaces. A la próxima no podrás escribir hasta revisión de un moderador.');
+        } else if (msgErr.includes('RV_LINK_BAN_CHAT') || msgErr.includes('RV_CHAT_SILENCIADO')) {
+          agregarAvisoSistema('Chat bloqueado para tu cuenta hasta que un moderador revise tu caso.');
+        }
+        return;
+      }
       cargarChat();
     };
   }
