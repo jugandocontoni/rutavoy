@@ -269,3 +269,15 @@ iframe[style*="bottom"], div[style*="bottom: 0"], div[style*="bottom:0"], #tawk-
 .rv-sin-pulso * {
   animation: none !important;
 }
+#lista-logbook {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  width: 100% !important;
+  overflow-x: hidden !important;
+}
+#lista-logbook > .item {
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
