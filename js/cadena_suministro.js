@@ -166,7 +166,7 @@
       origen: origen,
       material: material,
       opciones: opciones,
-      expira: Date.now() + 60000
+      expira: Date.now() + 180000
     };
 
     const frases = opciones.map(function(op, i) {
@@ -177,7 +177,7 @@
 
     setTimeout(function() {
       if (window.rvVoiceCopilot && typeof window.rvVoiceCopilot.speak === 'function') {
-        window.rvVoiceCopilot.wakeWindowUntil = Date.now() + 60000;
+        window.rvVoiceCopilot.wakeWindowUntil = Date.now() + 180000;
         window.rvVoiceCopilot.speak(
           'Carga completada de ' + material + ' en ' + origen.nombre + '. ' +
           frases.join('. ') + '. Di oye uno, oye dos u oye tres.',

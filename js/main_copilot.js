@@ -389,31 +389,31 @@ function respaldoLocalRutavoy(texto, ctx) {
       actions: []
     };
   }
-  if (window._rvPropuestasRuta && Date.now() < window._rvPropuestasRuta.expira) {
-    let idx = -1;
-    if (/^(?:opcion\s*|opción\s*|la\s*|el\s*|numero\s*|número\s*)?(1|uno|primera|si|sí|acepto|aceptar|vale|vamos|dale)\b/.test(t)) idx = 0;
-    else if (/^(?:opcion\s*|opción\s*|la\s*|el\s*|numero\s*|número\s*)?(2|dos|segunda)\b/.test(t)) idx = 1;
-    else if (/^(?:opcion\s*|opción\s*|la\s*|el\s*|numero\s*|número\s*)?(3|tres|tercera)\b/.test(t)) idx = 2;
-    if (idx >= 0 && window._rvPropuestasRuta.opciones[idx]) {
-      const pack = window._rvPropuestasRuta;
-      const elegida = pack.opciones[idx];
-      window._rvPropuestasRuta = null;
-      window._rvPropuestaRuta = null;
-      window._rvRutaActiva = {
-        fase: 'recogida',
-        origen: pack.origen,
-        destino: elegida.nodo,
-        km: elegida.km,
-        premio: elegida.premio
-      };
-      if (typeof window.fijarDestinoManual === 'function') window.fijarDestinoManual(elegida.nodo.codigo);
-      else if (typeof abrirFichaNodo === 'function') abrirFichaNodo(elegida.nodo.codigo);
-      const premioTxt = Number(elegida.premio || 0).toLocaleString('es-ES');
-      return {
-        speech: `Opción ${idx + 1} aceptada (${elegida.tipo}, ${elegida.km} kilómetros, ganas ${premioTxt} créditos R$). Recogida en ${pack.origen.nombre} y entrega en ${elegida.nodo.nombre}.`,
-        actions: []
-      };
-    }
+  const tLimpio = String(t || '').replace(/^[,.;:!\s]+/, '').trim();
+  let idxOpcion = -1;
+  if (/^(?:oye\s+|copiloto\s+)?(?:opcion\s*|opción\s*|la\s*|el\s*|numero\s*|número\s*)?(1|uno|una|primera|si|sí|acepto|aceptar|vale|vamos|dale)\b/.test(tLimpio)) idxOpcion = 0;
+  else if (/^(?:oye\s+|copiloto\s+)?(?:opcion\s*|opción\s*|la\s*|el\s*|numero\s*|número\s*)?(2|dos|segunda)\b/.test(tLimpio)) idxOpcion = 1;
+  else if (/^(?:oye\s+|copiloto\s+)?(?:opcion\s*|opción\s*|la\s*|el\s*|numero\s*|número\s*)?(3|tres|tercera)\b/.test(tLimpio)) idxOpcion = 2;
+
+  if (idxOpcion >= 0 && window._rvPropuestasRuta && Date.now() < window._rvPropuestasRuta.expira && window._rvPropuestasRuta.opciones[idxOpcion]) {
+    const pack = window._rvPropuestasRuta;
+    const elegida = pack.opciones[idxOpcion];
+    window._rvPropuestasRuta = null;
+    window._rvPropuestaRuta = null;
+    window._rvRutaActiva = {
+      fase: 'entrega',
+      origen: pack.origen,
+      destino: elegida.nodo,
+      km: elegida.km,
+      premio: elegida.premio
+    };
+    if (typeof window.fijarDestinoManual === 'function') window.fijarDestinoManual(elegida.nodo.codigo);
+    else if (typeof fijarDestinoManual === 'function') fijarDestinoManual(elegida.nodo.codigo);
+    const premioTxt = Number(elegida.premio || 0).toLocaleString('es-ES');
+    return {
+      speech: `Opción ${idxOpcion + 1} aceptada (${elegida.tipo}, ${elegida.km} kilómetros, ganas ${premioTxt} créditos R$). Destino fijado en ${elegida.nodo.nombre}.`,
+      actions: []
+    };
   }  if (/(dame rutas|que rutas|qué rutas|propon ruta|propón ruta|nuevas rutas)/.test(t)) {
     if (typeof window.rvIniciarRecogidaCercana === 'function') window.rvIniciarRecogidaCercana(0); else if (typeof window.rtProponerRutaPorVoz === 'function') window.rtProponerRutaPorVoz(0);
     return { speech: '', actions: [] };
