@@ -1119,7 +1119,29 @@ function quitarDestinoManual() {
   if (typeof leerSimulador === 'function') leerSimulador();
 }
 window.quitarDestinoManual = quitarDestinoManual;
+window.rtProponerRutaPorVoz = function(retrasoMs) {
+  setTimeout(function() {
+    const empresas = (Array.isArray(nodosCache) ? nodosCache : []).filter(function(n) {
+      return n && String(n.cat || '').toUpperCase() === 'EMPRESA' && Number.isFinite(Number(n.x)) && Number.isFinite(Number(n.y));
+    });
+    if (empresas.length < 2) return;
+    const pos = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) ? ultimaTelemetria : (window.ultimaTelemetria || null);
+    const origen = pos
+      ? empresas.slice().sort(function(a, b) { return distKmEts(pos.x, pos.y, a.x, a.y) - distKmEts(pos.x, pos.y, b.x, b.y); })[0]
+      : empresas[0];
+    const top = typeof window.rtNodosDemandaAlta === 'function' ? window.rtNodosDemandaAlta() : [];
+    const destino = top.find(function(n) { return n && n.codigo !== origen.codigo; })
+      || empresas.find(function(n) { return n.codigo !== origen.codigo; });
+    if (!destino) return;
+    window._rvPropuestaRuta = { origen: origen, destino: destino, expira: Date.now() + 30000 };
+    if (window.rvVoiceCopilot && typeof window.rvVoiceCopilot.speak === 'function') {
+      window.rvVoiceCopilot.wakeWindowUntil = Date.now() + 30000;
+      window.rvVoiceCopilot.speak('Ahora la ruta más interesante que tienes es desde ' + origen.nombre + ' a ' + destino.nombre + '. Di sí o acepto para fijar la recogida a menos de 300 metros.');
+    }
+  }, Number(retrasoMs || 0));
+};
 window.desfijarRutaYRecomendar = function() {
+  if (typeof window.rtProponerRutaPorVoz === 'function') window.rtProponerRutaPorVoz(400);
   quitarDestinoManual();
   const dEts = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) ? String(ultimaTelemetria.destino_juego || ultimaTelemetria.destino || '').trim() : '';
   if (!dEts && typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && Number(ultimaTelemetria.ruta_gps_km || 0) > 2) { if (typeof toast === 'function') toast('⚠️ Esta carga de ETS2 (World of Trucks) no envía destino por telemetría. Márcalo en el mapa.', 'warn'); } else if (typeof toast === 'function') { toast('❌ Ruta desfijada — sincronizando con ETS2...', 'info'); }
