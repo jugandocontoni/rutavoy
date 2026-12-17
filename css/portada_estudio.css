@@ -368,3 +368,37 @@ body:has(#auth-overlay[style*="display: none"]) section:has(a[href*="guias/"]) {
 .rv-portada-columna .rv-portada-viva {
   order: 2 !important;
 }
+/* ===== TARJETA DE ACCESO ESTRECHA Y CENTRADA ===== */
+.rv-portada-columna > #rv-acceso-bloque.auth-card {
+  width: min(460px, 100%) !important;
+  max-width: 460px !important;
+  margin: 10px auto 26px !important;
+  padding: 28px 26px !important;
+  border-radius: 22px !important;
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.94), rgba(7, 11, 20, 0.98)) !important;
+  border: 1px solid rgba(251, 191, 36, 0.34) !important;
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+#rv-acceso-bloque h2,
+#rv-acceso-bloque > p {
+  text-align: center;
+}
+#rv-acceso-bloque input[type="email"],
+#rv-acceso-bloque input[type="password"],
+#rv-acceso-bloque input[type="text"] {
+  background: #070b14 !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  border-radius: 10px !important;
+  padding: 11px 13px !important;
+}
+#rv-acceso-bloque input:-webkit-autofill,
+#rv-acceso-bloque input:-webkit-autofill:hover,
+#rv-acceso-bloque input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f8fafc !important;
+  -webkit-box-shadow: 0 0 0 1000px #070b14 inset !important;
+  transition: background-color 9999s ease-out 0s;
+}
+#rv-acceso-bloque button.btn {
+  border-radius: 11px !important;
+}
