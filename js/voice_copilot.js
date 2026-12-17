@@ -192,7 +192,7 @@ export class VoiceCopilot {
         else interim += t;
       }
       const liveTxt = (finalTranscript || interim).trim();
-      if (this.inputCmd && liveTxt) this.inputCmd.value = liveTxt;
+      const inp = this.inputCmd || document.getElementById("input-text-cmd"); if (inp && liveTxt) { this.inputCmd = inp; inp.value = liveTxt; }
 
       if (finalTranscript.trim()) {
         let cmd = finalTranscript.trim();
