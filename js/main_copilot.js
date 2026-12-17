@@ -389,7 +389,16 @@ function respaldoLocalRutavoy(texto, ctx) {
       actions: []
     };
   }
-  if (/(donde pagan mas|dónde pagan más|demanda alta|cargas calientes|mejores destinos)/.test(t)) {
+  if (window._rvPropuestaRuta && Date.now() < window._rvPropuestaRuta.expira && /^(si|sí|acepto|aceptar|vale|vamos|dale)\b/.test(t)) {
+    const prop = window._rvPropuestaRuta;
+    window._rvPropuestaRuta = null;
+    if (typeof window.fijarDestinoGps === 'function') window.fijarDestinoGps(prop.origen.codigo);
+    else if (typeof abrirFichaNodo === 'function') abrirFichaNodo(prop.origen.codigo);
+    return {
+      speech: `Ruta aceptada: dirígete a ${prop.origen.nombre}. Al entrar en 300 metros se recogerá la carga hacia ${prop.destino.nombre}.`,
+      actions: []
+    };
+  }  if (/(donde pagan mas|dónde pagan más|demanda alta|cargas calientes|mejores destinos)/.test(t)) {
     const top = typeof window.rtNodosDemandaAlta === 'function' ? window.rtNodosDemandaAlta() : [];
     if (!top.length) return { speech: 'Aún no tengo nodos cargados en el mapa.', actions: [] };
     const nombres = top.map(n => n.nombre).join(', ');

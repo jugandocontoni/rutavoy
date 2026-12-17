@@ -1,4 +1,4 @@
-﻿/* ===== CONTRATO DE RUTA FIJO, AUTO-DESTINO Y COPILOTO PERSONALIZADO ===== */
+/* ===== CONTRATO DE RUTA FIJO, AUTO-DESTINO Y COPILOTO PERSONALIZADO ===== */
 (function() {
   let ultimoAvisoLuz = 0;
 
@@ -207,7 +207,7 @@
     const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y), vel = Number(ultimaTelemetria.vel_kmh || 0);
     if (isNaN(px) || isNaN(pz) || dest.x == null) return;
 
-    if (distKmEts(px, pz, dest.x, dest.y) <= 1.0 && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
+    if (distKmEts(px, pz, dest.x, dest.y) <= 0.3 && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
       cobrando = true;
       const dano = Number(ultimaTelemetria.dano_carga || 0), vmax = Math.round(Number(ultimaTelemetria.vel_max_viaje || 85));
       try {
