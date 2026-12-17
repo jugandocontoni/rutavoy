@@ -412,8 +412,6 @@ function respaldoLocalRutavoy(texto, ctx) {
     const elegida = pack.opciones[idxOpcion];
     ultimasOpcionesLocales = [];
     if (window._rvCadenaActiva) { window._rvCadenaActiva.fase = 'entrega'; window._rvCadenaActiva.cargado = true; }
-    ultimasOpcionesLocales = [];
-    if (window._rvCadenaActiva) { window._rvCadenaActiva.fase = 'entrega'; window._rvCadenaActiva.cargado = true; }
     window._rvPropuestasRuta = null;
     window._rvPropuestaRuta = null;
     window._rvRutaActiva = {

@@ -1620,7 +1620,7 @@ sb.from('rt_radar').upsert({
         else { markerDestino.setLatLng(llDest); markerDestino.setIcon(destPinIcon); }
 
         rutaEl.innerHTML = '🧭 <b>' + esc(origenViaje ? origenViaje.nombre : 'ACTUAL') + '</b> ➔ <button type="button" class="btn-link" onclick="abrirFichaNodo(' + argEnc(dest.codigo) + ')"><b>' + esc(dest.nombre) + '</b></button>' + (esManual ? ' <button type="button" class="btn-link" onclick="quitarDestinoManual()">[Quitar]</button>' : ' <small style="color:var(--cyan)">(GPS ETS2)</small>') +
-          '<br><small style="color:var(--muted)">Ruta ~<b>' + kmTotales + ' km</b> | Restante: <b>' + kmRestantes + ' km</b> | ⛽ Máx: <b>' + est.maxKM + ' km</b></small>' +
+          '<br><small style="color:var(--muted)">Ruta ~<b>' + _kmPago + ' km</b> | Restante: <b>' + kmRestantes + ' km</b> | ⛽ Máx: <b>' + est.maxKM + ' km</b></small>' +
           (est.excesoPeso ? '<div class="aviso-comb">⛔ CARGA DEMASIADO PESADA (' + d.masa_t + 't) para este chasis (máx ' + infoFlota.pesoMaxT + 't).</div>' : '') +
           (est.sinCombustible ? '<div class="aviso-comb">⛔ RUTA SUPERA AUTONOMÍA (' + est.maxKM + ' km).</div>' : '') +
       (rutasCalculadas.length > 0 ? '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">' + rutasCalculadas.map(function(r, idx) {
