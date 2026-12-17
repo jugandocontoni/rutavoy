@@ -234,28 +234,6 @@
     }
   }, 2000);
 
-  const talleresAvisados = {};
-  setInterval(function() {
-    if (typeof nodosCache === 'undefined' || !Array.isArray(nodosCache)) return;
-    const pos = obtenerPosCamion();
-    if (!pos) return;
-    const ahora = Date.now();
-    const taller = nodosCache.find(function(n) {
-      if (!n || String(n.cat || '').toUpperCase() !== 'TALLER') return false;
-      const d = distanciaNodo(pos, n);
-      return Number.isFinite(d) && d <= 0.3;
-    });
-    if (!taller) return;
-    const key = String(taller.codigo || taller.nombre);
-    if (talleresAvisados[key] && (ahora - talleresAvisados[key]) < 600000) return;
-    talleresAvisados[key] = ahora;
-    window._rvPropuestaTaller = { taller: taller, expira: ahora + 30000 };
-    if (window.rvVoiceCopilot && typeof window.rvVoiceCopilot.speak === 'function') {
-      window.rvVoiceCopilot.wakeWindowUntil = ahora + 30000;
-      window.rvVoiceCopilot.speak('Estás a menos de 300 metros del taller ' + taller.nombre + '. ¿Quieres reparar el camión? Di sí o acepto.', true);
-    }
-  }, 2500);
-
   let ultimoDanoEts = null;
   function leerDanoCamionEts(t) {
     if (!t || typeof t !== 'object') return null;

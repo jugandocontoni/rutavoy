@@ -387,18 +387,6 @@ function respaldoLocalRutavoy(texto, ctx) {
     if (_tMem.includes('taller') || _tMem.includes('camion') || _tMem.includes('camión')) return { speech: 'Sobre talleres y camión puedo: mostrar solo talleres en el mapa, decirte tu velocidad y desgaste, o reparar el camión si estás a menos de 5 kilómetros de un taller.', actions: [] };
   }
   texto = mem.traducirAlias(_tMem);
-  if (window._rvPropuestaTaller && Date.now() < window._rvPropuestaTaller.expira) {
-    const _tTal = String(texto || '').toLowerCase().trim();
-    if (/^(?:oye\s+|copiloto\s+)?(?:si|sí|acepto|repara|reparar|vale|dale)\b/.test(_tTal)) {
-      const pt = window._rvPropuestaTaller; window._rvPermitirReparacionAuto = true;
-      window._rvPropuestaTaller = null;
-      return { speech: `Confirmando reparación en ${pt.taller.nombre}.`, actions: [{ type: 'REPARAR_CAMION' }] };
-    }
-    if (/^(?:oye\s+|copiloto\s+)?(?:no|cancelar|ahora no)\b/.test(_tTal)) {
-      window._rvPropuestaTaller = null;
-      return { speech: 'Perfecto, seguimos sin reparar.', actions: [] };
-    }
-  }
   {
     const t = String(texto || '').toLowerCase().trim();
   const tLimpio = String(t || '').replace(/^[,.;:!\s]+/, '').trim();
