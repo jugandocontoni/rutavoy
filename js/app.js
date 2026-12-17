@@ -2030,8 +2030,19 @@ async function cargarPasaporte() {
 
   const { data: misViajes } = await sb.from('rt_viajes').select('*').eq('piloto_id', perfil.id).order('creado_at', { ascending: false }).limit(20);
   document.getElementById('logbook-stats').innerHTML = 'Viajes: <b>' + Number(perfil.viajes_totales || 0).toLocaleString('es-ES') + '</b> • Kilómetros: <b>' + Number(perfil.km_totales || 0).toLocaleString('es-ES') + ' km</b> • Mejor racha: <b>🔥 ' + Number(perfil.mejor_racha || 0) + '</b>';
+window.rvAbrirTarjetaDesdeLogbook = function(btn) {
+  if (!btn || typeof window.rvMostrarTarjetaEntrega !== 'function') return;
+  window.rvMostrarTarjetaEntrega({
+    origen: btn.getAttribute('data-ori') || 'Origen',
+    destino: btn.getAttribute('data-dst') || 'Destino',
+    km: Number(btn.getAttribute('data-km') || 0),
+    premio: Number(btn.getAttribute('data-pago') || 0),
+    camion: btn.getAttribute('data-cam') || 'ETS2',
+    dano: Number(btn.getAttribute('data-dano') || 0)
+  });
+};
   document.getElementById('lista-logbook').innerHTML = (misViajes || []).slice(0, 10).map(function(v) {
-    return '<div class="item" style="font-size:12px;flex-direction:column;align-items:stretch"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>' + esc(v.origen_nombre) + ' ➔ ' + esc(v.destino_nombre) + '</b><br><small style="color:var(--muted)">🚛 ' + esc(v.camion) + ' • ' + v.distancia_km + ' km</small></div><div style="text-align:right"><b style="color:var(--green)">+' + Number(v.pago_piloto).toLocaleString('es-ES') + ' ' + M() + '</b><br>' + calificarEntrega(v.dano_carga, v.multas) + '</div></div>' + window.rtDesgloseViajeHtml(v) + '</div>';
+    return '<div class="item" style="font-size:12px;flex-direction:column;align-items:stretch"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>' + esc(v.origen_nombre) + ' ➔ ' + esc(v.destino_nombre) + '</b><br><small style="color:var(--muted)">🚛 ' + esc(v.camion) + ' • ' + v.distancia_km + ' km</small></div><div style="text-align:right"><b style="color:var(--green)">+' + Number(v.pago_piloto).toLocaleString('es-ES') + ' ' + M() + '</b><br>' +  + window.rtDesgloseViajeHtml(v) + '</div>';
   }).join('') || '<span style="color:var(--muted);font-size:12px">Aún no tienes entregas registradas</span>';
 
   const { data: top } = await sb.from('rt_pilotos').select('id,apodo,viajes_totales,km_totales,es_pro').order('viajes_totales', { ascending: false }).limit(15);
