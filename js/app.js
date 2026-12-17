@@ -1591,15 +1591,44 @@ async function procesarEntrega(v) {
   } finally { cobrando = false; }
 }
 
+window.rtNodosDemandaAlta = function() {
+  const lista = Array.isArray(nodosCache) ? nodosCache.filter(function(n) { return n && n.nombre; }) : [];
+  if (!lista.length) return [];
+  const horaUtc = Math.floor(Date.now() / 3600000);
+  const ordenados = lista.slice().sort(function(a, b) {
+    const ka = String(a.id || a.nombre);
+    const kb = String(b.id || b.nombre);
+    let ha = horaUtc, hb = horaUtc;
+    for (let i = 0; i < ka.length; i++) ha = (ha * 31 + ka.charCodeAt(i)) >>> 0;
+    for (let i = 0; i < kb.length; i++) hb = (hb * 31 + kb.charCodeAt(i)) >>> 0;
+    return ha - hb;
+  });
+  return ordenados.slice(0, 5);
+};
+
 async function cargarRadarGlobal() {
   if (!capaRadar || !perfil || document.hidden) return;
   const { data } = await sb.from('rt_radar').select('*').gt('actualizado_at', new Date(Date.now() - 60000).toISOString());
+  const filas = data || [];
+  const yo = filas.find(function(r) { return r.piloto_id === perfil.id; }) || window.ultimaTelemetria || null;
+  if (!window._rvRadarAvisos) window._rvRadarAvisos = {};
   capaRadar.clearLayers();
-  (data || []).forEach(function(p) {
+  filas.forEach(function(p) {
     if (p.piloto_id === perfil.id) return;
     const m = L.marker(etsToLatLng(p.x, p.y), { icon: iconoCamion(p.hdg || 0, '#22d3ee'), pane: 'paneCamiones', zIndexOffset: 500 });
     m.bindPopup(htmlPopupCamion(p.apodo, p.camion, p.vel, p.hdg));
     m.addTo(capaRadar);
+    if (yo && Number.isFinite(Number(yo.x)) && Number.isFinite(Number(yo.y)) && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y))) {
+      const km = Math.round(Math.hypot(Number(p.x) - Number(yo.x), Number(p.y) - Number(yo.y)) / 1000);
+      const ahora = Date.now();
+      const prev = window._rvRadarAvisos[p.piloto_id] || 0;
+      if (km >= 0 && km <= 150 && (ahora - prev) > 900000) {
+        window._rvRadarAvisos[p.piloto_id] = ahora;
+        if (window.rvVoiceCopilot && typeof window.rvVoiceCopilot.speak === 'function') {
+          window.rvVoiceCopilot.speak('Compañero ' + String(p.apodo || 'en ruta') + ' detectado a ' + km + ' kilómetros. Sintoniza Radio CB Canal 19.');
+        }
+      }
+    }
   });
 }
 

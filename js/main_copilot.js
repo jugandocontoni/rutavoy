@@ -389,7 +389,12 @@ function respaldoLocalRutavoy(texto, ctx) {
       actions: []
     };
   }
-  if (/(zoom|acerca|acercar|aleja|alejar|amplia|ampliar|reduce|reducir)/.test(t)) {
+  if (/(donde pagan mas|dónde pagan más|demanda alta|cargas calientes|mejores destinos)/.test(t)) {
+    const top = typeof window.rtNodosDemandaAlta === 'function' ? window.rtNodosDemandaAlta() : [];
+    if (!top.length) return { speech: 'Aún no tengo nodos cargados en el mapa.', actions: [] };
+    const nombres = top.map(n => n.nombre).join(', ');
+    return { speech: `Los cinco destinos con demanda alta esta hora son: ${nombres}.`, actions: [] };
+  }  if (/(zoom|acerca|acercar|aleja|alejar|amplia|ampliar|reduce|reducir)/.test(t)) {
     const mPct = t.match(/(\d+)\s*(?:%|por\s*ciento)?/);
     const pct = mPct ? Math.max(5, Math.min(100, Number(mPct[1]))) : 20;
     const bajar = /(baja|bajar|disminuye|disminuir|aleja|alejar|reduce|reducir|menos|quitar|vista general)/.test(t);
