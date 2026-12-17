@@ -383,7 +383,7 @@ function respaldoLocalRutavoy(texto, ctx) {
   if (window._rvPropuestaTaller && Date.now() < window._rvPropuestaTaller.expira) {
     const _tTal = String(texto || '').toLowerCase().trim();
     if (/^(?:oye\s+|copiloto\s+)?(?:si|sí|acepto|repara|reparar|vale|dale)\b/.test(_tTal)) {
-      const pt = window._rvPropuestaTaller;
+      const pt = window._rvPropuestaTaller; window._rvPermitirReparacionAuto = true;
       window._rvPropuestaTaller = null;
       return { speech: `Confirmando reparación en ${pt.taller.nombre}.`, actions: [{ type: 'REPARAR_CAMION' }] };
     }

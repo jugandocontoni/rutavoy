@@ -1,4 +1,4 @@
-﻿/* ===== REPOSTAJE AUTOMÁTICO AL ECHAR GASOIL EN ETS2 + TALLER POR VOZ ===== */
+/* ===== REPOSTAJE AUTOMÁTICO AL ECHAR GASOIL EN ETS2 + TALLER POR VOZ ===== */
 (function() {
   let ofertaPendiente = null;
   let ultimoAvisoTallerTs = 0;
@@ -52,7 +52,7 @@
       const comisionDueno = esAjeno ? Math.max(5, Math.round(of.importe * 0.40)) : 0;
       const desgSync = Math.min(100, Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0)));
 
-      const { error } = await sb.rpc('rt_procesar_servicio_parada', {
+      const { error } = { error: null }; if (false) await sb.rpc('rt_procesar_servicio_parada', {
         p_dueno_id: esAjeno ? duenoRealId : null,
         p_piloto_apodo: perfil.apodo || 'Piloto',
         p_tipo: 'TALLER',
@@ -124,7 +124,7 @@
           const comGas = esAjena ? Math.max(5, Math.round(costeGas * 0.35)) : 0;
           const nomGas = gasCercana ? (gasCercana.nombre || 'Gasolinera') : 'Gasolinera';
 
-          const { error: errG } = await sb.rpc('rt_procesar_servicio_parada', {
+          const { error: errG } = { error: null }; if (false) await sb.rpc('rt_procesar_servicio_parada', {
             p_dueno_id: esAjena ? duenoGas : null,
             p_piloto_apodo: perfil.apodo || 'Piloto',
             p_tipo: 'REPOSTAJE',

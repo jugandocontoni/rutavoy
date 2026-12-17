@@ -1,4 +1,4 @@
-﻿/* ===== MÓDULO RUTAVOY v4 (REPOSTAJE AUTOMÁTICO Y CONTROLES DE MAPA) ===== */
+/* ===== MÓDULO RUTAVOY v4 (REPOSTAJE AUTOMÁTICO Y CONTROLES DE MAPA) ===== */
 (function() {
   window.rtVozActiva = localStorage.getItem('rt_voz_gps') !== '0';
   let ultimoAvisoVoz = 0;
@@ -74,7 +74,7 @@
     else if (ptsRep > 1 && ptsRep > puntosYaReparados && vel > 5) {
       const diffRep = Number((ptsRep - puntosYaReparados).toFixed(1));
       puntosYaReparados = ptsRep;
-      const { data: dRep, error: eRep } = await sb.rpc('rt_registrar_reparacion', { p_puntos: diffRep, p_x: ultimaTelemetria.x, p_y: ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0 });
+      const { data: dRep, error: eRep } = window._rvPermitirReparacionAuto ? (window._rvPermitirReparacionAuto = false, await sb.rpc('rt_registrar_reparacion', { p_puntos: diffRep, p_x: ultimaTelemetria.x, p_y: ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0 })) : { data: null, error: null };
       if (!eRep && dRep && dRep.ok) {
         localStorage.setItem('rt_ultima_rev_odo', String(ultimaTelemetria.odometro_km || 0)); avisoOdometroHecho = false;
         toast('🔧 Taller (' + dRep.taller + '): -' + dRep.coste + ' ' + M(), 'warn');
@@ -85,7 +85,7 @@
     const nFerries = Number(ultimaTelemetria.ferries_usados || 0);
     if (nFerries > ferriesYaCobrados) {
       ferriesYaCobrados = nFerries;
-      const { data: dFer, error: eFer } = await sb.rpc('rt_registrar_ferry', { p_x: ultimaTelemetria.x, p_y: ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0 });
+      const { data: dFer, error: eFer } = await sb.rpc('rt_registrar_ferry', { p_x: ultimaTelemetria.x, p_y: ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0 })) : { data: null, error: null };
       if (!eFer && dFer && dFer.ok) {
         toast('⛴️ Embarque en ' + dFer.puerto + ' (-' + dFer.coste + ' ' + M() + ')', 'info');
         if (typeof cargarPerfil === 'function') await cargarPerfil();
@@ -103,7 +103,7 @@
     else if (litros > 1 && litros > litrosYaCobrados && vel > 5) {
       const aCobrar = Number((litros - litrosYaCobrados).toFixed(2));
       litrosYaCobrados = litros;
-      const { data, error } = await sb.rpc('rt_registrar_repostaje', { p_litros: aCobrar, p_x: ultimaTelemetria.x, p_y: ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0 });
+      const { data, error } = { data: null, error: null }; if (false) await sb.rpc('rt_registrar_repostaje', { p_litros: aCobrar, p_x: ultimaTelemetria.x, p_y: ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0 })) : { data: null, error: null };
       if (!error && data && data.ok) {
         toast('⛽ Repostaje: ' + aCobrar + ' L (-' + data.coste + ' ' + M() + ')', 'warn');
         window.rtHablarAhora('Repostaje completado.', true);
