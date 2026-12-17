@@ -266,4 +266,36 @@
     }
     ultimoDanoEts = danoAct;
   }, 2000);
+
+  const talleresNodoAvisados = {};
+  setInterval(function() {
+    if (typeof nodosCache === 'undefined' || !Array.isArray(nodosCache)) return;
+    const pos = obtenerPosCamion();
+    if (!pos) return;
+    const desg = Math.min(100, Math.max(
+      Number((typeof perfil !== 'undefined' && perfil && perfil.desgaste_acum) || 0),
+      Number(localStorage.getItem('rt_desgaste_local') || 0)
+    ));
+    if (desg < 1) return;
+    const taller = nodosCache.find(function(n) {
+      if (!n || String(n.cat || '').toUpperCase() !== 'TALLER') return false;
+      const d = distanciaNodo(pos, n);
+      return Number.isFinite(d) && d <= 0.3;
+    });
+    if (!taller) return;
+    const ahora = Date.now();
+    const key = String(taller.codigo || taller.nombre);
+    if (talleresNodoAvisados[key] && (ahora - talleresNodoAvisados[key]) < 600000) return;
+    talleresNodoAvisados[key] = ahora;
+    const coste = Math.max(10, Math.round(desg * 20));
+    window._rvPropuestaTaller = { taller: taller, desgaste: desg, coste: coste, expira: ahora + 30000 };
+    if (window.rvVoiceCopilot && typeof window.rvVoiceCopilot.speak === 'function') {
+      window.rvVoiceCopilot.wakeWindowUntil = ahora + 30000;
+      window.rvVoiceCopilot.speak(
+        'Tienes ' + (Math.round(desg * 10) / 10) + ' por ciento de desgaste junto a ' + taller.nombre +
+        '. Reparar aquí cuesta ' + coste + ' créditos R$. Di sí o acepto.',
+        true
+      );
+    }
+  }, 2500);
 })();

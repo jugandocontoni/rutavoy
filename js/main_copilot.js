@@ -387,6 +387,44 @@ function respaldoLocalRutavoy(texto, ctx) {
     if (_tMem.includes('taller') || _tMem.includes('camion') || _tMem.includes('camión')) return { speech: 'Sobre talleres y camión puedo: mostrar solo talleres en el mapa, decirte tu velocidad y desgaste, o reparar el camión si estás a menos de 5 kilómetros de un taller.', actions: [] };
   }
   texto = mem.traducirAlias(_tMem);
+  if (window._rvPropuestaTaller && Date.now() < window._rvPropuestaTaller.expira) {
+    const _tTal = String(texto || '').toLowerCase().trim();
+    if (/^(?:oye\s+|copiloto\s+)?(?:si|sí|acepto|repara|reparar|vale|dale)\b/.test(_tTal)) {
+      const pt = window._rvPropuestaTaller;
+      window._rvPropuestaTaller = null;
+      const esAjeno = Boolean(pt.taller.dueno_id && perfil && pt.taller.dueno_id !== perfil.id);
+      const com = esAjeno ? Math.max(5, Math.round(pt.coste * 0.40)) : 0;
+      sb.rpc('rt_reparar_en_nodo_rutavoy', {
+        p_taller_codigo: pt.taller.codigo || '',
+        p_taller_nombre: pt.taller.nombre || 'Taller',
+        p_desgaste: pt.desgaste,
+        p_coste: pt.coste,
+        p_dueno_id: esAjeno ? pt.taller.dueno_id : null,
+        p_comision: com
+      }).then(function(res) {
+        const d = res && res.data;
+        if (!d || !d.ok) {
+          const msgErr = (d && d.error) || (res && res.error && res.error.message) || 'no se pudo reparar';
+          if (window.rvVoiceCopilot) window.rvVoiceCopilot.speak('No se completó la reparación: ' + msgErr + '.', true);
+          return;
+        }
+        if (perfil) {
+          perfil.saldo = Number(d.nuevo_saldo);
+          perfil.desgaste_acum = 0;
+        }
+        try { localStorage.setItem('rt_desgaste_local', '0'); } catch (_) {}
+        if (typeof cargarPerfil === 'function') cargarPerfil();
+        if (window.rvVoiceCopilot) {
+          window.rvVoiceCopilot.speak('Reparado en ' + pt.taller.nombre + ' por ' + d.coste + ' créditos R$. Desgaste al cero por ciento.', true);
+        }
+      });
+      return { speech: '', actions: [] };
+    }
+    if (/^(?:oye\s+|copiloto\s+)?(?:no|cancelar|ahora no)\b/.test(_tTal)) {
+      window._rvPropuestaTaller = null;
+      return { speech: 'Perfecto, seguimos sin reparar.', actions: [] };
+    }
+  }
   {
     const t = String(texto || '').toLowerCase().trim();
   const tLimpio = String(t || '').replace(/^[,.;:!\s]+/, '').trim();
