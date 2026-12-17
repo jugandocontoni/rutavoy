@@ -388,7 +388,14 @@ function respaldoLocalRutavoy(texto, ctx) {
   else if (/^(?:oye\s+|copiloto\s+)?(?:opcion\s*|opción\s*|la\s*|el\s*|numero\s*|número\s*)?(2|dos|segunda)\b/.test(tLimpio)) idxOpcion = 1;
   else if (/^(?:oye\s+|copiloto\s+)?(?:opcion\s*|opción\s*|la\s*|el\s*|numero\s*|número\s*)?(3|tres|tercera)\b/.test(tLimpio)) idxOpcion = 2;
 
-  if (idxOpcion >= 0 && window._rvPropuestasRuta && Date.now() < window._rvPropuestasRuta.expira && window._rvPropuestasRuta.opciones[idxOpcion]) {
+  if (idxOpcion >= 0 && (!window._rvPropuestasRuta || !window._rvPropuestasRuta.opciones || !window._rvPropuestasRuta.opciones[idxOpcion])) {
+    if (typeof window.rvOfrecerDestinosParaMaterial === 'function') {
+      const est = window._rvCadenaActiva || null;
+      const orig = (est && est.origen) ? est.origen : (Array.isArray(nodosCache) ? nodosCache.find(n => n && String(n.cat || '').toUpperCase() === 'EMPRESA') : null);
+      if (orig) window.rvOfrecerDestinosParaMaterial(orig, (est && est.material) ? est.material : 'bobinas de acero');
+    }
+  }
+  if (idxOpcion >= 0 && window._rvPropuestasRuta && window._rvPropuestasRuta.opciones && window._rvPropuestasRuta.opciones[idxOpcion]) {
     const pack = window._rvPropuestasRuta;
     const elegida = pack.opciones[idxOpcion];
     ultimasOpcionesLocales = [];
