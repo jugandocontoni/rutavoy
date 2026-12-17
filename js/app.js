@@ -1659,6 +1659,7 @@ async function procesarEntrega(v) {
         const kmVoz = Math.round(Number(v.km || 0));
         const rVoz = Math.round(Number(premio || 0)).toLocaleString('es-ES');
         window.rvVoiceCopilot.speak('Entrega completada de ' + oriVoz + ' a ' + dstVoz + ', ' + kmVoz + ' kilómetros, cobrados ' + rVoz + ' créditos R$.');
+        if (typeof window.rvMostrarTarjetaEntrega === 'function') window.rvMostrarTarjetaEntrega({ origen: oriVoz, destino: dstVoz, km: kmVoz, premio: Number(premio || 0) });
         setTimeout(function() {
         if (window._rvCadenaActiva && window._rvCadenaActiva.fase === 'recogida' && !window._rvCadenaActiva.cargado && typeof window.rvOfrecerDestinosParaMaterial === 'function') {
           window._rvCadenaActiva.cargado = true;
