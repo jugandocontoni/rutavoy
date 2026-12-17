@@ -1955,6 +1955,15 @@ async function cargarPasaporte() {
   }
 }
 
+window.rtAdminReactivarChatFicha = async function(apodo, pilotoId) {
+  if (!perfil || !perfil.es_admin || !pilotoId) return;
+  const { error } = await sb.rpc('rt_admin_reactivar_chat', { p_piloto_id: pilotoId });
+  if (error) {
+    toast(error.message || 'No se pudo reactivar el chat', 'err');
+    return;
+  }
+  toast('Chat reactivado para ' + String(apodo || 'el piloto'), 'ok');
+};
 async function abrirFichaPiloto(apodo) {
   if (!apodo) return;
   const body = document.getElementById('ficha-piloto-body');
