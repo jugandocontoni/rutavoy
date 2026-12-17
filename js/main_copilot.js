@@ -393,6 +393,8 @@ function respaldoLocalRutavoy(texto, ctx) {
     const elegida = pack.opciones[idxOpcion];
     ultimasOpcionesLocales = [];
     if (window._rvCadenaActiva) { window._rvCadenaActiva.fase = 'entrega'; window._rvCadenaActiva.cargado = true; }
+    ultimasOpcionesLocales = [];
+    if (window._rvCadenaActiva) { window._rvCadenaActiva.fase = 'entrega'; window._rvCadenaActiva.cargado = true; }
     window._rvPropuestasRuta = null;
     window._rvPropuestaRuta = null;
     window._rvRutaActiva = {
@@ -423,6 +425,9 @@ function respaldoLocalRutavoy(texto, ctx) {
     const bajar = /(baja|bajar|disminuye|disminuir|aleja|alejar|reduce|reducir|menos|quitar|vista general)/.test(t);
     return { speech: bajar ? `Bajando el zoom un ${pct} por ciento.` : `Subiendo el zoom un ${pct} por ciento.`, actions: [{ type: 'ZOOM_MAPA', direccion: bajar ? 'bajar' : 'subir', porcentaje: pct }] };
   }
+  }
+  {
+    const t = String(texto || '').toLowerCase().trim();
   }
   const raw = String(texto || '').trim();
   const t = normTxt(raw);
