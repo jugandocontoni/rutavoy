@@ -423,11 +423,23 @@ function respaldoLocalRutavoy(texto, ctx) {
       km: elegida.km,
       premio: elegida.premio
     };
-    window._rvRutaTarifaFija = null;
+    const oxSal = pack.origen && pack.origen.x != null ? Number(pack.origen.x) : null;
+    const oySal = pack.origen && pack.origen.y != null ? Number(pack.origen.y) : null;
+    const kmSal = Math.max(0, Math.round(Number(elegida.km || 0)));
+    window._rvRutaTarifaFija = {
+      cod: elegida.nodo.codigo,
+      km: kmSal,
+      ox: oxSal,
+      oy: oySal
+    };
+    if (typeof origenViaje !== 'undefined' && pack.origen) origenViaje = pack.origen;
     if (typeof destinoManualCod !== 'undefined') destinoManualCod = '';
     if (typeof perfil !== 'undefined' && perfil) {
       perfil.origen_activo = pack.origen ? pack.origen.codigo : null;
       perfil.destino_activo = elegida.nodo.codigo;
+      perfil.origen_x = oxSal;
+      perfil.origen_y = oySal;
+      perfil.km_fijados = kmSal;
     }
     if (typeof window.fijarDestinoManual === 'function') window.fijarDestinoManual(elegida.nodo.codigo);
     else if (typeof fijarDestinoManual === 'function') fijarDestinoManual(elegida.nodo.codigo);
