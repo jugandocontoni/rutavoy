@@ -49,14 +49,23 @@
       : (window.ultimaTelemetria || null);
     if (t) {
       const tx = Number(t.x);
-      const ty = Number(t.z !== undefined && t.z !== null ? t.z : t.y);
+      const ty = Number(t.z != null ? t.z : t.y);
       if (Number.isFinite(tx) && Number.isFinite(ty)) return { x: tx, y: ty };
     }
     if (typeof miMarker !== 'undefined' && miMarker && typeof miMarker.getLatLng === 'function') {
       const ll = miMarker.getLatLng();
       if (ll && Number.isFinite(ll.lng) && Number.isFinite(ll.lat)) {
-        return { x: Number(ll.lng), y: Number(-ll.lat) };
+        const cfg = (typeof CFG !== 'undefined' && CFG) ? CFG : {};
+        const x1 = Number(cfg.tile_x1 ?? -94621.8047), x2 = Number(cfg.tile_x2 ?? 68698.48);
+        const y1 = Number(cfg.tile_y1 ?? -75039.13), y2 = Number(cfg.tile_y2 ?? 88281.15);
+        return {
+          x: x1 + (Number(ll.lng) / 256) * (x2 - x1),
+          y: y1 + (-Number(ll.lat) / 256) * (y2 - y1)
+        };
       }
+    }
+    if (typeof perfil !== 'undefined' && perfil && Number.isFinite(Number(perfil.x)) && Number.isFinite(Number(perfil.y))) {
+      return { x: Number(perfil.x), y: Number(perfil.y) };
     }
     return null;
   }
