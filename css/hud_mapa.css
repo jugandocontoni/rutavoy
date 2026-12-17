@@ -281,3 +281,52 @@ iframe[style*="bottom"], div[style*="bottom: 0"], div[style*="bottom:0"], #tawk-
   width: 100% !important;
   box-sizing: border-box !important;
 }
+@media (max-width: 900px) {
+  .rv-hero-foto-completa {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: 1fr !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 18px !important;
+    padding: 16px !important;
+    box-sizing: border-box !important;
+  }
+  .rv-hero-izq,
+  .rv-hero-der,
+  .rv-hero-truck-banner {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    box-sizing: border-box !important;
+  }
+  .rv-hero-izq .hero-brand,
+  .rv-hero-izq #hero-badge,
+  .rv-hero-izq #hero-sub {
+    max-width: 100% !important;
+    white-space: normal !important;
+  }
+  .rv-hero-izq #hero-title {
+    font-size: clamp(1.7rem, 7.2vw, 2.25rem) !important;
+    line-height: 1.15 !important;
+    max-width: 100% !important;
+  }
+  .rv-hero-truck-banner img {
+    width: 100% !important;
+    height: auto !important;
+    display: block !important;
+  }
+  .rv-hero-truck-tag {
+    position: static !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 4px 10px !important;
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
+  }
+}
