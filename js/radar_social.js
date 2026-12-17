@@ -70,6 +70,8 @@
           agregarAvisoSistema('Aviso: evita insultos o palabrotas. A la próxima quedarás silenciado hasta revisión de soporte.');
         } else if (msgErr.includes('RV_CHAT_AUTO_SILENCIO') || msgErr.includes('RV_LINK_BAN_CHAT') || msgErr.includes('RV_CHAT_SILENCIADO')) {
           agregarAvisoSistema('Chat bloqueado para tu cuenta y enviado a soporte hasta que un moderador lo revise.');
+        } else {
+          agregarAvisoSistema('Error al enviar: ' + (msgErr || 'revisa rt_chat_mapa en Supabase'));
         }
         return;
       }
@@ -158,13 +160,19 @@
 
   async function cargarChat() {
     if (typeof sb === 'undefined' || typeof perfil === 'undefined' || !perfil || document.hidden) return;
-    const { data } = await sb
+    const { data, error: errSel } = await sb
       .from('rt_chat_mapa')
       .select('id,piloto_id,apodo,mensaje,created_at')
       .order('created_at', { ascending: false })
       .limit(25);
     const chat = document.getElementById('rv-rs-chat');
-    if (!chat || !Array.isArray(data)) return;
+    if (!chat) return;
+    if (errSel) {
+      chat.innerHTML = '';
+      agregarAvisoSistema('Chat no disponible: ' + String(errSel.message || errSel.code || 'error'));
+      return;
+    }
+    if (!Array.isArray(data)) return;
 
     chat.innerHTML = '';
     data.slice().reverse().forEach(function(m) {
