@@ -1,4 +1,4 @@
-﻿const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it'];
+const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it'];
 
 export class GeminiBrain {
   constructor(options = {}) {
@@ -162,12 +162,70 @@ REGLAS ESTRICTAS:
     this.btnAi.style.color = on ? '#86efac' : '';
   }
 }
+(function() {
+  window.rvResumenCabinaVivo = function() {
+    const p = (typeof perfil !== 'undefined' && perfil) ? perfil : {};
+    const t = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria)
+      ? ultimaTelemetria
+      : (window.ultimaTelemetria || {});
+    const combRaw = Number(t.comb_l != null ? t.comb_l : (t.combustible_l != null ? t.combustible_l : 0));
+    const comb = combRaw > 0 ? combRaw : Number(localStorage.getItem('rv_ultimo_comb_l') || 0);
+    const desg = Math.min(100, Math.max(
+      Number(p.desgaste_acum || 0),
+      Number(localStorage.getItem('rt_desgaste_local') || 0)
+    ));
+    const destCod = (typeof destinoManualCod !== 'undefined' && destinoManualCod)
+      ? destinoManualCod
+      : (p.destino_activo || '');
+    const origCod = (typeof origenViaje !== 'undefined' && origenViaje && origenViaje.codigo)
+      ? origenViaje.codigo
+      : (p.origen_activo || '');
+    const destNom = (destCod && typeof nodosMap !== 'undefined' && nodosMap[destCod] && nodosMap[destCod].nombre)
+      ? nodosMap[destCod].nombre
+      : (destCod || 'Ninguno');
+    const origNom = (origCod && typeof nodosMap !== 'undefined' && nodosMap[origCod] && nodosMap[origCod].nombre)
+      ? nodosMap[origCod].nombre
+      : (origCod || 'Sin fijar');
+    const kmFijo = (window._rvRutaTarifaFija && Number(window._rvRutaTarifaFija.km) > 0)
+      ? Math.round(Number(window._rvRutaTarifaFija.km))
+      : Math.round(Number(p.km_fijados || 0));
 
+    return [
+      'Contexto vivo de cabina en RUTAVOY (ETS2):',
+      'Piloto: ' + (p.apodo || 'Piloto') + '.',
+      'Saldo: ' + Math.round(Number(p.saldo || 0)) + ' R$.',
+      'Camion: ' + (t.camion || p.camion_actual || 'ETS2') + '.',
+      'Velocidad: ' + Math.round(Number(t.vel_kmh || 0)) + ' km/h.',
+      'Combustible: ' + Math.round(comb) + ' L.',
+      'Desgaste: ' + (Math.round(desg * 10) / 10) + '%.',
+      'Carga: ' + (t.carga || 'Sin remolque') + '.',
+      'Ruta activa: ' + origNom + ' -> ' + destNom + (kmFijo > 0 ? ' (' + kmFijo + ' km fijados).' : '.'),
+      'Racha limpia: ' + Math.round(Number(p.racha_limpia || 0)) + '.',
+      'Reglas: minimo 50 km para cobrar; tramos 300/900/2000 km (100%/55%/30%/15%); +20% en empresas de jugadores; responde en espanol natural, maximo 2 frases cortas, sin asteriscos ni listas.'
+    ].join(' ');
+  };
 
-
-
-
-
-
-
-
+  if (typeof window.fetch === 'function' && !window._rvGeminiFetchEnvuelto) {
+    window._rvGeminiFetchEnvuelto = true;
+    const origFetch = window.fetch.bind(window);
+    window.fetch = function(input, init) {
+      try {
+        const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+        if (url.includes('https://googleapis.com') && init && typeof init.body === 'string') {
+          const payload = JSON.parse(init.body);
+          if (payload && Array.isArray(payload.contents) && payload.contents.length > 0) {
+            const ctx = window.rvResumenCabinaVivo();
+            const sysText = payload.systemInstruction && Array.isArray(payload.systemInstruction.parts)
+              ? payload.systemInstruction.parts.map(function(x) { return x && x.text ? x.text : ''; }).join('\n')
+              : '';
+            payload.systemInstruction = {
+              parts: [{ text: (sysText ? sysText + '\n' : '') + ctx }]
+            };
+            init = Object.assign({}, init, { body: JSON.stringify(payload) });
+          }
+        }
+      } catch (_) {}
+      return origFetch(input, init);
+    };
+  }
+})();
