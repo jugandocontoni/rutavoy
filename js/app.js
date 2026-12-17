@@ -2889,3 +2889,19 @@ window.rtDesgloseViajeHtml = function(v) {
 
 
 
+        const _kmFijoGuardado = (window._rvRutaTarifaFija && window._rvRutaTarifaFija.cod === dest.codigo && Number(window._rvRutaTarifaFija.km) > 0)
+          ? Math.round(Number(window._rvRutaTarifaFija.km))
+          : ((perfil && perfil.destino_activo === dest.codigo && Number(perfil.km_fijados) > 0)
+            ? Math.round(Number(perfil.km_fijados))
+            : 0);
+        if (_kmFijoGuardado > 0) {
+          kmTotales = _kmFijoGuardado;
+        } else if (Number(kmTotales) > 0) {
+          window._rvRutaTarifaFija = {
+            cod: dest.codigo,
+            km: Math.round(Number(kmTotales)),
+            ox: oxFijo,
+            oy: oyFijo
+          };
+          if (perfil) perfil.km_fijados = Math.round(Number(kmTotales));
+        }
