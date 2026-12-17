@@ -211,6 +211,22 @@
       cobrando = true;
       const dano = Number(ultimaTelemetria.dano_carga || 0), vmax = Math.round(Number(ultimaTelemetria.vel_max_viaje || 85));
       try {
+        const _estCad = window._rvCadenaActiva || null;
+        const _esSoloRecogida = Boolean(_estCad && (_estCad.fase === 'recogida' || _estCad.fase === 'eligiendo_destino'));
+        const _kmViajeCheck = (typeof km !== 'undefined' && Number(km) > 0)
+          ? Number(km)
+          : ((window._rvRutaTarifaFija && Number(window._rvRutaTarifaFija.km) > 0)
+            ? Number(window._rvRutaTarifaFija.km)
+            : Number((typeof perfil !== 'undefined' && perfil && perfil.km_fijados) || 0));
+        if (_esSoloRecogida || _kmViajeCheck < 50) {
+          cobrando = false;
+          if (_esSoloRecogida && !_estCad.cargado && typeof window.rvOfrecerDestinosParaMaterial === 'function') {
+            _estCad.cargado = true;
+            _estCad.fase = 'eligiendo_destino';
+            window.rvOfrecerDestinosParaMaterial(_estCad.origen, _estCad.material);
+          }
+          return;
+        }
         const { data, error } = await sb.rpc('rt_registrar_viaje', {
           p_x_ini: Number(orig.x), p_y_ini: Number(orig.y), p_x_fin: Number(dest.x), p_y_fin: Number(dest.y),
           p_km: Math.round(Math.max(25, Number(c.km || 30))), p_dano: dano, p_multas: 0, p_vel_max: vmax,

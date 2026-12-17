@@ -1,4 +1,4 @@
-﻿/* ===== COPILOTO GPS INTELIGENTE TIPO GOOGLE MAPS (PARTE A) ===== */
+/* ===== COPILOTO GPS INTELIGENTE TIPO GOOGLE MAPS (PARTE A) ===== */
 (function() {
   let prevX = null, prevZ = null;
   let ultimoAvisoCruce = 0;
@@ -184,6 +184,13 @@
       cobroAutonomoEnCurso = true;
       try {
         toast('🏁 Llegada a ' + (dest.nombre || destinoManualCod) + '. Procesando pago en RUTAVOY...', 'info');
+        const _estCadGp = window._rvCadenaActiva || null;
+        const _kmGpCheck = (window._rvRutaTarifaFija && Number(window._rvRutaTarifaFija.km) > 0)
+          ? Number(window._rvRutaTarifaFija.km)
+          : Number((typeof perfil !== 'undefined' && perfil && perfil.km_fijados) || 0);
+        if ((_estCadGp && (_estCadGp.fase === 'recogida' || _estCadGp.fase === 'eligiendo_destino')) || _kmGpCheck < 50) {
+          return;
+        }
         const { data, error } = await sb.rpc('rt_registrar_viaje', {
           p_origen: codOrigen,
           p_destino: destinoManualCod,
