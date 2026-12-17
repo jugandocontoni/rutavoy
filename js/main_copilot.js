@@ -544,6 +544,9 @@ function respaldoLocalRutavoy(texto, ctx) {
   }  if (/(dame rutas|que rutas|qué rutas|propon ruta|propón ruta|nuevas rutas)/.test(t)) {
     if (typeof window.rvIniciarRecogidaCercana === 'function') window.rvIniciarRecogidaCercana(0); else if (typeof window.rtProponerRutaPorVoz === 'function') window.rtProponerRutaPorVoz(0);
     return { speech: '', actions: [] };
+  }  if (typeof window.rvBuscarFaqExtendida === 'function' && /\b(como|cómo|que|qué|cual|cuál|cuanto|cuánto|cuanta|cuánta|donde|dónde|por que|por qué|explica|explicame|explícame|dime|funciona|sirve|comandos|ayuda|tarifa|peaje|combustible|taller|desgaste|saldo|duplicado|vtc|mercado|p2p|radio|png|pasaporte|flota|puente|8765|92|racha|f5|memoria)\b/i.test(t)) {
+    const _respFaq = window.rvBuscarFaqExtendida(t);
+    if (_respFaq) return { speech: _respFaq, actions: [] };
   }  if (/(donde pagan mas|dónde pagan más|demanda alta|cargas calientes|mejores destinos)/.test(t)) {
     const top = typeof window.rtNodosDemandaAlta === 'function' ? window.rtNodosDemandaAlta() : [];
     if (!top.length) return { speech: 'Aún no tengo nodos cargados en el mapa.', actions: [] };
