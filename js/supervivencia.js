@@ -85,7 +85,7 @@
     const nFerries = Number(ultimaTelemetria.ferries_usados || 0);
     if (nFerries > ferriesYaCobrados) {
       ferriesYaCobrados = nFerries;
-      const { data: dFer, error: eFer } = await sb.rpc('rt_registrar_ferry', { p_x: ultimaTelemetria.x, p_y: ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0 });
+      const { data: dFer, error: eFer } = { data: null, error: null };
       if (!eFer && dFer && dFer.ok) {
         toast('⛴️ Embarque en ' + dFer.puerto + ' (-' + dFer.coste + ' ' + M() + ')', 'info');
         if (typeof cargarPerfil === 'function') await cargarPerfil();
