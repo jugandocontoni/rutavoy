@@ -1596,6 +1596,25 @@ sb.from('rt_radar').upsert({
         } else {
           lineaDestino = L.polyline([ll, llDest], { color: rutaRoja ? '#ef4444' : '#facc15', weight: 2.5, dashArray: '8, 8', opacity: 0.95 }).addTo(map);
         }
+        const _kmCongelado = (window._rvRutaTarifaFija && window._rvRutaTarifaFija.cod === dest.codigo && Number(window._rvRutaTarifaFija.km) > 0)
+          ? Math.round(Number(window._rvRutaTarifaFija.km))
+          : ((perfil && perfil.destino_activo === dest.codigo && Number(perfil.km_fijados) > 0)
+            ? Math.round(Number(perfil.km_fijados))
+            : 0);
+        if (_kmCongelado > 0) {
+          kmTotales = _kmCongelado;
+        } else if (Number(kmTotales) > 0) {
+          window._rvRutaTarifaFija = {
+            cod: dest.codigo,
+            km: Math.round(Number(kmTotales)),
+            ox: oxFijo,
+            oy: oyFijo
+          };
+          if (perfil) perfil.km_fijados = Math.round(Number(kmTotales));
+        }
+        if (typeof calcularPagoViaje === 'function' && Number(kmTotales) > 0) {
+          Object.assign(est, calcularPagoViaje(kmTotales, d, infoFlota, dest));
+        }
         const pinTexto = false ? '' : est.excesoPeso ? '⛔ ' + esc(dest.nombre) + ' (EXCESO PESO)' : est.sinCombustible ? '⛽⛔ ' + esc(dest.nombre) + ' (NO LLEGA)' : '🎯 ' + esc(dest.nombre) + ' (+' + est.totalPro.toLocaleString('es-ES') + ' ' + M() + ')';
         const destPinIcon = iconoPinRuta(pinTexto, rutaRoja ? 'ap-dest-err' : 'ap-dest-pin');
         if (!markerDestino) { markerDestino = L.marker(llDest, { icon: destPinIcon, zIndexOffset: 1000 }).addTo(map); markerDestino.on('click', function() { abrirFichaNodo(dest.codigo); }); }
