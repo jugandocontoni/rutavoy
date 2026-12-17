@@ -315,3 +315,53 @@ body:has(#auth-overlay[style*="display: none"]) .rv-solo-portada,
 body:has(#auth-overlay[style*="display: none"]) section:has(a[href*="guias/"]) {
   display: none !important;
 }
+/* ===== PULSO EN DIRECTO Y DEMO COPILOTO EN PORTADA ===== */
+.rv-portada-viva {
+  max-width: 1120px;
+  margin: 14px auto 18px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.9), rgba(7, 11, 20, 0.95));
+  border: 1px solid rgba(250, 204, 21, 0.24);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rv-pv-pulso {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #fde047;
+}
+.rv-pv-tit {
+  font-size: 13px;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+.rv-pv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rv-pv-chip {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(15, 23, 42, 0.9);
+  color: #bae6fd;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rv-pv-chip:hover {
+  background: rgba(2, 132, 199, 0.28);
+}
+.rv-pv-resp {
+  font-size: 12.5px;
+  color: #cbd5e1;
+  line-height: 1.45;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
