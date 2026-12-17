@@ -261,7 +261,7 @@ async function sincronizarRutaRemota(destCod, rIdx) {
 
   const cod = destCod ? String(destCod).toUpperCase().trim() : null; let _cFijo = null; try { _cFijo = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {} const _mismoContrato = Boolean(cod && _cFijo && String(_cFijo.destinoCod || '').toUpperCase() === cod && Number(_cFijo.km || 0) > 0 && Number(_cFijo.pago || 0) > 0);
   let origCod = (typeof origenViaje !== 'undefined' && origenViaje && origenViaje.codigo) ? origenViaje.codigo : null;
-  if (_mismoContrato && _cFijo.origenCod) { origCod = _cFijo.origenCod; if (typeof nodosMap !== 'undefined' && nodosMap[origCod]) origenViaje = nodosMap[origCod]; } else if (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null && typeof nodosCache !== 'undefined' && typeof distKmEts === 'function') {
+  if (perfil && perfil.origen_activo && perfil.origen_x != null && perfil.origen_y != null) { origCod = perfil.origen_activo; if (typeof nodosMap !== 'undefined' && nodosMap[origCod]) origenViaje = nodosMap[origCod]; } else if (_mismoContrato && _cFijo.origenCod) { origCod = _cFijo.origenCod; if (typeof nodosMap !== 'undefined' && nodosMap[origCod]) origenViaje = nodosMap[origCod]; } else if (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null && typeof nodosCache !== 'undefined' && typeof distKmEts === 'function') {
     const cx = ultimaTelemetria.x, cz = ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0;
     let mejor = null, dMin = Infinity;
     for (const n of nodosCache) {
@@ -1549,7 +1549,12 @@ sb.from('rt_radar').upsert({
       const oyFijo = (perfil && perfil.origen_y != null) ? Number(perfil.origen_y) : ((origenViaje && origenViaje.y != null) ? origenViaje.y : null);
       if (dest && oxFijo != null && oyFijo != null) {
         const llOrig = etsToLatLng(oxFijo, oyFijo);
-        lineaSalida = L.polyline([llOrig, ll], { color: '#38bdf8', weight: 3.5, opacity: 0.92 }).addTo(map);
+        const _tramoSalida = (typeof calcularRutasAlternativas === 'function')
+          ? calcularRutasAlternativas(oxFijo, oyFijo, posX, posY)
+          : null;
+        if (_tramoSalida && _tramoSalida[0] && Array.isArray(_tramoSalida[0].latLngs) && _tramoSalida[0].latLngs.length) {
+          lineaSalida = L.polyline(_tramoSalida[0].latLngs, { color: '#38bdf8', weight: 3.5, opacity: 0.92 }).addTo(map);
+        }
         const nomOrigPin = (origenViaje && origenViaje.nombre) ? origenViaje.nombre : 'Salida';
         const origPinIcon = iconoPinRuta('🚩 ' + esc(nomOrigPin), 'ap-orig-pin');
         if (!markerOrigen) markerOrigen = L.marker(llOrig, { icon: origPinIcon, zIndexOffset: 900 }).addTo(map);
