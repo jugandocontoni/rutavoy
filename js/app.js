@@ -1117,6 +1117,13 @@ function quitarDestinoManual() {
   if (typeof limpiarLineasRuta === 'function') limpiarLineasRuta();
   sincronizarRutaRemota(null, 0);
   if (typeof leerSimulador === 'function') leerSimulador();
+  if (typeof window.rtProponerRutaPorVoz === 'function') {
+    const ahoraProp = Date.now();
+    if (!window._rvUltimaPropTs || (ahoraProp - window._rvUltimaPropTs) > 2000) {
+      window._rvUltimaPropTs = ahoraProp;
+      window.rtProponerRutaPorVoz(400);
+    }
+  }
 }
 window.quitarDestinoManual = quitarDestinoManual;
 window.rtProponerRutaPorVoz = function(retrasoMs) {
