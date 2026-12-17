@@ -534,7 +534,7 @@ function respaldoLocalRutavoy(texto, ctx) {
       perfil.origen_y = oySal;
       perfil.km_fijados = kmSal;
     }
-    if (typeof window.fijarDestinoManual === 'function') window.fijarDestinoManual(elegida.nodo.codigo);
+    window._rvPermitirCambioDestino = true; if (typeof window.fijarDestinoManual === 'function') window.fijarDestinoManual(elegida.nodo.codigo);
     else if (typeof fijarDestinoManual === 'function') fijarDestinoManual(elegida.nodo.codigo);
     const premioTxt = Number(elegida.premio || 0).toLocaleString('es-ES');
     return {

@@ -1071,6 +1071,14 @@ function abrirStripeCamionModal(id) {
 }
 
 function fijarDestinoManual(codigo) {
+  const _destActual = (typeof destinoManualCod !== 'undefined' && destinoManualCod)
+    ? destinoManualCod
+    : ((typeof perfil !== 'undefined' && perfil && perfil.destino_activo) ? perfil.destino_activo : '');
+  if (_destActual && _destActual !== codigo && !window._rvPermitirCambioDestino) {
+    if (typeof toast === 'function') toast('Ya tienes una ruta activa. Desfíjala antes para cambiar de destino.', 'warn');
+    return;
+  }
+  window._rvPermitirCambioDestino = false;
   destinoManualCod = String(codigo || '').toUpperCase().trim();
   rutaElegidaIdx = 0;
   const inp = document.getElementById('inp-dest-manual'); if (inp) inp.value = destinoManualCod;
