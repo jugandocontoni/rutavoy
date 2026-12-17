@@ -1,4 +1,4 @@
-﻿window.rtActivarSeguimientoMapa = function() {
+window.rtActivarSeguimientoMapa = function() {
   const btnMapa = Array.from(document.querySelectorAll('.tabs button')).find(function(b) { return (b.textContent || '').includes('Mapa'); });
   if (btnMapa && document.body.classList.contains('en-tab-no-mapa')) btnMapa.click();
   if (typeof window.rtFijarSeguimiento === 'function') window.rtFijarSeguimiento(true);
@@ -159,16 +159,29 @@ function ejecutarAccionesRutavoy(actions = []) {
         case 'ZOOM_MAPA': {
           const m = window.map || (typeof map !== 'undefined' ? map : null);
           const dir = String(act.direccion || 'acercar').toLowerCase();
-          if (dir === 'alejar' || dir === 'bajar' || dir === 'reducir' || dir === 'menos') {
-            if (m && m.setZoom) m.setZoom((m.getZoom() || 5) - 2);
-            else { const b = document.querySelector('.leaflet-control-zoom-out'); if (b) { b.click(); b.click(); } }
-          } else if (dir === 'europa') {
-            if (m && m.setZoom) m.setZoom(4);
-          } else if (dir === 'maximo') {
-            if (m && m.setZoom) m.setZoom(11);
+          const pct = Number(act.porcentaje || 20);
+          const delta = Math.max(1, Math.round(pct / 15));
+          if (m && typeof m.getZoom === 'function' && typeof m.setZoom === 'function') {
+            const zAct = Number(m.getZoom());
+            const zMin = typeof m.getMinZoom === 'function' ? m.getMinZoom() : 0;
+            const zMax = typeof m.getMaxZoom === 'function' ? m.getMaxZoom() : 12;
+            let zDest = zAct;
+            if (dir === 'alejar' || dir === 'bajar' || dir === 'reducir' || dir === 'menos') {
+              zDest = Math.max(zMin, zAct - delta);
+            } else if (dir === 'europa') {
+              zDest = Math.max(zMin, Math.min(zMax, 4));
+            } else if (dir === 'maximo') {
+              zDest = zMax;
+            } else {
+              zDest = Math.min(zMax, zAct + delta);
+            }
+            m.setZoom(zDest, { animate: true });
           } else {
-            if (m && m.setZoom) m.setZoom((m.getZoom() || 5) + 2);
-            else { const b = document.querySelector('.leaflet-control-zoom-in'); if (b) { b.click(); b.click(); } }
+            const sel = (dir === 'alejar' || dir === 'bajar' || dir === 'reducir' || dir === 'menos')
+              ? '.leaflet-control-zoom-out'
+              : '.leaflet-control-zoom-in';
+            const b = document.querySelector(sel);
+            if (b) { b.click(); if (delta > 1) b.click(); }
           }
           break;
         }
@@ -224,7 +237,7 @@ function ejecutarAccionesRutavoy(actions = []) {
         case 'SEGUIR_CAMION': {
           const activar = act.activar !== false;
           if (activar) {
-            if (typeof window.rtActivarSeguimientoMapa === 'function') window.rtActivarSeguimientoMapa();
+            if (typeof window.rtFijarSeguimiento === 'function') window.rtFijarSeguimiento(true);
             const btn = document.getElementById('btn-seguir');
             if (btn) btn.classList.add('follow-on');
           } else {
@@ -241,11 +254,11 @@ function ejecutarAccionesRutavoy(actions = []) {
         case 'CENTRAR_CAMION': {
           const btnSeg = document.getElementById('btn-seguir');
           if (typeof seguirCamion !== 'undefined' && !seguirCamion && typeof toggleSeguirCamion === 'function') {
-            toggleSeguirCamion(); if (typeof window.rtActivarSeguimientoMapa === 'function') window.rtActivarSeguimientoMapa();
+            toggleSeguirCamion(); if (typeof window.rtFijarSeguimiento === 'function') window.rtFijarSeguimiento(true);
           } else if (btnSeg && !btnSeg.classList.contains('active')) {
             btnSeg.click();
           } else if (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.x != null && typeof irAMonumento === 'function') {
-            if (typeof window.rtActivarSeguimientoMapa === 'function') window.rtActivarSeguimientoMapa();
+            if (typeof window.rtFijarSeguimiento === 'function') window.rtFijarSeguimiento(true);
           }
           break;
         }
