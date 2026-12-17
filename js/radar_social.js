@@ -66,8 +66,10 @@
         const msgErr = String(error.message || '');
         if (msgErr.includes('RV_LINK_AVISO_1')) {
           agregarAvisoSistema('Aviso: no se permiten enlaces. A la próxima no podrás escribir hasta revisión de un moderador.');
-        } else if (msgErr.includes('RV_LINK_BAN_CHAT') || msgErr.includes('RV_CHAT_SILENCIADO')) {
-          agregarAvisoSistema('Chat bloqueado para tu cuenta hasta que un moderador revise tu caso.');
+        } else if (msgErr.includes('RV_INSULTO_AVISO_1')) {
+          agregarAvisoSistema('Aviso: evita insultos o palabrotas. A la próxima quedarás silenciado hasta revisión de soporte.');
+        } else if (msgErr.includes('RV_CHAT_AUTO_SILENCIO') || msgErr.includes('RV_LINK_BAN_CHAT') || msgErr.includes('RV_CHAT_SILENCIADO')) {
+          agregarAvisoSistema('Chat bloqueado para tu cuenta y enviado a soporte hasta que un moderador lo revise.');
         }
         return;
       }
@@ -169,9 +171,32 @@
       const row = document.createElement('div');
       row.className = 'rv-rs-msg';
       row.appendChild(crearBotonNombre(m.apodo));
-      if (esAdmin() && m.piloto_id !== perfil.id) {
+      if (m.piloto_id !== perfil.id) {
         row.appendChild(document.createTextNode(' '));
-        row.appendChild(crearBotonBan(m.apodo, m.piloto_id));
+        if (esAdmin()) {
+          row.appendChild(crearBotonBan(m.apodo, m.piloto_id));
+        } else {
+          const rep = document.createElement('button');
+          rep.type = 'button';
+          rep.className = 'rv-rs-ban';
+          rep.style.background = '#475569';
+          rep.textContent = '!';
+          rep.title = 'Reportar mensaje a soporte';
+          rep.onclick = async function() {
+            const { data: res } = await sb.rpc('rt_reportar_chat_mapa', {
+              p_mensaje_id: m.id,
+              p_reportado_id: m.piloto_id,
+              p_reportado_apodo: String(m.apodo || 'Piloto'),
+              p_extracto: String(m.mensaje || '').slice(0, 140)
+            });
+            if (res && res.silenciado) {
+              agregarAvisoSistema('Reporte registrado: cuenta silenciada automáticamente hasta revisión de soporte.');
+            } else {
+              agregarAvisoSistema('Reporte enviado a soporte.');
+            }
+          };
+          row.appendChild(rep);
+        }
       }
       row.appendChild(document.createTextNode(': ' + String(m.mensaje || '')));
       chat.appendChild(row);
