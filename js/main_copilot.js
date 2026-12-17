@@ -399,10 +399,18 @@ function respaldoLocalRutavoy(texto, ctx) {
       const elegida = pack.opciones[idx];
       window._rvPropuestasRuta = null;
       window._rvPropuestaRuta = null;
-      if (typeof window.fijarDestinoGps === 'function') window.fijarDestinoGps(pack.origen.codigo);
-      else if (typeof abrirFichaNodo === 'function') abrirFichaNodo(pack.origen.codigo);
+      window._rvRutaActiva = {
+        fase: 'recogida',
+        origen: pack.origen,
+        destino: elegida.nodo,
+        km: elegida.km,
+        premio: elegida.premio
+      };
+      if (typeof window.fijarDestinoGps === 'function') window.fijarDestinoGps(elegida.nodo.codigo);
+      else if (typeof abrirFichaNodo === 'function') abrirFichaNodo(elegida.nodo.codigo);
+      const premioTxt = Number(elegida.premio || 0).toLocaleString('es-ES');
       return {
-        speech: `Opción ${idx + 1} aceptada (${elegida.tipo}, ${elegida.km} kilómetros): dirígete a ${pack.origen.nombre}. Al entrar en 300 metros se recogerá la carga hacia ${elegida.nodo.nombre}.`,
+        speech: `Opción ${idx + 1} aceptada (${elegida.tipo}, ${elegida.km} kilómetros, ganas ${premioTxt} créditos R$). Recogida en ${pack.origen.nombre} y entrega en ${elegida.nodo.nombre}.`,
         actions: []
       };
     }

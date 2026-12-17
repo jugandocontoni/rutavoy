@@ -1166,10 +1166,16 @@ window.rtProponerRutaPorVoz = function(retrasoMs) {
     const corta = elegir(0, 450);
     const media = elegir(451, 1100);
     const larga = elegir(1101, 99999);
+    const tarifaKm = (typeof CFG !== 'undefined' && CFG && Number(CFG.pago_km || CFG.tarifa_km)) ? Number(CFG.pago_km || CFG.tarifa_km) : 12;
+    function calcPremio(km, esOtroJugador) {
+      const mult = esOtroJugador ? 1.2 : 1.0;
+      return Math.max(500, Math.round(km * tarifaKm * mult));
+    }
+
     const opciones = [
-      corta ? { tipo: 'corta', nodo: corta.nodo, km: corta.km, esOtroJugador: corta.esOtroJugador } : null,
-      media ? { tipo: 'media', nodo: media.nodo, km: media.km, esOtroJugador: media.esOtroJugador } : null,
-      larga ? { tipo: 'larga', nodo: larga.nodo, km: larga.km, esOtroJugador: larga.esOtroJugador } : null
+      corta ? { tipo: 'corta', nodo: corta.nodo, km: corta.km, esOtroJugador: corta.esOtroJugador, premio: calcPremio(corta.km, corta.esOtroJugador) } : null,
+      media ? { tipo: 'media', nodo: media.nodo, km: media.km, esOtroJugador: media.esOtroJugador, premio: calcPremio(media.km, media.esOtroJugador) } : null,
+      larga ? { tipo: 'larga', nodo: larga.nodo, km: larga.km, esOtroJugador: larga.esOtroJugador, premio: calcPremio(larga.km, larga.esOtroJugador) } : null
     ].filter(Boolean);
     if (!opciones.length) return;
 
@@ -1178,7 +1184,7 @@ window.rtProponerRutaPorVoz = function(retrasoMs) {
 
     const frases = opciones.map(function(op, idx) {
       const duenoTxt = op.esOtroJugador ? 'de otro piloto' : 'del sistema';
-      return 'Opción ' + (idx + 1) + ', ' + op.tipo + ', a ' + op.nodo.nombre + ' (' + op.km + ' kilómetros, ' + duenoTxt + ')';
+      return 'Opción ' + (idx + 1) + ', ' + op.tipo + ', a ' + op.nodo.nombre + ', ' + op.km + ' kilómetros ' + duenoTxt + ', ganas ' + op.premio.toLocaleString('es-ES') + ' créditos R$';
     });
     if (window.rvVoiceCopilot && typeof window.rvVoiceCopilot.speak === 'function') {
       window.rvVoiceCopilot.wakeWindowUntil = Date.now() + 45000;
