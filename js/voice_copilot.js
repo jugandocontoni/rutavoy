@@ -163,6 +163,14 @@ export class VoiceCopilot {
         console.warn('[RV-VOZ] start:', e && e.message);
       }
       this.speak('Manos libres activo. Te escucho.', true);
+      setTimeout(() => {
+        if (!this.handsFree || typeof window.rtProponerRutaPorVoz !== 'function') return;
+        const btnQuitar = document.getElementById('btn-quitar-destino');
+        const hayRutaFijada = Boolean(btnQuitar && btnQuitar.offsetParent !== null);
+        if (!hayRutaFijada) {
+          window.rtProponerRutaPorVoz(0);
+        }
+      }, 2800);
     } else {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       this.speaking = false;
@@ -220,7 +228,7 @@ export class VoiceCopilot {
             this.wakeWindowUntil = 0; this.muteListenUntil = 0; this.lastSpokenFull = '';
           } else if (Date.now() < this.wakeWindowUntil) {
             this.wakeWindowUntil = 0; this.muteListenUntil = 0; this.lastSpokenFull = '';
-          } else if (/(zoom|acerca|aleja|amplia|reduce|sigue\s+(?:al|mi)\s+cami|seguir\s+cami|suelta\s+el\s+cami|mapa\s+libre|saldo|gasoil|combustible|desgaste|velocidad|desfija|centra|pagan m|demanda alta|cargas calientes|^(?:si|sí|acepto|vale|vamos|uno|dos|tres|1|2|3|opcion\s*[123]|opción\s*[123]|la\s*(?:uno|dos|tres|1|2|3))\b)/i.test(cmd)) {
+          } else if (/(zoom|acerca|aleja|amplia|reduce|sigue\s+(?:al|mi)\s+cami|seguir\s+cami|suelta\s+el\s+cami|mapa\s+libre|saldo|gasoil|combustible|desgaste|velocidad|desfija|centra|pagan m|demanda alta|cargas calientes|dame rutas|que rutas|qué rutas|propon ruta|propón ruta|^(?:si|sí|acepto|vale|vamos|uno|dos|tres|1|2|3|opcion\s*[123]|opción\s*[123]|la\s*(?:uno|dos|tres|1|2|3))\b)/i.test(cmd)) {
             this.wakeWindowUntil = 0; this.muteListenUntil = 0; this.lastSpokenFull = '';
           } else {
             if (this.inputCmd) this.inputCmd.value = '';

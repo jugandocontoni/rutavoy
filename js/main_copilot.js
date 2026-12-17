@@ -406,6 +406,9 @@ function respaldoLocalRutavoy(texto, ctx) {
         actions: []
       };
     }
+  }  if (/(dame rutas|que rutas|qué rutas|propon ruta|propón ruta|nuevas rutas)/.test(t)) {
+    if (typeof window.rtProponerRutaPorVoz === 'function') window.rtProponerRutaPorVoz(0);
+    return { speech: '', actions: [] };
   }  if (/(donde pagan mas|dónde pagan más|demanda alta|cargas calientes|mejores destinos)/.test(t)) {
     const top = typeof window.rtNodosDemandaAlta === 'function' ? window.rtNodosDemandaAlta() : [];
     if (!top.length) return { speech: 'Aún no tengo nodos cargados en el mapa.', actions: [] };
