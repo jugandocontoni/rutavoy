@@ -750,7 +750,7 @@ function renderMonumentosMapa() {
     const bg = sellada ? 'rgba(20,83,45,0.88)' : 'rgba(126,34,206,0.85)';
     const border = sellada ? '#4ade80' : '#f0abfc';
     const icon = L.divIcon({
-      html: '<div style="width:22px;height:22px;border-radius:50%;background:' + bg + ';border:1.5px solid ' + border + ';display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,0.7)">' + (sellada ? '✅' : (m.icono || '📸')) + '</div>',
+      html: '<div style="width:30px;height:30px;border-radius:50%;background:' + bg + ';border:1.5px solid ' + border + ';display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 6px rgba(0,0,0,0.7)">' + (sellada ? '✅' : (m.icono || '📸')) + '</div>',
       className: '', iconSize: [22, 22], iconAnchor: [11, 11]
     });
     const mk = L.marker(etsToLatLng(m.x, m.y), { icon: icon, zIndexOffset: 250 });
@@ -929,7 +929,7 @@ window.toggleSeguirCamion = function toggleSeguirCamion() {
 function iconoNodo(a) {
   const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE') return;
   const z = map ? map.getZoom() : 3;
-  const escala = z <= 1 ? 0.50 : z === 2 ? 0.65 : z === 3 ? 0.82 : 1.0;
+  const escala = z <= 1 ? 0.72 : z === 2 ? 0.92 : z === 3 ? 1.15 : 1.42;
 
   let clsCat = 'ap-cat-base', letra = 'B', baseSz = Number(CFG.icon_size_base || 20);
   if (cat === 'GASOLINERA') { clsCat = 'ap-cat-gas'; letra = 'G'; baseSz = Number(CFG.icon_size_gas || 16); }
@@ -1137,7 +1137,7 @@ function subirFotoNodo(inp, codigo) {
 function iconoCamion(hdg, color) {
   const path = 'M7 3h10c1.1 0 2 .9 2 2v11c0 .8-.5 1.5-1.2 1.8V20c0 .6-.4 1-1 1h-1c-.6 0-1-.4-1-1v-1H9v1c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1v-2.2C5.3 17.5 5 16.8 5 16V5c0-1.1.9-2 2-2zm1 3v5h8V6H8zm0 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm8 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z';
   return L.divIcon({
-    html: '<svg viewBox="0 0 24 24" width="24" height="24" style="transform:rotate(' + Number(hdg || 0) + 'deg);filter:drop-shadow(0 1px 3px rgba(0,0,0,.95))"><path fill="' + color + '" d="' + path + '"/></svg>',
+    html: '<svg viewBox="0 0 24 24" width="34" height="34" style="transform:rotate(' + Number(hdg || 0) + 'deg);filter:drop-shadow(0 1px 3px rgba(0,0,0,.95))"><path fill="' + color + '" d="' + path + '"/></svg>',
     className: '', iconSize: [24, 24], iconAnchor: [12, 12]
   });
 }
