@@ -365,3 +365,6 @@ body:has(#auth-overlay[style*="display: none"]) section:has(a[href*="guias/"]) {
   background: rgba(2, 6, 23, 0.58);
   border: 1px solid rgba(255, 255, 255, 0.06);
 }
+.rv-portada-columna .rv-portada-viva {
+  order: 2 !important;
+}

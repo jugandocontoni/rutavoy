@@ -78,7 +78,7 @@
     caja.appendChild(tit);
     caja.appendChild(fila);
     caja.appendChild(resp);
-    ref.parentElement.insertBefore(caja, ref);
+    if (ref.classList.contains("rv-preview-mapa")) { ref.insertAdjacentElement("afterend", caja); } else { ref.parentElement.insertBefore(caja, ref); }
 
     actualizarPulso();
   }
