@@ -401,19 +401,24 @@ function respaldoLocalRutavoy(texto, ctx) {
         p_coste: pt.coste,
         p_dueno_id: esAjeno ? pt.taller.dueno_id : null,
         p_comision: com
-      }).then(function(res) {
+      }).then(async function(res) {
         const d = res && res.data;
         if (!d || !d.ok) {
           const msgErr = (d && d.error) || (res && res.error && res.error.message) || 'no se pudo reparar';
           if (window.rvVoiceCopilot) window.rvVoiceCopilot.speak('No se completó la reparación: ' + msgErr + '.', true);
           return;
         }
+        window._rvDesgastePuestoACeroHasta = Date.now() + 15000;
+        try { localStorage.setItem('rt_desgaste_local', '0'); } catch (_) {}
+        if (typeof cargarPerfil === 'function') await cargarPerfil();
         if (perfil) {
           perfil.saldo = Number(d.nuevo_saldo);
           perfil.desgaste_acum = 0;
         }
-        try { localStorage.setItem('rt_desgaste_local', '0'); } catch (_) {}
-        if (typeof cargarPerfil === 'function') cargarPerfil();
+        const pctEl = document.getElementById('hud-desg-pct');
+        const barEl = document.getElementById('hud-desg-bar');
+        if (pctEl) pctEl.textContent = '0.0%';
+        if (barEl) { barEl.style.width = '0%'; barEl.style.background = '#22c55e'; }
         if (window.rvVoiceCopilot) {
           window.rvVoiceCopilot.speak('Reparado en ' + pt.taller.nombre + ' por ' + d.coste + ' créditos R$. Desgaste al cero por ciento.', true);
         }

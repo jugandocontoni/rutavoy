@@ -1,4 +1,4 @@
-﻿/* ===== MÓDULO COMUNIDAD VIVA: STOCK, TALLERES T, DISCORD VTC Y EXTRACTO PILOTO ===== */
+/* ===== MÓDULO COMUNIDAD VIVA: STOCK, TALLERES T, DISCORD VTC Y EXTRACTO PILOTO ===== */
 (function() {
   function inyectarStockEnFichaNodo() {
     const modal = document.getElementById('modal-nodo');
@@ -109,7 +109,7 @@
         if (kmAcum >= 0.2) {
           const inc = Math.round((kmAcum / 60) * 100) / 100;
           kmAcum = 0;
-          const baseActual = Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0));
+          if (window._rvDesgastePuestoACeroHasta && Date.now() < window._rvDesgastePuestoACeroHasta) return; const baseActual = Math.max(Number(perfil.desgaste_acum || 0), Number(localStorage.getItem('rt_desgaste_local') || 0));
           const nuevo = Math.min(100, Math.round((baseActual + inc) * 100) / 100);
           perfil.desgaste_acum = nuevo;
           localStorage.setItem('rt_desgaste_local', String(nuevo));
