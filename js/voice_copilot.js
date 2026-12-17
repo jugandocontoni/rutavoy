@@ -208,7 +208,7 @@ export class VoiceCopilot {
       const inp = this.inputCmd || document.getElementById("input-text-cmd"); if (inp && liveTxt) { this.inputCmd = inp; inp.value = liveTxt; }
 
       if (finalTranscript.trim()) {
-        let cmd = finalTranscript.trim(); const cmdLow = cmd.toLowerCase(); if (this.lastSpokenFull && cmdLow.length >= 6 && this.lastSpokenFull.includes(cmdLow)) { if (this.inputCmd) this.inputCmd.value = ""; return; }
+        let cmd = finalTranscript.trim(); const cmdLow = cmd.toLowerCase(); const esRespuestaOpcion = /^(?:oye\s+|copiloto\s+)?(?:opcion\s*|opción\s*|la\s*)?(?:1|2|3|uno|una|dos|tres|primera|segunda|tercera|si|sí|acepto|vale|vamos)[.!?,\s]*$/i.test(cmdLow); if (!esRespuestaOpcion && this.lastSpokenFull && cmdLow.length >= 6 && this.lastSpokenFull.includes(cmdLow)) { if (this.inputCmd) this.inputCmd.value = ""; return; }
         if (this.handsFree) {
           cmd = this._aplicarAliasWake(cmd);
           const soloWake = /^(?:oye|eh|ey|copiloto|ruta\s*voy|rutavoy|asistente)[.!?,\s]*$/i;
