@@ -43,18 +43,46 @@
     }
   }
 
+  function obtenerPosCamion() {
+    const t = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria)
+      ? ultimaTelemetria
+      : (window.ultimaTelemetria || null);
+    if (t) {
+      const tx = Number(t.x);
+      const ty = Number(t.z !== undefined && t.z !== null ? t.z : t.y);
+      if (Number.isFinite(tx) && Number.isFinite(ty)) return { x: tx, y: ty };
+    }
+    if (typeof miMarker !== 'undefined' && miMarker && typeof miMarker.getLatLng === 'function') {
+      const ll = miMarker.getLatLng();
+      if (ll && Number.isFinite(ll.lng) && Number.isFinite(ll.lat)) {
+        return { x: Number(ll.lng), y: Number(-ll.lat) };
+      }
+    }
+    return null;
+  }
+
+  function distanciaNodo(pos, nodo) {
+    if (!pos || !nodo) return Infinity;
+    const nx = Number(nodo.x);
+    const ny = Number(nodo.y);
+    if (!Number.isFinite(nx) || !Number.isFinite(ny)) return Infinity;
+    if (typeof distKmEts === 'function') {
+      const d = Number(distKmEts(pos.x, pos.y, nx, ny));
+      if (Number.isFinite(d)) return d;
+    }
+    return (Math.hypot(nx - pos.x, ny - pos.y) * 19) / 1000;
+  }
+
   window.rvCadenaPerfilFabrica = perfilFabrica;
 
   window.rvIniciarRecogidaCercana = function(retrasoMs) {
     setTimeout(function() {
       const empresas = listarEmpresas();
       if (empresas.length < 2) return;
-      const pos = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria)
-        ? ultimaTelemetria
-        : (window.ultimaTelemetria || null);
-      const origen = pos && typeof distKmEts === 'function'
+      const pos = obtenerPosCamion();
+      const origen = pos
         ? empresas.slice().sort(function(a, b) {
-            return distKmEts(pos.x, pos.y, a.x, a.y) - distKmEts(pos.x, pos.y, b.x, b.y);
+            return distanciaNodo(pos, a) - distanciaNodo(pos, b);
           })[0]
         : empresas[0];
       const pf = perfilFabrica(origen);
@@ -150,11 +178,9 @@
   setInterval(function() {
     const est = window._rvCadenaActiva;
     if (!est || est.fase !== 'recogida' || est.cargado || !est.origen) return;
-    const pos = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria)
-      ? ultimaTelemetria
-      : (window.ultimaTelemetria || null);
-    if (!pos || typeof distKmEts !== 'function') return;
-    const dKm = distKmEts(pos.x, pos.y, est.origen.x, est.origen.y);
+    const pos = obtenerPosCamion();
+    if (!pos) return;
+    const dKm = distanciaNodo(pos, est.origen);
     if (dKm <= 0.3) {
       est.cargado = true;
       est.fase = 'eligiendo_destino';
