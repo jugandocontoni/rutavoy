@@ -2061,7 +2061,8 @@ window.rvAbrirTarjetaDesdeLogbook = function(btn) {
     km: Number(btn.getAttribute('data-km') || 0),
     premio: Number(btn.getAttribute('data-pago') || 0),
     camion: btn.getAttribute('data-cam') || 'ETS2',
-    dano: Number(btn.getAttribute('data-dano') || 0)
+    dano: Number(btn.getAttribute('data-dano') || 0),
+    autoDescargar: true
   });
 };
   document.getElementById('lista-logbook').innerHTML = (misViajes || []).slice(0, 10).map(function(v) {

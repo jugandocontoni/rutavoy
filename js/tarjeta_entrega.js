@@ -109,7 +109,7 @@
     if (barra) return barra;
     barra = document.createElement('div');
     barra.id = 'rv-tarjeta-bar';
-    barra.style.cssText = 'position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:960;display:none;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(9,13,22,0.92);border:1px solid rgba(250,204,21,0.45);box-shadow:0 14px 32px rgba(0,0,0,0.5);color:#f8fafc;font-size:12px;font-weight:700;';
+    barra.style.cssText = 'position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:99999;display:none;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(9,13,22,0.92);border:1px solid rgba(250,204,21,0.45);box-shadow:0 14px 32px rgba(0,0,0,0.5);color:#f8fafc;font-size:12px;font-weight:700;';
 
     const label = document.createElement('span');
     label.id = 'rv-tarjeta-txt';
@@ -173,6 +173,9 @@
       txt.textContent = textoSeguro(ultimaEntrega.origen, 'Origen') + ' → ' + textoSeguro(ultimaEntrega.destino, 'Destino');
     }
     barra.style.display = 'flex';
+    if (datos && datos.autoDescargar) {
+      descargarPng(dibujarTarjetaCanvas(ultimaEntrega), ultimaEntrega);
+    }
     if (ocultarTimer) clearTimeout(ocultarTimer);
     ocultarTimer = setTimeout(function() { barra.style.display = 'none'; }, 45000);
   };
