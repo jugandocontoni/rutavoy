@@ -1121,7 +1121,7 @@ function quitarDestinoManual() {
     const ahoraProp = Date.now();
     if (!window._rvUltimaPropTs || (ahoraProp - window._rvUltimaPropTs) > 2000) {
       window._rvUltimaPropTs = ahoraProp;
-      window.rtProponerRutaPorVoz(400);
+      if (typeof window.rvIniciarRecogidaCercana === "function") window.rvIniciarRecogidaCercana(400); else window.rtProponerRutaPorVoz(400);
     }
   }
 }
@@ -1193,7 +1193,7 @@ window.rtProponerRutaPorVoz = function(retrasoMs) {
   }, Number(retrasoMs || 0));
 };
 window.desfijarRutaYRecomendar = function() {
-  if (typeof window.rtProponerRutaPorVoz === 'function') window.rtProponerRutaPorVoz(400);
+  if (typeof window.rtProponerRutaPorVoz === 'function') if (typeof window.rvIniciarRecogidaCercana === "function") window.rvIniciarRecogidaCercana(400); else window.rtProponerRutaPorVoz(400);
   quitarDestinoManual();
   const dEts = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) ? String(ultimaTelemetria.destino_juego || ultimaTelemetria.destino || '').trim() : '';
   if (!dEts && typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && Number(ultimaTelemetria.ruta_gps_km || 0) > 2) { if (typeof toast === 'function') toast('⚠️ Esta carga de ETS2 (World of Trucks) no envía destino por telemetría. Márcalo en el mapa.', 'warn'); } else if (typeof toast === 'function') { toast('❌ Ruta desfijada — sincronizando con ETS2...', 'info'); }
