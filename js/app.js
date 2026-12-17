@@ -1660,6 +1660,12 @@ async function procesarEntrega(v) {
         const rVoz = Math.round(Number(premio || 0)).toLocaleString('es-ES');
         window.rvVoiceCopilot.speak('Entrega completada de ' + oriVoz + ' a ' + dstVoz + ', ' + kmVoz + ' kilómetros, cobrados ' + rVoz + ' créditos R$.');
         setTimeout(function() {
+        if (window._rvCadenaActiva && window._rvCadenaActiva.fase === 'recogida' && !window._rvCadenaActiva.cargado && typeof window.rvOfrecerDestinosParaMaterial === 'function') {
+          window._rvCadenaActiva.cargado = true;
+          window._rvCadenaActiva.fase = 'eligiendo_destino';
+          window.rvOfrecerDestinosParaMaterial(window._rvCadenaActiva.origen, window._rvCadenaActiva.material);
+          return;
+        }
           const empresas = (Array.isArray(nodosCache) ? nodosCache : []).filter(function(n) {
             return n && String(n.cat || '').toUpperCase() === 'EMPRESA' && Number.isFinite(Number(n.x)) && Number.isFinite(Number(n.y));
           });

@@ -175,13 +175,16 @@
         op.km + ' kilómetros ' + dueno + ', ganas ' + op.premio.toLocaleString('es-ES') + ' créditos R$';
     });
 
-    if (window.rvVoiceCopilot && typeof window.rvVoiceCopilot.speak === 'function') {
-      window.rvVoiceCopilot.wakeWindowUntil = Date.now() + 60000;
-      window.rvVoiceCopilot.speak(
-        'Carga completada de ' + material + ' en ' + origen.nombre + '. ' +
-        frases.join('. ') + '. Di oye uno, oye dos u oye tres.'
-      );
-    }
+    setTimeout(function() {
+      if (window.rvVoiceCopilot && typeof window.rvVoiceCopilot.speak === 'function') {
+        window.rvVoiceCopilot.wakeWindowUntil = Date.now() + 60000;
+        window.rvVoiceCopilot.speak(
+          'Carga completada de ' + material + ' en ' + origen.nombre + '. ' +
+          frases.join('. ') + '. Di oye uno, oye dos u oye tres.',
+          true
+        );
+      }
+    }, 2800);
   };
 
   setInterval(function() {
