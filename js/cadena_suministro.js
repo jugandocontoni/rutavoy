@@ -29,10 +29,38 @@
   }
 
   function calcPremio(km, esOtroJugador) {
-    const baseKm = (typeof CFG !== 'undefined' && CFG && Number(CFG.pago_km || CFG.tarifa_km))
-      ? Number(CFG.pago_km || CFG.tarifa_km)
-      : 12;
-    return Math.max(500, Math.round(km * baseKm * (esOtroJugador ? 1.2 : 1.0)));
+    const c = (typeof CFG !== 'undefined' && CFG) ? CFG : {};
+    const t1 = Number(c.tramo1_km || 300);
+    const t2 = Number(c.tramo2_km || 900);
+    const t3 = Number(c.tramo3_km || 2000);
+    const p2 = Number(c.tramo2_pct || 0.55);
+    const p3 = Number(c.tramo3_pct || 0.30);
+    const p4 = Number(c.tramo4_pct || 0.15);
+    const kmEf = km <= t1
+      ? km
+      : km <= t2
+        ? t1 + (km - t1) * p2
+        : km <= t3
+          ? t1 + (t2 - t1) * p2 + (km - t2) * p3
+          : t1 + (t2 - t1) * p2 + (t3 - t2) * p3 + (km - t3) * p4;
+    let multFlota = 1.0;
+    try {
+      const camNom = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria && ultimaTelemetria.camion)
+        || (typeof perfil !== 'undefined' && perfil && perfil.camion_actual)
+        || '';
+      if (camNom && typeof detectarCamionFlota === 'function') {
+        const fl = detectarCamionFlota(camNom);
+        if (fl && Number(fl.mult) > 0) multFlota = Number(fl.mult);
+      }
+    } catch (_) {}
+    const pagoBase = Math.min(
+      Number(c.tope_base || 65000),
+      Math.round((Number(c.tarifa_fija || 350) + kmEf * Number(c.tarifa_km || 6.8)) * multFlota * Number(c.mult_evento || 1.0))
+    );
+    const bonoJugador = esOtroJugador
+      ? Math.min(Number(c.piloto_area_tope || 15000), Math.round(pagoBase * Number(c.piloto_area_pct || 0.20)))
+      : 0;
+    return pagoBase + bonoJugador;
   }
 
   function fijarEnMapa(codigo) {
@@ -121,9 +149,15 @@
         const pf = perfilFabrica(n);
         const necesitaEste = pf.necesita === material;
         const esOtroJugador = Boolean(n.dueno_id && n.dueno_id !== miId);
-        const km = typeof distKmEts === 'function'
+        let km = typeof distKmEts === 'function'
           ? Math.max(1, Math.round(distKmEts(origen.x, origen.y, n.x, n.y)))
           : 100;
+        if (typeof calcularRutasAlternativas === 'function') {
+          try {
+            const rs = calcularRutasAlternativas(origen.x, origen.y, n.x, n.y);
+            if (rs && rs[0] && Number(rs[0].km) > 0) km = Math.round(Number(rs[0].km));
+          } catch (_) {}
+        }
         return {
           nodo: n,
           km: km,
