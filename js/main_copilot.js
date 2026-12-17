@@ -388,6 +388,23 @@ function respaldoLocalRutavoy(texto, ctx) {
   }
   texto = mem.traducirAlias(_tMem);
   {
+    const _tProt = String(texto || '').toLowerCase().replace(/^[,.;:!\s]+|[,.;:!\s]+$/g, '').trim();
+    const _destActCod = (typeof destinoManualCod !== 'undefined' && destinoManualCod)
+      ? destinoManualCod
+      : ((typeof perfil !== 'undefined' && perfil && perfil.destino_activo) ? perfil.destino_activo : '');
+    const _hayRutaActiva = Boolean(
+      _destActCod &&
+      !(window._rvCadenaActiva && (window._rvCadenaActiva.fase === 'recogida' || window._rvCadenaActiva.fase === 'eligiendo_destino'))
+    );
+    if (_hayRutaActiva && /^(?:oye\s+|copiloto\s+)?(?:sigue|sigueme|sígueme|continua|continúa|seguir|seguir\s+(?:ruta|camion|camión))$/.test(_tProt)) {
+      if (typeof window.rtFijarSeguimiento === 'function') window.rtFijarSeguimiento(true);
+      const _nomDest = (typeof nodosMap !== 'undefined' && nodosMap[_destActCod] && nodosMap[_destActCod].nombre)
+        ? nodosMap[_destActCod].nombre
+        : _destActCod;
+      return { speech: `Seguimos en tu ruta activa hacia ${_nomDest}. No he cambiado el destino.`, actions: [] };
+    }
+  }
+  {
     const _tFull = String(texto || '').toLowerCase().replace(/^[,.;:!\s]+|[,.;:!\s]+$/g, '').trim();
     if (/^(?:oye\s+|copiloto\s+)?(?:pantalla\s+completa|mapa\s+(?:en\s+grande|completo)|cerrar\s+todo)$/.test(_tFull)) {
       document.querySelectorAll('.overlay').forEach(function(el) { el.classList.add('hidden'); });
@@ -478,7 +495,7 @@ function respaldoLocalRutavoy(texto, ctx) {
   else if (/^(?:oye\s+|copiloto\s+)?(?:opcion\s*|opción\s*|la\s*|el\s*|numero\s*|número\s*)?(2|dos|segunda)\b/.test(tLimpio)) idxOpcion = 1;
   else if (/^(?:oye\s+|copiloto\s+)?(?:opcion\s*|opción\s*|la\s*|el\s*|numero\s*|número\s*)?(3|tres|tercera)\b/.test(tLimpio)) idxOpcion = 2;
 
-  if (idxOpcion >= 0 && (!window._rvPropuestasRuta || !window._rvPropuestasRuta.opciones || !window._rvPropuestasRuta.opciones[idxOpcion])) {
+  const _rutaYaFijada = Boolean(((typeof destinoManualCod !== "undefined" && destinoManualCod) || (typeof perfil !== "undefined" && perfil && perfil.destino_activo)) && !(window._rvCadenaActiva && window._rvCadenaActiva.fase === "eligiendo_destino")); if (!_rutaYaFijada && idxOpcion >= 0 && (!window._rvPropuestasRuta || !window._rvPropuestasRuta.opciones || !window._rvPropuestasRuta.opciones[idxOpcion])) {
     if (typeof window.rvOfrecerDestinosParaMaterial === 'function') {
       const est = window._rvCadenaActiva || null;
       const orig = (est && est.origen) ? est.origen : (Array.isArray(nodosCache) ? nodosCache.find(n => n && String(n.cat || '').toUpperCase() === 'EMPRESA') : null);
