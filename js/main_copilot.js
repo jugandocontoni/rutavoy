@@ -388,6 +388,28 @@ function respaldoLocalRutavoy(texto, ctx) {
   }
   texto = mem.traducirAlias(_tMem);
   {
+    const _tFull = String(texto || '').toLowerCase().replace(/^[,.;:!\s]+|[,.;:!\s]+$/g, '').trim();
+    if (/^(?:oye\s+|copiloto\s+)?(?:pantalla\s+completa|mapa\s+(?:en\s+grande|completo)|cerrar\s+todo)$/.test(_tFull)) {
+      document.querySelectorAll('.overlay').forEach(function(el) { el.classList.add('hidden'); });
+      const barraPng = document.getElementById('rv-tarjeta-bar');
+      if (barraPng) barraPng.style.display = 'none';
+      const btnMapa = document.querySelector("button[onclick*=\"verTab('mapa'\"]");
+      if (btnMapa) btnMapa.click();
+      else if (typeof verTab === 'function') verTab('mapa');
+      try {
+        if (!document.fullscreenElement && document.documentElement && typeof document.documentElement.requestFullscreen === 'function') {
+          document.documentElement.requestFullscreen().catch(function() {});
+        }
+      } catch (_) {}
+      setTimeout(function() {
+        if (typeof map !== 'undefined' && map && typeof map.invalidateSize === 'function') {
+          map.invalidateSize();
+        }
+      }, 180);
+      return { speech: 'Mapa en pantalla completa.', actions: [] };
+    }
+  }
+  {
     const _tCargas = String(texto || '').toLowerCase().replace(/^[,.;:!\s]+|[,.;:!\s]+$/g, '').trim();
     if (/^(?:oye\s+|copiloto\s+)?cerrar\s+cargas?$/.test(_tCargas)) {
       const btnMapa = document.querySelector("button[onclick*=\"verTab('mapa'\"]");
