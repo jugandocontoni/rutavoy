@@ -288,6 +288,13 @@ function ejecutarAccionesRutavoy(actions = []) {
             const costeT = Math.max(10, Math.round(desgAct * 20));
             const esAjenoT = Boolean(taller.dueno_id && taller.dueno_id !== perfil.id);
             const comT = esAjenoT ? Math.max(5, Math.round(costeT * 0.40)) : 0;
+            if (!window._rvPermitirReparacionAuto) {
+              window._rvPropuestaTaller = { taller: taller, expira: Date.now() + 30000 };
+              if (window.rvVoiceCopilot) window.rvVoiceCopilot.wakeWindowUntil = Date.now() + 30000;
+              copilot.speak('Reparar en ' + (taller.nombre || 'el taller') + ' cuesta ' + costeT + ' créditos R$. Di sí o acepto para confirmar.', true);
+              return;
+            }
+            window._rvPermitirReparacionAuto = false;
             const { error: errT } = await sb.rpc('rt_procesar_servicio_parada', {
               p_dueno_id: esAjenoT ? taller.dueno_id : null,
               p_piloto_apodo: perfil.apodo || 'Piloto',
