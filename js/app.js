@@ -1129,14 +1129,53 @@ window.rtProponerRutaPorVoz = function(retrasoMs) {
     const origen = pos
       ? empresas.slice().sort(function(a, b) { return distKmEts(pos.x, pos.y, a.x, a.y) - distKmEts(pos.x, pos.y, b.x, b.y); })[0]
       : empresas[0];
-    const top = typeof window.rtNodosDemandaAlta === 'function' ? window.rtNodosDemandaAlta() : [];
-    const destino = top.find(function(n) { return n && n.codigo !== origen.codigo; })
-      || empresas.find(function(n) { return n.codigo !== origen.codigo; });
-    if (!destino) return;
-    window._rvPropuestaRuta = { origen: origen, destino: destino, expira: Date.now() + 30000 };
+    const miId = (typeof perfil !== 'undefined' && perfil && perfil.id) ? perfil.id : null;
+    const candidatas = empresas
+      .filter(function(n) { return n.codigo !== origen.codigo; })
+      .map(function(n) {
+        const esOtroJugador = Boolean(n.dueno_id && n.dueno_id !== miId);
+        const km = Math.round(distKmEts(origen.x, origen.y, n.x, n.y));
+        return { nodo: n, km: km, esOtroJugador: esOtroJugador };
+      });
+
+    const usadas = new Set();
+    function elegir(minKm, maxKm) {
+      const enRango = candidatas.filter(function(c) {
+        return !usadas.has(c.nodo.codigo) && c.km >= minKm && c.km <= maxKm;
+      });
+      const jugadores = enRango.filter(function(c) { return c.esOtroJugador; });
+      const pool = jugadores.length ? jugadores : enRango;
+      let pick = pool[Math.floor(Math.random() * pool.length)] || null;
+      if (!pick) {
+        const resto = candidatas.filter(function(c) { return !usadas.has(c.nodo.codigo); });
+        const restoJug = resto.filter(function(c) { return c.esOtroJugador; });
+        const poolResto = restoJug.length ? restoJug : resto;
+        pick = poolResto[0] || null;
+      }
+      if (pick) usadas.add(pick.nodo.codigo);
+      return pick;
+    }
+
+    const corta = elegir(0, 450);
+    const media = elegir(451, 1100);
+    const larga = elegir(1101, 99999);
+    const opciones = [
+      corta ? { tipo: 'corta', nodo: corta.nodo, km: corta.km, esOtroJugador: corta.esOtroJugador } : null,
+      media ? { tipo: 'media', nodo: media.nodo, km: media.km, esOtroJugador: media.esOtroJugador } : null,
+      larga ? { tipo: 'larga', nodo: larga.nodo, km: larga.km, esOtroJugador: larga.esOtroJugador } : null
+    ].filter(Boolean);
+    if (!opciones.length) return;
+
+    window._rvPropuestasRuta = { origen: origen, opciones: opciones, expira: Date.now() + 45000 };
+    window._rvPropuestaRuta = { origen: origen, destino: opciones[0].nodo, expira: Date.now() + 45000 };
+
+    const frases = opciones.map(function(op, idx) {
+      const duenoTxt = op.esOtroJugador ? 'de otro piloto' : 'del sistema';
+      return 'Opción ' + (idx + 1) + ', ' + op.tipo + ', a ' + op.nodo.nombre + ' (' + op.km + ' kilómetros, ' + duenoTxt + ')';
+    });
     if (window.rvVoiceCopilot && typeof window.rvVoiceCopilot.speak === 'function') {
-      window.rvVoiceCopilot.wakeWindowUntil = Date.now() + 30000;
-      window.rvVoiceCopilot.speak('Ahora la ruta más interesante que tienes es desde ' + origen.nombre + ' a ' + destino.nombre + '. Di sí o acepto para fijar la recogida a menos de 300 metros.');
+      window.rvVoiceCopilot.wakeWindowUntil = Date.now() + 45000;
+      window.rvVoiceCopilot.speak('Recogida en ' + origen.nombre + '. ' + frases.join('. ') + '. Di oye uno, oye dos u oye tres.');
     }
   }, Number(retrasoMs || 0));
 };

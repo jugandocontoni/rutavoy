@@ -389,15 +389,23 @@ function respaldoLocalRutavoy(texto, ctx) {
       actions: []
     };
   }
-  if (window._rvPropuestaRuta && Date.now() < window._rvPropuestaRuta.expira && /^(si|sí|acepto|aceptar|vale|vamos|dale)\b/.test(t)) {
-    const prop = window._rvPropuestaRuta;
-    window._rvPropuestaRuta = null;
-    if (typeof window.fijarDestinoGps === 'function') window.fijarDestinoGps(prop.origen.codigo);
-    else if (typeof abrirFichaNodo === 'function') abrirFichaNodo(prop.origen.codigo);
-    return {
-      speech: `Ruta aceptada: dirígete a ${prop.origen.nombre}. Al entrar en 300 metros se recogerá la carga hacia ${prop.destino.nombre}.`,
-      actions: []
-    };
+  if (window._rvPropuestasRuta && Date.now() < window._rvPropuestasRuta.expira) {
+    let idx = -1;
+    if (/^(?:opcion\s*|opción\s*|la\s*|el\s*|numero\s*|número\s*)?(1|uno|primera|si|sí|acepto|aceptar|vale|vamos|dale)\b/.test(t)) idx = 0;
+    else if (/^(?:opcion\s*|opción\s*|la\s*|el\s*|numero\s*|número\s*)?(2|dos|segunda)\b/.test(t)) idx = 1;
+    else if (/^(?:opcion\s*|opción\s*|la\s*|el\s*|numero\s*|número\s*)?(3|tres|tercera)\b/.test(t)) idx = 2;
+    if (idx >= 0 && window._rvPropuestasRuta.opciones[idx]) {
+      const pack = window._rvPropuestasRuta;
+      const elegida = pack.opciones[idx];
+      window._rvPropuestasRuta = null;
+      window._rvPropuestaRuta = null;
+      if (typeof window.fijarDestinoGps === 'function') window.fijarDestinoGps(pack.origen.codigo);
+      else if (typeof abrirFichaNodo === 'function') abrirFichaNodo(pack.origen.codigo);
+      return {
+        speech: `Opción ${idx + 1} aceptada (${elegida.tipo}, ${elegida.km} kilómetros): dirígete a ${pack.origen.nombre}. Al entrar en 300 metros se recogerá la carga hacia ${elegida.nodo.nombre}.`,
+        actions: []
+      };
+    }
   }  if (/(donde pagan mas|dónde pagan más|demanda alta|cargas calientes|mejores destinos)/.test(t)) {
     const top = typeof window.rtNodosDemandaAlta === 'function' ? window.rtNodosDemandaAlta() : [];
     if (!top.length) return { speech: 'Aún no tengo nodos cargados en el mapa.', actions: [] };

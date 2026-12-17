@@ -220,7 +220,7 @@ export class VoiceCopilot {
             this.wakeWindowUntil = 0; this.muteListenUntil = 0; this.lastSpokenFull = '';
           } else if (Date.now() < this.wakeWindowUntil) {
             this.wakeWindowUntil = 0; this.muteListenUntil = 0; this.lastSpokenFull = '';
-          } else if (/(zoom|acerca|aleja|amplia|reduce|sigue\s+(?:al|mi)\s+cami|seguir\s+cami|suelta\s+el\s+cami|mapa\s+libre|saldo|gasoil|combustible|taller|repar|desgaste|velocidad|desfija|centra|pagan m|demanda alta|cargas calientes|^(?:si|sí|acepto|vale|vamos)\b)/i.test(cmd)) {
+          } else if (/(zoom|acerca|aleja|amplia|reduce|sigue\s+(?:al|mi)\s+cami|seguir\s+cami|suelta\s+el\s+cami|mapa\s+libre|saldo|gasoil|combustible|taller|repar|desgaste|velocidad|desfija|centra|pagan m|demanda alta|cargas calientes|^(?:si|sí|acepto|vale|vamos|uno|dos|tres|1|2|3|opcion\s*[123]|opción\s*[123]|la\s*(?:uno|dos|tres|1|2|3))\b)/i.test(cmd)) {
             this.wakeWindowUntil = 0; this.muteListenUntil = 0; this.lastSpokenFull = '';
           } else {
             if (this.inputCmd) this.inputCmd.value = '';
