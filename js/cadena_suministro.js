@@ -255,4 +255,37 @@
       window.rvVoiceCopilot.speak('Estás a menos de 300 metros del taller ' + taller.nombre + '. ¿Quieres reparar el camión? Di sí o acepto.', true);
     }
   }, 2500);
+
+  let ultimoDanoEts = null;
+  function leerDanoCamionEts(t) {
+    if (!t || typeof t !== 'object') return null;
+    const candidatos = [
+      t.dano_camion, t.dano_total, t.dano,
+      t.dano_motor, t.dano_transmision, t.dano_chasis, t.dano_cabina, t.dano_ruedas
+    ].map(Number).filter(function(v) { return Number.isFinite(v) && v >= 0; });
+    if (!candidatos.length) return null;
+    const maxVal = Math.max.apply(null, candidatos);
+    return maxVal <= 1 ? maxVal * 100 : maxVal;
+  }
+
+  setInterval(function() {
+    const t = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria)
+      ? ultimaTelemetria
+      : (window.ultimaTelemetria || null);
+    const danoAct = leerDanoCamionEts(t);
+    if (danoAct === null) return;
+    if (ultimoDanoEts !== null && ultimoDanoEts >= 2 && (ultimoDanoEts - danoAct) >= 1.5 && danoAct <= 0.5) {
+      if (typeof perfil !== 'undefined' && perfil) {
+        perfil.desgaste_acum = 0;
+        if (typeof sb !== 'undefined' && sb && perfil.id) {
+          sb.from('rt_pilotos').update({ desgaste_acum: 0 }).eq('id', perfil.id).then(function() {}, function() {});
+        }
+      }
+      try { localStorage.setItem('rt_desgaste_local', '0'); } catch (_) {}
+      if (window.rvVoiceCopilot && typeof window.rvVoiceCopilot.speak === 'function') {
+        window.rvVoiceCopilot.speak('Reparación detectada en ETS2. Desgaste en RUTAVOY puesto a cero.', true);
+      }
+    }
+    ultimoDanoEts = danoAct;
+  }, 2000);
 })();
