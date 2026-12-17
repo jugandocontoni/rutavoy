@@ -32,6 +32,7 @@
       '<div class="rv-rs-head"><span id="rv-rs-titulo">En ruta (0)</span><button id="rv-rs-toggle" type="button" style="background:none;border:0;color:#cbd5e1;font-weight:900;cursor:pointer">—</button></div>',
       '<div class="rv-rs-body">',
       '  <div id="rv-rs-pilotos" class="rv-rs-pilotos"></div>',
+      '  <button id="rv-rs-pausa" type="button" style="display:none;width:100%;padding:5px 8px;border:0;border-radius:7px;background:#b91c1c;color:#fff;font-size:11px;font-weight:900;letter-spacing:.03em;cursor:pointer">PARAR CHAT</button>',
       '  <div id="rv-rs-chat" class="rv-rs-chat"></div>',
       '  <form id="rv-rs-form" class="rv-rs-form">',
       '    <input id="rv-rs-inp" type="text" maxlength="180" placeholder="Mensaje al mapa...">',
@@ -45,6 +46,17 @@
       minimizado = !minimizado;
       box.classList.toggle('min', minimizado);
       this.textContent = minimizado ? '+' : '—';
+    };
+
+    document.getElementById('rv-rs-pausa').onclick = async function() {
+      if (!esAdmin() || typeof sb === 'undefined') return;
+      const { data: pausado, error } = await sb.rpc('rt_admin_toggle_chat_global');
+      if (error) {
+        agregarAvisoSistema('No se pudo cambiar el estado del chat: ' + String(error.message || 'error'));
+        return;
+      }
+      pintarBotonPausa(Boolean(pausado));
+      agregarAvisoSistema(pausado ? 'Chat pausado por un administrador.' : 'Chat reactivado por un administrador.');
     };
 
     document.getElementById('rv-rs-form').onsubmit = async function(ev) {
@@ -64,7 +76,7 @@
       });
       if (error) {
         const msgErr = String(error.message || '');
-        if (msgErr.includes('RV_LINK_AVISO_1')) {
+        if (msgErr.includes('RV_CHAT_PAUSADO')) { agregarAvisoSistema('El chat está pausado temporalmente por un administrador.'); } else if (msgErr.includes('RV_LINK_AVISO_1')) {
           agregarAvisoSistema('Aviso: no se permiten enlaces. A la próxima no podrás escribir hasta revisión de un moderador.');
         } else if (msgErr.includes('RV_INSULTO_AVISO_1')) {
           agregarAvisoSistema('Aviso: evita insultos o palabrotas. A la próxima quedarás silenciado hasta revisión de soporte.');
@@ -77,6 +89,29 @@
       }
       cargarChat();
     };
+  }
+
+  function pintarBotonPausa(pausado) {
+    const b = document.getElementById('rv-rs-pausa');
+    if (!b) return;
+    if (!esAdmin()) {
+      b.style.display = 'none';
+      return;
+    }
+    b.style.display = 'block';
+    b.textContent = pausado ? 'ACTIVAR CHAT' : 'PARAR CHAT';
+    b.style.background = pausado ? '#15803d' : '#b91c1c';
+  }
+
+  async function sincronizarEstadoPausa() {
+    if (typeof sb === 'undefined' || typeof perfil === 'undefined' || !perfil) return;
+    const { data } = await sb.from('rt_chat_estado').select('pausado').eq('id', 1).maybeSingle();
+    const pausado = Boolean(data && data.pausado);
+    pintarBotonPausa(pausado);
+    const inp = document.getElementById('rv-rs-inp');
+    if (inp) {
+      inp.placeholder = (pausado && !esAdmin()) ? 'Chat pausado por moderación...' : 'Mensaje al mapa...';
+    }
   }
 
   function esAdmin() {
@@ -160,6 +195,7 @@
 
   async function cargarChat() {
     if (typeof sb === 'undefined' || typeof perfil === 'undefined' || !perfil || document.hidden) return;
+    await sincronizarEstadoPausa();
     const { data, error: errSel } = await sb
       .from('rt_chat_mapa')
       .select('id,piloto_id,apodo,mensaje,created_at')
