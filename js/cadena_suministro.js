@@ -298,4 +298,90 @@
       );
     }
   }, 2500);
+
+  let ultimoCombL = null;
+  let ultimoPeajeAcum = null;
+  let ultimoPeajeTs = '';
+  let cobroGastoEnCurso = false;
+
+  async function aplicarCobroEts(tipo, importe, detalle, fraseVoz) {
+    const imp = Math.round(Number(importe || 0));
+    if (cobroGastoEnCurso || imp <= 0 || typeof sb === 'undefined' || !sb) return;
+    cobroGastoEnCurso = true;
+    try {
+      const res = await sb.rpc('rt_cobrar_gasto_ets', {
+        p_tipo: tipo,
+        p_importe: imp,
+        p_detalle: detalle || ''
+      });
+      const d = res && res.data;
+      if (d && d.ok) {
+        if (typeof perfil !== 'undefined' && perfil) {
+          perfil.saldo = Number(d.nuevo_saldo);
+        }
+        if (typeof cargarPerfil === 'function') await cargarPerfil();
+        if (window.rvVoiceCopilot && typeof window.rvVoiceCopilot.speak === 'function') {
+          window.rvVoiceCopilot.speak(fraseVoz.replace('{IMPORTE}', String(d.cobrado)), true);
+        }
+      }
+    } catch (_) {
+    } finally {
+      cobroGastoEnCurso = false;
+    }
+  }
+
+  setInterval(function() {
+    const t = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria)
+      ? ultimaTelemetria
+      : (window.ultimaTelemetria || null);
+    if (!t || typeof t !== 'object') return;
+
+    const combAct = Number(t.comb_l != null ? t.comb_l : (t.combustible_l != null ? t.combustible_l : NaN));
+    if (Number.isFinite(combAct) && combAct >= 0) {
+      if (ultimoCombL !== null && (combAct - ultimoCombL) >= 3 && (combAct - ultimoCombL) <= 1500) {
+        const litros = Math.round(combAct - ultimoCombL);
+        const precioL = (typeof CFG !== 'undefined' && CFG && Number(CFG.precio_litro) > 0)
+          ? Number(CFG.precio_litro)
+          : 1.85;
+        const costeComb = Math.max(1, Math.round(litros * precioL));
+        aplicarCobroEts(
+          'COMBUSTIBLE',
+          costeComb,
+          litros + ' L repostados en ETS2',
+          'Repostaje de ' + litros + ' litros. Cobrados {IMPORTE} créditos R$.'
+        );
+      }
+      ultimoCombL = combAct;
+    }
+
+    const peajeEvento = Number(
+      t.peaje_coste != null ? t.peaje_coste
+      : (t.ultimo_peaje != null ? t.ultimo_peaje
+      : (t.toll_amount != null ? t.toll_amount : NaN))
+    );
+    const peajeMarca = String(t.peaje_ts || t.toll_ts || (Number.isFinite(peajeEvento) ? peajeEvento : ''));
+    if (Number.isFinite(peajeEvento) && peajeEvento > 0 && peajeMarca && peajeMarca !== ultimoPeajeTs) {
+      ultimoPeajeTs = peajeMarca;
+      aplicarCobroEts(
+        'PEAJE',
+        Math.round(peajeEvento),
+        'Peaje de autopista en ETS2',
+        'Peaje de autopista pagado: {IMPORTE} créditos R$.'
+      );
+    } else {
+      const peajeAcum = Number(t.peajes_total != null ? t.peajes_total : (t.peaje != null ? t.peaje : NaN));
+      if (Number.isFinite(peajeAcum) && peajeAcum >= 0) {
+        if (ultimoPeajeAcum !== null && peajeAcum > ultimoPeajeAcum) {
+          const difPeaje = Math.round(peajeAcum - ultimoPeajeAcum);
+          aplicarCobroEts(
+            'PEAJE',
+            difPeaje,
+            'Peaje de autopista en ETS2',
+            'Peaje de autopista pagado: {IMPORTE} créditos R$.'
+          );
+        }
+        ultimoPeajeAcum = peajeAcum;
+      }
+    }
+  }, 2000);
 })();
