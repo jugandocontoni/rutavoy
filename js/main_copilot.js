@@ -404,6 +404,12 @@ function respaldoLocalRutavoy(texto, ctx) {
       km: elegida.km,
       premio: elegida.premio
     };
+    window._rvRutaTarifaFija = null;
+    if (typeof destinoManualCod !== 'undefined') destinoManualCod = '';
+    if (typeof perfil !== 'undefined' && perfil) {
+      perfil.origen_activo = pack.origen ? pack.origen.codigo : null;
+      perfil.destino_activo = elegida.nodo.codigo;
+    }
     if (typeof window.fijarDestinoManual === 'function') window.fijarDestinoManual(elegida.nodo.codigo);
     else if (typeof fijarDestinoManual === 'function') fijarDestinoManual(elegida.nodo.codigo);
     const premioTxt = Number(elegida.premio || 0).toLocaleString('es-ES');
