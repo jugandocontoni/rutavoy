@@ -146,11 +146,16 @@ export class VoiceCopilot {
     if (this.recognition) {
       this.recognition.continuous = this.handsFree;
       if (this.handsFree) {
-        this._hfRestartTimer = setTimeout(() => {
-          this._hfRestartTimer = null;
-          if (this._hfGen !== gen || !this.handsFree || this.listening) return;
-          try { this.recognition.start(); } catch (_) {}
-        }, 450);
+        this.speaking = false;
+        this.muteListenUntil = 0;
+        this.wakeWindowUntil = Date.now() + 20000;
+        if (!this.listening) {
+          try {
+            this.recognition.start();
+          } catch (e) {
+            console.warn('[RV-VOZ] start directo:', e && e.message);
+          }
+        }
         this.speak('Manos libres activo. Di Oye o Copiloto para hablarme sin tocar nada.', true);
       } else {
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -178,7 +183,7 @@ export class VoiceCopilot {
 
     rec.onresult = (event) => {
       // Ignorar eco mientras el copiloto habla, sin apagar el micrófono
-      if (this.speaking || Date.now() < this.muteListenUntil || (window.speechSynthesis && window.speechSynthesis.speaking)) return;
+      const ttsActivo = Boolean(window.speechSynthesis && window.speechSynthesis.speaking); if (ttsActivo || (this.speaking && Date.now() < this.muteListenUntil)) return;
 
       let interim = '', finalTranscript = '';
       for (let i = event.resultIndex; i < event.results.length; i++) {
