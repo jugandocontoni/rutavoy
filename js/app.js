@@ -1601,19 +1601,18 @@ sb.from('rt_radar').upsert({
           : ((perfil && perfil.destino_activo === dest.codigo && Number(perfil.km_fijados) > 0)
             ? Math.round(Number(perfil.km_fijados))
             : 0);
-        if (_kmCongelado > 0) {
-          kmTotales = _kmCongelado;
-        } else if (Number(kmTotales) > 0) {
+        const _kmPago = _kmCongelado > 0 ? _kmCongelado : Number(kmTotales || 0);
+        if (_kmCongelado === 0 && _kmPago > 0) {
           window._rvRutaTarifaFija = {
             cod: dest.codigo,
-            km: Math.round(Number(kmTotales)),
+            km: Math.round(_kmPago),
             ox: oxFijo,
             oy: oyFijo
           };
-          if (perfil) perfil.km_fijados = Math.round(Number(kmTotales));
+          if (perfil) perfil.km_fijados = Math.round(_kmPago);
         }
-        if (typeof calcularPagoViaje === 'function' && Number(kmTotales) > 0) {
-          Object.assign(est, calcularPagoViaje(kmTotales, d, infoFlota, dest));
+        if (typeof calcularPagoViaje === 'function' && _kmPago > 0 && est && typeof est === 'object') {
+          Object.assign(est, calcularPagoViaje(_kmPago, d, infoFlota, dest));
         }
         const pinTexto = false ? '' : est.excesoPeso ? '⛔ ' + esc(dest.nombre) + ' (EXCESO PESO)' : est.sinCombustible ? '⛽⛔ ' + esc(dest.nombre) + ' (NO LLEGA)' : '🎯 ' + esc(dest.nombre) + ' (+' + est.totalPro.toLocaleString('es-ES') + ' ' + M() + ')';
         const destPinIcon = iconoPinRuta(pinTexto, rutaRoja ? 'ap-dest-err' : 'ap-dest-pin');
