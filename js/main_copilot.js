@@ -387,6 +387,21 @@ function respaldoLocalRutavoy(texto, ctx) {
     if (_tMem.includes('taller') || _tMem.includes('camion') || _tMem.includes('camión')) return { speech: 'Sobre talleres y camión puedo: mostrar solo talleres en el mapa, decirte tu velocidad y desgaste, o reparar el camión si estás a menos de 5 kilómetros de un taller.', actions: [] };
   }
   texto = mem.traducirAlias(_tMem);
+  {
+    const _tCargas = String(texto || '').toLowerCase().replace(/^[,.;:!\s]+|[,.;:!\s]+$/g, '').trim();
+    if (/^(?:oye\s+|copiloto\s+)?cerrar\s+cargas?$/.test(_tCargas)) {
+      const btnMapa = document.querySelector("button[onclick*=\"verTab('mapa'\"]");
+      if (btnMapa) btnMapa.click();
+      else if (typeof verTab === 'function') verTab('mapa');
+      return { speech: 'Cerrando ventana de cargas.', actions: [] };
+    }
+    if (/^(?:oye\s+|copiloto\s+)?cargas?$/.test(_tCargas)) {
+      const btnNodos = document.querySelector("button[onclick*=\"verTab('nodos'\"]");
+      if (btnNodos) btnNodos.click();
+      else if (typeof verTab === 'function') verTab('nodos');
+      return { speech: 'Abriendo cargas y destinos.', actions: [] };
+    }
+  }
   if (window._rvPropuestaTaller && Date.now() < window._rvPropuestaTaller.expira) {
     const _tTal = String(texto || '').toLowerCase().trim();
     if (/^(?:oye\s+|copiloto\s+)?(?:si|sí|acepto|repara|reparar|vale|dale)\b/.test(_tTal)) {
