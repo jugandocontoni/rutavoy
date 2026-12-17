@@ -1,4 +1,4 @@
-﻿/* ===== HUD MAPA (PARTE 1: MENÚS DESPLEGABLES) ===== */
+/* ===== HUD MAPA (PARTE 1: MENÚS DESPLEGABLES) ===== */
 window._rtBarraFiltros = function() {
   const b = Array.from(document.querySelectorAll('button')).find(x => (x.textContent || '').includes('Seguir mi camión'));
   return b ? b.parentElement : null;
@@ -182,6 +182,13 @@ window._rtCrearMenusMapa = function() {
     const critico = desg >= 80;
     const bar = document.getElementById('hud-desg-bar');
     const pct = document.getElementById('hud-desg-pct');
+    const _desgVal = Math.max(pDesg, lDesg);
+    wrap.classList.toggle('rv-sin-pulso', _desgVal < 1);
+    if (_desgVal < 1) {
+      document.querySelectorAll('.rv-ico-emergencia').forEach(function(el) {
+        el.classList.remove('rv-ico-emergencia');
+      });
+    }
     if (bar) {
       bar.style.width = desg.toFixed(1) + '%';
       bar.style.background = critico ? '#ef4444' : '#22c55e';

@@ -418,7 +418,10 @@ function respaldoLocalRutavoy(texto, ctx) {
         const pctEl = document.getElementById('hud-desg-pct');
         const barEl = document.getElementById('hud-desg-bar');
         if (pctEl) pctEl.textContent = '0.0%';
-        if (barEl) { barEl.style.width = '0%'; barEl.style.background = '#22c55e'; }
+        if (barEl) { barEl.style.width = '0%'; barEl.style.background = '#22c55e'; barEl.style.animation = 'none'; }
+        const wrapEl = document.getElementById('hud-desg-wrap');
+        if (wrapEl) wrapEl.classList.add('rv-sin-pulso');
+        document.querySelectorAll('.rv-ico-emergencia').forEach(function(el) { el.classList.remove('rv-ico-emergencia'); });
         if (window.rvVoiceCopilot) {
           window.rvVoiceCopilot.speak('Reparado en ' + pt.taller.nombre + ' por ' + d.coste + ' créditos R$. Desgaste al cero por ciento.', true);
         }

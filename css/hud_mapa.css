@@ -1,4 +1,4 @@
-﻿/* ===== CABINA GPS PANTALLA COMPLETA + MENÚS ÍNDICE + HUD INFERIOR ===== */
+/* ===== CABINA GPS PANTALLA COMPLETA + MENÚS ÍNDICE + HUD INFERIOR ===== */
 .tabs { display: none !important; }
 
 #app-main {
@@ -264,4 +264,8 @@ iframe[style*="bottom"], div[style*="bottom: 0"], div[style*="bottom:0"], #tawk-
     font-size: 13px !important;
     text-align: center !important;
   }
+}
+.rv-sin-pulso,
+.rv-sin-pulso * {
+  animation: none !important;
 }
