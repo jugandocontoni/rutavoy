@@ -1,3 +1,4 @@
+if (window.L && typeof window.L.map === 'function' && !window.L.map.__rvHook) { const _om = window.L.map; const _wm = function() { const m = _om.apply(this, arguments); window.__rvMapa = m; return m; }; _wm.__rvHook = true; window.L.map = _wm; }
 (function () {
   let capa = null;
 
