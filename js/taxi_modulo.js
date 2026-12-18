@@ -224,3 +224,108 @@
     if (t) { e.stopPropagation(); abrirFichaParada(t.closest(".leaflet-marker-icon") || t); }
   }, true);
 })();
+
+(function () {
+  const st = document.createElement("style");
+  st.textContent = ".leaflet-top.leaflet-left{top:52px!important;}#rt-resumen-taxi{position:fixed;bottom:10px;left:12px;z-index:2147483646;display:none;padding:6px 10px;border-radius:7px;background:rgba(15,23,42,.95);color:#fde047;border:1.5px solid #facc15;font:700 11px/1.3 Segoe UI,sans-serif;}";
+  document.head.appendChild(st);
+
+  const resumen = document.createElement("div");
+  resumen.id = "rt-resumen-taxi";
+  document.body.appendChild(resumen);
+
+  let paradasCache = null;
+  let fichaEl = null;
+
+  async function cargarParadas(sb) {
+    if (paradasCache && paradasCache.length) return paradasCache;
+    const { data } = await sb.from("rt_nodos").select("*").eq("cat", "PARADA_TAXI");
+    paradasCache = data || [];
+    return paradasCache;
+  }
+
+  function paradaMasCercanaAlClic(lista, clientX, clientY) {
+    const mp = typeof window.map !== "undefined" && window.map && window.map.latLngToContainerPoint ? window.map : null;
+    const cont = document.querySelector(".leaflet-container");
+    if (!mp || !cont || typeof window.etsToLatLng !== "function") return null;
+    const rc = cont.getBoundingClientRect();
+    const px = clientX - rc.left;
+    const py = clientY - rc.top;
+    let mejor = null, minD = Infinity;
+    for (const p of lista) {
+      const pt = mp.latLngToContainerPoint(window.etsToLatLng(Number(p.x), Number(p.y)));
+      const d = Math.hypot(pt.x - px, pt.y - py);
+      if (d < minD) { minD = d; mejor = p; }
+    }
+    return minD <= 42 ? mejor : null;
+  }
+
+  document.addEventListener("click", async (ev) => {
+    const hit = ev.target && ev.target.closest && ev.target.closest(".rt-cat-taxi");
+    if (!hit) return;
+    ev.stopImmediatePropagation();
+    const sb = window.sb || window.supabaseClient;
+    const pid = window.perfil && window.perfil.id;
+    if (!sb) return;
+    const lista = await cargarParadas(sb);
+    const p = paradaMasCercanaAlClic(lista, ev.clientX, ev.clientY);
+    if (!p) return;
+
+    if (fichaEl) fichaEl.remove();
+    const box = document.createElement("div");
+    box.style.cssText = "position:fixed;bottom:52px;left:14px;z-index:2147483647;width:275px;padding:12px;border-radius:10px;background:#0f172a;color:#f8fafc;border:1.5px solid #facc15;font:12px/1.4 Segoe UI,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.6);";
+    const precio = Number(p.precio || 15000);
+    const estado = p.dueno_id ? (String(p.dueno_id) === String(pid) ? "Tuya" : "Ocupada") : "Libre";
+    box.innerHTML = '<div style="font-weight:800;color:#facc15;margin-bottom:4px;">Parada de Taxi (T)</div><div><b>' + p.nombre + "</b><br>País: " + (p.pais || "-") + "<br>Estado: <b>" + estado + "</b><br>Precio: <b>" + precio.toLocaleString("es-ES") + " R$</b></div>";
+
+    if (!p.dueno_id && pid) {
+      const btn = document.createElement("button");
+      btn.textContent = "Comprar parada";
+      btn.style.cssText = "margin-top:8px;margin-right:6px;padding:5px 10px;border:0;border-radius:6px;background:#facc15;color:#0f172a;font-weight:800;cursor:pointer;font-size:11px;";
+      btn.onclick = async () => {
+        btn.disabled = true;
+        const { data, error } = await sb.rpc("rt_comprar_parada_taxi", { p_codigo: p.codigo });
+        if (error || !data || !data.ok) {
+          btn.disabled = false;
+          box.insertAdjacentHTML("beforeend", '<div style="color:#f87171;margin-top:6px;">' + ((data && data.msg) || (error && error.message) || "Error al comprar") + "</div>");
+          return;
+        }
+        p.dueno_id = pid;
+        box.insertAdjacentHTML("beforeend", '<div style="color:#4ade80;margin-top:6px;">Comprada. Nuevo saldo: ' + Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$</div>");
+        btn.remove();
+      };
+      box.appendChild(btn);
+    }
+
+    const cerrar = document.createElement("button");
+    cerrar.textContent = "Cerrar";
+    cerrar.style.cssText = "margin-top:8px;padding:5px 9px;border:0;border-radius:6px;background:#334155;color:#fff;cursor:pointer;font-size:11px;";
+    cerrar.onclick = () => { box.remove(); fichaEl = null; };
+    box.appendChild(cerrar);
+    document.body.appendChild(box);
+    fichaEl = box;
+  }, true);
+
+  setInterval(async () => {
+    const enTaxi = (localStorage.getItem("rt_modo_activo") || "camion") === "taxi";
+    document.querySelectorAll("div,span").forEach((el) => {
+      if (el.children.length === 0 && /^Camión:\s*/i.test((el.textContent || "").trim()) && enTaxi) {
+        el.dataset.rtCamionOrig = el.dataset.rtCamionOrig || el.textContent;
+        el.textContent = "Vehículo: Škoda Superb (TAXI)";
+      } else if (el.dataset && el.dataset.rtCamionOrig && !enTaxi) {
+        el.textContent = el.dataset.rtCamionOrig;
+      }
+      if (el.children.length === 0 && /Faltan:\s*\d+/.test(el.textContent || "")) {
+        const fila = el.closest("div");
+        if (fila) fila.style.visibility = enTaxi ? "hidden" : "visible";
+      }
+    });
+    if (!enTaxi) { resumen.style.display = "none"; return; }
+    const globo = document.getElementById("rt-globo-npc");
+    const txt = globo ? (globo.textContent || "").trim() : "";
+    if (txt.includes("->")) {
+      resumen.textContent = "TAXI · " + txt;
+      resumen.style.display = "block";
+    }
+  }, 1000);
+})();
