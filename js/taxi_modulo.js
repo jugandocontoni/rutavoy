@@ -357,7 +357,7 @@
       const t = (el.textContent || "").trim();
       if (enTaxi && /^Camión:\s*RENAULT|^Camión:\s*DAF|^Camión:\s*SCANIA|^Camión:\s*VOLVO/i.test(t) && el.children.length <= 2) {
         el.dataset.rtOrigCab = el.dataset.rtOrigCab || el.innerHTML;
-        el.innerHTML = 'Vehículo: <b style="color:#facc15">Škoda Superb (TAXI)</b>';
+        /* cabecera intacta para login */
       } else if (!enTaxi && el.dataset && el.dataset.rtOrigCab) {
         el.innerHTML = el.dataset.rtOrigCab;
         delete el.dataset.rtOrigCab;
