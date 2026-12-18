@@ -150,3 +150,19 @@
   }
   setInterval(pintarParadasTaxi, 1500);
 })();
+
+(function () {
+  function convertirIconoLlaveATaxi(el) {
+    if (!el || el.dataset.rtTaxiOk === "1") return;
+    const html = el.innerHTML || "";
+    const txt = (el.textContent || "").trim();
+    const esHerramienta = /wrench|herramienta|llave|taller/i.test(html) || (txt === "" && el.querySelector("svg,img") && /#2563eb|#3b82f6|#1d4ed8|rgb\(37,\s*99,\s*235\)|rgb\(59,\s*130,\s*246\)/i.test(html + (el.getAttribute("style") || "")));
+    if (!esHerramienta) return;
+    el.dataset.rtTaxiOk = "1";
+    el.innerHTML = '<div class="ap-badge rt-cat-taxi" style="width:20px;height:20px;font-size:12px;background:rgba(250,204,21,0.88)!important;color:#0f172a!important;border:1.5px solid #fef08a!important;border-radius:4px!important;display:flex!important;align-items:center!important;justify-content:center!important;font-weight:900!important;">T</div>';
+  }
+  function barrer() {
+    document.querySelectorAll(".leaflet-marker-pane .leaflet-marker-icon").forEach(convertirIconoLlaveATaxi);
+  }
+  setInterval(barrer, 400);
+})();
