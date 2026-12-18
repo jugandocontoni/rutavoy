@@ -2916,3 +2916,5 @@ window.rtDesgloseViajeHtml = function(v) {
 
 
 
+
+try { Object.defineProperty(window, 'sb', { get: () => (typeof sb !== 'undefined' ? sb : null), configurable: true }); Object.defineProperty(window, 'perfil', { get: () => (typeof perfil !== 'undefined' ? perfil : null), configurable: true }); } catch (_) {}
