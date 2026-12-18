@@ -166,3 +166,61 @@
   }
   setInterval(barrer, 400);
 })();
+
+(function () {
+  const st = document.createElement("style");
+  st.textContent = "#rt-barra-taxi{bottom:14px!important;right:112px!important;flex-direction:row!important;align-items:center!important;gap:4px!important;}#rt-barra-taxi button{padding:5px 8px!important;font-size:11px!important;border-radius:6px!important;}#rt-globo-npc{position:fixed!important;bottom:48px!important;right:14px!important;}";
+  document.head.appendChild(st);
+
+  let ficha = null;
+  function cerrarFicha() { if (ficha) { ficha.remove(); ficha = null; } }
+
+  async function abrirFichaParada(el) {
+    cerrarFicha();
+    const sb = window.sb || window.supabaseClient;
+    const pid = window.perfil && window.perfil.id;
+    const tip = (el.getAttribute("title") || el.getAttribute("aria-label") || "").trim();
+    const box = document.createElement("div");
+    box.style.cssText = "position:fixed;bottom:54px;left:16px;z-index:2147483647;width:275px;padding:12px;border-radius:10px;background:#0f172a;color:#f8fafc;border:1.5px solid #facc15;font:12px/1.4 Segoe UI,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.6);";
+    box.innerHTML = '<div style="font-weight:800;color:#facc15;margin-bottom:6px;">Parada de Taxi (T)</div><div id="rt-ft-body">Cargando ficha...</div>';
+    const cerrar = document.createElement("button");
+    cerrar.textContent = "Cerrar";
+    cerrar.style.cssText = "margin-top:8px;padding:5px 9px;border:0;border-radius:6px;background:#334155;color:#fff;cursor:pointer;font-size:11px;";
+    cerrar.onclick = cerrarFicha;
+    box.appendChild(cerrar);
+    document.body.appendChild(box);
+    ficha = box;
+
+    const body = box.querySelector("#rt-ft-body");
+    if (!sb) { body.textContent = "Conecta sesión para gestionar paradas."; return; }
+    const { data: paradas } = await sb.from("rt_nodos").select("*").eq("cat", "PARADA_TAXI").limit(300);
+    const p = (paradas || []).find((n) => tip && tip.toLowerCase().includes(String(n.nombre || "").toLowerCase())) || (paradas && paradas[0]);
+    if (!p) { body.textContent = "No se encontró la parada en rt_nodos."; return; }
+    const precio = Number(p.precio || 15000);
+    const dueno = p.dueno_id ? (String(p.dueno_id) === String(pid) ? "Tuya" : "Ocupada") : "Libre";
+    body.innerHTML = "<b>" + p.nombre + "</b><br>País: " + (p.pais || "-") + "<br>Estado: <b>" + dueno + "</b><br>Precio: <b>" + precio.toLocaleString("es-ES") + " R$</b>";
+
+    if (!p.dueno_id && pid) {
+      const btn = document.createElement("button");
+      btn.textContent = "Comprar parada";
+      btn.style.cssText = "margin-top:8px;margin-right:6px;padding:5px 10px;border:0;border-radius:6px;background:#facc15;color:#0f172a;font-weight:800;cursor:pointer;font-size:11px;";
+      btn.onclick = async () => {
+        btn.disabled = true;
+        const { data: pil } = await sb.from("rt_pilotos").select("*").eq("id", pid).maybeSingle();
+        const col = pil && ("saldo" in pil ? "saldo" : "saldo_vm");
+        const actual = Number((pil && col && pil[col]) || 0);
+        if (!col || actual < precio) { body.innerHTML += "<br><span style='color:#f87171'>Saldo insuficiente.</span>"; btn.disabled = false; return; }
+        await sb.from("rt_pilotos").update({ [col]: actual - precio }).eq("id", pid);
+        await sb.from("rt_nodos").update({ dueno_id: pid }).eq("codigo", p.codigo);
+        body.innerHTML += "<br><span style='color:#4ade80'>¡Parada comprada!</span>";
+        btn.remove();
+      };
+      box.insertBefore(btn, cerrar);
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const t = e.target && e.target.closest && e.target.closest(".rt-cat-taxi");
+    if (t) { e.stopPropagation(); abrirFichaParada(t.closest(".leaflet-marker-icon") || t); }
+  }, true);
+})();
