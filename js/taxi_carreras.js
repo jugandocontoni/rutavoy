@@ -32,7 +32,7 @@
     const pos = { x: tel.x, y: tel.z };
     const ordenadas = [...paradas].sort((a, b) => distMundo(pos, a) - distMundo(pos, b));
     const origen = ordenadas[0];
-    const candidatas = ordenadas.slice(1).filter((p) => (distMundo(origen, p) * ESCALA_ETS2) / 1000 >= 10);
+    const conKm = ordenadas.slice(1).map((p) => ({ p, km: (distMundo(origen, p) * ESCALA_ETS2) / 1000 })); const enRango = conKm.filter((x) => x.km >= 50 && x.km <= 100).map((x) => x.p); const candidatas = enRango.length ? enRango : conKm.sort((a, b) => Math.abs(a.km - 75) - Math.abs(b.km - 75)).slice(0, 3).map((x) => x.p);
     const destino = candidatas[Math.floor(Math.random() * Math.min(8, candidatas.length))] || ordenadas[1];
 
     const kmGps = Math.round(((distMundo(origen, destino) * ESCALA_ETS2) / 1000) * 10) / 10;
