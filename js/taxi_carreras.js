@@ -1,3 +1,5 @@
+
+try { if (localStorage.getItem('rt_modo_activo') === 'taxi') localStorage.removeItem('rt_contrato_activo'); } catch (_) {}
 (function () {
   const PUENTE = "http://127.0.0.1:8765";
   const ESCALA_ETS2 = 19;
@@ -62,7 +64,7 @@
     if (!carrera) return false;
     const tel = await fetch(`${PUENTE}/telemetry`).then((r) => r.json());
     const d = distMundo({ x: tel.x, y: tel.z }, carrera.destino);
-    if (d <= RADIO_PARADA_M && Number(tel.vel_kmh || 0) < 3) {
+    if (d <= RADIO_PARADA_M && Number(tel.vel_kmh || 0) < 3 && (Date.now() - carrera.inicioMs) > 15000 && Number(tel.km_viaje || 0) >= 0) {
       const done = carrera; carrera = null; if (window.RUTAVOY_TAXI_PINES) window.RUTAVOY_TAXI_PINES.limpiar();
       await window.RUTAVOY_TAXI.generarFraseNPC("llegada", npc, { ciudad: done.destino.nombre });
       await sb.from("rt_taxi_carreras")
