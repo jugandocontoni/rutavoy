@@ -927,7 +927,7 @@ window.toggleSeguirCamion = function toggleSeguirCamion() {
 }
 
 function iconoNodo(a) {
-  const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE') return;
+  const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE' || cat === 'PARADA_TAXI') return;
   const z = map ? map.getZoom() : 3;
   const escala = z <= 1 ? 0.72 : z === 2 ? 0.92 : z === 3 ? 1.15 : 1.42;
 
