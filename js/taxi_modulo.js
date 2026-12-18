@@ -175,7 +175,7 @@
   let ficha = null;
   function cerrarFicha() { if (ficha) { ficha.remove(); ficha = null; } }
 
-  async function abrirFichaParada(el) {
+  async function abrirFichaParada(el) { return;
     cerrarFicha();
     const sb = window.sb || window.supabaseClient;
     const pid = window.perfil && window.perfil.id;
