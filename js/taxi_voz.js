@@ -1,15 +1,39 @@
 (function () {
   const Recon = window.SpeechRecognition || window.webkitSpeechRecognition;
   let ultimoTexto = "";
+  let vozTaxi = null;
+  const _speakOrig = window.speechSynthesis ? window.speechSynthesis.speak.bind(window.speechSynthesis) : null;
+
+  function elegirVoz() {
+    if (!("speechSynthesis" in window)) return null;
+    const voces = window.speechSynthesis.getVoices() || [];
+    vozTaxi = voces.find((v) => /^es(-ES)?$/i.test(v.lang)) || voces.find((v) => /^es/i.test(v.lang)) || null;
+    return vozTaxi;
+  }
+
+  if (window.speechSynthesis && !window.speechSynthesis.__rvFiltroTaxi) {
+    window.speechSynthesis.onvoiceschanged = elegirVoz;
+    window.speechSynthesis.speak = function (utter) {
+      if (localStorage.getItem("rt_modo_activo") === "taxi" && (!utter || !utter.__esTaxi)) {
+        return;
+      }
+      return _speakOrig(utter);
+    };
+    window.speechSynthesis.__rvFiltroTaxi = true;
+  }
 
   function hablar(texto) {
-    if (!texto || !("speechSynthesis" in window)) return;
+    if (!texto || !_speakOrig) return;
     try {
       window.speechSynthesis.cancel();
-      const limpio = String(texto).replace(/->/g, " hacia ").replace(/R\$/g, " R dólares ").replace(/·/g, ", "); const u = new SpeechSynthesisUtterance(limpio);
+      const limpio = String(texto).replace(/->/g, " hacia ").replace(/R\$/g, " R dólares ").replace(/·/g, ", ");
+      const u = new SpeechSynthesisUtterance(limpio);
+      u.__esTaxi = true;
       u.lang = "es-ES";
-      u.rate = 1.03;
-      window.speechSynthesis.speak(u);
+      const v = vozTaxi || elegirVoz();
+      if (v) u.voice = v;
+      u.rate = 1.02;
+      _speakOrig(u);
     } catch (_) {}
   }
 
@@ -17,6 +41,7 @@
     const globo = document.querySelector("#rt-barra-taxi div");
     if (!globo) return false;
     new MutationObserver(() => {
+      if (localStorage.getItem("rt_modo_activo") !== "taxi") return;
       const t = (globo.textContent || "").trim();
       if (t && t !== ultimoTexto) {
         ultimoTexto = t;
@@ -42,6 +67,7 @@
       return;
     }
     if (f.includes("carrera") && btnCarrera) {
+      if (btnModo && btnModo.textContent.includes("CAMION")) btnModo.click();
       btnCarrera.click();
       return;
     }
