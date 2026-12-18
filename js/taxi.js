@@ -111,3 +111,87 @@ window.RUTAVOY_TAXI = (() => {
 
   return { crearPasajeroNPC, generarFraseNPC, cambiarModo, enviarAlOverlay };
 })();
+(function () {
+  function montarBarraTaxi() {
+    if (document.getElementById("rt-btn-modo-taxi") || !window.RUTAVOY_TAXI) return;
+    let modo = localStorage.getItem("rt_modo_activo") || "camion";
+    let npc = window.RUTAVOY_TAXI.crearPasajeroNPC();
+
+    const wrap = document.createElement("div");
+    wrap.id = "rt-barra-taxi";
+    wrap.style.cssText = "position:fixed;bottom:58px;right:14px;z-index:999999;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-family:Segoe UI,sans-serif;";
+
+    const globo = document.createElement("div");
+    globo.id = "rt-globo-npc";
+    globo.style.cssText = "display:none;max-width:300px;padding:8px 10px;border-radius:8px;background:rgba(15,23,42,0.94);color:#fde047;border:1px solid #facc15;font-size:12px;";
+
+    const fila = document.createElement("div");
+    fila.style.cssText = "display:flex;gap:6px;";
+
+    const btnModo = document.createElement("button");
+    btnModo.id = "rt-btn-modo-taxi";
+    btnModo.style.cssText = "padding:8px 12px;border:0;border-radius:8px;background:#facc15;color:#0f172a;font-weight:700;cursor:pointer;";
+
+    const btnCarrera = document.createElement("button");
+    btnCarrera.id = "rt-btn-pedir-carrera";
+    btnCarrera.textContent = "Pedir carrera";
+    btnCarrera.style.cssText = "padding:8px 10px;border:0;border-radius:8px;background:#22c55e;color:#052e16;font-weight:700;cursor:pointer;";
+
+    const btnNpc = document.createElement("button");
+    btnNpc.id = "rt-btn-npc-frase";
+    btnNpc.textContent = "Pasajero NPC";
+    btnNpc.style.cssText = "padding:8px 10px;border:0;border-radius:8px;background:#0f172a;color:#fde047;border:1px solid #facc15;cursor:pointer;";
+
+    const mostrar = (txt) => {
+      globo.textContent = txt;
+      globo.style.display = txt ? "block" : "none";
+    };
+
+    const pintar = () => {
+      btnModo.textContent = modo === "taxi" ? "Modo: TAXI" : "Modo: CAMION";
+      btnCarrera.style.display = modo === "taxi" ? "inline-block" : "none";
+      btnNpc.style.display = modo === "taxi" ? "inline-block" : "none";
+      if (modo !== "taxi") globo.style.display = "none";
+    };
+
+    btnModo.onclick = async () => {
+      modo = modo === "taxi" ? "camion" : "taxi";
+      localStorage.setItem("rt_modo_activo", modo);
+      pintar();
+      const sb = window.sb || window.supabaseClient;
+      const pid = window.perfil && window.perfil.id;
+      if (sb && pid) await window.RUTAVOY_TAXI.cambiarModo(sb, pid, modo);
+      if (modo === "taxi") {
+        npc = window.RUTAVOY_TAXI.crearPasajeroNPC();
+        mostrar(await window.RUTAVOY_TAXI.generarFraseNPC("saludo", npc));
+      }
+    };
+
+    btnCarrera.onclick = async () => {
+      const sb = window.sb || window.supabaseClient;
+      const pid = window.perfil && window.perfil.id;
+      if (!sb || !pid || !window.RUTAVOY_TAXI_CARRERAS) {
+        mostrar("Inicia sesión y espera a cargar las paradas.");
+        return;
+      }
+      const c = await window.RUTAVOY_TAXI_CARRERAS.iniciarCarrera(sb, pid);
+      mostrar(c ? `${c.origen.nombre} -> ${c.destino.nombre} (${c.kmGps} km · +${c.pagoBase} R$)` : "Sin paradas de taxi cargadas.");
+    };
+
+    btnNpc.onclick = async () => {
+      const evs = ["saludo", "frenazo", "lluvia", "frontera", "llegada"];
+      mostrar(await window.RUTAVOY_TAXI.generarFraseNPC(evs[Math.floor(Math.random() * evs.length)], npc));
+    };
+
+    pintar();
+    fila.append(btnModo, btnCarrera, btnNpc);
+    wrap.append(globo, fila);
+    document.body.appendChild(wrap);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", montarBarraTaxi);
+  } else {
+    montarBarraTaxi();
+  }
+})();
