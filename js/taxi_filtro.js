@@ -1,18 +1,12 @@
 (function () {
   let capaTodas = null;
-  let soloT = false; window.__rvSoloParadaTaxi = false;
+  let soloT = false;
 
   if (!document.getElementById("rt-estilo-solo-t")) {
     const st = document.createElement("style");
     st.id = "rt-estilo-solo-t";
-    st.textContent =
-      "body.rt-solo-paradas-t .leaflet-marker-pane > *:not(.rt-marca-t)," +
-      "body.rt-solo-paradas-t .leaflet-overlay-pane > * {" +
-      "  display: none !important;" +
-      "}";
-    st.textContent += $(@'
-.rt-parada-taxi-cuadrada{border-radius:4px!important;background:#0f172a!important;color:#facc15!important;border:2px solid #facc15!important;font-weight:900!important;}
-'@ | ConvertTo-Json); document.head.appendChild(st);
+    st.textContent = ".rt-parada-taxi-cuadrada,.rt-marca-t div{border-radius:4px!important;background:#0f172a!important;color:#facc15!important;border:2px solid #facc15!important;font-weight:900!important;text-align:center!important;} body.rt-solo-paradas-t .leaflet-marker-pane>*:not(.rt-marca-t){display:none!important;}";
+    document.head.appendChild(st);
   }
 
   function encontrarMapa() {
@@ -37,20 +31,26 @@
   function iconoCuadradoT() {
     return window.L.divIcon({
       className: "rt-marca-t",
-      html: '<div style="width:22px;height:22px;border-radius:4px;background:#0f172a;color:#facc15;border:2px solid #facc15;font:900 13px/18px Segoe UI,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.85);">T</div>',
+      html: '<div style="width:22px;height:22px;line-height:18px;font-size:13px;">T</div>',
       iconSize: window.L.point(22, 22),
       iconAnchor: window.L.point(11, 11)
     });
   }
 
+  function refrescarMapa(m) {
+    try { m.fire("moveend"); m.fire("zoomend"); } catch (_) {}
+  }
+
   function restaurar() {
     const m = encontrarMapa();
+    soloT = false;
+    window.__rvSoloParadaTaxi = false;
     document.body.classList.remove("rt-solo-paradas-t");
     if (m && capaTodas) {
       try { m.removeLayer(capaTodas); } catch (_) {}
     }
     capaTodas = null;
-    soloT = false; window.__rvSoloParadaTaxi = false;
+    if (m) refrescarMapa(m);
     const btn = document.getElementById("rt-opt-parada-taxi");
     if (btn) btn.textContent = "T  PARADA TAXI";
   }
@@ -65,18 +65,18 @@
     const sb = window.sb || window.supabaseClient;
     if (!m || !sb || !window.L) return;
 
-    soloT = true; window.__rvSoloParadaTaxi = true;
+    try { localStorage.removeItem("rt_nodos_v1"); } catch (_) {}
+    soloT = true;
+    window.__rvSoloParadaTaxi = true;
     document.body.classList.add("rt-solo-paradas-t");
+    refrescarMapa(m);
 
     const { data, error } = await sb
       .from("rt_nodos")
       .select("codigo,nombre,pais,x,y")
       .eq("cat", "PARADA_TAXI");
 
-    if (error) {
-      restaurar();
-      return;
-    }
+    if (error || !soloT) return;
 
     const lista = data || [];
     const g = window.L.layerGroup();
