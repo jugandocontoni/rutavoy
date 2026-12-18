@@ -1,3 +1,23 @@
+(function () {
+  if (localStorage.getItem("rt_modo_activo") === "taxi") {
+    try { localStorage.removeItem("rt_contrato_activo"); } catch (_) {}
+  }
+  const timer = setInterval(() => {
+    const sb = window.sb || window.supabaseClient;
+    if (!sb || typeof sb.rpc !== "function" || sb.__rvBloqTaxi) return;
+    const _rpc = sb.rpc.bind(sb);
+    sb.rpc = function (fn, args) {
+      const nombre = String(fn || "").toLowerCase();
+      const esCobroCamion = /entrega|viaje|liquidar|cobrar/.test(nombre) && !nombre.includes("taxi");
+      if (localStorage.getItem("rt_modo_activo") === "taxi" && esCobroCamion) {
+        return Promise.resolve({ data: null, error: null });
+      }
+      return _rpc(fn, args);
+    };
+    sb.__rvBloqTaxi = true;
+    clearInterval(timer);
+  }, 250);
+})();
 window.RUTAVOY_TAXI = (() => {
   const PUENTE_URL = "http://localhost:8765";
   const NOMBRES_NPC = ["Carmen", "Antonio", "Lucía", "Manuel", "Sofía", "João", "Inês", "Claire", "Lucas", "Giulia", "Matteo"];
