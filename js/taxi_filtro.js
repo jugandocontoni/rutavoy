@@ -4,22 +4,26 @@
   let ocultos = [];
 
   function encontrarMapa() {
-    if (window.__rvMapa) return window.__rvMapa;
+    if (window.__rvMapa && typeof window.__rvMapa.addLayer === "function") return window.__rvMapa;
     for (const k of Object.keys(window)) {
-      const v = window[k];
-      if (v && typeof v.addLayer === "function" && typeof v.getPane === "function") {
-        window.__rvMapa = v;
-        return v;
-      }
-    }
-    const cont = document.querySelector(".leaflet-container");
-    if (cont) {
-      for (const k of Object.keys(cont)) {
-        const v = cont[k];
+      try {
+        const v = window[k];
         if (v && typeof v.addLayer === "function" && typeof v.getPane === "function") {
           window.__rvMapa = v;
           return v;
         }
+      } catch (_) {}
+    }
+    const cont = document.querySelector(".leaflet-container");
+    if (cont) {
+      for (const k of Object.keys(cont)) {
+        try {
+          const v = cont[k];
+          if (v && typeof v.addLayer === "function" && typeof v.getPane === "function") {
+            window.__rvMapa = v;
+            return v;
+          }
+        } catch (_) {}
       }
     }
     return null;
@@ -33,7 +37,7 @@
   function iconoCuadradoT() {
     return window.L.divIcon({
       className: "",
-      html: '<div style="width:22px;height:22px;border-radius:4px;background:#0f172a;color:#facc15;border:2px solid #facc15;font:900 13px/18px Segoe UI,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.75);">T</div>',
+      html: '<div style="width:22px;height:22px;border-radius:4px;background:#0f172a;color:#facc15;border:2px solid #facc15;font:900 13px/18px Segoe UI,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.8);">T</div>',
       iconSize: window.L.point(22, 22),
       iconAnchor: window.L.point(11, 11)
     });
@@ -53,21 +57,19 @@
   }
 
   async function activarSoloParadasT() {
+    const btn = document.getElementById("rt-opt-parada-taxi");
     if (soloT) {
       restaurar();
       return;
     }
-    const btn = document.getElementById("rt-opt-parada-taxi");
+    if (btn) btn.textContent = "T  cargando...";
     const m = encontrarMapa();
     const sb = window.sb || window.supabaseClient;
-    if (!m || !sb || !window.L) {
-      if (btn) btn.textContent = "T  Mueve el mapa 1 vez";
-      return;
-    }
+    if (!m) { if (btn) btn.textContent = "T  ERR: sin mapa"; return; }
+    if (!sb) { if (btn) btn.textContent = "T  ERR: sin sb"; return; }
+    if (!window.L) { if (btn) btn.textContent = "T  ERR: sin L"; return; }
 
-    restaurar();
     soloT = true;
-
     ["markerPane", "overlayPane"].forEach((nombrePane) => {
       const pane = m.getPane && m.getPane(nombrePane);
       if (!pane) return;
@@ -78,10 +80,15 @@
       });
     });
 
-    const { data } = await sb
+    const { data, error } = await sb
       .from("rt_nodos")
       .select("codigo,nombre,pais,x,y")
       .eq("cat", "PARADA_TAXI");
+
+    if (error) {
+      if (btn) btn.textContent = "T  ERR: " + String(error.message || error.code).slice(0, 22);
+      return;
+    }
 
     const lista = data || [];
     const g = window.L.layerGroup();
@@ -96,26 +103,24 @@
     if (btn) btn.textContent = "T  PARADA TAXI (" + lista.length + ")";
   }
 
-  function inyectarOpcionIndice() {
+  function inyectar() {
     if (document.getElementById("rt-opt-parada-taxi")) return;
-    const btnIndice = Array.from(document.querySelectorAll("button, div, span, a"))
-      .find((el) => /ÍNDICE DEL MAPA|INDICE DEL MAPA/i.test((el.textContent || "").trim()) && el.children.length <= 2);
-    if (!btnIndice) return;
-
-    const contenedor = btnIndice.parentElement;
-    if (!contenedor) return;
+    const btnIndice = Array.from(document.querySelectorAll("button"))
+      .find((el) => /ÍNDICE DEL MAPA|INDICE DEL MAPA/i.test((el.textContent || "").trim()));
+    if (!btnIndice || !btnIndice.parentElement) return;
 
     const opt = document.createElement("button");
     opt.id = "rt-opt-parada-taxi";
     opt.type = "button";
     opt.textContent = "T  PARADA TAXI";
-    opt.style.cssText = "display:inline-block;padding:7px 11px;margin-left:6px;border:1px solid #facc15;border-radius:6px;background:#0f172a;color:#facc15;font-weight:800;cursor:pointer;";
-    opt.onclick = (e) => {
+    opt.style.cssText = "position:relative;z-index:2147483647;pointer-events:auto;display:inline-block;padding:7px 11px;margin-left:6px;border:2px solid #facc15;border-radius:6px;background:#0f172a;color:#facc15;font-weight:800;cursor:pointer;";
+    opt.addEventListener("click", (e) => {
+      e.preventDefault();
       e.stopPropagation();
       activarSoloParadasT();
-    };
-    contenedor.appendChild(opt);
+    }, true);
+    btnIndice.parentElement.appendChild(opt);
   }
 
-  setInterval(inyectarOpcionIndice, 600);
+  setInterval(inyectar, 500);
 })();
