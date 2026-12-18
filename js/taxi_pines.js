@@ -17,8 +17,8 @@
   function iconoT(esDestino) {
     const bg = esDestino ? "#facc15" : "#0f172a";
     const fg = esDestino ? "#0f172a" : "#facc15";
-    const sz =;
-    const anc =;
+    const sz = window.L.point(26, 26);
+    const anc = window.L.point(13, 13);
     return window.L.divIcon({
       className: "",
       html: '<div style="width:26px;height:26px;border-radius:4px;background:' + bg + ';color:' + fg + ';border:2px solid #facc15;font:900 15px/22px Segoe UI,sans-serif;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.75);">T</div>',
@@ -40,7 +40,7 @@
     if (!m || !window.L || !origen || !destino) return false;
     const g = window.L.layerGroup();
     const pts = [];
-    const pad =;
+    const pad = window.L.point(40, 40);
     [
       { p: origen, txt: "ORIGEN: " + origen.nombre, dst: false },
       { p: destino, txt: "DESTINO: " + destino.nombre, dst: true }
