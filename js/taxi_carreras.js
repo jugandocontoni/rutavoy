@@ -94,3 +94,4 @@
 
   window.RUTAVOY_TAXI_CARRERAS = { iniciarCarrera, comprobarLlegada, subirParadaAdmin };
 })();
+setInterval(async () => { try { const sb = window.sb || window.supabaseClient; const pid = window.perfil && window.perfil.id; if (sb && pid && window.RUTAVOY_TAXI_CARRERAS) await window.RUTAVOY_TAXI_CARRERAS.comprobarLlegada(sb, pid); } catch (_) {} }, 2000);
