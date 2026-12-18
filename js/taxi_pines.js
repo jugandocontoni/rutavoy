@@ -50,7 +50,7 @@
     });
     g.addTo(m);
     capa = g;
-    try { m.fitBounds(pts, { padding:, maxZoom: 6 }); } catch (_) {}
+    try { m.fitBounds(pts, { padding: [40, 40], maxZoom: 6 }); } catch (_) {}
     return true;
   }
 
