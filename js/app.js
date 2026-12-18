@@ -927,22 +927,22 @@ window.toggleSeguirCamion = function toggleSeguirCamion() {
 }
 
 function iconoNodo(a) {
-  const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE' || cat === 'PARADA_TAXI') return;
+  const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE') return;
   const z = map ? map.getZoom() : 3;
   const escala = z <= 1 ? 0.72 : z === 2 ? 0.92 : z === 3 ? 1.15 : 1.42;
 
   let clsCat = 'ap-cat-base', letra = 'B', baseSz = Number(CFG.icon_size_base || 20);
   if (cat === 'GASOLINERA') { clsCat = 'ap-cat-gas'; letra = 'G'; baseSz = Number(CFG.icon_size_gas || 16); }
   else if (cat === 'EMPRESA') { clsCat = 'ap-cat-empresa'; letra = 'E'; baseSz = Number(CFG.icon_size_empresa || 15); }
-  else if (cat === 'TALLER') { clsCat = 'ap-cat-taller'; letra = 'T'; baseSz = Number(CFG.icon_size_taller || 17); }
+  else if (cat === 'TALLER') { clsCat = 'ap-cat-taller'; letra = 'R'; baseSz = Number(CFG.icon_size_taller || 17); }
   else if (cat === 'PUERTO') { clsCat = 'ap-cat-puerto'; letra = 'P'; baseSz = Number(CFG.icon_size_puerto || 26); }
-  else if (cat === 'AREA') { clsCat = 'ap-cat-area'; letra = 'A'; baseSz = Number(CFG.icon_size_area || 14); } else if (cat === 'PARADA_TAXI') { clsCat = 'ap-cat-area rt-parada-taxi-cuadrada'; letra = 'T'; baseSz = 20; }
+  else if (cat === 'AREA') { clsCat = 'ap-cat-area'; letra = 'A'; baseSz = Number(CFG.icon_size_area || 14); } else if (cat === 'PARADA_TAXI') { clsCat = 'rt-cat-taxi'; letra = 'T'; baseSz = 19; }
 
-  const minSz = (false || false || a.dueno_id) ? 14 : 7;
+  const minSz = 16;
   const sz = Math.max(minSz, Math.round(baseSz * escala));
   const clsEstado = false ? 'ap-emergencia' : false ? 'ap-caliente' : a.dueno_id ? 'ap-dueno' : 'ap-libre';
   const fsz = Math.max(8, Math.round(sz * 0.50));
-  const txt = sz >= 14 ? letra : '';
+  const txt = letra;
 
   return L.divIcon({
     html: '<div class="ap-badge ' + clsEstado + ' ' + clsCat + '" style="width:' + sz + 'px;height:' + sz + 'px;font-size:' + fsz + 'px">' + txt + '</div>',
