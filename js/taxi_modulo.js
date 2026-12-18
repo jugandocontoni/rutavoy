@@ -365,3 +365,161 @@
     });
   }, 900);
 })();
+
+(function () {
+  const st = document.createElement("style");
+  st.textContent = [
+    ".rt-card-taxi{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;width:340px;max-width:92vw;border-radius:14px;background:#0b1220;color:#f8fafc;border:1.5px solid #facc15;box-shadow:0 22px 54px rgba(0,0,0,.85);overflow:hidden;font:12.5px/1.45 Segoe UI,sans-serif;}",
+    ".rt-card-hd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:linear-gradient(90deg,rgba(250,204,21,.22),rgba(15,23,42,.96));border-bottom:1px solid rgba(250,204,21,.35);}",
+    ".rt-card-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:5px;background:#facc15;color:#0f172a;font-weight:900;margin-right:8px;}",
+    ".rt-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;}",
+    ".rt-card-stat{padding:8px 10px;border-radius:8px;background:#111c32;border:1px solid #1e293b;}",
+    ".rt-card-stat small{display:block;color:#94a3b8;font-size:10px;text-transform:uppercase;letter-spacing:.4px;}",
+    ".rt-card-stat b{color:#f8fafc;font-size:13px;}",
+    ".rt-card-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}"
+  ].join("");
+  document.head.appendChild(st);
+
+  let modal = null;
+  function cerrar() { if (modal) { modal.remove(); modal = null; } }
+
+  function nombrePiloto(p) {
+    return (p && (p.nombre || p.apodo || p.alias || p.usuario || p.email)) || "Piloto";
+  }
+
+  function saldoPiloto(p) {
+    if (!p) return 0;
+    for (const k of ["saldo", "saldo_vm", "dinero", "balance", "fondos", "cash"]) {
+      if (p[k] != null) return Number(p[k]);
+    }
+    return 0;
+  }
+
+  function pintarSaldoCabecera(nuevo) {
+    const txt = Number(nuevo).toLocaleString("es-ES") + " R$";
+    document.querySelectorAll("header *, nav *, div, span").forEach((el) => {
+      if (el.children.length === 0 && /Saldo:\s*[\d.\-]+\s*R\$/i.test(el.textContent || "")) {
+        el.textContent = "Saldo: " + txt;
+      }
+    });
+  }
+
+  async function abrirFichaPiloto(sb, duenoId) {
+    cerrar();
+    const { data: pil } = await sb.from("rt_pilotos").select("*").eq("id", duenoId).maybeSingle();
+    const { data: misParadas } = await sb.from("rt_nodos").select("codigo,nombre,pais").eq("cat", "PARADA_TAXI").eq("dueno_id", duenoId);
+    const { count: nCarreras } = await sb.from("rt_taxi_carreras").select("id", { count: "exact", head: true }).eq("piloto_id", duenoId).eq("estado", "completada");
+
+    const box = document.createElement("div");
+    box.className = "rt-card-taxi";
+    const listaHtml = (misParadas || []).length
+      ? (misParadas || []).map((x) => '<div style="padding:3px 0;border-bottom:1px solid #1e293b;">T · ' + x.nombre + "</div>").join("")
+      : '<div style="color:#94a3b8;">Sin paradas registradas.</div>';
+
+    box.innerHTML =
+      '<div class="rt-card-hd"><div style="display:flex;align-items:center;"><span class="rt-card-badge">P</span><div><b style="color:#fde047;">' + nombrePiloto(pil) + '</b><div style="font-size:10px;color:#94a3b8;">Ficha de propietario</div></div></div></div>' +
+      '<div style="padding:14px;">' +
+      '<div class="rt-card-grid">' +
+      '<div class="rt-card-stat"><small>Saldo actual</small><b>' + saldoPiloto(pil).toLocaleString("es-ES") + ' R$</b></div>' +
+      '<div class="rt-card-stat"><small>Paradas T</small><b>' + ((misParadas || []).length) + '</b></div>' +
+      '<div class="rt-card-stat"><small>Carreras taxi</small><b>' + (nCarreras || 0) + '</b></div>' +
+      '<div class="rt-card-stat"><small>Estado</small><b style="color:#4ade80;">Activo</b></div>' +
+      '</div>' +
+      '<div style="font-size:11px;color:#94a3b8;margin-bottom:4px;">Paradas en propiedad</div>' +
+      '<div style="max-height:110px;overflow:auto;padding:6px 8px;border-radius:8px;background:#111c32;border:1px solid #1e293b;">' + listaHtml + '</div>' +
+      '<div class="rt-card-btns"><button id="rt-cerrar-fp" style="padding:6px 11px;border:0;border-radius:7px;background:#334155;color:#fff;cursor:pointer;font-weight:700;">Cerrar</button></div>' +
+      '</div>';
+    box.querySelector("#rt-cerrar-fp").onclick = cerrar;
+    document.body.appendChild(box);
+    modal = box;
+  }
+
+  document.addEventListener("click", async (ev) => {
+    const hit = ev.target && ev.target.closest && ev.target.closest(".rt-cat-taxi");
+    if (!hit) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+
+    const sb = window.sb || window.supabaseClient;
+    const pid = window.perfil && window.perfil.id;
+    const mp = typeof window.map !== "undefined" && window.map && window.map.latLngToContainerPoint ? window.map : null;
+    const cont = document.querySelector(".leaflet-container");
+    if (!sb || !mp || !cont || typeof window.etsToLatLng !== "function") return;
+
+    const { data: lista } = await sb.from("rt_nodos").select("*").eq("cat", "PARADA_TAXI");
+    const rc = cont.getBoundingClientRect();
+    let p = null, minD = Infinity;
+    for (const n of (lista || [])) {
+      const pt = mp.latLngToContainerPoint(window.etsToLatLng(Number(n.x), Number(n.y)));
+      const d = Math.hypot(pt.x - (ev.clientX - rc.left), pt.y - (ev.clientY - rc.top));
+      if (d < minD) { minD = d; p = n; }
+    }
+    if (!p) return;
+
+    cerrar();
+    let duenoNombre = "Libre";
+    if (p.dueno_id) {
+      const { data: dp } = await sb.from("rt_pilotos").select("*").eq("id", p.dueno_id).maybeSingle();
+      duenoNombre = nombrePiloto(dp);
+    }
+    const { data: carrerasP } = await sb.from("rt_taxi_carreras").select("pago_base,estado").eq("parada_origen_codigo", p.codigo);
+    const totalCarreras = (carrerasP || []).length;
+    const volumen = (carrerasP || []).reduce((s, r) => s + Number(r.pago_base || 0), 0);
+    const precio = Number(p.precio || 15000);
+
+    const box = document.createElement("div");
+    box.className = "rt-card-taxi";
+    box.innerHTML =
+      '<div class="rt-card-hd"><div style="display:flex;align-items:center;"><span class="rt-card-badge">T</span><div><b style="color:#fde047;">' + p.nombre + '</b><div style="font-size:10px;color:#94a3b8;">' + (p.pais || "-") + ' · ' + p.codigo + '</div></div></div></div>' +
+      '<div style="padding:14px;">' +
+      '<div style="font-size:11px;color:#cbd5e1;margin-bottom:6px;">' + (p.detalle || "Parada oficial de taxi en explanada.") + '</div>' +
+      '<div class="rt-card-grid">' +
+      '<div class="rt-card-stat"><small>Propietario</small><b style="color:' + (p.dueno_id ? "#fde047" : "#4ade80") + ';">' + duenoNombre + '</b></div>' +
+      '<div class="rt-card-stat"><small>Valor parada</small><b>' + precio.toLocaleString("es-ES") + ' R$</b></div>' +
+      '<div class="rt-card-stat"><small>Salidas registradas</small><b>' + totalCarreras + '</b></div>' +
+      '<div class="rt-card-stat"><small>Volumen generado</small><b>' + volumen.toLocaleString("es-ES") + ' R$</b></div>' +
+      '</div>' +
+      '<div id="rt-card-msg" style="font-size:11.5px;min-height:14px;"></div>' +
+      '<div class="rt-card-btns" id="rt-card-btns"></div>' +
+      '</div>';
+
+    const btns = box.querySelector("#rt-card-btns");
+    const msg = box.querySelector("#rt-card-msg");
+
+    if (p.dueno_id) {
+      const btnFicha = document.createElement("button");
+      btnFicha.textContent = "Ver mi ficha";
+      btnFicha.style.cssText = "padding:6px 11px;border:0;border-radius:7px;background:#38bdf8;color:#082f49;font-weight:800;cursor:pointer;";
+      btnFicha.onclick = () => abrirFichaPiloto(sb, p.dueno_id);
+      btns.appendChild(btnFicha);
+    } else if (pid) {
+      const btnComprar = document.createElement("button");
+      btnComprar.textContent = "Comprar parada";
+      btnComprar.style.cssText = "padding:6px 11px;border:0;border-radius:7px;background:#facc15;color:#0f172a;font-weight:800;cursor:pointer;";
+      btnComprar.onclick = async () => {
+        btnComprar.disabled = true;
+        const { data, error } = await sb.rpc("rt_comprar_parada_taxi", { p_codigo: p.codigo });
+        if (error || !data || !data.ok) {
+          btnComprar.disabled = false;
+          msg.style.color = "#f87171";
+          msg.textContent = (data && data.msg) || (error && error.message) || "Error al descontar saldo.";
+          return;
+        }
+        pintarSaldoCabecera(data.nuevo_saldo);
+        msg.style.color = "#4ade80";
+        msg.textContent = "Comprada. Saldo actualizado: " + Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$";
+        btnComprar.remove();
+      };
+      btns.appendChild(btnComprar);
+    }
+
+    const btnCerrar = document.createElement("button");
+    btnCerrar.textContent = "Cerrar";
+    btnCerrar.style.cssText = "padding:6px 11px;border:0;border-radius:7px;background:#334155;color:#fff;font-weight:700;cursor:pointer;";
+    btnCerrar.onclick = cerrar;
+    btns.appendChild(btnCerrar);
+
+    document.body.appendChild(box);
+    modal = box;
+  }, true);
+})();
