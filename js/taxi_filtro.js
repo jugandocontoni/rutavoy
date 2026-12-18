@@ -1,7 +1,17 @@
 (function () {
   let capaTodas = null;
   let soloT = false;
-  let ocultos = [];
+
+  if (!document.getElementById("rt-estilo-solo-t")) {
+    const st = document.createElement("style");
+    st.id = "rt-estilo-solo-t";
+    st.textContent =
+      "body.rt-solo-paradas-t .leaflet-marker-pane > *:not(.rt-marca-t)," +
+      "body.rt-solo-paradas-t .leaflet-overlay-pane > * {" +
+      "  display: none !important;" +
+      "}";
+    document.head.appendChild(st);
+  }
 
   function encontrarMapa() {
     if (window.__rvMapa && typeof window.__rvMapa.addLayer === "function") return window.__rvMapa;
@@ -14,18 +24,6 @@
         }
       } catch (_) {}
     }
-    const cont = document.querySelector(".leaflet-container");
-    if (cont) {
-      for (const k of Object.keys(cont)) {
-        try {
-          const v = cont[k];
-          if (v && typeof v.addLayer === "function" && typeof v.getPane === "function") {
-            window.__rvMapa = v;
-            return v;
-          }
-        } catch (_) {}
-      }
-    }
     return null;
   }
 
@@ -36,8 +34,8 @@
 
   function iconoCuadradoT() {
     return window.L.divIcon({
-      className: "",
-      html: '<div style="width:22px;height:22px;border-radius:4px;background:#0f172a;color:#facc15;border:2px solid #facc15;font:900 13px/18px Segoe UI,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.8);">T</div>',
+      className: "rt-marca-t",
+      html: '<div style="width:22px;height:22px;border-radius:4px;background:#0f172a;color:#facc15;border:2px solid #facc15;font:900 13px/18px Segoe UI,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.85);">T</div>',
       iconSize: window.L.point(22, 22),
       iconAnchor: window.L.point(11, 11)
     });
@@ -45,12 +43,11 @@
 
   function restaurar() {
     const m = encontrarMapa();
+    document.body.classList.remove("rt-solo-paradas-t");
     if (m && capaTodas) {
       try { m.removeLayer(capaTodas); } catch (_) {}
     }
     capaTodas = null;
-    ocultos.forEach((el) => { el.style.display = el.dataset.rtPrevDisp || ""; });
-    ocultos = [];
     soloT = false;
     const btn = document.getElementById("rt-opt-parada-taxi");
     if (btn) btn.textContent = "T  PARADA TAXI";
@@ -62,23 +59,12 @@
       restaurar();
       return;
     }
-    if (btn) btn.textContent = "T  cargando...";
     const m = encontrarMapa();
     const sb = window.sb || window.supabaseClient;
-    if (!m) { if (btn) btn.textContent = "T  ERR: sin mapa"; return; }
-    if (!sb) { if (btn) btn.textContent = "T  ERR: sin sb"; return; }
-    if (!window.L) { if (btn) btn.textContent = "T  ERR: sin L"; return; }
+    if (!m || !sb || !window.L) return;
 
     soloT = true;
-    ["markerPane", "overlayPane"].forEach((nombrePane) => {
-      const pane = m.getPane && m.getPane(nombrePane);
-      if (!pane) return;
-      Array.from(pane.children).forEach((el) => {
-        el.dataset.rtPrevDisp = el.style.display || "";
-        el.style.display = "none";
-        ocultos.push(el);
-      });
-    });
+    document.body.classList.add("rt-solo-paradas-t");
 
     const { data, error } = await sb
       .from("rt_nodos")
@@ -86,7 +72,7 @@
       .eq("cat", "PARADA_TAXI");
 
     if (error) {
-      if (btn) btn.textContent = "T  ERR: " + String(error.message || error.code).slice(0, 22);
+      restaurar();
       return;
     }
 
