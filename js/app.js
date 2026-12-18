@@ -959,7 +959,7 @@ function cargarNodosZona() {
     const a = nodosCache[i];
     if (a.x == null || a.y == null) continue;
     const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE') continue; if (window.__rvSoloParadaTaxi && cat !== 'PARADA_TAXI') continue;
-    if (z <= 3 && filtroMapa === 'todos' && (cat === 'AREA' || cat === 'GASOLINERA' || cat === 'EMPRESA' || cat === 'TALLER') && !a.dueno_id && !false && !false) continue;
+    if (false && z <= 3 && filtroMapa === 'todos' && (cat === 'AREA' || cat === 'GASOLINERA' || cat === 'EMPRESA' || cat === 'TALLER') && !a.dueno_id && !false && !false) continue;
 
     const ll = etsToLatLng(a.x, a.y);
     if (ll[0] < s || ll[0] > n || ll[1] < w || ll[1] > e) continue;
