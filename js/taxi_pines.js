@@ -1,18 +1,23 @@
 (function () {
   let capa = null;
-  let pines = [];
-  let mapaRef = null;
 
   function buscarMapa() {
-    if (mapaRef) return mapaRef;
     for (const k of Object.keys(window)) {
       const v = window[k];
-      if (v && typeof v.addLayer === "function" && typeof v.removeLayer === "function" && typeof v.getCenter === "function") {
-        mapaRef = v;
-        return mapaRef;
+      if (v && typeof v.addLayer === "function" && typeof v.eachLayer === "function" && typeof v.getCenter === "function") {
+        return v;
       }
     }
     return null;
+  }
+
+  function aLatLng(m, x, y) {
+    if (typeof window.ets2ToLatLng === "function") return window.ets2ToLatLng(x, y);
+    if (typeof window.coordsToLatLng === "function") return window.coordsToLatLng(x, y);
+    if (m && m.options && m.options.crs && typeof m.options.crs.pointToLatLng === "function") {
+      return m.unproject([Number(x), Number(y)], m.getMaxZoom ? m.getMaxZoom() : 6);
+    }
+    return [Number(y), Number(x)];
   }
 
   function limpiar() {
@@ -21,7 +26,6 @@
       try { m.removeLayer(capa); } catch (_) {}
     }
     capa = null;
-    pines = [];
   }
 
   function pintar(origen, destino) {
@@ -29,22 +33,24 @@
     const m = buscarMapa();
     if (!m || !window.L || !origen || !destino) return false;
     const g = window.L.layerGroup();
+    const pts = [];
     [
-      { p: origen, txt: "TAXI ORIGEN: " + origen.nombre, r: 8 },
-      { p: destino, txt: "TAXI DESTINO: " + destino.nombre, r: 10 }
+      { p: origen, txt: "TAXI ORIGEN: " + origen.nombre, r: 9 },
+      { p: destino, txt: "TAXI DESTINO: " + destino.nombre, r: 11 }
     ].forEach((item) => {
-      const mk = window.L.circleMarker([Number(item.p.y), Number(item.p.x)], {
+      const ll = aLatLng(m, item.p.x, item.p.y);
+      pts.push(ll);
+      window.L.circleMarker(ll, {
         radius: item.r,
         color: "#0f172a",
-        weight: 2,
+        weight: 3,
         fillColor: "#facc15",
-        fillOpacity: 0.95
-      }).bindTooltip(item.txt, { direction: "top" });
-      g.addLayer(mk);
-      pines.push(mk);
+        fillOpacity: 1
+      }).bindTooltip(item.txt, { permanent: true, direction: "top" }).addTo(g);
     });
     g.addTo(m);
     capa = g;
+    try { m.fitBounds(pts, { padding:, maxZoom: 6 }); } catch (_) {}
     return true;
   }
 
