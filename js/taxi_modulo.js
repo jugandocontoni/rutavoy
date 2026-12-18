@@ -329,3 +329,39 @@
     }
   }, 1000);
 })();
+
+(function () {
+  const st = document.createElement("style");
+  st.textContent = [
+    ".rt-ficha-centro{position:fixed!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;z-index:2147483647!important;width:300px!important;padding:16px!important;border-radius:12px!important;background:rgba(15,23,42,.97)!important;color:#f8fafc!important;border:2px solid #facc15!important;font:13px/1.45 Segoe UI,sans-serif!important;box-shadow:0 16px 42px rgba(0,0,0,.78)!important;}",
+    "#rt-globo-npc{bottom:54px!important;right:14px!important;max-width:360px!important;}"
+  ].join("");
+  document.head.appendChild(st);
+
+  // Mantener siempre centrada cualquier ficha que se abra al pinchar una T
+  new MutationObserver(() => {
+    document.querySelectorAll("div").forEach((el) => {
+      if (el.children.length > 0 && /Parada de Taxi \(T\)/.test(el.textContent || "") && el.offsetWidth > 200 && el.offsetWidth < 340) {
+        if (el.classList.contains("rt-ficha-centro")) return;
+        const prev = document.querySelector(".rt-ficha-centro");
+        if (prev && prev !== el) prev.remove();
+        el.classList.add("rt-ficha-centro");
+      }
+    });
+  }).observe(document.body, { childList: true, subtree: true });
+
+  // Actualizar también "Camión: RENAULT_T" cuando está partido en varios nodos
+  setInterval(() => {
+    const enTaxi = (localStorage.getItem("rt_modo_activo") || "camion") === "taxi";
+    document.querySelectorAll("header *, nav *, div, span").forEach((el) => {
+      const t = (el.textContent || "").trim();
+      if (enTaxi && /^Camión:\s*RENAULT|^Camión:\s*DAF|^Camión:\s*SCANIA|^Camión:\s*VOLVO/i.test(t) && el.children.length <= 2) {
+        el.dataset.rtOrigCab = el.dataset.rtOrigCab || el.innerHTML;
+        el.innerHTML = 'Vehículo: <b style="color:#facc15">Škoda Superb (TAXI)</b>';
+      } else if (!enTaxi && el.dataset && el.dataset.rtOrigCab) {
+        el.innerHTML = el.dataset.rtOrigCab;
+        delete el.dataset.rtOrigCab;
+      }
+    });
+  }, 900);
+})();
