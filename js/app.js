@@ -936,7 +936,7 @@ function iconoNodo(a) {
   else if (cat === 'EMPRESA') { clsCat = 'ap-cat-empresa'; letra = 'E'; baseSz = Number(CFG.icon_size_empresa || 15); }
   else if (cat === 'TALLER') { clsCat = 'ap-cat-taller'; letra = 'T'; baseSz = Number(CFG.icon_size_taller || 17); }
   else if (cat === 'PUERTO') { clsCat = 'ap-cat-puerto'; letra = 'P'; baseSz = Number(CFG.icon_size_puerto || 26); }
-  else if (cat === 'AREA') { clsCat = 'ap-cat-area'; letra = 'A'; baseSz = Number(CFG.icon_size_area || 14); }
+  else if (cat === 'AREA') { clsCat = 'ap-cat-area'; letra = 'A'; baseSz = Number(CFG.icon_size_area || 14); } else if (cat === 'PARADA_TAXI') { clsCat = 'ap-cat-area rt-parada-taxi-cuadrada'; letra = 'T'; baseSz = 20; }
 
   const minSz = (false || false || a.dueno_id) ? 14 : 7;
   const sz = Math.max(minSz, Math.round(baseSz * escala));
@@ -958,7 +958,7 @@ function cargarNodosZona() {
   for (let i = 0; i < nodosCache.length; i++) {
     const a = nodosCache[i];
     if (a.x == null || a.y == null) continue;
-    const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE') continue;
+    const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE') continue; if (window.__rvSoloParadaTaxi && cat !== 'PARADA_TAXI') continue;
     if (z <= 3 && filtroMapa === 'todos' && (cat === 'AREA' || cat === 'GASOLINERA' || cat === 'EMPRESA' || cat === 'TALLER') && !a.dueno_id && !false && !false) continue;
 
     const ll = etsToLatLng(a.x, a.y);
@@ -1006,7 +1006,7 @@ function obtenerNodoCercanoConDist(x, y, soloCiudades) {
   for (let i = 0; i < nodosCache.length; i++) {
     const a = nodosCache[i];
     if (a.x == null || a.y == null) continue;
-    const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE') continue;
+    const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE') continue; if (window.__rvSoloParadaTaxi && cat !== 'PARADA_TAXI') continue;
     if (soloCiudades && cat !== 'BASE' && cat !== 'PUERTO' && !false && !false) continue;
     const dist = distKmEts(x, y, a.x, a.y);
     if (dist < minD) { minD = dist; mejor = a; }
@@ -1350,7 +1350,7 @@ function generarDespacho(forzar) {
   for (let i = 0; i < nodosCache.length; i++) {
     const a = nodosCache[i];
     if (!a || a.x == null || a.y == null || a.codigo === refAp.codigo) continue;
-    const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE') continue;
+    const cat = String(a.cat || '').toUpperCase(); if (cat === 'BASE') continue; if (window.__rvSoloParadaTaxi && cat !== 'PARADA_TAXI') continue;
     if (cat !== 'BASE' && cat !== 'PUERTO' && cat !== 'EMPRESA' && !a.dueno_id && !false) continue;
     const km = Math.round(distKmEts(refAp.x, refAp.y, a.x, a.y));
     if (km < 40 || km > maxR) continue;

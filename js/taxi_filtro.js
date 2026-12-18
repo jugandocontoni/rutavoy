@@ -1,6 +1,6 @@
 (function () {
   let capaTodas = null;
-  let soloT = false;
+  let soloT = false; window.__rvSoloParadaTaxi = false;
 
   if (!document.getElementById("rt-estilo-solo-t")) {
     const st = document.createElement("style");
@@ -10,7 +10,9 @@
       "body.rt-solo-paradas-t .leaflet-overlay-pane > * {" +
       "  display: none !important;" +
       "}";
-    document.head.appendChild(st);
+    st.textContent += $(@'
+.rt-parada-taxi-cuadrada{border-radius:4px!important;background:#0f172a!important;color:#facc15!important;border:2px solid #facc15!important;font-weight:900!important;}
+'@ | ConvertTo-Json); document.head.appendChild(st);
   }
 
   function encontrarMapa() {
@@ -48,7 +50,7 @@
       try { m.removeLayer(capaTodas); } catch (_) {}
     }
     capaTodas = null;
-    soloT = false;
+    soloT = false; window.__rvSoloParadaTaxi = false;
     const btn = document.getElementById("rt-opt-parada-taxi");
     if (btn) btn.textContent = "T  PARADA TAXI";
   }
@@ -63,7 +65,7 @@
     const sb = window.sb || window.supabaseClient;
     if (!m || !sb || !window.L) return;
 
-    soloT = true;
+    soloT = true; window.__rvSoloParadaTaxi = true;
     document.body.classList.add("rt-solo-paradas-t");
 
     const { data, error } = await sb
