@@ -125,3 +125,28 @@
     }
   }, 500);
 })();
+
+(function () {
+  let capaT = null;
+  async function pintarParadasTaxi() {
+    const sb = window.sb || window.supabaseClient;
+    const mp = typeof window.map !== "undefined" && window.map && window.map.addLayer ? window.map : null;
+    if (!sb || !mp || !window.L || capaT) return;
+    const { data } = await sb.from("rt_nodos").select("codigo,nombre,pais,x,y").eq("cat", "PARADA_TAXI");
+    if (!data || !data.length) return;
+    const g = window.L.layerGroup();
+    data.forEach((p) => {
+      const ll = typeof window.etsToLatLng === "function" ? window.etsToLatLng(+p.x, +p.y) : window.ets2ToLatLng(+p.x, +p.y);
+      const ico = window.L.divIcon({
+        className: "",
+        html: '<div class="ap-badge rt-cat-taxi" style="width:19px;height:19px;font-size:12px;">T</div>',
+        iconSize: window.L.point(19, 19),
+        iconAnchor: window.L.point(9, 9)
+      });
+      window.L.marker(ll, { icon: ico, zIndexOffset: 1800 }).bindTooltip(p.nombre + " (" + p.pais + ")", { direction: "top" }).addTo(g);
+    });
+    g.addTo(mp);
+    capaT = g;
+  }
+  setInterval(pintarParadasTaxi, 1500);
+})();
