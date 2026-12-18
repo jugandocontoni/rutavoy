@@ -19,7 +19,7 @@
   const getSb = () => window.sb || window.supabaseClient || null;
   const getPid = () => (window.perfil && window.perfil.id) || null;
   const st = document.createElement("style");
-  st.textContent = ".ap-cat-gas,.ap-cat-empresa,.ap-cat-taller,.ap-cat-puerto,.ap-cat-area,.rt-parada-taxi-cuadrada,.rt-t,.rt-td{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;}.ap-cat-gas svg,.ap-cat-empresa svg,.ap-cat-taller svg,.ap-cat-puerto svg,.ap-cat-area svg,.ap-cat-gas img,.ap-cat-empresa img,.ap-cat-taller img,.ap-cat-puerto img,.ap-cat-area img{display:none!important;}.rt-parada-taxi-cuadrada,.rt-t,.rt-td{color:#facc15!important;text-shadow:0 1px 3px #000!important;}";
+  st.textContent = ".leaflet-marker-pane .leaflet-marker-icon,.leaflet-marker-pane .leaflet-marker-icon *{background:transparent!important;background-color:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;}.leaflet-marker-pane .leaflet-marker-icon::before,.leaflet-marker-pane .leaflet-marker-icon::after,.leaflet-marker-pane .leaflet-marker-icon *::before,.leaflet-marker-pane .leaflet-marker-icon *::after{content:none!important;display:none!important;}.leaflet-marker-pane .leaflet-marker-icon svg,.leaflet-marker-pane .leaflet-marker-icon img{display:none!important;}.rt-parada-taxi-cuadrada,.rt-t,.rt-td{color:#facc15!important;font-weight:900!important;text-shadow:0 1px 3px #000!important;}";
   document.head.appendChild(st);
   const buscarMapa = () => window.__rvMapa || Object.values(window).find((v) => v && v.addLayer && v.getPane) || null;
   const aLL = (m, x, y) => window.ets2ToLatLng ? window.ets2ToLatLng(+x, +y) : m.unproject(window.L.point(+x, +y), 6);
