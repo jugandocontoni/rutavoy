@@ -1,7 +1,7 @@
 (function () {
   let capa = null;
 
-  function buscarMapa() { if (window.__rvMapa) return window.__rvMapa;
+  function buscarMapa() { if (window.__rvMapa) return window.__rvMapa; if (window.__rvMapa) return window.__rvMapa;
     for (const k of Object.keys(window)) {
       const v = window[k];
       if (v && typeof v.addLayer === "function" && typeof v.eachLayer === "function" && typeof v.getCenter === "function") {
