@@ -44,7 +44,7 @@ window.RUTAVOY_TAXI = (() => {
   }
 
   async function generarFraseNPC(evento, pasajero, contexto = {}) {
-    const apiKey = (window.GEMINI_API_KEY || localStorage.getItem("rt_gemini_key") || "").trim();
+    const apiKey = (window.GEMINI_API_KEY || localStorage.getItem("rv_ultimo_comb_l") || "").trim();
     if (apiKey && window.GEMINI_ACTIVO !== false) {
       const prompt = "Eres " + pasajero.nombre + ", pasajero NPC de taxi en ETS2. Humor: " + pasajero.humor + ". Evento: " + evento + ". Zona: " + (contexto.ciudad || "ruta") + ". Responde en español con una sola frase corta (máx 140 caracteres), con chiste corto o rima si tu humor es alegre o rimador.";
       try {
