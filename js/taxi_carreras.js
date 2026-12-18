@@ -40,7 +40,7 @@
     const pagoBase = Math.round(fija + kmGps * porKm);
 
     npc = window.RUTAVOY_TAXI.crearPasajeroNPC();
-    carrera = { origen, destino, kmGps, pagoBase, inicioMs: Date.now() };
+    carrera = { origen, destino, kmGps, pagoBase, inicioMs: Date.now() }; if (window.RUTAVOY_TAXI_PINES) window.RUTAVOY_TAXI_PINES.pintar(origen, destino);
 
     await sb.from("rt_taxi_carreras").insert({
       piloto_id: pilotoId,
@@ -63,8 +63,7 @@
     const tel = await fetch(`${PUENTE}/telemetry`).then((r) => r.json());
     const d = distMundo({ x: tel.x, y: tel.z }, carrera.destino);
     if (d <= RADIO_PARADA_M && Number(tel.vel_kmh || 0) < 3) {
-      const done = carrera;
-      carrera = null;
+      const done = carrera; carrera = null; if (window.RUTAVOY_TAXI_PINES) window.RUTAVOY_TAXI_PINES.limpiar();
       await window.RUTAVOY_TAXI.generarFraseNPC("llegada", npc, { ciudad: done.destino.nombre });
       await sb.from("rt_taxi_carreras")
         .update({ estado: "completada", completada_en: new Date().toISOString() })
