@@ -6,7 +6,7 @@
     if (!texto || !("speechSynthesis" in window)) return;
     try {
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(texto);
+      const limpio = String(texto).replace(/->/g, " hacia ").replace(/R\$/g, " R dólares ").replace(/·/g, ", "); const u = new SpeechSynthesisUtterance(limpio);
       u.lang = "es-ES";
       u.rate = 1.03;
       window.speechSynthesis.speak(u);
