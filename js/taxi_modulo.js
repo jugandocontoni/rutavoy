@@ -83,7 +83,7 @@
     const { data: cfg } = await sb.from("rt_config").select("*").eq("id", 1).maybeSingle();
     const pago = Math.round(Number((cfg && cfg.tarifa_fija) || 250) + km * Number((cfg && (cfg.tarifa_km || cfg.tarifa_por_km)) || 12));
     npc = { n: elegir(NOMBRES), h: elegir(HUMORES) };
-    carrera = { o: o, d: d, t: Date.now() };
+    carrera = { o: o, d: d, t: Date.now() }; window.__rtCarreraActiva = carrera;
     if (mp && window.L) {
       if (capaC) mp.removeLayer(capaC);
       capaC = window.L.layerGroup([
@@ -580,4 +580,39 @@
     }
   };
   document.body.appendChild(toggle);
+})();
+
+(function () {
+  const _pl = window.L && window.L.polyline;
+  if (_pl && !window.L.__rtAStarTaxi) {
+    window.L.polyline = function (latlngs, opts) {
+      const pl = _pl.call(this, latlngs, opts);
+      if (opts && opts.color === "#facc15" && Array.isArray(latlngs) && latlngs.length === 2 && window.__rtCarreraActiva) {
+        const { o, d } = window.__rtCarreraActiva;
+        (async () => {
+          try {
+            if (typeof window.cargarGrafoRutas === "function") await window.cargarGrafoRutas();
+            if (typeof window.calcularRutasAlternativas === "function") {
+              const rs = window.calcularRutasAlternativas(Number(o.x), Number(o.y), Number(d.x), Number(d.y));
+              if (rs && rs[0] && Array.isArray(rs[0].latLngs) && rs[0].latLngs.length > 2) pl.setLatLngs(rs[0].latLngs);
+            }
+          } catch (_) {}
+        })();
+      }
+      return pl;
+    };
+    window.L.__rtAStarTaxi = true;
+  }
+  setInterval(async () => {
+    const st = document.querySelector("[id*='estado'], [id*='puente'], .status-puente");
+    try {
+      await fetch("http://127.0.0", { signal: AbortSignal.timeout(900) });
+    } catch (_) {
+      document.querySelectorAll("div,span").forEach((el) => {
+        if (el.children.length === 0 && /Puente activo|Espectador|Radar remoto/i.test(el.textContent || "")) {
+          el.textContent = "🔴 Puente cerrado — Sin conexión local";
+        }
+      });
+    }
+  }, 3000);
 })();

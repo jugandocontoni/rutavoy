@@ -250,6 +250,7 @@ function calcularRutasAlternativas(x1, y1, x2, y2) {
   }
   return rutas;
 }
+window.calcularRutasAlternativas = calcularRutasAlternativas; window.cargarGrafoRutas = cargarGrafoRutas;
 
 let radarPropioChannel = null, ultimoSyncCambioTs = 0;
 
@@ -1446,10 +1447,10 @@ async function leerSimulador() {
       let rad = ultimoRadMovil;
       if (!document.hidden && (!rad || Date.now() - ultimoPollMovilTs >= 25000)) {
         ultimoPollMovilTs = Date.now();
-        const resRad = await sb.from('rt_radar').select('x,y,vel,hdg,camion,destino_codigo').eq('piloto_id', perfil.id).maybeSingle();
+        const resRad = await sb.from('rt_radar').select('x,y,vel,hdg,camion,destino_codigo,updated_at').eq('piloto_id', perfil.id).maybeSingle();
         if (resRad && resRad.data) { rad = resRad.data; ultimoRadMovil = rad; }
       }
-      if (rad) {
+      const _radFresco = rad && rad.updated_at && (Date.now() - new Date(rad.updated_at).getTime() < 25000); if (rad && _radFresco) {
         d = { conectado: true, en_ruta: Number(rad.vel || 0) > 2 || !!rad.destino_codigo, camion: rad.camion || perfil.camion_actual, x: rad.x, z: rad.y, vel: rad.vel || 0, hdg: rad.hdg || 0, _remoto: true, _remotoTs: rad.updated_at || rad.created_at || null };
         if (Date.now() - ultimoSyncCambioTs > 3000) {
           const rDest = rad.destino_codigo ? String(rad.destino_codigo).toUpperCase().trim() : '';
