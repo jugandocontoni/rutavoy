@@ -518,7 +518,7 @@ function cargarLibrerias() {
   document.head.appendChild(s1);
   const s2 = document.createElement('script'); s2.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
   s2.onerror = function() { mostrarAuthMsg('Error cargando conexión con Supabase. Revisa tu internet.', 'err'); };
-  s2.onload = function() { sb = window.supabase.createClient(SB_URL, SB_KEY); cargarConfig(true).then(iniciarApp); };
+  s2.onload = function() { sb = window.sb = window.supabase.createClient(SB_URL, SB_KEY); cargarConfig(true).then(iniciarApp); };
   document.head.appendChild(s2);
 }
 
