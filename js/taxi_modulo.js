@@ -21,7 +21,7 @@
   const getPid = () => (window.perfil && window.perfil.id) || null;
   const getMapa = () => (typeof window.map !== "undefined" && window.map && window.map.addLayer ? window.map : null);
   const aLL = (x, y) => (typeof window.etsToLatLng === "function" ? window.etsToLatLng(+x, +y) : window.ets2ToLatLng(+x, +y));
-  const icoTaxi = (dst) => window.L.divIcon({ className: "", html: '<div class="ap-badge rt-cat-taxi' + (dst ? " rt-cat-taxi-dst" : "") + '" style="width:22px;height:22px;font-size:13px;">T</div>', iconSize: window.L.point(22, 22), iconAnchor: window.L.point(11, 11) });
+  const icoTaxi = (dst) => window.L.divIcon({ className: "", html: '<div class="ap-badge rt-cat-taxi' + (dst ? " rt-cat-taxi-dst" : "") + '" style="width:38px;height:38px;font-size:20px;border-width:3px;box-shadow:0 0 14px rgba(250,204,21,.9);">T</div>', iconSize: window.L.point(38, 38), iconAnchor: window.L.point(19, 19) });
   const spk = window.speechSynthesis ? window.speechSynthesis.speak.bind(window.speechSynthesis) : null;
   if (spk && !window.speechSynthesis.__rtTaxi) {
     window.speechSynthesis.speak = (u) => (modo === "taxi" && (!u || !u.__t) ? undefined : spk(u));
@@ -87,8 +87,8 @@
     if (mp && window.L) {
       if (capaC) mp.removeLayer(capaC);
       capaC = window.L.layerGroup([
-        window.L.marker(aLL(o.x, o.y), { icon: icoTaxi(false), zIndexOffset: 2600 }).bindTooltip("ORIGEN: " + o.nombre, { permanent: true }),
-        window.L.marker(aLL(d.x, d.y), { icon: icoTaxi(true), zIndexOffset: 2600 }).bindTooltip("DESTINO: " + d.nombre, { permanent: true })
+        window.L.marker(aLL(o.x, o.y), { icon: icoTaxi(false), zIndexOffset: 2600 }).bindTooltip("ORIGEN: " + o.nombre, { permanent: false, direction: "top" }),
+        window.L.polyline([aLL(o.x, o.y), aLL(d.x, d.y)], { color: "#facc15", weight: 5, opacity: 0.92, dashArray: "10, 8" }), window.L.marker(aLL(d.x, d.y), { icon: icoTaxi(true), zIndexOffset: 2600 }).bindTooltip("DESTINO: " + d.nombre, { permanent: false, direction: "top" })
       ]).addTo(mp);
     }
     await sb.from("rt_taxi_carreras").insert({ piloto_id: pid, parada_origen_codigo: o.codigo, parada_destino_codigo: d.codigo, pasajero_nombre: npc.n, pasajero_humor: npc.h, usa_gemini: Boolean(claveGemini()), km_gps: km, pago_base: pago, estado: "activa" });
@@ -311,7 +311,7 @@
     document.querySelectorAll("div,span").forEach((el) => {
       if (el.children.length === 0 && /^Camión:\s*/i.test((el.textContent || "").trim()) && enTaxi) {
         el.dataset.rtCamionOrig = el.dataset.rtCamionOrig || el.textContent;
-        el.textContent = "Vehículo: Škoda Superb (TAXI)";
+        /* sin pisar */
       } else if (el.dataset && el.dataset.rtCamionOrig && !enTaxi) {
         el.textContent = el.dataset.rtCamionOrig;
       }
@@ -522,82 +522,4 @@
     document.body.appendChild(box);
     modal = box;
   }, true);
-})();
-
-(function () {
-  const ANCHO = 920, ALTO = 155;
-  let plegado = false;
-
-  function centrarAbajo() {
-    try {
-      const sw = window.screen.availWidth || window.screen.width;
-      const sh = window.screen.availHeight || window.screen.height;
-      const al = window.screen.availLeft || 0;
-      const at = window.screen.availTop || 0;
-      window.resizeTo(ANCHO, ALTO);
-      window.moveTo(Math.round(al + (sw - ANCHO) / 2), Math.round(at + sh - ALTO - 6));
-    } catch (_) {}
-  }
-
-  const tab = document.createElement("button");
-  tab.id = "rt-hud-toggle";
-  tab.type = "button";
-  tab.style.cssText = "position:fixed;bottom:6px;left:50%;transform:translateX(-50%);z-index:2147483647;padding:4px 12px;border-radius:999px;border:1.5px solid #facc15;background:rgba(15,23,42,.95);color:#fde047;font:800 11px/1.2 Segoe UI,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.6);";
-
-  function aplicarEstado(nuevo) {
-    plegado = nuevo;
-    Array.from(document.body.children).forEach((el) => {
-      if (el === tab) return;
-      if (plegado) {
-        if (el.dataset.rtHudDisp === undefined) el.dataset.rtHudDisp = el.style.display || "";
-        el.style.display = "none";
-      } else if (el.dataset.rtHudDisp !== undefined) {
-        el.style.display = el.dataset.rtHudDisp;
-        delete el.dataset.rtHudDisp;
-      }
-    });
-    tab.textContent = plegado ? "RUTAVOY ▲ Mostrar" : "Minimizar ▼";
-    if (plegado) {
-      try {
-        const sw = window.screen.availWidth || window.screen.width;
-        const sh = window.screen.availHeight || window.screen.height;
-        const al = window.screen.availLeft || 0;
-        const at = window.screen.availTop || 0;
-        window.resizeTo(220, 68);
-        window.moveTo(Math.round(al + (sw - 220) / 2), Math.round(at + sh - 74));
-      } catch (_) {}
-    } else {
-      centrarAbajo();
-    }
-  }
-
-  tab.onclick = () => aplicarEstado(!plegado);
-  document.body.appendChild(tab);
-  aplicarEstado(false);
-
-  const Recon = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (Recon) {
-    let rec = null;
-    function iniciarVozHud() {
-      try {
-        rec = new Recon();
-        rec.lang = "es-ES";
-        rec.continuous = true;
-        rec.interimResults = false;
-        rec.onresult = (e) => {
-          const last = e.results[e.results.length - 1];
-          const txt = String((last && last[0] && last[0].transcript) || "").toLowerCase();
-          if (/minimizar|minimiza|ocultar|oculta/.test(txt)) aplicarEstado(true);
-          else if (/maximizar|maximiza|mostrar|muestra|abrir rutavoy/.test(txt)) aplicarEstado(false);
-        };
-        rec.onend = () => { setTimeout(iniciarVozHud, 1200); };
-        rec.onerror = () => {};
-        rec.start();
-      } catch (_) {}
-    }
-    document.addEventListener("click", function once() {
-      document.removeEventListener("click", once);
-      iniciarVozHud();
-    });
-  }
 })();
