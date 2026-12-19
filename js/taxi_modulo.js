@@ -83,12 +83,12 @@
     const { data: cfg } = await sb.from("rt_config").select("*").eq("id", 1).maybeSingle();
     const pago = Math.round(Number((cfg && cfg.tarifa_fija) || 250) + km * Number((cfg && (cfg.tarifa_km || cfg.tarifa_por_km)) || 12));
     npc = { n: elegir(NOMBRES), h: elegir(HUMORES) };
-    carrera = { o: o, d: d, t: Date.now() }; window.__rtCarreraActiva = carrera;
+    carrera = { o: o, d: d, t: Date.now() }; window.__rtCarreraActiva = carrera; if (typeof window.cargarGrafoRutas === "function") await window.cargarGrafoRutas(); const _rsTaxi = typeof window.calcularRutasAlternativas === "function" ? window.calcularRutasAlternativas(Number(o.x), Number(o.y), Number(d.x), Number(d.y)) : []; const _ptsTaxi = (_rsTaxi && _rsTaxi[0] && Array.isArray(_rsTaxi[0].latLngs) && _rsTaxi[0].latLngs.length > 2) ? _rsTaxi[0].latLngs : [aLL(o.x, o.y), aLL(d.x, d.y)];
     if (mp && window.L) {
       if (capaC) mp.removeLayer(capaC);
       capaC = window.L.layerGroup([
         window.L.marker(aLL(o.x, o.y), { icon: icoTaxi(false), zIndexOffset: 2600 }).bindTooltip("ORIGEN: " + o.nombre, { permanent: false, direction: "top" }),
-        window.L.polyline([aLL(o.x, o.y), aLL(d.x, d.y)], { color: "#facc15", weight: 5, opacity: 0.92, dashArray: "10, 8" }), window.L.marker(aLL(d.x, d.y), { icon: icoTaxi(true), zIndexOffset: 2600 }).bindTooltip("DESTINO: " + d.nombre, { permanent: false, direction: "top" })
+        window.L.polyline(_ptsTaxi, { color: "#facc15", weight: 5, opacity: 0.92, dashArray: "10, 8" }), window.L.marker(aLL(d.x, d.y), { icon: icoTaxi(true), zIndexOffset: 2600 }).bindTooltip("DESTINO: " + d.nombre, { permanent: false, direction: "top" })
       ]).addTo(mp);
     }
     await sb.from("rt_taxi_carreras").insert({ piloto_id: pid, parada_origen_codigo: o.codigo, parada_destino_codigo: d.codigo, pasajero_nombre: npc.n, pasajero_humor: npc.h, usa_gemini: Boolean(claveGemini()), km_gps: km, pago_base: pago, estado: "activa" });

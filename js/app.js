@@ -1444,6 +1444,7 @@ async function leerSimulador() {
       window._rvPuenteOffTs = 0;
       d = await res.json();
 } catch (_) {
+      if (!window._rvPuenteOffTs) window._rvPuenteOffTs = Date.now();
       let rad = ultimoRadMovil;
       if (!document.hidden && (!rad || Date.now() - ultimoPollMovilTs >= 25000)) {
         ultimoPollMovilTs = Date.now();
