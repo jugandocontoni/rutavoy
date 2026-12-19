@@ -176,14 +176,14 @@
   const ico = () => window.L.divIcon({ className: "", html: '<div class="rt-cat-taxi" style="width:38px;height:38px;font-size:20px;">T</div>', iconSize: window.L.point(38, 38), iconAnchor: window.L.point(19, 19) });
   async function pintarT() {
     const sb = window.sb || window.supabaseClient, mp = window.map;
-    if (!sb || !mp || !window.L) return;
+    if (!sb || !mp || typeof mp.addLayer !== "function" || !window.L) return;
     const { data } = await sb.from("rt_nodos").select("codigo,nombre,pais,x,y,dueno_id").eq("cat", "PARADA_TAXI");
     if (!Array.isArray(data)) return;
     if (capaT) mp.removeLayer(capaT);
     capaT = window.L.layerGroup(data.map((p) => window.L.marker(aLL(p.x, p.y), { icon: ico(), zIndexOffset: 2400 }))).addTo(mp);
   }
   setInterval(() => {
-    if (!capaT && window.map && (window.sb || window.supabaseClient)) pintarT();
+    if (!capaT && window.map && typeof window.map.addLayer === "function" && (window.sb || window.supabaseClient)) pintarT();
     if (!document.getElementById("rt-opt-parada-taxi")) {
       const host = document.getElementById("rt-barra-taxi");
       if (host) {
