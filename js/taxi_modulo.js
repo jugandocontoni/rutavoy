@@ -17,7 +17,7 @@
     let min = false;
     const w = document.createElement("div"); w.id = "rt-hud-win";
     w.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;"><b>RUTAVOY HUD TAXI</b><button id="rt-hud-min" style="background:#facc15;color:#0f172a;border:0;border-radius:6px;padding:4px 10px;font-weight:800;cursor:pointer;">Minimizar ▼</button></div><div id="rt-hud-body" style="display:flex;gap:18px;font-size:15px;">Esperando telemetría en puerto 8765...</div>';
-    document.body.innerHTML = ""; document.body.appendChild(w);
+    const ms = document.createElement("style"); ms.textContent = "body>*{visibility:hidden!important;}#map,#map *,#rt-hud-win,#rt-hud-win *{visibility:visible!important;}#map{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:1!important;}#rt-hud-win{inset:auto 0 0 0!important;height:78px!important;z-index:2147483647!important;}"; document.head.appendChild(ms); document.body.appendChild(w); setTimeout(() => { const m = window.map; if (m && m.invalidateSize) m.invalidateSize(); }, 400);
     const bMin = document.getElementById("rt-hud-min"), body = document.getElementById("rt-hud-body");
     bMin.onclick = () => { min = !min; body.style.display = min ? "none" : "flex"; bMin.textContent = min ? "Maximizar ▲" : "Minimizar ▼"; try { window.resizeTo(920, min ? 68 : 230); } catch (_) {} };
     setInterval(async () => {
@@ -169,4 +169,29 @@
       draw(); f.append(bm, bc, bh); w.append(g, f); document.body.appendChild(w);
     }
   }, 500);
+})();
+(function () {
+  let capaT = null, solo = false;
+  const aLL = (x, y) => (typeof window.etsToLatLng === "function" ? window.etsToLatLng(+x, +y) : window.ets2ToLatLng(+x, +y));
+  const ico = () => window.L.divIcon({ className: "", html: '<div class="rt-cat-taxi" style="width:38px;height:38px;font-size:20px;">T</div>', iconSize: window.L.point(38, 38), iconAnchor: window.L.point(19, 19) });
+  async function pintarT() {
+    const sb = window.sb || window.supabaseClient, mp = window.map;
+    if (!sb || !mp || !window.L) return;
+    const { data } = await sb.from("rt_nodos").select("codigo,nombre,pais,x,y,dueno_id").eq("cat", "PARADA_TAXI");
+    if (!Array.isArray(data)) return;
+    if (capaT) mp.removeLayer(capaT);
+    capaT = window.L.layerGroup(data.map((p) => window.L.marker(aLL(p.x, p.y), { icon: ico(), zIndexOffset: 2400 }))).addTo(mp);
+  }
+  setInterval(() => {
+    if (!capaT && window.map && (window.sb || window.supabaseClient)) pintarT();
+    if (!document.getElementById("rt-opt-parada-taxi")) {
+      const host = document.getElementById("rt-barra-taxi");
+      if (host) {
+        const bt = document.createElement("button"); bt.id = "rt-opt-parada-taxi"; bt.textContent = "T PARADA TAXI";
+        bt.style.cssText = "padding:8px 12px;border:2px solid #fde047;border-radius:8px;background:#facc15;color:#0f172a;font-weight:900;cursor:pointer;";
+        bt.onclick = () => { solo = !solo; window.__rvSoloParadaTaxi = solo; bt.textContent = solo ? "T PARADA TAXI (ON)" : "T PARADA TAXI"; if (typeof window.cargarNodosZona === "function") window.cargarNodosZona(); pintarT(); };
+        host.prepend(bt);
+      }
+    }
+  }, 700);
 })();
