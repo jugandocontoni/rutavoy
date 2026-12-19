@@ -10,7 +10,7 @@
     llegada: ["Clavado en la parada, ni un rasguño en la fachada. ¡Gracias!"]
   };
   const st = document.createElement("style");
-  st.textContent = ".rt-cat-taxi{display:flex!important;align-items:center!important;justify-content:center!important;border-radius:4px!important;font-weight:900!important;line-height:1!important;background:rgba(250,204,21,.36)!important;border:3px solid #facc15!important;color:#fef9c3!important;box-shadow:0 0 14px rgba(250,204,21,.9)!important;}.rt-cat-taxi-dst{background:rgba(250,204,21,.68)!important;border-color:#fde047!important;color:#0f172a!important;}#rt-card-parada{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;width:min(380px,92vw);background:#0f172a;color:#f8fafc;border:2px solid #facc15;border-radius:12px;padding:16px;font-family:Segoe UI,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.75);}#rt-hud-win{position:fixed;inset:0;background:#090d16;color:#fde047;font-family:Segoe UI,sans-serif;display:flex;flex-direction:column;justify-content:space-between;padding:12px 16px;box-sizing:border-box;border:2px solid #facc15;}";
+  st.textContent = "body.rv-solo-taxi .ap-badge:not(.rt-cat-taxi){display:none!important;}.rt-cat-taxi{display:flex!important;align-items:center!important;justify-content:center!important;border-radius:4px!important;font-weight:900!important;line-height:1!important;background:rgba(250,204,21,.36)!important;border:3px solid #facc15!important;color:#fef9c3!important;box-shadow:0 0 14px rgba(250,204,21,.9)!important;}.rt-cat-taxi-dst{background:rgba(250,204,21,.68)!important;border-color:#fde047!important;color:#0f172a!important;}#rt-card-parada{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483647;width:min(380px,92vw);background:#0f172a;color:#f8fafc;border:2px solid #facc15;border-radius:12px;padding:16px;font-family:Segoe UI,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.75);}#rt-hud-win{position:fixed;inset:0;background:#090d16;color:#fde047;font-family:Segoe UI,sans-serif;display:flex;flex-direction:column;justify-content:space-between;padding:12px 16px;box-sizing:border-box;border:2px solid #facc15;}";
   document.head.appendChild(st);
   const esHud = new URLSearchParams(location.search).get("hud") === "1";
   if (esHud) {
@@ -179,8 +179,8 @@
     if (!sb || !mp || typeof mp.addLayer !== "function" || !window.L) return;
     const { data } = await sb.from("rt_nodos").select("codigo,nombre,pais,x,y,dueno_id").eq("cat", "PARADA_TAXI");
     if (!Array.isArray(data)) return;
-    if (capaT) mp.removeLayer(capaT);
-    capaT = window.L.layerGroup(data.map((p) => window.L.marker(aLL(p.x, p.y), { icon: ico(), zIndexOffset: 2400 }))).addTo(mp);
+    const m2 = window.map; if (!m2 || typeof m2.addLayer !== "function") return; if (capaT) m2.removeLayer(capaT);
+    capaT = window.L.layerGroup(data.map((p) => window.L.marker(aLL(p.x, p.y), { icon: ico(), zIndexOffset: 2400 }))).addTo(m2);
   }
   setInterval(() => {
     if (!capaT && window.map && typeof window.map.addLayer === "function" && (window.sb || window.supabaseClient)) pintarT();
@@ -189,7 +189,7 @@
       if (host) {
         const bt = document.createElement("button"); bt.id = "rt-opt-parada-taxi"; bt.textContent = "T PARADA TAXI";
         bt.style.cssText = "padding:8px 12px;border:2px solid #fde047;border-radius:8px;background:#facc15;color:#0f172a;font-weight:900;cursor:pointer;";
-        bt.onclick = () => { solo = !solo; window.__rvSoloParadaTaxi = solo; bt.textContent = solo ? "T PARADA TAXI (ON)" : "T PARADA TAXI"; if (typeof window.cargarNodosZona === "function") window.cargarNodosZona(); pintarT(); };
+        bt.onclick = () => { solo = !solo; window.__rvSoloParadaTaxi = solo; document.body.classList.toggle("rv-solo-taxi", solo); bt.textContent = solo ? "T PARADA TAXI (ON)" : "T PARADA TAXI"; if (typeof window.cargarNodosZona === "function") window.cargarNodosZona(); pintarT(); };
         host.prepend(bt);
       }
     }
