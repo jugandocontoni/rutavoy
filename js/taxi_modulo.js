@@ -525,111 +525,59 @@
 })();
 
 (function () {
-  const st = document.createElement("style");
-  st.textContent = [
-    "body.rt-hud-limpio header,body.rt-hud-limpio nav,body.rt-hud-limpio aside{display:none!important;}",
-    "body.rt-hud-limpio{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important;}",
-    "body.rt-hud-limpio .leaflet-container{position:fixed!important;left:50%!important;bottom:6px!important;top:auto!important;transform:translateX(-50%)!important;width:min(920px,98vw)!important;height:210px!important;border-radius:12px!important;border:2px solid #facc15!important;box-shadow:0 12px 34px rgba(0,0,0,.75)!important;z-index:2147483640!important;}",
-    "body.rt-hud-min .leaflet-container{display:none!important;}"
-  ].join("");
-  document.head.appendChild(st);
+  const esHud = new URLSearchParams(window.location.search).get("hud") === "1";
+  const W = 920, H = 230;
 
-  // Enganchar polyline de taxi a tu motor real calcularRutasAlternativas(x1, y1, x2, y2)
-  async function trazarPorCarretera(o, d) {
+  function colocar(ancho, alto) {
     try {
-      if (typeof window.cargarGrafoRutas === "function") await window.cargarGrafoRutas();
-      if (typeof window.calcularRutasAlternativas !== "function") return null;
-      const res = window.calcularRutasAlternativas(Number(o.x), Number(o.y), Number(d.x), Number(d.y));
-      const r0 = Array.isArray(res) ? res[0] : (res && res.rutas && res.rutas[0]);
-      const pts = (r0 && (r0.pts || r0.puntos || r0.coords || r0.path)) || (Array.isArray(r0) ? r0 : null);
-      if (!pts || pts.length < 2) return null;
-      return pts.map((p) => {
-        if (Array.isArray(p) && p.length >= 2) {
-          return Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180 && typeof window.etsToLatLng !== "function"
-            ? p
-            : (typeof window.etsToLatLng === "function" ? window.etsToLatLng(Number(p[0]), Number(p[1])) : p);
-        }
-        const x = p.x != null ? p.x : p.lon;
-        const y = p.y != null ? p.y : (p.z != null ? p.z : p.lat);
-        return typeof window.etsToLatLng === "function" ? window.etsToLatLng(Number(x), Number(y)) : [Number(y), Number(x)];
-      });
-    } catch (_) {
-      return null;
-    }
+      const sw = screen.availWidth || screen.width;
+      const sh = screen.availHeight || screen.height;
+      const al = screen.availLeft || 0;
+      const at = screen.availTop || 0;
+      window.resizeTo(ancho, alto);
+      window.moveTo(Math.round(al + (sw - ancho) / 2), Math.round(at + sh - alto - 6));
+    } catch (_) {}
   }
 
-  // Reemplazar automáticamente cualquier línea amarilla recta de 2 puntos por la ruta A* real
-  const _poly = window.L && window.L.polyline;
-  if (_poly && !window.L.__rtRutaReal) {
-    window.L.polyline = function (latlngs, opts) {
-      const pl = _poly.call(this, latlngs, opts);
-      if (opts && opts.color === "#facc15" && Array.isArray(latlngs) && latlngs.length === 2 && window.__rtUltParadaO && window.__rtUltParadaD) {
-        trazarPorCarretera(window.__rtUltParadaO, window.__rtUltParadaD).then((reales) => {
-          if (reales && reales.length > 2) pl.setLatLngs(reales);
-        });
-      }
-      return pl;
+  if (!esHud) {
+    const btn = document.createElement("button");
+    btn.id = "rt-abrir-hud-popup";
+    btn.type = "button";
+    btn.textContent = "Abrir HUD";
+    btn.style.cssText = "position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:2147483647;padding:5px 12px;border-radius:999px;border:1.5px solid #facc15;background:#0f172a;color:#fde047;font:800 11px Segoe UI,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.6);";
+    btn.onclick = () => {
+      const sw = screen.availWidth || screen.width;
+      const sh = screen.availHeight || screen.height;
+      const al = screen.availLeft || 0;
+      const at = screen.availTop || 0;
+      const left = Math.round(al + (sw - W) / 2);
+      const top = Math.round(at + sh - H - 6);
+      const url = window.location.origin + window.location.pathname + "?hud=1";
+      window.open(url, "rutavoy_hud", "popup=yes,width=" + W + ",height=" + H + ",left=" + left + ",top=" + top + ",menubar=no,toolbar=no,location=no,status=no");
     };
-    window.L.__rtRutaReal = true;
+    document.body.appendChild(btn);
+    return;
   }
 
-  const _fetch = window.fetch.bind(window);
-  window.fetch = async function (url, init) {
-    const r = await _fetch(url, init);
-    if (String(url).includes("rt_taxi_carreras") && init && init.method === "POST" && init.body) {
-      try {
-        const b = JSON.parse(init.body);
-        const sb = window.sb || window.supabaseClient;
-        if (sb && b.parada_origen_codigo && b.parada_destino_codigo) {
-          sb.from("rt_nodos").select("codigo,x,y").in("codigo", [b.parada_origen_codigo, b.parada_destino_codigo]).then(({ data }) => {
-            if (!data) return;
-            window.__rtUltParadaO = data.find((n) => n.codigo === b.parada_origen_codigo);
-            window.__rtUltParadaD = data.find((n) => n.codigo === b.parada_destino_codigo);
-          });
-        }
-      } catch (_) {}
-    }
-    return r;
-  };
+  const st = document.createElement("style");
+  st.textContent = "header,nav,aside{display:none!important;}body{margin:0!important;padding:0!important;overflow:hidden!important;background:#0f172a!important;}.leaflet-container{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;}body.rt-min .leaflet-container{display:none!important;}";
+  document.head.appendChild(st);
+  colocar(W, H);
 
-  // Botones HUD sin bordes + Minimizar / Maximizar abajo al centro
-  const bar = document.createElement("div");
-  bar.style.cssText = "position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:2147483647;display:flex;gap:6px;font:800 11px Segoe UI,sans-serif;";
-  const bHud = document.createElement("button");
-  const bMin = document.createElement("button");
-  bHud.textContent = "HUD sin bordes";
-  bMin.textContent = "Minimizar ▼";
-  bHud.style.cssText = "padding:5px 10px;border-radius:999px;border:1.5px solid #facc15;background:#0f172a;color:#fde047;cursor:pointer;";
-  bMin.style.cssText = "display:none;padding:5px 10px;border-radius:999px;border:1.5px solid #38bdf8;background:#0f172a;color:#bae6fd;cursor:pointer;";
-
-  let enHud = false, min = false;
-  bHud.onclick = () => {
-    enHud = !enHud;
-    min = false;
-    document.body.classList.toggle("rt-hud-limpio", enHud);
-    document.body.classList.remove("rt-hud-min");
-    bHud.textContent = enHud ? "Salir HUD" : "HUD sin bordes";
-    bMin.style.display = enHud ? "inline-block" : "none";
-    bMin.textContent = "Minimizar ▼";
-    setTimeout(() => {
-      if (window.map && typeof window.map.invalidateSize === "function") window.map.invalidateSize();
-      try {
-        if (enHud) {
-          const sw = screen.availWidth || screen.width, sh = screen.availHeight || screen.height;
-          window.resizeTo(920, 230);
-          window.moveTo(Math.round((sw - 920) / 2), Math.round(sh - 236));
-        }
-      } catch (_) {}
-    }, 120);
-  };
-  bMin.onclick = () => {
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.textContent = "Minimizar ▼";
+  toggle.style.cssText = "position:fixed;bottom:6px;left:50%;transform:translateX(-50%);z-index:2147483647;padding:4px 12px;border-radius:999px;border:1.5px solid #facc15;background:rgba(15,23,42,.95);color:#fde047;font:800 11px Segoe UI,sans-serif;cursor:pointer;";
+  let min = false;
+  toggle.onclick = () => {
     min = !min;
-    document.body.classList.toggle("rt-hud-min", min);
-    bMin.textContent = min ? "Maximizar ▲" : "Minimizar ▼";
-    if (!min && window.map && typeof window.map.invalidateSize === "function") {
-      setTimeout(() => window.map.invalidateSize(), 80);
+    document.body.classList.toggle("rt-min", min);
+    toggle.textContent = min ? "Maximizar ▲" : "Minimizar ▼";
+    if (min) colocar(220, 64);
+    else {
+      colocar(W, H);
+      setTimeout(() => { if (window.map && window.map.invalidateSize) window.map.invalidateSize(); }, 100);
     }
   };
-  bar.append(bHud, bMin);
-  document.body.appendChild(bar);
+  document.body.appendChild(toggle);
 })();
