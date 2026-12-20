@@ -260,27 +260,36 @@
     }
   }, 800);
 
-  // 3. Pintar iconos T (Paradas de Taxi) sobre el mapa y en Índice del mapa
-  let capaTaxis = null, taxisPintados = false;
+  // 3. Iconos planos semitransparentes solo con letra (T amarillo, G, E, R, P) sin imagenes
+  const stClean = document.createElement("style");
+  stClean.textContent = [
+    ".leaflet-marker-icon img, .leaflet-marker-icon svg { display:none !important; }",
+    ".ap-cat-area, .ap-cat-taxi { background:rgba(250,204,21,0.86) !important; color:#0f172a !important; border:1.5px solid #0f172a !important; border-radius:5px !important; font:900 11px Segoe UI,sans-serif !important; display:flex !important; align-items:center !important; justify-content:center !important; width:19px !important; height:19px !important; }",
+    ".ap-cat-area::after, .ap-cat-taxi::after { content:'T'; }",
+    ".ap-cat-gas { background:rgba(34,197,94,0.82) !important; color:#ffffff !important; border:1.5px solid #0f172a !important; border-radius:5px !important; font:900 11px Segoe UI,sans-serif !important; display:flex !important; align-items:center !important; justify-content:center !important; width:18px !important; height:18px !important; }",
+    ".ap-cat-gas::after { content:'G'; }",
+    ".ap-cat-empresa { background:rgba(59,130,246,0.82) !important; color:#ffffff !important; border:1.5px solid #0f172a !important; border-radius:5px !important; font:900 11px Segoe UI,sans-serif !important; display:flex !important; align-items:center !important; justify-content:center !important; width:18px !important; height:18px !important; }",
+    ".ap-cat-empresa::after { content:'E'; }",
+    ".ap-cat-taller { background:rgba(249,115,22,0.85) !important; color:#ffffff !important; border:1.5px solid #0f172a !important; border-radius:5px !important; font:900 11px Segoe UI,sans-serif !important; display:flex !important; align-items:center !important; justify-content:center !important; width:18px !important; height:18px !important; }",
+    ".ap-cat-taller::after { content:'R'; }",
+    ".ap-cat-puerto { background:rgba(168,85,247,0.82) !important; color:#ffffff !important; border:1.5px solid #0f172a !important; border-radius:5px !important; font:900 11px Segoe UI,sans-serif !important; display:flex !important; align-items:center !important; justify-content:center !important; width:18px !important; height:18px !important; }",
+    ".ap-cat-puerto::after { content:'P'; }"
+  ].join("");
+  document.head.appendChild(stClean);
+
   setInterval(() => {
-    if (!taxisPintados && typeof map !== "undefined" && map && typeof L !== "undefined" && typeof nodosCache !== "undefined" && Array.isArray(nodosCache) && nodosCache.length > 50 && typeof etsToLatLng === "function") {
-      taxisPintados = true;
-      capaTaxis = L.layerGroup().addTo(map);
-      for (const n of nodosCache) {
-        const cat = String(n.cat || "").toUpperCase();
-        if (cat !== "AREA" && cat !== "EMPRESA" && cat !== "PUERTO") continue;
-        if (n.x == null || n.y == null) continue;
-        const ll = etsToLatLng(n.x, n.y);
-        const esDueno = !!n.dueno_id;
-        const ic = L.divIcon({
-          className: "",
-          html: '<div title="Parada Taxi: ' + String(n.nombre || "").replace(/"/g, "") + '" style="width:18px;height:18px;border-radius:5px;background:' + (esDueno ? '#facc15' : '#22c55e') + ';color:' + (esDueno ? '#0f172a' : '#052e16') + ';font:900 11px Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;border:1.5px solid #0f172a;box-shadow:0 2px 5px rgba(0,0,0,.75);">T</div>',
-          iconSize: new Array(18, 18),
-          iconAnchor: new Array(9, 9)
-        });
-        const mk = L.marker(ll, { icon: ic, zIndexOffset: 650 }).addTo(capaTaxis);
-        mk.on("click", () => { if (typeof abrirModalNodo === "function") abrirModalNodo(n.codigo); });
-      }
-    }
-  }, 1500);
+    document.querySelectorAll(".leaflet-marker-icon").forEach((el) => {
+      if (el.dataset.txFlat) return;
+      const cls = el.className || "";
+      const html = el.innerHTML || "";
+      if (/camion|miMarker|paneCamiones/i.test(cls + html)) return;
+      el.querySelectorAll("img, svg").forEach((im) => im.remove());
+      el.dataset.txFlat = "1";
+      if (/ap-cat-area|ap-cat-taxi/i.test(cls)) { el.textContent = "T"; }
+      else if (/ap-cat-gas/i.test(cls)) { el.textContent = "G"; }
+      else if (/ap-cat-empresa/i.test(cls)) { el.textContent = "E"; }
+      else if (/ap-cat-taller/i.test(cls)) { el.textContent = "R"; }
+      else if (/ap-cat-puerto/i.test(cls)) { el.textContent = "P"; }
+    });
+  }, 800);
 })();
