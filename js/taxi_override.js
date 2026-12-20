@@ -260,11 +260,11 @@
     }
   }, 800);
 
-  // 3. Cuadraditos semitransparentes con UNA sola letra limpia (T amarillo, G, E, R, P)
+  // 3. Todos los iconos en cuadradito semitransparente con su letra + Paradas de Taxi (T amarillo)
   const stClean = document.createElement("style");
   stClean.textContent = [
-    ".ap-cat-area, .ap-cat-taxi, .ap-cat-gas, .ap-cat-empresa, .ap-cat-taller, .ap-cat-puerto, .ap-cat-base { font-size:0 !important; line-height:0 !important; border-radius:5px !important; border:1.5px solid #0f172a !important; display:flex !important; align-items:center !important; justify-content:center !important; width:19px !important; height:19px !important; box-shadow:0 2px 5px rgba(0,0,0,.6) !important; }",
-    ".ap-cat-area *, .ap-cat-taxi *, .ap-cat-gas *, .ap-cat-empresa *, .ap-cat-taller *, .ap-cat-puerto *, .ap-cat-base * { display:none !important; }",
+    ".ap-cat-area, .ap-cat-taxi, .ap-cat-gas, .ap-cat-empresa, .ap-cat-taller, .ap-cat-puerto, .ap-cat-base, .ap-cat-monumento { font-size:0 !important; line-height:0 !important; border-radius:5px !important; border:1.5px solid #0f172a !important; display:flex !important; align-items:center !important; justify-content:center !important; width:19px !important; height:19px !important; box-shadow:0 2px 5px rgba(0,0,0,.6) !important; }",
+    ".ap-cat-area *, .ap-cat-taxi *, .ap-cat-gas *, .ap-cat-empresa *, .ap-cat-taller *, .ap-cat-puerto *, .ap-cat-base *, .ap-cat-monumento * { display:none !important; }",
     ".ap-cat-area, .ap-cat-taxi { background:rgba(250,204,21,0.88) !important; }",
     ".ap-cat-area::before, .ap-cat-taxi::before { content:'T'; font:900 12px Segoe UI,sans-serif !important; color:#0f172a !important; }",
     ".ap-cat-gas { background:rgba(34,197,94,0.82) !important; }",
@@ -277,4 +277,42 @@
     ".ap-cat-puerto::before { content:'P'; font:900 11px Segoe UI,sans-serif !important; color:#ffffff !important; }"
   ].join("");
   document.head.appendChild(stClean);
+
+  let capaParadasT = null, paradasTPintadas = false;
+  setInterval(() => {
+    // Limpiar cualquier circulito gráfico residual de gasolinera/área
+    document.querySelectorAll(".leaflet-marker-icon").forEach((el) => {
+      if (el.dataset.txOk) return;
+      const html = el.innerHTML || "";
+      if (/camion|miMarker|paneCamiones/i.test((el.className || "") + html)) return;
+      if (el.querySelector("svg, img") && !el.querySelector(".ap-cat-empresa, .ap-cat-taller, .ap-cat-puerto")) {
+        el.dataset.txOk = "1";
+        const esGas = /gas|surtidor|fuel|verde|#22c55e|#16a34a/i.test(html);
+        el.querySelectorAll("svg, img").forEach((x) => x.remove());
+        el.style.cssText += ";width:19px!important;height:19px!important;border-radius:5px!important;border:1.5px solid #0f172a!important;display:flex!important;align-items:center!important;justify-content:center!important;font:900 11px Segoe UI,sans-serif!important;background:" + (esGas ? "rgba(34,197,94,0.82)" : "rgba(250,204,21,0.88)") + "!important;color:" + (esGas ? "#fff" : "#0f172a") + "!important;";
+        el.textContent = esGas ? "G" : "T";
+      }
+    });
+
+    // Pintar las Paradas de Taxi (T amarillo semitransparente) sobre todas las áreas/estaciones del mapa
+    if (!paradasTPintadas && typeof map !== "undefined" && map && typeof L !== "undefined" && typeof nodosCache !== "undefined" && Array.isArray(nodosCache) && nodosCache.length > 50 && typeof etsToLatLng === "function") {
+      paradasTPintadas = true;
+      capaParadasT = L.layerGroup().addTo(map);
+      for (const n of nodosCache) {
+        const cat = String(n.cat || "").toUpperCase();
+        if (cat !== "AREA" && cat !== "PARADA_TAXI") continue;
+        if (n.x == null || n.y == null) continue;
+        const ll = etsToLatLng(n.x, n.y);
+        const ic = L.divIcon({
+          className: "",
+          html: '<div title="Parada Taxi: ' + String(n.nombre || "").replace(/"/g, "") + '" style="width:19px;height:19px;border-radius:5px;background:rgba(250,204,21,0.88);color:#0f172a;font:900 12px Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;border:1.5px solid #0f172a;box-shadow:0 2px 5px rgba(0,0,0,.65);">T</div>',
+          iconSize: new Array(19, 19),
+          iconAnchor: new Array(9, 9)
+        });
+        L.marker(ll, { icon: ic, zIndexOffset: 700 }).addTo(capaParadasT).on("click", () => {
+          if (typeof abrirModalNodo === "function") abrirModalNodo(n.codigo);
+        });
+      }
+    }
+  }, 1000);
 })();
