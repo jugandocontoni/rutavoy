@@ -1047,3 +1047,66 @@
     return _fetch(input, init);
   };
 })();
+
+(function () {
+  if (new URLSearchParams(window.location.search).get("hud") !== "1") return;
+  const st = document.createElement("style");
+  st.id = "rt-hud-botones-fijos";
+  st.textContent = [
+    "body > button#rt-hb-minmax{display:inline-flex!important;align-items:center!important;position:fixed!important;bottom:8px!important;left:50%!important;transform:translateX(-50%)!important;z-index:2147483647!important;padding:5px 14px!important;border-radius:999px!important;border:1.5px solid #38bdf8!important;background:rgba(15,23,42,.96)!important;color:#38bdf8!important;font:800 11.5px Segoe UI,sans-serif!important;cursor:pointer!important;box-shadow:0 4px 14px rgba(0,0,0,.75)!important;}",
+    "body > button#btn-soporte-float,#btn-soporte-float{display:inline-flex!important;align-items:center!important;gap:6px!important;position:fixed!important;bottom:8px!important;right:10px!important;z-index:2147483647!important;visibility:visible!important;opacity:1!important;}",
+    "#rv-dropdown-indice.rt-hud-open{display:block!important;position:fixed!important;top:36px!important;left:8px!important;z-index:2147483647!important;background:rgba(15,23,42,.97)!important;border:1.5px solid #facc15!important;border-radius:10px!important;padding:8px!important;max-height:70vh!important;overflow-y:auto!important;}",
+    ".map-toolbar.rt-hud-open{display:flex!important;flex-wrap:wrap!important;gap:4px!important;position:fixed!important;top:36px!important;left:8px!important;z-index:2147483647!important;background:rgba(15,23,42,.97)!important;border:1.5px solid #facc15!important;border-radius:10px!important;padding:6px!important;}"
+  ].join("");
+  document.head.appendChild(st);
+
+  let minEst = false;
+  setInterval(() => {
+    let b = document.getElementById("rt-hb-minmax");
+    if (!b) {
+      b = document.createElement("button");
+      b.id = "rt-hb-minmax";
+      b.type = "button";
+      b.textContent = "🔽 Minimizar";
+      document.body.appendChild(b);
+    }
+    if (!b._listo) {
+      b._listo = 1;
+      b.onclick = () => {
+        minEst = !minEst;
+        b.textContent = minEst ? "🔼 Maximizar" : "🔽 Minimizar";
+        try {
+          const sw = screen.availWidth || screen.width, sh = screen.availHeight || screen.height;
+          const al = screen.availLeft || 0, at = screen.availTop || 0;
+          const w = 980, h = minEst ? 235 : 520;
+          window.resizeTo(w, h);
+          window.moveTo(Math.round(al + (sw - w) / 2), Math.round(at + sh - h - 6));
+          setTimeout(() => { if (window.map && window.map.invalidateSize) window.map.invalidateSize(); }, 120);
+        } catch (_) {}
+      };
+    }
+
+    const bInd = document.getElementById("rt-hb-ind");
+    if (bInd && !bInd._hudFix) {
+      bInd._hudFix = 1;
+      bInd.onclick = (e) => {
+        e.stopPropagation();
+        const drop = document.getElementById("rv-dropdown-indice");
+        const tb = document.querySelector(".map-toolbar");
+        if (drop) { drop.classList.remove("hidden"); drop.classList.toggle("rt-hud-open"); }
+        else if (tb) { tb.classList.toggle("rt-hud-open"); }
+        else { const s = document.querySelector("aside.sidebar"); if (s) s.classList.toggle("rv-drawer-open"); }
+      };
+    }
+
+    const bMl = document.getElementById("rt-hb-ml");
+    if (bMl && !bMl._hudFix) {
+      bMl._hudFix = 1;
+      bMl.onclick = () => {
+        if (typeof window.toggleManosLibres === "function") { window.toggleManosLibres(); return; }
+        const orig = Array.from(document.querySelectorAll("button")).find((x) => x.id !== "rt-hb-ml" && /Manos libres/i.test(x.textContent || ""));
+        if (orig) orig.click();
+      };
+    }
+  }, 500);
+})();
