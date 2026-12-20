@@ -1023,3 +1023,27 @@
     document.body.appendChild(dock);
   }, 600);
 })();
+
+(function () {
+  const esHud = new URLSearchParams(window.location.search).get("hud") === "1";
+
+  if (esHud) {
+    localStorage.setItem("rt_hud_abierto_ts", String(Date.now()));
+    setInterval(() => localStorage.setItem("rt_hud_abierto_ts", String(Date.now())), 2000);
+    window.addEventListener("beforeunload", () => localStorage.removeItem("rt_hud_abierto_ts"));
+    return;
+  }
+
+  // En la ventana principal: pausar peticiones a Supabase mientras el HUD esté activo
+  const _fetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    if (/supabase\.co/i.test(url)) {
+      const ts = Number(localStorage.getItem("rt_hud_abierto_ts") || 0);
+      if (ts > 0 && (Date.now() - ts) < 6000) {
+        return Promise.resolve(new Response("[]", { status: 200, headers: { "Content-Type": "application/json" } }));
+      }
+    }
+    return _fetch(input, init);
+  };
+})();
