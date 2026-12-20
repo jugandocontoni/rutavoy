@@ -858,3 +858,38 @@
     }
   }, 900);
 })();
+
+(function () {
+  if (new URLSearchParams(window.location.search).get("hud") !== "1") return;
+  const st = document.createElement("style");
+  st.id = "rt-hud-barra-negra";
+  st.textContent = [
+    "nav,aside,#btn-soporte-float,#rt-switch-modo,#rt-abrir-hud-popup,#btn-abrir-cargas,#btn-menu-filtros,.map-toolbar,#rt-modal-modo-juego,.leaflet-control-attribution{display:none!important;}",
+    "header{display:flex!important;position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:2147483647!important;background:#090d16!important;border-bottom:1px solid #1e293b!important;padding:4px 10px!important;}",
+    "header button:not(:last-child),header input{display:none!important;}",
+    ".leaflet-container{position:fixed!important;top:34px!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:calc(100vh - 34px)!important;z-index:1!important;}",
+    "#rt-barra-taxi{bottom:8px!important;right:8px!important;transform:scale(.88);transform-origin:bottom right;}",
+    "body.rt-min .leaflet-container{display:none!important;}"
+  ].join("");
+  document.head.appendChild(st);
+
+  setInterval(() => {
+    document.querySelectorAll("body > button, .leaflet-top button").forEach((b) => {
+      const t = (b.textContent || "").trim();
+      if (/^(ÍNDICE|T PARADA TAXI|Cargas|Soporte)/i.test(t) || /cambiar\)/i.test(t)) {
+        if (b.parentElement && b.parentElement.children.length <= 4) b.parentElement.style.display = "none";
+        b.style.display = "none";
+      }
+      if (/Minimizar|Maximizar/i.test(t)) {
+        b.style.bottom = "42px";
+        b.style.left = "50%";
+        b.style.transform = "translateX(-50%)";
+      }
+    });
+    const d = window.ultimaTelemetria;
+    if (d && window.map && d.x != null && typeof window.etsToLatLng === "function") {
+      const ll = window.etsToLatLng(Number(d.x), Number(d.z != null ? d.z : d.y));
+      if (ll) window.map.setView(ll, Math.max(window.map.getZoom(), 9), { animate: false });
+    }
+  }, 900);
+})();
