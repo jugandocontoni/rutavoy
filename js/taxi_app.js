@@ -215,7 +215,7 @@
     try { recVoz.start(); } catch (_) {}
   }
 
-  document.getElementById("btn-conectar-puente").onclick = () => { try { window.location.href = "rutavoy://iniciar"; } catch (_) {} toast("Abriendo puente_rutavoy.exe..."); setTimeout(leerPuente, 1800); }; document.getElementById("btn-indice").onclick = () => { const p = document.getElementById("panel-indice"); p.style.display = p.style.display === "block" ? "none" : "block"; }; document.getElementById("btn-iconos").onclick = () => { const dr = document.getElementById("drawer-ruta"); dr.classList.add("open"); toast("Leyenda e índice de iconos abierto a la derecha."); }; document.getElementById("chk-t").onchange = (e) => { if (e.target.checked) map.addLayer(capaParadas); else map.removeLayer(capaParadas); }; document.getElementById("chk-g").onchange = (e) => { if (e.target.checked) map.addLayer(capaGas); else map.removeLayer(capaGas); }; document.getElementById("chk-r").onchange = (e) => { if (e.target.checked) map.addLayer(capaTal); else map.removeLayer(capaTal); }; document.getElementById("chk-p").onchange = (e) => { if (e.target.checked) map.addLayer(capaPue); else map.removeLayer(capaPue); }; if (false) {
+  document.getElementById("btn-conectar-puente").onclick = () => { try { window.location.href = "rutavoy://iniciar"; } catch (_) {} toast("Abriendo puente_rutavoy.exe..."); setTimeout(leerPuente, 1800); }; document.getElementById("btn-iconos").onclick = () => { const p = document.getElementById("panel-indice"); p.style.display = p.style.display === "block" ? "none" : "block"; }; document.getElementById("btn-indice").onclick = () => { const dr = document.getElementById("drawer-ruta"); dr.classList.add("open"); if (paradas.length) map.fitBounds(L.latLngBounds(paradas.map((p) => etsToLatLng(p.x, p.y))), { padding: new Array(30, 30) }); }; document.getElementById("chk-t").onchange = (e) => { if (e.target.checked) map.addLayer(capaParadas); else map.removeLayer(capaParadas); }; document.getElementById("chk-g").onchange = (e) => { if (e.target.checked) map.addLayer(capaGas); else map.removeLayer(capaGas); }; document.getElementById("chk-r").onchange = (e) => { if (e.target.checked) map.addLayer(capaTal); else map.removeLayer(capaTal); }; document.getElementById("chk-p").onchange = (e) => { if (e.target.checked) map.addLayer(capaPue); else map.removeLayer(capaPue); }; if (false) {
     if (paradas.length) {
       map.fitBounds(L.latLngBounds(paradas.map((p) => etsToLatLng(p.x, p.y))), { padding: new Array(30, 30) });
       toast(paradas.length + " paradas T mostradas.");
@@ -266,12 +266,24 @@
   };
 
   (async function init() {
-    const ok = await cargarSesion();
-    if (!ok) return;
     try { carrera = JSON.parse(localStorage.getItem("rt_carrera_taxi_ui") || "null"); } catch (_) {}
-    await cargarParadas();
     dibujarCarrera();
     leerPuente();
     setInterval(leerPuente, 1500);
+    cargarParadas();
+    try {
+      const { data } = await sb.auth.getSession();
+      const u = data && data.session && data.session.user;
+      if (u) {
+        const { data: p } = await sb.from("rt_pilotos").select("*").eq("id", u.id).maybeSingle();
+        if (p) { perfil = p; pintarPerfil(); }
+      }
+      sb.auth.onAuthStateChange(async (_ev, ses) => {
+        if (ses && ses.user && !perfil) {
+          const { data: p } = await sb.from("rt_pilotos").select("*").eq("id", ses.user.id).maybeSingle();
+          if (p) { perfil = p; pintarPerfil(); }
+        }
+      });
+    } catch (_) {}
   })();
 })();
