@@ -1,139 +1,1722 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>RUTAVOY TAXI — Škoda Superb</title>
+  <meta name="google-site-verification" content="1GEFnjaTr63e-HoV8lnYh96tCD6smcA0jbXBjXOU5hQ" />
+  <script>if(location.hostname.endsWith("pages.dev")){location.replace("https://rutavoy.com"+location.pathname+location.search+location.hash);}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RUTAVOY TAXI — Škoda Superb</title>
+<meta name="description" content="Convierte tus rutas de Euro Truck Simulator 2 (ETS2) y próximamente American Truck Simulator (ATS) en una carrera de transporte real. Compra empresas, gasolineras y talleres, crea tu VTC, usa tu móvil como GPS con copiloto por voz y habla por Radio CB Canal 19. ¡100% Gratis!">
+<meta name="keywords" content="Euro Truck Simulator 2, ETS2 economía virtual, ETS2 multijugador, VTC ETS2, telemetría ETS2 gratis, GPS móvil Euro Truck Simulator 2, Radio CB ETS2, simulador camiones online, Rutavoy">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RUTAVOY">
+<meta property="og:title" content="RUTAVOY — Tu Imperio de Transporte Real en Euro Truck Simulator 2">
+<meta property="og:image" content="https://rutavoy.com">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:description" content="Mapa GPS en tiempo real, compraventa de gasolineras, empresas y áreas de descanso, copiloto por voz y Radio CB para ETS2. ¡Entra gratis!">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"RUTAVOY","url":"https://rutavoy.com","description":"Plataforma de economía persistente, mapa GPS en vivo, gestión de VTC, compraventa de empresas y Radio CB para Euro Truck Simulator 2.","genre":["Simulation","Truck Simulator","Economy"],"gamePlatform":"PC","applicationCategory":"Game","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+</script>
+<link rel="stylesheet" href="css/portada.css?v=20261218002504">
+<link rel="stylesheet" href="css/portada_estudio.css?v=20261218002504">
+<meta name="description" content="Conecta tu Euro Truck Simulator 2 (ETS2) y próximamente American Truck Simulator (ATS) en tiempo real. Compra gasolineras, empresas y puertos, crea tu VTC, habla por Radio CB Canal 19 y usa tu móvil como GPS con copiloto por voz. ¡100% Gratis!">
+<meta name="keywords" content="Euro Truck Simulator 2, ETS2 economía virtual, ETS2 multijugador, VTC ETS2, telemetría ETS2, GPS móvil ETS2, Radio CB ETS2, simulador camiones online, Rutavoy">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://rutavoy.com">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RUTAVOY">
+<meta property="og:title" content="RUTAVOY — Tu Imperio de Transporte en Euro Truck Simulator 2">
+<meta property="og:image" content="https://rutavoy.com">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:description" content="Mapa en vivo, compraventa de gasolineras y empresas, copiloto GPS por voz y Radio CB para ETS2. Entra gratis.">
+<meta property="og:url" content="https://rutavoy.com">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"RUTAVOY","url":"https://rutavoy.com","description":"Plataforma de economía persistente, mapa GPS en vivo, gestión de VTC y Radio CB para Euro Truck Simulator 2.","genre":["Simulation","Truck Simulator","Economy"],"gamePlatform":"PC","applicationCategory":"Game"}
+</script>
+<meta name="description" content="Conecta Euro Truck Simulator 2 en tiempo real con RUTAVOY. Conducción limpia, Radio CB Canal 19, compra ciudades, puertos y gasolineras y cobra R$ por tus entregas.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#060910">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060910'/%3E%3Cpath fill='%23facc15' d='M6 18h34v20H6V18zm36 6h10l6 8v6H42V24zm-28 20a6 6 0 1 1 0-12 6 6 0 0 1 0 12zm32 0a6 6 0 1 1 0-12 6 6 0 0 1 0 12z'/%3E%3C/svg%3E">
+<style>
+  :root { --bg:#090d16; --card:#111827; --border:#1f2937; --gold:#facc15; --green:#22c55e; --red:#ef4444; --cyan:#38bdf8; --text:#f3f4f6; --muted:#9ca3af; }
+  * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  html,body { margin:0; padding:0; background:var(--bg); color:var(--text); }
+  body { height:100vh; height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
+  .hero-overlay {
+    position:fixed; inset:0; z-index:99999; overflow-y:auto;
+    background: radial-gradient(circle at 20% 20%, rgba(250,204,21,0.12), transparent 45%), linear-gradient(180deg, #0b1324 0%, #05070d 100%);
+    display:flex; flex-direction:column; align-items:center; padding:32px 20px calc(40px + env(safe-area-inset-bottom));
+  }
+  .hero-shell { position:relative; z-index:2; width:100%; max-width:1160px; margin:auto; display:grid; grid-template-columns:1.25fr 0.92fr; gap:26px; align-items:start; }
+  .hero-copy { padding:10px 4px; }
+  .beta-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(34,197,94,0.16); border:1px solid rgba(34,197,94,0.5); color:#86efac; padding:6px 13px; border-radius:999px; font-size:12px; font-weight:800; letter-spacing:.03em; margin-bottom:14px; }
+  .hero-brand { font-size:16px; font-weight:900; letter-spacing:.06em; margin-bottom:8px; }
+  .hero-brand span,.hero-copy h1 span,header h2 span { color:var(--gold); }
+  .hero-copy h1 { margin:0 0 12px; font-size:clamp(28px,4.1vw,46px); line-height:1.08; font-weight:900; color:#fff; }
+  .hero-sub { margin:0 0 18px; font-size:15px; line-height:1.6; color:#e2e8f0; max-width:610px; }
+  .beta-callout { background:rgba(15,23,42,0.78); border:1px solid rgba(250,204,21,0.38); border-radius:14px; padding:13px 15px; font-size:13px; line-height:1.55; color:#f8fafc; margin-bottom:18px; }
+  .beta-callout b { color:var(--gold); }
+  .steps-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+  .step-card { background:rgba(9,13,22,0.78); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:12px; }
+  .step-num { display:inline-block; background:var(--gold); color:#000; font-weight:900; font-size:11px; padding:2px 8px; border-radius:999px; margin-bottom:6px; }
+  .step-card h3 { margin:0 0 4px; font-size:13px; color:#fff; }
+  .step-card p { margin:0; font-size:12px; line-height:1.45; color:#cbd5e1; }
+  .trust-row { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; color:#cbd5e1; }
+  .trust-chip { background:rgba(9,13,22,0.65); border:1px solid rgba(255,255,255,0.12); padding:5px 10px; border-radius:999px; }
+  .auth-card { background:rgba(17,24,39,0.92); border:1px solid rgba(255,255,255,0.16); border-radius:18px; padding:22px; box-shadow:0 22px 50px rgba(0,0,0,0.6); }
+  header { display:flex; align-items:center; gap:8px; padding:9px 14px; background:#060910; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  header h2 { margin:0; font-size:18px; }
+  .pill { background:var(--card); border:1px solid var(--border); color:var(--text); padding:5px 10px; border-radius:20px; font-size:12.5px; font-weight:600; white-space:nowrap; }
+  .pill b { color:var(--green); }
+  .notam-bar { padding:7px 14px; font-size:12.5px; font-weight:700; text-align:center; border-bottom:1px solid var(--border); }
+  .notam-info { background:rgba(56,189,248,0.14); color:#bae6fd; }
+  .notam-evento { background:rgba(250,204,21,0.16); color:#fde047; }
+  .notam-alerta { background:rgba(239,68,68,0.22); color:#fecaca; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; padding:7px 14px; background:var(--card); border-bottom:1px solid var(--border); }
+  .tabs button { background:transparent; color:var(--muted); border:0; padding:7px 12px; border-radius:8px; cursor:pointer; font-weight:700; white-space:nowrap; font-size:13px; flex-shrink:0; }
+  .tabs button.active { background:var(--gold); color:#000; }
+  .adm-tabs { display:flex; flex-wrap:wrap; gap:5px; padding-bottom:8px; margin-bottom:4px; border-bottom:1px solid var(--border); }
+  .adm-tabs button { background:#0b101d; color:var(--muted); border:1px solid var(--border); padding:6px 10px; border-radius:8px; cursor:pointer; font-weight:700; font-size:12px; white-space:nowrap; flex-shrink:0; }
+  .adm-tabs button.active { background:var(--cyan); color:#000; border-color:var(--cyan); }
+  .main { flex:1; display:flex; overflow:hidden; position:relative; min-height:0; }
+  .map-wrap { flex:1; position:relative; height:100%; min-width:0; }
+  #map { width:100%; height:100%; background:#3b4658; }
+  .map-toolbar { position:absolute; top:10px; left:50px; right:54px; z-index:1000; display:flex; flex-wrap:wrap; gap:6px; align-items:center; pointer-events:none; }
+  .map-toolbar > * { pointer-events:auto; flex-shrink:0; }
+  .map-chip { background:rgba(17,24,39,0.92); backdrop-filter:blur(6px); color:var(--text); border:1px solid var(--border); padding:6px 10px; border-radius:20px; font-size:12px; font-weight:700; cursor:pointer; transition:all .15s; box-shadow:0 3px 10px rgba(0,0,0,0.4); }
+  .map-chip:hover { border-color:var(--gold); }
+  .map-chip.active { background:var(--gold); color:#000; border-color:var(--gold); }
+  .map-chip.follow-on { background:var(--cyan); color:#000; border-color:var(--cyan); }
+  .map-count { background:rgba(6,9,16,0.9); border:1px solid var(--border); color:var(--muted); padding:6px 10px; border-radius:20px; font-size:12px; font-weight:700; }
+  .sidebar { width:clamp(330px,35vw,420px); background:var(--card); border-left:1px solid var(--border); padding:14px 14px calc(76px + env(safe-area-inset-bottom)); overflow-y:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:12px; }
+  .box { background:#0b101d; border:1px solid var(--border); border-radius:12px; padding:13px; }
+  .box h3 { margin:0 0 8px; font-size:15px; color:var(--gold); }
+  label.lbl { display:block; font-size:11px; color:var(--muted); margin-top:8px; font-weight:700; }
+  input,textarea,select { width:100%; padding:9px 10px; margin-top:4px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:#fff; font-size:13.5px; }
+  input[readonly] { opacity:.7; cursor:not-allowed; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .chk-row { display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12.5px; cursor:pointer; }
+  .chk-row input { width:auto; margin:0; }
+  .pass-wrap { position:relative; margin-top:6px; }
+  .pass-wrap input { margin-top:0; padding-right:38px; }
+  .pass-eye { position:absolute; right:6px; top:50%; transform:translateY(-50%); background:transparent; border:0; color:var(--muted); cursor:pointer; font-size:15px; padding:4px; }
+  .btn { width:100%; padding:10px; margin-top:8px; border:0; display:block; text-align:center; border-radius:8px; font-weight:800; cursor:pointer; font-size:13px; }
+  .btn:disabled { opacity:.55; cursor:not-allowed; }
+  .btn-sm { width:auto; display:inline-block; margin:0; padding:6px 10px; font-size:12px; }
+  .btn-link { background:transparent; border:0; padding:2px 0; color:var(--cyan); font-size:12px; font-weight:700; cursor:pointer; text-decoration:underline; }
+  .btn-gold { background:var(--gold); color:#000; }
+  .btn-green { background:var(--green); color:#000; }
+  .btn-cyan { background:var(--cyan); color:#000; }
+  .btn-stripe { background:#635bff; color:#fff; }
+  .btn-red { background:var(--red); color:#fff; }
+  .btn-dark { background:#1f2937; color:#fff; }
+  .item { display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--border); gap:10px; }
+  .item-click { cursor:pointer; border-radius:8px; padding:9px 6px; transition:background .15s; }
+  .item-click:hover { background:rgba(255,255,255,0.04); }
+  .hidden { display:none !important; }
+  .overlay { position:fixed; inset:0; background:rgba(9,13,22,0.92); z-index:9999; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .modal { width:100%; max-width:440px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; max-height:88dvh; overflow-y:auto; }
+  .auth-tabs { display:flex; gap:6px; background:#090d16; padding:4px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px; }
+  .auth-tabs button { flex:1; padding:8px; border:0; border-radius:8px; background:transparent; color:var(--muted); font-weight:800; cursor:pointer; font-size:13px; }
+  .auth-tabs button.active { background:var(--gold); color:#000; }
+  .auth-hint { font-size:11px; color:var(--muted); margin:4px 0 2px; }
+  .auth-msg { font-size:12px; margin-top:10px; line-height:1.4; min-height:16px; }
+  .auth-msg.err { color:var(--red); }
+  .auth-msg.ok { color:var(--green); }
+  #btn-soporte-float { position:fixed; right:16px; bottom:calc(14px + env(safe-area-inset-bottom)); z-index:5000; background:#0284c7; color:#fff; border:0; padding:10px 15px; border-radius:30px; font-weight:800; cursor:pointer; font-size:13px; box-shadow:0 6px 20px rgba(0,0,0,0.5); }
+  .badge-sop { background:var(--red); color:#fff; padding:2px 7px; border-radius:10px; font-size:11px; margin-left:5px; }
+  .fleet-img { width:88px; height:50px; object-fit:contain; border-radius:6px; background:#090d16; flex-shrink:0; border:1px solid var(--border); }
+  .fleet-img-lg { width:100%; height:195px; object-fit:contain; border-radius:10px; margin-bottom:12px; background:#090d16; border:1px solid var(--border); }
+  .aerop-img { width:100%; height:165px; object-fit:cover; border-radius:10px; margin-bottom:10px; background:#090d16; }
+  .medalla { display:inline-block; padding:4px 9px; margin:3px; border-radius:8px; font-size:12px; background:#1f2937; }
+  .medalla.ok { background:#14532d; color:#86efac; }
+  .ap-badge { display:flex; align-items:center; justify-content:center; font-weight:800; line-height:1; border:1.5px solid rgba(15,23,42,0.85); box-shadow:0 2px 5px rgba(0,0,0,0.45); transition:transform .12s, background .15s, opacity .15s; }
+  .ap-badge:hover { transform:scale(1.25); opacity:1 !important; z-index:999 !important; }
+  .ap-libre { background:rgba(16,185,129,0.28); color:#a7f3d0; border-color:rgba(52,211,153,0.68); }
+  .ap-libre:hover { background:rgba(16,185,129,0.9); color:#022c22; }
+  .ap-dueno { background:rgba(250,204,21,0.92); color:#060910; font-weight:900; border:2.5px solid #ffffff; box-shadow:0 0 14px #facc15, 0 0 26px rgba(250,204,21,0.85); animation:duenoPulse 1.3s infinite ease-in-out; } @keyframes duenoPulse { 0%,100%{transform:scale(1);box-shadow:0 0 10px #facc15;} 50%{transform:scale(1.26);box-shadow:0 0 22px #fde047, 0 0 34px rgba(250,204,21,0.95);} }
+  .ap-dueno:hover { background:#facc15; color:#060910; }
+  .ap-caliente { background:rgba(249,115,22,0.88); color:#fff; border:1.5px solid #fde047; box-shadow:0 0 10px rgba(249,115,22,0.7); }
+  .ap-emergencia { background:rgba(220,38,38,0.92); color:#fff; border:2px solid #fecaca; box-shadow:0 0 12px #ef4444; animation:emerPulse 1.8s infinite; }
+  @keyframes emerPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.16)} }
+  .ap-cat-puerto { border-radius:5px; }
+  .ap-cat-base { border-radius:4px; }
+  .ap-cat-area { border-radius:3px; opacity:.85; }
+  .ap-cat-gas { border-radius:50%; }
+.ap-cat-empresa { border-radius:4px; background:rgba(168,85,247,0.34); color:#e9d5ff; border-color:rgba(192,132,252,0.72); }
+  .ap-cat-taller { border-radius:50%; background:rgba(56,189,248,0.34); color:#bae6fd; border-color:rgba(56,189,248,0.75); }
+  .ap-route-pin { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:14px; font-size:11px; font-weight:900; white-space:nowrap; box-shadow:0 3px 10px rgba(0,0,0,0.85); transform:translate(-50%,-125%); }
+  .ap-dest-pin { background:#facc15; color:#060910; border:2px solid #fff; box-shadow:0 0 14px rgba(250,204,21,0.9),0 3px 10px rgba(0,0,0,0.85); }
+  .ap-dest-err { background:#ef4444; color:#fff; border:2px solid #fecaca; box-shadow:0 0 14px rgba(239,68,68,0.9),0 3px 10px rgba(0,0,0,0.85); }
+  .ap-orig-pin { background:#0284c7; color:#fff; border:2px solid #bae6fd; }
+  .fpm-badge { display:inline-block; padding:2px 7px; border-radius:6px; font-size:11px; font-weight:800; }
+  .fpm-mantequilla { background:rgba(250,204,21,0.2); color:#fde047; border:1px solid rgba(250,204,21,0.4); }
+  .fpm-limpio { background:rgba(34,197,94,0.2); color:#86efac; border:1px solid rgba(34,197,94,0.4); }
+  .fpm-firme { background:rgba(249,115,22,0.2); color:#fdba74; border:1px solid rgba(249,115,22,0.4); }
+  .fpm-duro { background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(239,68,68,0.4); }
+  .calc-box { margin-top:8px; padding:10px; border-radius:8px; background:#060910; border:1px solid var(--border); font-size:12px; line-height:1.55; }
+  .calc-row { display:flex; justify-content:space-between; gap:8px; }
+  .calc-total { margin-top:6px; padding-top:6px; border-top:1px solid var(--border); display:flex; justify-content:space-between; font-size:13px; font-weight:800; color:var(--green); }
+  .aviso-nave { margin-top:6px; padding:6px 8px; border-radius:6px; background:rgba(250,204,21,0.12); border:1px solid rgba(250,204,21,0.4); color:var(--gold); font-size:11px; }
+  .aviso-comb { margin-top:6px; padding:8px 10px; border-radius:8px; background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.65); color:#fecaca; font-size:12px; font-weight:800; }
+  .p2p-box { margin-top:10px; padding:10px; border-radius:10px; background:#060910; border:1px solid rgba(250,204,21,0.32); }
+  .buy-row { display:flex; gap:6px; flex-wrap:wrap; }
+  .mission-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid rgba(31,41,55,0.75); font-size:12px; }
+  .mission-row:last-child { border-bottom:0; padding-bottom:0; }
+  .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .stat-card { background:#060910; border:1px solid var(--border); border-radius:10px; padding:10px; }
+  .stat-card small { color:var(--muted); font-size:11px; display:block; }
+  .stat-card b { font-size:16px; color:var(--gold); }
+  .rank-wrap { overflow-x:auto; }
+  .rank-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .rank-table th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); padding:6px 6px 8px; border-bottom:1px solid var(--border); }
+  .rank-table th.num,.rank-table td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .rank-table td { padding:9px 6px; border-bottom:1px solid rgba(31,41,55,0.65); vertical-align:middle; }
+  .rank-table tbody tr:hover { background:rgba(255,255,255,0.03); }
+  .rank-table tbody tr.rank-top1 { background:rgba(250,204,21,0.08); }
+  .rank-table tbody tr.rank-top2 { background:rgba(203,213,225,0.06); }
+  .rank-table tbody tr.rank-top3 { background:rgba(217,119,6,0.07); }
+  .rank-table tbody tr.rank-me { outline:1px solid var(--cyan); background:rgba(56,189,248,0.10); }
+  .rank-pos { display:inline-flex; align-items:center; justify-content:center; min-width:26px; font-weight:800; font-size:14px; }
+  .rank-tag-me { font-size:10px; background:var(--cyan); color:#000; font-weight:800; padding:1px 5px; border-radius:6px; margin-left:4px; }
+  #toast-wrap { position:fixed; top:14px; right:14px; z-index:10000; display:flex; flex-direction:column; gap:8px; max-width:min(340px,calc(100vw - 28px)); pointer-events:none; }
+  .toast { pointer-events:auto; padding:11px 14px; border-radius:10px; background:#111827; color:var(--text); border:1px solid var(--border); border-left:4px solid var(--cyan); font-size:13px; font-weight:600; box-shadow:0 10px 25px rgba(0,0,0,0.55); animation:toastIn .2s ease; }
+  .toast.ok { border-left-color:var(--green); }
+  .toast.err { border-left-color:var(--red); }
+  .toast.warn { border-left-color:var(--gold); }
+  @keyframes toastIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+  .leaflet-popup-content-wrapper,.leaflet-popup-tip { background:#111827; color:#f3f4f6; border:1px solid #1f2937; }
+  .leaflet-popup-content { margin:10px 12px; font-size:12px; line-height:1.5; }
+  @media (max-width:960px) { .hero-shell { grid-template-columns:1fr; gap:18px; } }
+  @media (max-width:850px) {
+    header { padding:7px 10px; gap:6px; }
+    header h2 { font-size:16px; width:100%; }
+    .pill { padding:4px 8px; font-size:11.5px; }
+    .tabs, .adm-tabs { padding:6px 10px; flex-wrap:nowrap !important; overflow-x:auto !important; -webkit-overflow-scrolling:touch; scrollbar-width:none; } .tabs::-webkit-scrollbar, .adm-tabs::-webkit-scrollbar { display:none; }
+    .main { flex-direction:column; }
+    .map-wrap { flex:none; height:44dvh; min-height:230px; }
+    .sidebar { width:100%; flex:1; height:auto; border-left:0; border-top:1px solid var(--border); padding:11px 11px calc(80px + env(safe-area-inset-bottom)); }
+    .main.tab-no-mapa .map-wrap { display:none; }
+    .main.tab-no-mapa .sidebar { border-top:0; }
+    .map-toolbar { left:44px; right:48px; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+    .steps-grid,.grid2,.stat-grid { grid-template-columns:1fr; }
+    input,textarea,select { font-size:16px; }
+  }
   
-  <style>
-    *{box-sizing:border-box}
-    html,body{margin:0;padding:0;height:100%;background:#090d16;color:#f8fafc;font:13px/1.4 Segoe UI,system-ui,sans-serif;overflow:hidden}
-    header{position:fixed;top:0;left:0;right:0;height:42px;z-index:2000;background:#090d16;border-bottom:1px solid #1e293b;display:flex;align-items:center;gap:6px;padding:0 10px;overflow-x:auto;white-space:nowrap}
-    .brand{font-weight:900;color:#fde047;letter-spacing:.5px;margin-right:4px}
-    .pill{padding:2px 8px;border-radius:6px;background:#111c32;border:1px solid #1e293b;font-size:11.5px;color:#cbd5e1}
-    .pill b{color:#4ade80}
-    .btn{padding:4px 9px;border-radius:7px;border:1px solid #334155;background:#111c32;color:#f8fafc;font:700 11.5px Segoe UI,sans-serif;cursor:pointer;white-space:nowrap}
-    .btn:hover{border-color:#facc15;color:#fde047}
-    .btn-gold{background:#facc15;color:#0f172a;border-color:#facc15;font-weight:900}
-    .btn-gold:hover{background:#fde047;color:#0f172a}
-    .btn-cyan{background:#38bdf8;color:#082f49;border-color:#38bdf8;font-weight:800}
-    .btn-on{border-color:#22c55e!important;color:#86efac!important;background:rgba(34,197,94,.14)!important}
-    #ia-inp{width:135px;padding:4px 8px;border-radius:7px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:11.5px}
-    #viaje-badge{padding:3px 10px;border-radius:999px;background:rgba(250,204,21,.13);border:1px solid rgba(250,204,21,.45);color:#fde047;font:800 11.5px Segoe UI,sans-serif}
-    #map{position:fixed;top:42px;left:0;right:0;bottom:0;background:#0b1120}
-    #drawer-ruta{position:fixed;top:42px;right:0;bottom:0;width:320px;max-width:90vw;z-index:1900;background:rgba(15,23,42,.96);border-left:1px solid #1e293b;padding:12px;overflow-y:auto;display:none}
-    #drawer-ruta.open{display:block}
-    .box{background:#111c32;border:1px solid #1e293b;border-radius:10px;padding:10px;margin-bottom:10px}
-    .box h4{margin:0 0 6px;color:#fde047;font-size:13px}
-    #btn-minmax{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:2100;padding:6px 16px;border-radius:999px;border:1.5px solid #38bdf8;background:rgba(15,23,42,.96);color:#38bdf8;font:800 12px Segoe UI,sans-serif;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.75);display:none}
-    body.es-hud #btn-minmax{display:inline-flex}
-    body.es-hud #btn-abrir-hud{display:none}
-    #btn-soporte{position:fixed;bottom:10px;right:12px;z-index:2100;padding:7px 14px;border-radius:999px;border:0;background:#0284c7;color:#fff;font:800 12px Segoe UI,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.6)}
-    #toast{position:fixed;bottom:48px;left:50%;transform:translateX(-50%);z-index:2200;padding:8px 14px;border-radius:10px;background:rgba(15,23,42,.96);border:1.5px solid #facc15;color:#fde68a;font:700 12px Segoe UI,sans-serif;display:none;max-width:90vw;text-align:center}
-    .modal-bg{position:fixed;inset:0;z-index:2500;background:rgba(2,6,23,.82);display:none;align-items:center;justify-content:center}
-    .modal-bg.open{display:flex}
-    .modal-card{width:400px;max-width:92vw;background:#0f172a;border:2px solid #facc15;border-radius:14px;padding:16px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,.85)}
-    .tx-pin{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font:900 13px Segoe UI,sans-serif;border:2px solid #0f172a;box-shadow:0 2px 6px rgba(0,0,0,.65)}
-    .tx-libre{background:#22c55e;color:#052e16}
-    .tx-dueno{background:#facc15;color:#0f172a}
-    .tx-car{width:28px;height:28px;border-radius:50%;background:#38bdf8;border:2.5px solid #0f172a;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 0 12px #38bdf8}
-  </style>
-  <link rel="icon" href="data:,">
+  .ap-cat-taller { background: #dc2626 !important; border: 2px solid #fecaca !important; color: #ffffff !important; font-weight: 900 !important; }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #0b0f19 !important; color: #f1f5f9 !important; border: 1px solid #334155 !important; box-shadow: 0 10px 25px rgba(0,0,0,0.85) !important; }
+  .leaflet-popup-content, .leaflet-popup-content b, .leaflet-popup-content span, .leaflet-popup-content a { color: #ffffff !important; font-weight: 800 !important; }
+  .leaflet-popup-close-button { color: #94a3b8 !important; }
+  .ap-route-pin { display: none !important; }
+  /* ===== PULIDO VISUAL CABINA RUTAVOY ===== */
+  #rv-hud-viaje {
+    position: relative;
+    background: rgba(9, 13, 24, 0.84) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.22) !important;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.55) !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  #hud-progreso-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  #hud-progreso-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8 0%, #f59e0b 65%, #22c55e 100%);
+    transition: width 0.5s ease;
+  }
+  #rv-top-indices button {
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
+  }
+  .ap-libre {
+    opacity: 0.78;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .ap-libre:hover {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  .ap-dueno {
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.85), 0 0 12px rgba(250, 204, 21, 0.45) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ap-dueno:hover {
+    transform: scale(1.16);
+    box-shadow: 0 0 0 2px #fde047, 0 0 18px rgba(250, 204, 21, 0.75) !important;
+  }
+  .leaflet-overlay-pane svg path.leaflet-interactive {
+    filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.55));
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  #rv-extracto-piloto .item {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    padding: 8px 4px !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  #rv-extracto-piloto .item:last-child {
+    border-bottom: none !important;
+  }
+  #rv-extracto-piloto::-webkit-scrollbar {
+    width: 6px;
+  }
+  #rv-extracto-piloto::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 99px;
+  }
+  /* ===== HUD INFERIOR DOBLE ALTURA Y LECTURA ===== */
+  #rv-hud-viaje {
+    min-height: 54px !important;
+    padding: 11px 16px !important;
+    font-size: 15px !important;
+    line-height: 1.5 !important;
+    gap: 10px !important;
+  }
+  #rv-hud-viaje b,
+  #rv-hud-viaje span {
+    font-size: 15px !important;
+  }
+  #rv-hud-viaje button {
+    font-size: 13.5px !important;
+    padding: 7px 12px !important;
+  }
+  #hud-progreso-track {
+    height: 4px !important;
+  }
+  #hud-desg-wrap > span {
+    width: 60px !important;
+    height: 8px !important;
+  }
+  #hud-desg-wrap {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+  #hud-desg-wrap > span {
+    display: inline-block !important;
+    flex: 0 0 60px !important;
+    width: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+    height: 8px !important;
+  }
+  /* ===== CABECERA SUPERIOR COMPACTA ===== */
+  header, .topbar {
+    padding: 4px 10px !important;
+    gap: 5px !important;
+    min-height: 0 !important;
+  }
+  header .pill, .topbar .pill {
+    padding: 2px 8px !important;
+    font-size: 11.5px !important;
+    line-height: 1.25 !important;
+  }
+  header button, .topbar button {
+    padding: 3px 9px !important;
+    font-size: 11.5px !important;
+    line-height: 1.25 !important;
+    min-height: 0 !important;
+  }
+  header input, .topbar input {
+    padding: 3px 8px !important;
+    font-size: 11.5px !important;
+    height: 24px !important;
+  }
+  #rv-top-indices {
+    top: 68px !important;
+    gap: 6px !important;
+  }
+  #rv-top-indices button {
+    padding: 5px 10px !important;
+    font-size: 12px !important;
+  }
+  body.rv-es-movil .map-toolbar.rv-mob-filtros-on {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+    background: rgba(11, 19, 36, 0.96) !important;
+    border-bottom: 1px solid #334155 !important;
+    position: relative !important;
+    z-index: 9998 !important;
+  }
+  /* ===== DESBLOQUEAR CLICS EN BOTONES SUPERIORES ===== */
+  header, .topbar {
+    position: relative !important;
+    z-index: 10050 !important;
+    pointer-events: auto !important;
+  }
+  header button, .topbar button, header input, .topbar input {
+    position: relative !important;
+    z-index: 10051 !important;
+    pointer-events: auto !important;
+  }
+  #rv-top-indices {
+    z-index: 9000 !important;
+    pointer-events: none !important;
+  }
+  #rv-top-indices button {
+    pointer-events: auto !important;
+  }
+  /* ===== HUD INFERIOR SIEMPRE EN UNA SOLA LINEA ===== */
+  #rv-hud-viaje {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+    min-height: 44px !important;
+    padding: 8px 14px !important;
+    gap: 10px !important;
+    font-size: 13.5px !important;
+    line-height: 1.2 !important;
+  }
+  #rv-hud-viaje > * {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+  #rv-hud-viaje b,
+  #rv-hud-viaje span {
+    font-size: 13.5px !important;
+    white-space: nowrap !important;
+  }
+  #rv-hud-viaje::-webkit-scrollbar {
+    height: 4px;
+  }
+  #rv-hud-viaje::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 99px;
+  }
+</style>
+<link rel="stylesheet" href="css/movil.css?v=20261218002504">
+
+<link rel="stylesheet" href="css/hud_mapa.css?v=20261218002504">
+  <meta property="og:image:secure_url" content="https://rutavoy.com">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+<style>
+  .topbar, .header, header { flex-wrap: wrap !important; overflow: visible !important; height: auto !important; }
+  .topbar > div, .header > div, header > div { flex-wrap: wrap !important; overflow: visible !important; max-width: 100% !important; }
+  #btn-salir { display: inline-flex !important; visibility: visible !important; opacity: 1 !important; }
+  
+  .ap-cat-taller { background: #dc2626 !important; border: 2px solid #fecaca !important; color: #ffffff !important; font-weight: 900 !important; }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #0b0f19 !important; color: #f1f5f9 !important; border: 1px solid #334155 !important; box-shadow: 0 10px 25px rgba(0,0,0,0.85) !important; }
+  .leaflet-popup-content, .leaflet-popup-content b, .leaflet-popup-content span, .leaflet-popup-content a { color: #ffffff !important; font-weight: 800 !important; }
+  .leaflet-popup-close-button { color: #94a3b8 !important; }
+  .ap-route-pin { display: none !important; }
+  /* ===== PULIDO VISUAL CABINA RUTAVOY ===== */
+  #rv-hud-viaje {
+    position: relative;
+    background: rgba(9, 13, 24, 0.84) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.22) !important;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.55) !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  #hud-progreso-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  #hud-progreso-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8 0%, #f59e0b 65%, #22c55e 100%);
+    transition: width 0.5s ease;
+  }
+  #rv-top-indices button {
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
+  }
+  .ap-libre {
+    opacity: 0.78;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .ap-libre:hover {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  .ap-dueno {
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.85), 0 0 12px rgba(250, 204, 21, 0.45) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ap-dueno:hover {
+    transform: scale(1.16);
+    box-shadow: 0 0 0 2px #fde047, 0 0 18px rgba(250, 204, 21, 0.75) !important;
+  }
+  .leaflet-overlay-pane svg path.leaflet-interactive {
+    filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.55));
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  #rv-extracto-piloto .item {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    padding: 8px 4px !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  #rv-extracto-piloto .item:last-child {
+    border-bottom: none !important;
+  }
+  #rv-extracto-piloto::-webkit-scrollbar {
+    width: 6px;
+  }
+  #rv-extracto-piloto::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 99px;
+  }
+  /* ===== HUD INFERIOR DOBLE ALTURA Y LECTURA ===== */
+  #rv-hud-viaje {
+    min-height: 54px !important;
+    padding: 11px 16px !important;
+    font-size: 15px !important;
+    line-height: 1.5 !important;
+    gap: 10px !important;
+  }
+  #rv-hud-viaje b,
+  #rv-hud-viaje span {
+    font-size: 15px !important;
+  }
+  #rv-hud-viaje button {
+    font-size: 13.5px !important;
+    padding: 7px 12px !important;
+  }
+  #hud-progreso-track {
+    height: 4px !important;
+  }
+  #hud-desg-wrap > span {
+    width: 60px !important;
+    height: 8px !important;
+  }
+  #hud-desg-wrap {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+  #hud-desg-wrap > span {
+    display: inline-block !important;
+    flex: 0 0 60px !important;
+    width: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+    height: 8px !important;
+  }
+  /* ===== CABECERA SUPERIOR COMPACTA ===== */
+  header, .topbar {
+    padding: 4px 10px !important;
+    gap: 5px !important;
+    min-height: 0 !important;
+  }
+  header .pill, .topbar .pill {
+    padding: 2px 8px !important;
+    font-size: 11.5px !important;
+    line-height: 1.25 !important;
+  }
+  header button, .topbar button {
+    padding: 3px 9px !important;
+    font-size: 11.5px !important;
+    line-height: 1.25 !important;
+    min-height: 0 !important;
+  }
+  header input, .topbar input {
+    padding: 3px 8px !important;
+    font-size: 11.5px !important;
+    height: 24px !important;
+  }
+  #rv-top-indices {
+    top: 68px !important;
+    gap: 6px !important;
+  }
+  #rv-top-indices button {
+    padding: 5px 10px !important;
+    font-size: 12px !important;
+  }
+  body.rv-es-movil .map-toolbar.rv-mob-filtros-on {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+    background: rgba(11, 19, 36, 0.96) !important;
+    border-bottom: 1px solid #334155 !important;
+    position: relative !important;
+    z-index: 9998 !important;
+  }
+  /* ===== DESBLOQUEAR CLICS EN BOTONES SUPERIORES ===== */
+  header, .topbar {
+    position: relative !important;
+    z-index: 10050 !important;
+    pointer-events: auto !important;
+  }
+  header button, .topbar button, header input, .topbar input {
+    position: relative !important;
+    z-index: 10051 !important;
+    pointer-events: auto !important;
+  }
+  #rv-top-indices {
+    z-index: 9000 !important;
+    pointer-events: none !important;
+  }
+  #rv-top-indices button {
+    pointer-events: auto !important;
+  }
+  /* ===== HUD INFERIOR SIEMPRE EN UNA SOLA LINEA ===== */
+  #rv-hud-viaje {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+    min-height: 44px !important;
+    padding: 8px 14px !important;
+    gap: 10px !important;
+    font-size: 13.5px !important;
+    line-height: 1.2 !important;
+  }
+  #rv-hud-viaje > * {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+  #rv-hud-viaje b,
+  #rv-hud-viaje span {
+    font-size: 13.5px !important;
+    white-space: nowrap !important;
+  }
+  #rv-hud-viaje::-webkit-scrollbar {
+    height: 4px;
+  }
+  #rv-hud-viaje::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 99px;
+  }
+</style>
+<style id="rv-inline-movil">
+  .rv-mob-bars { display: none; }
+  body.rv-es-movil header button,
+  body.rv-es-movil header input,
+  body.rv-es-movil #rv-top-indices,
+  body.rv-es-movil nav.tabs,
+  body.rv-es-movil .map-toolbar { display: none !important; }
+  body.rv-es-movil header { padding: 6px 10px !important; gap: 4px !important; }
+  body.rv-es-movil header .pill { font-size: 11px !important; padding: 3px 7px !important; }
+  body.rv-es-movil .rv-mob-bars { display: flex !important; gap: 8px !important; width: 100% !important; padding: 6px 10px !important; background: #0b1324 !important; border-bottom: 1px solid #1e293b !important; position: relative !important; z-index: 9999 !important; }
+  body.rv-es-movil .rv-mob-btn { display: block !important; flex: 1 !important; background: #0f172a !important; color: #facc15 !important; border: 1.5px solid #334155 !important; border-radius: 10px !important; padding: 8px 6px !important; font-weight: 800 !important; font-size: 13px !important; text-align: center !important; cursor: pointer !important; }
+  body.rv-es-movil .rv-mob-drop { position: absolute !important; top: calc(100% + 4px) !important; left: 8px !important; right: 8px !important; background: #0b1324 !important; border: 1.5px solid #facc15 !important; border-radius: 12px !important; padding: 8px !important; display: none !important; flex-direction: column !important; gap: 6px !important; max-height: 70vh !important; overflow-y: auto !important; box-shadow: 0 14px 32px rgba(0,0,0,0.92) !important; z-index: 10000 !important; }
+  body.rv-es-movil .rv-mob-drop.open { display: flex !important; }
+  body.rv-es-movil .rv-mob-drop button { display: block !important; width: 100% !important; text-align: left !important; background: #1e293b !important; color: #f8fafc !important; border: 1px solid #334155 !important; border-radius: 8px !important; padding: 10px 12px !important; font-size: 13.5px !important; font-weight: 700 !important; }
+  
+  .ap-cat-taller { background: #dc2626 !important; border: 2px solid #fecaca !important; color: #ffffff !important; font-weight: 900 !important; }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #0b0f19 !important; color: #f1f5f9 !important; border: 1px solid #334155 !important; box-shadow: 0 10px 25px rgba(0,0,0,0.85) !important; }
+  .leaflet-popup-content, .leaflet-popup-content b, .leaflet-popup-content span, .leaflet-popup-content a { color: #ffffff !important; font-weight: 800 !important; }
+  .leaflet-popup-close-button { color: #94a3b8 !important; }
+  .ap-route-pin { display: none !important; }
+  /* ===== PULIDO VISUAL CABINA RUTAVOY ===== */
+  #rv-hud-viaje {
+    position: relative;
+    background: rgba(9, 13, 24, 0.84) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.22) !important;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.55) !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  #hud-progreso-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  #hud-progreso-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8 0%, #f59e0b 65%, #22c55e 100%);
+    transition: width 0.5s ease;
+  }
+  #rv-top-indices button {
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45) !important;
+  }
+  .ap-libre {
+    opacity: 0.78;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .ap-libre:hover {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  .ap-dueno {
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.85), 0 0 12px rgba(250, 204, 21, 0.45) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ap-dueno:hover {
+    transform: scale(1.16);
+    box-shadow: 0 0 0 2px #fde047, 0 0 18px rgba(250, 204, 21, 0.75) !important;
+  }
+  .leaflet-overlay-pane svg path.leaflet-interactive {
+    filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.55));
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  #rv-extracto-piloto .item {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    padding: 8px 4px !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  #rv-extracto-piloto .item:last-child {
+    border-bottom: none !important;
+  }
+  #rv-extracto-piloto::-webkit-scrollbar {
+    width: 6px;
+  }
+  #rv-extracto-piloto::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 99px;
+  }
+  /* ===== HUD INFERIOR DOBLE ALTURA Y LECTURA ===== */
+  #rv-hud-viaje {
+    min-height: 54px !important;
+    padding: 11px 16px !important;
+    font-size: 15px !important;
+    line-height: 1.5 !important;
+    gap: 10px !important;
+  }
+  #rv-hud-viaje b,
+  #rv-hud-viaje span {
+    font-size: 15px !important;
+  }
+  #rv-hud-viaje button {
+    font-size: 13.5px !important;
+    padding: 7px 12px !important;
+  }
+  #hud-progreso-track {
+    height: 4px !important;
+  }
+  #hud-desg-wrap > span {
+    width: 60px !important;
+    height: 8px !important;
+  }
+  #hud-desg-wrap {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+  #hud-desg-wrap > span {
+    display: inline-block !important;
+    flex: 0 0 60px !important;
+    width: 60px !important;
+    min-width: 60px !important;
+    max-width: 60px !important;
+    height: 8px !important;
+  }
+  /* ===== CABECERA SUPERIOR COMPACTA ===== */
+  header, .topbar {
+    padding: 4px 10px !important;
+    gap: 5px !important;
+    min-height: 0 !important;
+  }
+  header .pill, .topbar .pill {
+    padding: 2px 8px !important;
+    font-size: 11.5px !important;
+    line-height: 1.25 !important;
+  }
+  header button, .topbar button {
+    padding: 3px 9px !important;
+    font-size: 11.5px !important;
+    line-height: 1.25 !important;
+    min-height: 0 !important;
+  }
+  header input, .topbar input {
+    padding: 3px 8px !important;
+    font-size: 11.5px !important;
+    height: 24px !important;
+  }
+  #rv-top-indices {
+    top: 68px !important;
+    gap: 6px !important;
+  }
+  #rv-top-indices button {
+    padding: 5px 10px !important;
+    font-size: 12px !important;
+  }
+  body.rv-es-movil .map-toolbar.rv-mob-filtros-on {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+    background: rgba(11, 19, 36, 0.96) !important;
+    border-bottom: 1px solid #334155 !important;
+    position: relative !important;
+    z-index: 9998 !important;
+  }
+  /* ===== DESBLOQUEAR CLICS EN BOTONES SUPERIORES ===== */
+  header, .topbar {
+    position: relative !important;
+    z-index: 10050 !important;
+    pointer-events: auto !important;
+  }
+  header button, .topbar button, header input, .topbar input {
+    position: relative !important;
+    z-index: 10051 !important;
+    pointer-events: auto !important;
+  }
+  #rv-top-indices {
+    z-index: 9000 !important;
+    pointer-events: none !important;
+  }
+  #rv-top-indices button {
+    pointer-events: auto !important;
+  }
+  /* ===== HUD INFERIOR SIEMPRE EN UNA SOLA LINEA ===== */
+  #rv-hud-viaje {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    white-space: nowrap !important;
+    min-height: 44px !important;
+    padding: 8px 14px !important;
+    gap: 10px !important;
+    font-size: 13.5px !important;
+    line-height: 1.2 !important;
+  }
+  #rv-hud-viaje > * {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+  #rv-hud-viaje b,
+  #rv-hud-viaje span {
+    font-size: 13.5px !important;
+    white-space: nowrap !important;
+  }
+  #rv-hud-viaje::-webkit-scrollbar {
+    height: 4px;
+  }
+  #rv-hud-viaje::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 99px;
+  }
+</style>
+<style id="rv-estilo-estudio">
+  :root {
+    --bg: #0c0f14;
+    --panel: #131820;
+    --panel-2: #19202b;
+    --line: rgba(255, 255, 255, 0.09);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --ink: #eef1f5;
+    --ink-muted: #98a2b3;
+    --amber: #d99b26;
+    --amber-hover: #e5ab3b;
+  }
+
+  body {
+    background-color: var(--bg) !important;
+    color: var(--ink) !important;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1 {
+    letter-spacing: -0.03em !important;
+    line-height: 1.06 !important;
+    font-weight: 800 !important;
+    color: #f5f7fa !important;
+  }
+
+  h2, h3 {
+    letter-spacing: -0.015em !important;
+    color: #eef1f5 !important;
+  }
+
+  .card, .box, .panel, form {
+    background: var(--panel) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  input, select, textarea {
+    background: #0d1117 !important;
+    border: 1px solid var(--line-strong) !important;
+    border-radius: 6px !important;
+    color: var(--ink) !important;
+    box-shadow: none !important;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none !important;
+    border-color: var(--amber) !important;
+  }
+
+  .btn, button {
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    letter-spacing: 0.01em;
+    transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease !important;
+  }
+
+  .btn-gold, .btn-primary {
+    background: var(--amber) !important;
+    border: 1px solid #b88019 !important;
+    color: #111318 !important;
+    font-weight: 700 !important;
+  }
+
+  .btn-gold:hover, .btn-primary:hover {
+    background: var(--amber-hover) !important;
+  }
+
+  .btn-dark {
+    background: var(--panel-2) !important;
+    border: 1px solid var(--line-strong) !important;
+    color: var(--ink) !important;
+  }
+
+  .btn-dark:hover {
+    background: #222b3a !important;
+  }
+
+  .pill, .tag, .badge {
+    border-radius: 4px !important;
+    border: 1px solid var(--line) !important;
+    box-shadow: none !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.02em;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+</style>
 </head>
 <body>
-  <header>
-    <span class="brand">🚕 RUTAVOY TAXI</span>
-    <span class="pill">Conductor: <b id="tx-user">-</b></span>
-    <span class="pill">Saldo: <b id="tx-saldo">0 R$</b></span>
-    <span class="pill">Vehículo: <b style="color:#fde047">Škoda Superb</b></span>
-    <button type="button" class="btn" id="btn-indice">🗺️ Índice</button><button type="button" class="btn" id="btn-iconos">🔣 Índice iconos</button>
-    <button type="button" class="btn" id="btn-ruta">📋 Ruta</button>
-    <button type="button" class="btn btn-gold" id="btn-pedir">🚕 Pedir carrera</button>
-    <button type="button" class="btn" id="btn-voz">⚪ Manos libres</button>
-    <button type="button" class="btn" id="btn-clave-ia">🧠 Clave IA</button>
-    <input type="text" id="ia-inp" placeholder="Orden a IA..." />
-    <button type="button" class="btn btn-cyan" id="btn-ia-send">✨</button>
-    <span id="viaje-badge">🚕 Sin carrera activa</span>
-    <button type="button" class="btn" id="btn-abrir-hud" style="margin-left:auto">🪟 Abrir HUD</button>
-    <button type="button" class="btn" id="btn-camion">🚛 Camión</button>
-  </header>
 
-  <div id="map"></div>
+<div id="toast-wrap"></div>
 
-  <div id="aviso-puente-taxi" style="display:none;position:fixed;top:48px;right:12px;z-index:2200;align-items:center;gap:8px;background:rgba(15,23,42,.96);border:1.5px solid #f59e0b;border-radius:10px;padding:7px 11px;color:#fde68a;font:700 12px Segoe UI,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.75)"><span>⚠️ Puente cerrado</span><button type="button" class="btn btn-gold" id="btn-conectar-puente">🔌 Conectar puente</button></div><div id="panel-indice" style="display:none;position:fixed;top:46px;left:10px;z-index:2200;background:rgba(15,23,42,.97);border:1.5px solid #facc15;border-radius:10px;padding:10px;min-width:220px;box-shadow:0 10px 30px rgba(0,0,0,.8)"><b style="color:#fde047;display:block;margin-bottom:6px">🗺️ Capas del mapa Taxi</b><label style="display:block;margin:4px 0;cursor:pointer"><input type="checkbox" id="chk-t" checked> 🚕 Paradas Taxi (T)</label><label style="display:block;margin:4px 0;cursor:pointer"><input type="checkbox" id="chk-g" checked> ⛽ Gasolineras (G)</label><label style="display:block;margin:4px 0;cursor:pointer"><input type="checkbox" id="chk-r" checked> 🔧 Talleres (R)</label><label style="display:block;margin:4px 0;cursor:pointer"><input type="checkbox" id="chk-p" checked> ⚓ Puertos (P)</label></div><div id="menu-indice-taxi" style="display:none;position:fixed;top:46px;left:180px;z-index:2300;background:rgba(15,23,42,.98);border:1.5px solid #facc15;border-radius:12px;padding:8px;min-width:230px;box-shadow:0 12px 32px rgba(0,0,0,.85)">
-  <b style="color:#fde047;font-size:11.5px;display:block;padding:4px 8px;border-bottom:1px solid #1e293b;margin-bottom:4px">📑 VENTANAS Y SECCIONES</b>
-  <button type="button" class="btn" data-sec="propiedades" style="width:100%;text-align:left;margin:2px 0;border:0">🏢 Mis Paradas en propiedad</button>
-  <button type="button" class="btn" data-sec="ranking" style="width:100%;text-align:left;margin:2px 0;border:0">🏆 Ranking de Jugadores</button>
-  <button type="button" class="btn" data-sec="comunidad" style="width:100%;text-align:left;margin:2px 0;border:0">💬 Comunidad y Chat</button>
-  <button type="button" class="btn" data-sec="taller" style="width:100%;text-align:left;margin:2px 0;border:0">🔧 Taller y Gasolinera</button>
-  <button type="button" class="btn" data-sec="perfil" style="width:100%;text-align:left;margin:2px 0;border:0">🪪 Mi Ficha de Piloto</button>
-</div>
-<div class="modal-bg" id="modal-seccion">
-  <div class="modal-card" style="width:520px;max-height:82vh;overflow-y:auto" id="modal-seccion-body"></div>
-</div>
-<aside id="drawer-ruta">
-    <div class="box">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <h4>📡 Telemetría Taxi</h4>
-        <button type="button" class="btn" id="btn-cerrar-drawer">✖</button>
+<div id="auth-overlay" class="hero-overlay">
+  <div class="hero-shell rv-portada-columna">
+    <section class="hero-copy">
+      <div class="rv-hero-foto-completa">
+        <div class="rv-hero-izq">
+          <div class="hero-brand">🚛 RUTA<span>VOY</span> • EURO TRUCK SIMULATOR 2</div>
+      <div id="hero-badge" class="beta-badge">🟢 BETA ABIERTA — 100% GRATIS</div>
+      <h1 id="hero-title">Tu carrera de transporte real en <span>ETS2</span>. Cada entrega cuenta.</h1>
+      <p id="hero-sub" class="hero-sub">Conecta tu camión en segundos, conduce sin dañar la carga ni recibir multas, coordina rutas por <b>Radio CB Canal 19</b> y compra ciudades, puertos y gasolineras en el mapa exacto de carreteras.</p>
+          <a id="rv-btn-ir-acceso" href="#rv-acceso-bloque">Entrar o registrarse</a>
+        </div>
+        <div class="rv-hero-der">
+          <div class="rv-hero-truck-banner">
+        <img src="img/portada-rutavoy.jpg" alt="Camión Scania RUTA VOY - Economía Virtual y Mapa GPS en Vivo para Euro Truck Simulator 2" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='img/portada-rutavoy.png';}">
+        <div class="rv-hero-truck-tag">
+          <span>🚛 +1.600 empresas, gasolineras y talleres reales</span>
+          <span>📡 GPS Móvil • Copiloto IA • Radio CB</span>
+        </div>
       </div>
-      <div id="tx-sim-status" style="font-size:12px;color:#cbd5e1">Conectando con puente 8765...</div>
+        </div>
+      </div>
+      <div class="beta-callout">
+        <b>🎁 Empieza desde cero con Licencia Aprendiz + <span class="ui-moneda">R$</span>:</b>
+        <span id="hero-beta"><b>Libertad total de flota</b>: entra y conduce cualquier camión de ETS2 desde el primer kilómetro cobrando el <b>100%</b>, gratis y sin suscripciones.</span>
+      </div>
+      <div class="steps-grid">
+<article class="step-card">
+          <span class="step-num">PASO 1</span>
+          <h3>Conecta ETS2</h3>
+          <p>Descarga el instalador único (.exe) y haz doble clic: instala todo solo en segundos.</p>
+          <a href="RUTAVOY_Instalador.exe" download class="btn btn-gold btn-sm" style="margin-top:6px;text-decoration:none;display:inline-block">📥 Descargar Instalador Automático (.exe)</a>
+        </article>
+        <article class="step-card"><span class="step-num">PASO 2</span><h3>Flota libre y sin límite de km</h3><p>Conduce cualquier camión de ETS2 desde el primer día cobrando el 100%, reposta en ruta y haz convoy con amigos.</p></article>
+        <article class="step-card"><span class="step-num">PASO 3</span><h3>+20% en propiedades y crece</h3><p>Entrega con 0% daño y en propiedades de otros jugadores (+20% extra). Compra gasolineras, talleres, áreas o puertos y cobra comisiones reales.</p></article>
+      </div>
+      <div class="trust-row">
+        <span class="trust-chip">🗺️ Mapa exacto ETS2 (Iberia, Francia, Italia y Base)</span>
+        <span class="trust-chip">📻 Radio CB Canal 19 y Chat en vivo</span>
+        <span class="trust-chip">🚛 Bonus Convoy +15%</span>
+        <span class="trust-chip">🛡️ Economía anti-trampas</span>
+      </div>
+    
+</section>
+
+    <figure class="rv-preview-mapa rv-solo-portada">
+      <figcaption class="rv-preview-mapa-bar">
+        <span>Así se ve RUTAVOY por dentro</span>
+        <span style="color:#38bdf8">GPS en vivo · Nodos · Copiloto IA · Telemetría</span>
+      </figcaption>
+      <img src="img/vista-mapa-rutavoy.png?v=20261218002504" alt="Panel interno de RUTAVOY con mapa GPS en vivo de carreteras ETS2, nodos, copiloto por voz y barra de desgaste">
+    </figure>
+    <section id="rv-acceso-bloque" class="auth-card" aria-label="Acceso de camioneros">
+      <h2 style="margin-top:0;margin-bottom:4px;font-size:20px">🚛 Sube a cabina</h2>
+      <p style="color:var(--muted);font-size:13px;margin-top:0;margin-bottom:12px">Entra con tu cuenta o crea tu licencia de transportista en 10 segundos.</p>
+      <button type="button" class="btn btn-cyan" style="width:100%;margin-bottom:10px;font-weight:900;box-shadow:0 4px 14px rgba(56,189,248,0.35)" onclick="abrirModal('modal-instrucciones')">📖 Cómo funciona RUTAVOY (Guía y Conector)</button>
+      <button id="btn-voz-portada" type="button" class="btn btn-dark btn-sm" style="width:100%;margin-bottom:10px;border:1px solid var(--gold);color:var(--gold);font-weight:700" onclick="window.rtBienvenidaPortada(true)">🔊 Escuchar presentación de RUTAVOY</button>
+      <div class="auth-tabs">
+        <button id="auth-tab-login" type="button" class="active" onclick="verAuthTab('login')">Iniciar Sesión</button>
+        <button id="auth-tab-registro" type="button" onclick="verAuthTab('registro')">Crear Cuenta</button>
+      </div>
+      <div id="auth-panel-login">
+        <input id="login-email" type="email" autocomplete="email" placeholder="Correo electrónico">
+        <div class="pass-wrap">
+          <input id="login-pass" type="password" autocomplete="current-password" placeholder="Contraseña" onkeydown="if(event.key==='Enter')login()">
+          <button type="button" class="pass-eye" aria-label="Mostrar contraseña" onclick="togglePass('login-pass')">👁️</button>
+        </div>
+        <button id="btn-login" type="button" class="btn btn-gold" onclick="login()">Arrancar motor (Entrar)</button>
+        <div style="text-align:right;margin-top:8px"><button type="button" class="btn-link" onclick="recuperarPass()">¿Olvidaste tu contraseña?</button></div>
+      </div>
+      <div id="auth-panel-registro" class="hidden">
+        <input id="reg-apodo" type="text" autocomplete="username" maxlength="20" placeholder="Apodo de conductor (letras, números y _)">
+        <p class="auth-hint">Mínimo 3 caracteres. Este nombre será público y único.</p>
+        <input id="reg-email" type="email" autocomplete="email" placeholder="Correo electrónico">
+        <div class="pass-wrap">
+          <input id="reg-pass" type="password" autocomplete="new-password" placeholder="Contraseña (mín. 6)">
+          <button type="button" class="pass-eye" aria-label="Mostrar contraseña" onclick="togglePass('reg-pass')">👁️</button>
+        </div>
+        <input id="reg-pass2" type="password" autocomplete="new-password" placeholder="Confirmar contraseña" onkeydown="if(event.key==='Enter')registro()">
+        <div id="padrino-display-wrap" class="hidden">
+          <label class="lbl">Tu padrino de ruta:</label>
+          <input id="reg-padrino-fixed" type="text" readonly style="background:#090d16;color:var(--muted);border-style:dashed;">
+        </div>
+        <input id="reg-padrino" type="text" class="hidden" autocomplete="off" maxlength="20">
+        <label class="chk-row" style="margin-top:10px;font-size:11.5px;color:#cbd5e1">
+          <input id="reg-acepto" type="checkbox">
+          <span>Acepto los <button type="button" class="btn-link" onclick="abrirLegal('terminos')">Términos de Uso</button> y la <button type="button" class="btn-link" onclick="abrirLegal('privacidad')">Política de Privacidad</button>.</span>
+        </label>
+        <button id="btn-registro" type="button" class="btn btn-green" onclick="registro()">Crear cuenta gratis (Acceso inmediato)</button>
+      </div>
+      <p id="auth-msg" class="auth-msg err"></p>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:11px;color:var(--muted)">
+        <button type="button" class="btn-link" onclick="abrirLegal('aviso')">⚖️ Aviso Legal</button>
+        <button type="button" class="btn-link" onclick="abrirLegal('privacidad')">🔒 Privacidad (RGPD)</button>
+        <button type="button" class="btn-link" onclick="abrirLegal('cookies')">🍪 Cookies Técnicas</button>
+        <button type="button" class="btn-link" onclick="abrirLegal('terminos')">📜 Reglas y Términos</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="modal-transf" class="overlay hidden">
+  <div class="modal">
+    <h3 style="margin-top:0;color:var(--gold)">⚠️ Confirmar envío</h3>
+    <p id="transf-texto" style="font-size:14px;line-height:1.5"></p>
+    <p style="font-size:12px;color:var(--red);background:#2a1215;padding:10px;border-radius:8px">RUTAVOY no se hace responsable de este tipo de transacciones entre jugadores.</p>
+    <button type="button" class="btn btn-green" onclick="confirmarEnvio()">Sí, estoy de acuerdo y enviar</button>
+    <button type="button" class="btn btn-dark" onclick="cerrarModal('modal-transf')">Cancelar</button>
+  </div>
+</div>
+
+<div id="modal-nodo" class="overlay hidden"><div class="modal" id="ficha-nodo-body"></div></div>
+<div id="modal-camion" class="overlay hidden"><div class="modal" id="ficha-camion-body"></div></div>
+<div id="modal-stripe" class="overlay hidden"><div class="modal" id="stripe-body"></div></div>
+<div id="modal-piloto" class="overlay hidden"><div class="modal" style="max-width:480px" id="ficha-piloto-body"></div></div>
+<div id="modal-instrucciones" class="overlay hidden" style="z-index:100002">
+  <div class="modal" style="max-width:600px;max-height:88vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0;color:var(--gold);font-size:18px">📖 Cómo funciona RUTAVOY</h3>
+      <button type="button" class="btn btn-dark btn-sm" onclick="cerrarModal('modal-instrucciones')">✖</button>
     </div>
-    <div class="box" id="box-carrera-detalle">
-      <h4>🚕 Carrera en curso</h4>
-      <div id="tx-carrera-info" style="font-size:12px;color:#cbd5e1">Sin carrera activa. Pulsa <b>Pedir carrera</b> para recoger un pasajero.</div>
+    <div style="background:rgba(56,189,248,0.10);border:1px solid var(--cyan);border-radius:10px;padding:12px;margin-bottom:12px;font-size:13px;line-height:1.55">
+      <b>1. Conecta ETS2 una sola vez:</b> descarga e instala <a href="RUTAVOY_Instalador.exe" style="color:var(--cyan);font-weight:800">RUTAVOY_Instalador.exe</a> y ábrelo antes de rodar.<br>
+      <b>2. Flota 100% libre:</b> conduce cualquier camión de ETS2 desde el primer día cobrando el <b>100%</b>, gratis y sin suscripciones.<br>
+      <b>3. Rutas y pagos automáticos:</b> coge cualquier carga en ETS2 y RUTAVOY fija origen, destino y pago neto desde el primer kilómetro. Al descargar cobras solo.<br>
+      <b>4. Propiedades en el mapa:</b>
+      <ul style="margin:6px 0 0 18px;padding:0">
+        <li><b>⛽ Gasolineras:</b> el dueño cobra el <b>35%</b> cuando otro piloto reposta en ETS2 y arranca.</li>
+        <li><b>🔧 Talleres:</b> el dueño cobra el <b>40%</b> cuando otro piloto repara daños reales en ETS2.</li>
+        <li><b>⛴️ Puertos:</b> el dueño cobra el <b>25%</b> cuando otro piloto embarca en ferry o tren.</li>
+        <li><b>🏢 Empresas:</b> entregar en una propiedad de otro jugador suma <b>+20%</b> extra (+20% también si es tuya).</li>
+      </ul>
     </div>
-    <div class="box">
-      <h4>💡 Leyenda Taxi</h4>
-      <div style="font-size:11.5px;color:#94a3b8;line-height:1.6">
-        • <b style="color:#4ade80">T Verde</b>: Parada libre (35.000 R$)<br>
-        • <b style="color:#fde047">T Dorada</b>: Parada con dueño<br>
-        • <b style="color:#facc15">━━━</b> Ruta activa del pasajero
+    <p style="font-size:12.5px;color:var(--muted);margin:0">🎙️ <b>Copiloto por voz:</b> si configuras tu clave de Gemini, la IA local se desactiva sola. Usa el botón <b>Gemini: ON / IA Local: ON</b> de la barra superior para alternar cuando quieras.</p>
+    <button type="button" class="btn btn-gold" style="width:100%;margin-top:12px;font-weight:800" onclick="cerrarModal('modal-instrucciones')">Entendido, ¡a la carretera!</button>
+  </div>
+</div>
+<div id="modal-soporte" class="overlay hidden" style="z-index:100005">
+  <div class="modal" style="max-width:460px">
+    <h3 style="margin-top:0;color:var(--cyan)">💬 Soporte RUTAVOY</h3>
+    <div id="soporte-user-box">
+      <textarea id="soporte-txt" rows="3" placeholder="Escribe tu duda o reporte para el Admin..."></textarea>
+      <button type="button" class="btn btn-gold" onclick="enviarSoporte()">Enviar mensaje a Soporte</button>
+    </div>
+    <div id="soporte-lista" style="margin-top:12px"></div>
+    <button type="button" class="btn btn-dark" onclick="cerrarModal('modal-soporte')">Cerrar</button>
+  </div>
+</div>
+
+<div id="modal-legal" class="overlay hidden" style="z-index:100001">
+  <div class="modal" style="max-width:560px">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      <button type="button" class="btn btn-dark btn-sm" onclick="abrirLegal('aviso')">⚖️ Aviso Legal</button>
+      <button type="button" class="btn btn-dark btn-sm" onclick="abrirLegal('privacidad')">🔒 Privacidad</button>
+      <button type="button" class="btn btn-dark btn-sm" onclick="abrirLegal('cookies')">🍪 Cookies</button>
+      <button type="button" class="btn btn-dark btn-sm" onclick="abrirLegal('terminos')">📜 Términos</button>
+    </div>
+    <div id="legal-body" style="font-size:12.5px;line-height:1.6;color:#cbd5e1"></div>
+    <button type="button" class="btn btn-gold" style="margin-top:12px" onclick="cerrarModal('modal-legal')">Cerrar</button>
+  </div>
+    </div>
+  </div>
+
+  
+</div>
+</div>
+<header>
+  <h2>RUTA<span>VOY</span></h2>
+  <div class="pill">Conductor: <b id="ui-apodo">-</b></div>
+  <div class="pill">Saldo: <b id="ui-saldo">0 R$</b></div>
+  <div class="pill">Base: <b id="ui-ubic">-</b></div>
+  <div class="pill">Camión: <b id="ui-camion">RENAULT_T</b></div>
+  <button id="btn-admin-millon" type="button" class="pill hidden" style="background:#7c3aed;color:#fff;cursor:pointer" onclick="adminMillon()">🧪 +1M <span class="ui-moneda">R$</span></button>
+  <button type="button" class="btn btn-cyan btn-sm" style="margin:0 0 0 auto;font-weight:900;box-shadow:0 0 12px rgba(56,189,248,0.55);letter-spacing:.03em" onclick="abrirModal('modal-instrucciones')">📖 INSTRUCCIONES</button>
+  
+  <button id="btn-voice-mute" type="button" onclick="window.rvVoiceCopilot && window.rvVoiceCopilot.toggleMute()" class="pill" style="cursor:pointer" title="Activar/Silenciar voz del copiloto">🔊 Voz: ON</button>
+  <button id="btn-voice-mic" type="button" onclick="window.rvVoiceCopilot && window.rvVoiceCopilot.toggleListening()" class="pill" style="cursor:pointer;font-weight:800" title="Hablar con el copiloto (o pulsa Espacio en el mapa)">🎙️ Copiloto</button>
+  <button id="btn-voice-handsfree" type="button" onclick="window.rvVoiceCopilot && window.rvVoiceCopilot.toggleHandsFree()" class="pill" style="cursor:pointer;font-weight:800" title="Escucha continua: di Oye o Copiloto para hablar sin tocar nada">⚪ Manos libres</button>
+  <button id="btn-gemini-ai" type="button" onclick="window.rvGeminiBrain && window.rvGeminiBrain.promptApiKey()" class="pill" style="cursor:pointer;font-weight:800" title="Conectar tu API Key gratuita de Google AI Studio">🧠 IA</button>
+  <input id="input-text-cmd" type="text" placeholder="Orden al copiloto (o Espacio)..." style="width:185px;max-width:45vw;padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:#090d16;color:#f8fafc;font-size:12px;margin:0">
+  <button type="button" class="pill" style="cursor:pointer" onclick="salir()">Salir</button>
+</header>
+
+<div id="notam-bar" class="notam-bar notam-info hidden"></div>
+
+<nav class="tabs" aria-label="Navegación principal">
+  <button type="button" class="active" onclick="verTab('mapa', this)">🗺️ Mapa</button>
+  <button type="button" onclick="verTab('flota', this)">🚛 Flota</button>
+  <button type="button" onclick="verTab('nodos', this)">🏭 Nodos</button>
+  <button type="button" onclick="verTab('misnodos', this)">⭐ Mis Nodos</button>
+  <button type="button" onclick="verTab('enviar', this)">🤝 Mercado / <span class="ui-moneda">R$</span></button>
+  <button type="button" onclick="verTab('pasaporte', this)">🎖️ Pasaporte</button>
+  <button type="button" onclick="verTab('radio', this)">📻 Radio CB</button>
+<button type="button" onclick="verTab('vtcs', this)">🏢 VTCs</button>
+  <button id="tab-btn-admin" type="button" class="hidden" onclick="verTab('admin', this)">🛡️ Admin</button>
+</nav>
+
+<main id="app-main" class="main">
+  <div class="map-wrap">
+    <div class="map-toolbar">
+      <button type="button" class="map-chip active" onclick="aplicarFiltroMapa('todos', this)">🌍 Todos</button>
+      <button type="button" class="map-chip" onclick="aplicarFiltroMapa('dueno', this)">👑 Con dueño</button>
+      <button type="button" class="map-chip" onclick="aplicarFiltroMapa('mias', this)">⭐ Mis nodos</button>
+      
+      
+      <button type="button" class="map-chip" onclick="aplicarFiltroMapa('gas', this)">⛽ Gasolineras</button>
+<button type="button" class="map-chip" onclick="aplicarFiltroMapa('empresa', this)">🏢 Empresas</button>
+      <button type="button" class="map-chip" onclick="aplicarFiltroMapa('taller', this)">🔧 Talleres</button>
+      <button id="btn-seguir" type="button" class="map-chip" onclick="toggleSeguirCamion()">🎯 Seguir mi camión</button>
+      <span id="map-count" class="map-count">📍 0 nodos</span>
+    </div>
+    <div id="map"></div>
+  </div>
+
+  <aside class="sidebar">
+    <div id="tab-mapa">
+<div class="box">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0">📡 ETS2 en vivo</h3>
+          <a href="RUTAVOY_Instalador.exe" download class="btn btn-gold btn-sm" style="text-decoration:none;margin:0">📥 Instalador .exe</a>
+        </div>
+        <div id="sim-status" style="font-size:13px;color:var(--muted);margin-top:6px">Buscando puente_rutavoy.exe (C:\RUTAVOY) en puerto 8765...</div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <span style="font-size:12px;color:var(--muted)">🚛 La ruta y el pago se cargan automáticamente al coger carga en ETS2.</span>
+        </div>
+        <div id="ruta-est" style="margin-top:8px;font-size:13px;color:var(--gold)"></div>
+      </div>
+
+      <div id="cobro-log" class="box hidden" style="border-color:var(--green)">
+        <h3>💰 ¡Entrega Cobrada!</h3>
+        <div id="cobro-msg" style="font-size:13px;margin:0"></div>
+      </div>
+
+      
+
+      
+
+      
+
+      <div class="box">
+        <div id="lista-emergencias" class="hidden"></div><div id="lista-calientes" class="hidden"></div><h3>💡 Leyenda del mapa</h3>
+        <p style="font-size:12px;color:var(--muted);line-height:1.6;margin:0">
+          • <b>[P] Grande</b>: Mega-Puerto<br>
+          • <b>[A] Pequeño</b>: Área descanso | <b>(G) Círculo</b>: Gasolinera<br>
+          • <span style="color:var(--green)"><b>Verde</b></span>: Libre | <span style="color:var(--gold)"><b>Dorado</b></span>: Con dueño | <span style="color:#f97316"><b>Naranja</b></span>: Caliente<br>
+          • <span style="color:var(--cyan)">━━</span> Salida | <span style="color:var(--gold)">┅┅</span> Destino | <span style="color:var(--red)">┅┅</span> Bloqueado / Sin comb.
+        </p>
+      </div>
+    </div>
+
+    <div id="tab-flota" class="hidden">
+      <div class="box">
+        <h3>🚛 Cabezas Tractoras</h3>
+        <div id="flota-msg" style="font-size:12px;margin-bottom:6px;color:var(--cyan)"></div>
+        <div id="lista-flota"></div>
+      </div>
+    </div>
+
+    <div id="tab-nodos" class="hidden">
+      <div class="box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <h3 style="margin:0">🏭 Buscar Ciudad / Gasolinera</h3>
+          <button type="button" class="btn btn-dark btn-sm" onclick="cargarCacheNodos(true)">🔄 Caché</button>
+        </div>
+        <div id="cache-info" style="font-size:11px;color:var(--muted);margin-top:4px"></div>
+        <input id="buscar-nodo" type="text" autocomplete="off" placeholder="Nombre, código o país (ej: Madrid, Lyon, Roma)" oninput="buscarNodo()">
+        <div id="res-nodo" style="margin-top:8px"></div>
+      </div>
+
+      <div class="box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <h3 style="margin:0">➕ Proponer área / gasolinera</h3>
+          <button type="button" class="btn btn-dark btn-sm" onclick="toggleProponerBox()">Abrir</button>
+        </div>
+        <div id="box-proponer" class="hidden" style="margin-top:8px">
+          <p style="font-size:11px;color:var(--muted);margin:0 0 6px">¿Falta una gasolinera o área de servicio? Envíala para que Admin la apruebe.</p>
+          <div class="grid2">
+            <input id="prop-cod" placeholder="Código (ej: ES_DESPEN)" style="text-transform:uppercase">
+            <select id="prop-cat"><option value="AREA">AREA</option><option value="GASOLINERA">GASOLINERA</option><option value="PUERTO">PUERTO</option></select>
+          </div>
+          <input id="prop-nombre" placeholder="Nombre del lugar">
+          <div class="grid2"><input id="prop-pais" placeholder="País"><input id="prop-det" placeholder="Detalle (ej: A-4 km 245)"></div>
+          <div class="grid2"><input id="prop-x" type="number" step="any" placeholder="Coord X ETS2"><input id="prop-y" type="number" step="any" placeholder="Coord Y (Z) ETS2"></div>
+          <button type="button" class="btn btn-dark btn-sm" style="margin-top:6px" onclick="usarGpsEn('prop-x','prop-y')">🚛 Usar mi GPS de ETS2</button>
+          <button type="button" class="btn btn-cyan" onclick="enviarPropuestaNodo()">Enviar propuesta a Admin</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-misnodos" class="hidden">
+      <div class="box"><h3>⭐ Mis Propiedades (<span id="count-nodos">0</span>)</h3><div id="lista-misnodos"></div></div>
+      <div class="box"><h3>💰 Tasas cobradas recientes</h3><div id="lista-pasivos" style="font-size:12px;color:var(--muted)">Sin visitas ajenas recientes</div></div>
+    </div>
+
+    <div id="tab-enviar" class="hidden">
+      <div class="box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+          <h3 style="margin:0">🤝 Mercado P2P (Jugadores)</h3>
+          <button type="button" class="btn btn-dark btn-sm" onclick="cargarMercadoP2P()">🔄</button>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin:0 0 8px">Compra o vende nodos y camiones en <span class="ui-moneda">R$</span>. Requiere al menos 5 viajes oficiales.</p>
+        <div id="lista-mercado-p2p" style="font-size:12px;color:var(--muted)">Cargando ofertas...</div>
+      </div>
+
+      <div class="box">
+        <h3>💸 Enviar <span class="ui-moneda">R$</span> a otro conductor</h3>
+        <input id="env-apodo" type="text" autocomplete="off" spellcheck="false" list="dl-pilotos" placeholder="Apodo del conductor destino" oninput="buscarPilotosAutocompletado(this.value)">
+        <datalist id="dl-pilotos"></datalist>
+        <input id="env-cant" type="number" min="1" step="1" placeholder="Cantidad">
+        <button type="button" class="btn btn-gold" onclick="abrirConfirmEnvio()">Preparar envío</button>
+      </div>
+      <div class="box"><h3>📜 Mis últimas transferencias</h3><div id="lista-transf"></div></div>
+    </div>
+
+    <div id="tab-pasaporte" class="hidden">
+      <div class="box"><h3>🎖️ Mis Medallas</h3><div id="lista-medallas"></div></div>
+      <div class="box"><h3>🚛 Mi Tacógrafo / Diario</h3><div id="logbook-stats" style="font-size:12px;color:var(--muted);margin-bottom:6px"></div><div id="lista-logbook"></div></div>
+      <div class="box"><h3>🏆 Ranking Mundial (por viajes)</h3><div id="lista-ranking" class="rank-wrap"></div></div>
+    </div>
+
+    <div id="tab-radio" class="hidden">
+      <div class="box" style="padding:8px">
+        <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:6px">Canales de Radio CB</div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <button type="button" class="btn btn-dark btn-sm" style="text-align:left;display:flex;justify-content:space-between" onclick="unirseCanalVoz('canal19', '27.185')">
+            <span>📻 Canal 19 Carretera</span><b style="color:var(--gold)">27.185 MHz</b>
+          </button>
+          <button type="button" class="btn btn-dark btn-sm" style="text-align:left;display:flex;justify-content:space-between" onclick="unirseCanalVoz('canal9', '27.065')">
+            <span>🚨 Canal 9 Convoy / Auxilio</span><b style="color:var(--cyan)">27.065 MHz</b>
+          </button>
+        </div>
+
+        <div id="panel-voz-activa" class="hidden" style="margin-top:8px;padding:8px;border-radius:8px;background:#060910;border:1px solid var(--border)">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:12px;color:var(--green)">🟢 Conectado: <b id="lbl-voz-canal">-</b></span>
+            <button type="button" class="btn btn-red btn-sm" onclick="salirCanalVoz()">Desconectar</button>
+          </div>
+          <div style="margin-top:6px;display:flex;gap:6px;align-items:center">
+            <button id="btn-ptt" type="button" class="btn btn-gold btn-sm" style="flex:1" onmousedown="iniciarPTT()" onmouseup="soltarPTT()" ontouchstart="iniciarPTT()" ontouchend="soltarPTT()">
+              🎙️ PULSAR PARA HABLAR (Espacio)
+            </button>
+            <label class="chk-row" style="margin:0;font-size:11px">
+              <input id="chk-efecto-radio" type="checkbox" checked> Filtro CB
+            </label>
+          </div>
+          <div id="usuarios-voz" style="font-size:11px;color:var(--muted);margin-top:6px">En frecuencia: tú</div>
+        </div>
+
+        <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;margin:12px 0 6px">Canales de Texto</div>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="map-chip active" id="chip-ch-general" onclick="cambiarCanalTexto('general')"># general</button>
+          <button type="button" class="map-chip" id="chip-ch-despacho" onclick="cambiarCanalTexto('despacho')"># convoy</button>
+        </div>
+      </div>
+
+      <div class="box" style="display:flex;flex-direction:column;height:340px;padding:10px">
+        <div id="chat-mensajes" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:8px;padding-right:4px">
+          <span style="color:var(--muted);font-size:12px">Cargando mensajes...</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          <input id="chat-input" placeholder="Mensaje a la emisora..." style="margin-top:0" onkeydown="if(event.key==='Enter')enviarMensajeChat()">
+          <button type="button" class="btn btn-cyan btn-sm" onclick="enviarMensajeChat()">Transmitir</button>
+        </div>
+      </div>
+    </div>
+<div id="tab-vtcs" class="hidden">
+      <div id="vtcs-no-unido">
+        <div class="box">
+          <h3 style="color:var(--gold)">🏢 Empresas de Transporte (VTCs)</h3>
+          <p style="font-size:12px;color:var(--muted);line-height:1.5">Únete a una VTC o funda la tuya propia. Comparte caja común, haz convoyes con tu etiqueta y compite en el ranking de empresas.</p>
+          <button type="button" class="btn btn-gold" onclick="toggleFundarVtcBox()">🏗️ Fundar nueva VTC (150.000 R$)</button>
+        </div>
+
+        <div id="box-fundar-vtc" class="box hidden" style="margin-top:10px;border-color:var(--gold)">
+          <h3 style="margin-top:0">Fundar VTC</h3>
+          <label class="lbl">Nombre de la empresa</label><input id="vtc-in-nombre" placeholder="Ej: Transportes Ibéricos S.L.">
+          <label class="lbl">Etiqueta / Tag (2 a 5 letras)</label><input id="vtc-in-tag" placeholder="Ej: [TIB]" style="text-transform:uppercase" maxlength="5">
+          <label class="lbl">Descripción o lema</label><textarea id="vtc-in-desc" rows="2" placeholder="Rutas por toda Europa..."></textarea>
+          <button type="button" class="btn btn-green" style="margin-top:8px" onclick="fundarVtc()">Registrar VTC oficial</button>
+        </div>
+
+        <div class="box" style="margin-top:10px">
+          <h3>📋 Listado de VTCs registradas</h3>
+          <div id="lista-todas-vtcs" style="font-size:12px;color:var(--muted)">Cargando VTCs...</div>
+        </div>
+      </div>
+
+      <div id="vtcs-unido" class="hidden">
+        <div class="box" style="border-color:var(--gold)">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3 id="mi-vtc-titulo" style="margin:0;color:var(--gold)">-</h3>
+            <button type="button" class="btn btn-red btn-sm" onclick="salirVtc()">🚪 Abandonar VTC</button>
+          </div>
+          <p id="mi-vtc-desc" style="font-size:12px;color:var(--muted);margin:6px 0"></p>
+          <div class="stat-grid" style="margin-top:8px">
+            <div class="stat-card"><small>Caja Común</small><b id="mi-vtc-caja" style="color:var(--green)">0 R$</b></div>
+            <div class="stat-card"><small>Tu Rol</small><b id="mi-vtc-rol" style="color:var(--cyan)">Miembro</b></div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:6px">
+            <input id="donar-vtc-cant" type="number" min="10" placeholder="Cantidad R$ a donar" style="margin-top:0">
+            <button type="button" class="btn btn-gold btn-sm" style="margin-top:0" onclick="donarAcajaVtc()">Donar a Caja</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <h3>👥 Compañeros de empresa</h3>
+          <div id="mi-vtc-miembros" style="font-size:12px;color:var(--muted)">Cargando miembros...</div>
+        </div>
+      </div>
+    </div>
+<div id="tab-admin" class="hidden">
+      <div class="adm-tabs">
+        <button type="button" class="active" onclick="verAdminTab('resumen', this)">📊 Resumen</button>
+        <button type="button" onclick="verAdminTab('flota', this)">🚛 Flota</button>
+        <button type="button" onclick="verAdminTab('nodos', this)">🏭 Nodos</button>
+        <button type="button" onclick="verAdminTab('eco', this)">⚙️ Economía</button>
+        <button type="button" onclick="verAdminTab('notam', this)">📢 Portada</button>
+        <button type="button" onclick="verAdminTab('pilotos', this)">👥 Pilotos</button>
+      </div>
+
+      <div id="adm-panel-resumen">
+        <div class="box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <h3 style="margin:0">📊 Estado del servidor</h3>
+            <button type="button" class="btn btn-dark btn-sm" onclick="cargarAdminStats()">🔄</button>
+          </div>
+          <div id="adm-stats-grid" class="stat-grid"></div>
+        </div>
+        <div class="box"><h3>🔎 Últimos 10 viajes (Auditoría)</h3><div id="adm-audit-viajes"></div></div>
+      </div>
+
+      <div id="adm-panel-flota" class="hidden">
+        <div class="box">
+          <h3>🚛 Añadir / Editar Camión</h3>
+          <label class="lbl">Cargar camión existente o crear nuevo</label>
+          <select id="adm-av-sel" onchange="admCargarCamionForm(this.value)"></select>
+          <div class="grid2">
+            <div><label class="lbl">ID (ej: SCANIA_S)</label><input id="adm-av-id" style="text-transform:uppercase" placeholder="ID único"></div>
+            <div><label class="lbl">Chasis / Cat</label><select id="adm-av-cat"><option value="4x2">4x2</option><option value="6x2">6x2</option><option value="6x4">6x4</option><option value="Pesado 8x4">Pesado 8x4</option></select></div>
+          </div>
+          <label class="lbl">Nombre</label><input id="adm-av-nombre" placeholder="Ej: Scania S 770 V8">
+          <label class="lbl">Descripción</label><textarea id="adm-av-desc" rows="2"></textarea>
+          <div class="grid2">
+            <div><label class="lbl">Multiplicador</label><input id="adm-av-mult" type="number" step="0.1" value="1.5"></div>
+            <div><label class="lbl">Autonomía máx (km)</label><input id="adm-av-maxkm" type="number" step="50" value="1800"></div>
+          </div>
+          <div class="grid2">
+            <div><label class="lbl">Potencia</label><input id="adm-av-pot" placeholder="530 CV"></div>
+            <div><label class="lbl">Chasis</label><input id="adm-av-chasis" placeholder="4x2"></div>
+          </div>
+          <div class="grid2">
+            <div><label class="lbl">Peso máx carga (t)</label><input id="adm-av-peso" type="number" value="26"></div>
+            <div><label class="lbl">Orden</label><input id="adm-av-orden" type="number" value="50"></div>
+          </div>
+          <div class="grid2">
+            <div><label class="lbl">Precio <span class="ui-moneda">R$</span></label><input id="adm-av-pvm" type="number" value="100000"></div>
+            <div><label class="lbl">Precio ref. €</label><input id="adm-av-peur" type="number" step="0.5" value="5"></div>
+          </div>
+          <label class="lbl">Alias ETS2 (separados por comas)</label><input id="adm-av-alias" placeholder="Ej: SCANIA, S770">
+          <label class="chk-row"><input id="adm-av-pesadas" type="checkbox"> Solo cargas pesadas</label>
+          <label class="chk-row"><input id="adm-av-activo" type="checkbox" checked> Activo en tienda</label>
+          <input id="adm-av-file" type="file" accept="image/*" class="hidden" onchange="admPrepFotoCamion(this)">
+          <button type="button" class="btn btn-dark" onclick="document.getElementById('adm-av-file').click()">📷 Seleccionar foto WebP (&lt;10 KB)</button>
+          <div id="adm-av-foto-msg" style="font-size:11px;color:var(--cyan);margin-top:4px"></div>
+          <button type="button" class="btn btn-green" onclick="admGuardarCamion()">💾 Guardar camión</button>
+          <div class="grid2" style="margin-top:6px">
+            <button type="button" class="btn btn-dark" onclick="admEliminarCamion(false)">🚫 Descatalogar</button>
+            <button type="button" class="btn btn-red" onclick="admEliminarCamion(true)">🗑️ Eliminar</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="adm-panel-nodos" class="hidden">
+        <div class="box">
+          <h3>🏭 Añadir / Editar Nodo</h3>
+          <div style="display:flex;gap:6px">
+            <input id="adm-ap-cod" placeholder="Código (ej: ES_MADRID)" style="margin-top:0;text-transform:uppercase">
+            <button type="button" class="btn btn-dark btn-sm" onclick="admCargarNodo()">Cargar</button>
+          </div>
+          <label class="lbl">Nombre</label><input id="adm-ap-nombre">
+          <div class="grid2">
+            <div><label class="lbl">País</label><input id="adm-ap-pais"></div>
+            <div><label class="lbl">Categoría</label><select id="adm-ap-cat"><option value="AREA">AREA</option><option value="GASOLINERA">GASOLINERA</option><option value="PUERTO">PUERTO</option></select></div>
+          </div>
+          <label class="lbl">Detalle</label><input id="adm-ap-det">
+          <div class="grid2">
+            <div><label class="lbl">Coord X ETS2</label><input id="adm-ap-x" type="number" step="any"></div>
+            <div><label class="lbl">Coord Y (Z) ETS2</label><input id="adm-ap-y" type="number" step="any"></div>
+          </div>
+          <div class="grid2" style="margin-top:6px">
+            <button type="button" class="btn btn-dark btn-sm" onclick="usarGpsEn('adm-ap-x','adm-ap-y')">🚛 GPS ETS2</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="activarPinMapa()">📍 Pinchar mapa</button>
+          </div>
+          <label class="chk-row"><input id="adm-ap-cal" type="checkbox"> 🔥 Nodo Caliente</label>
+          <label class="chk-row"><input id="adm-ap-liberar" type="checkbox"> Liberar dueño</label>
+          <input id="adm-ap-file" type="file" accept="image/*" class="hidden" onchange="admPrepFotoNodo(this)">
+          <button type="button" class="btn btn-dark" onclick="document.getElementById('adm-ap-file').click()">📷 Foto WebP (&lt;10 KB)</button>
+          <div id="adm-ap-foto-msg" style="font-size:11px;color:var(--cyan);margin-top:4px"></div>
+          <button type="button" class="btn btn-green" onclick="admGuardarNodo()">💾 Guardar nodo</button>
+          <div class="grid2" style="margin-top:6px">
+            <button type="button" class="btn btn-gold" onclick="admRotarCalientes()">🔥 Rotar calientes</button>
+            <button type="button" class="btn btn-red" onclick="admEliminarNodo()">🗑️ Eliminar</button>
+          </div>
+        </div>
+        <div class="box"><h3>📬 Propuestas de jugadores</h3><div id="adm-lista-propuestas"></div></div>
+      </div>
+
+      <div id="adm-panel-eco" class="hidden">
+        <div class="box">
+          <h3>⚙️ Economía y Precios</h3>
+          <div class="grid2">
+            <div><label class="lbl">Moneda</label><input id="cfg-moneda"></div>
+            <div><label class="lbl">Mult. Evento (×)</label><input id="cfg-mult-ev" type="number" step="0.1"></div>
+          </div>
+          <div class="grid2">
+            <div><label class="lbl">Saldo inicial</label><input id="cfg-saldo-ini" type="number"></div>
+            <div><label class="lbl">Camión inicial</label><input id="cfg-av-ini" style="text-transform:uppercase"></div>
+          </div>
+          <div class="grid2">
+            <div><label class="lbl">Tope base viaje</label><input id="cfg-tope-base" type="number"></div>
+            <div><label class="lbl">Versión catálogo</label><input id="cfg-cat-ver" type="number"></div>
+          </div>
+          <div class="grid2">
+            <div><label class="lbl">Tarifa fija</label><input id="cfg-tar-fija" type="number" step="1"></div>
+            <div><label class="lbl">Tarifa por km</label><input id="cfg-tar-km" type="number" step="0.1"></div>
+          </div>
+          <div class="grid2">
+            <div><label class="lbl">Vel. máx realista (km/h)</label><input id="cfg-real-vel" type="number"></div>
+            <div><label class="lbl">Bonus realista %</label><input id="cfg-real-pct" type="number" step="0.01"></div>
+          </div>
+          <div class="grid2">
+            <div style="display:none"><label class="lbl">Bonus 0% daño (%)</label><input id="cfg-vip-pct" type="number" step="0.01"></div>
+            <div><label class="lbl">Bonus Convoy %</label><input id="cfg-convoy-pct" type="number" step="0.01"></div>
+          </div>
+          <div class="grid2">
+            <div><label class="lbl">Precio GASOLINERA</label><input id="cfg-p-gas" type="number"></div>
+            <div><label class="lbl">Precio AREA</label><input id="cfg-p-area" type="number"></div>
+          </div>
+          <div class="grid2">
+            <div><label class="lbl">Precio BASE</label><input id="cfg-p-base" type="number"></div>
+            <div><label class="lbl">Precio PUERTO</label><input id="cfg-p-puerto" type="number"></div>
+          </div>
+          <button type="button" class="btn btn-green" onclick="admGuardarEco()">💾 Guardar reglas económicas</button>
+        </div>
+      </div>
+
+      <div id="adm-panel-notam" class="hidden">
+        <div class="box">
+          <h3>📢 NOTAM y Portada</h3>
+          <label class="chk-row"><input id="cfg-notam-on" type="checkbox"> Activar banner NOTAM global</label>
+          <label class="lbl">Estilo NOTAM</label>
+          <select id="cfg-notam-tipo"><option value="info">Azul (Informativo)</option><option value="evento">Dorado (Evento)</option><option value="alerta">Rojo (Alerta)</option></select>
+          <label class="lbl">Texto NOTAM</label><textarea id="cfg-notam-txt" rows="2"></textarea>
+          <label class="chk-row"><input id="cfg-mant-on" type="checkbox"> 🔒 Modo mantenimiento</label>
+          <label class="lbl">Mensaje mantenimiento</label><input id="cfg-mant-msg">
+          <label class="lbl">Badge portada</label><input id="cfg-p-badge">
+          <label class="lbl">Título portada</label><input id="cfg-p-titulo">
+          <label class="lbl">Subtítulo portada</label><textarea id="cfg-p-sub" rows="2"></textarea>
+          <label class="lbl">Texto Beta / Moneda</label><textarea id="cfg-p-beta" rows="2"></textarea>
+          <button type="button" class="btn btn-green" onclick="admGuardarPortada()">💾 Guardar portada y NOTAM</button>
+        </div>
+      </div>
+
+      <div id="adm-panel-pilotos" class="hidden">
+        <div class="box">
+          <h3>👥 Gestión de Conductores</h3>
+          <div style="display:flex;gap:6px">
+            <input id="adm-pil-apodo" placeholder="Apodo del conductor" style="margin-top:0">
+            <button type="button" class="btn btn-dark btn-sm" onclick="admBuscarPiloto()">Buscar</button>
+          </div>
+          <div id="adm-pil-info" style="font-size:12px;color:var(--muted);margin-top:8px"></div>
+          <label class="lbl">Sumar / Restar saldo</label><input id="adm-pil-delta" type="number" placeholder="0">
+          <div class="grid2">
+            <div><label class="lbl">Regalar camión (ID)</label><input id="adm-pil-add" placeholder="Ej: SCANIA_S" style="text-transform:uppercase"></div>
+            <div><label class="lbl">Quitar camión (ID)</label><input id="adm-pil-del" placeholder="Ej: SCANIA_S" style="text-transform:uppercase"></div>
+          </div>
+          <div class="grid2">
+            <div style="display:none"><label class="lbl">Estado cuenta</label><select id="adm-pil-pro"><option value="">No cambiar</option><option value="true">Sí</option><option value="false">No</option></select></div>
+            <div><label class="lbl">Admin</label><select id="adm-pil-adm"><option value="">No cambiar</option><option value="true">Sí</option><option value="false">No</option></select></div>
+          </div>
+          <div class="grid2">
+            <div><label class="lbl">Banear horas (0=quitar)</label><input id="adm-pil-banh" type="number" placeholder="Vacío = sin cambio"></div>
+            <div><label class="lbl">Motivo sanción</label><input id="adm-pil-banm" placeholder="Opcional"></div>
+          </div>
+          <button type="button" class="btn btn-gold" onclick="admAplicarPiloto()">Aplicar cambios</button>
+        </div>
       </div>
     </div>
   </aside>
+</main>
 
-  <button type="button" id="btn-minmax">🔽 Minimizar</button>
-  <button type="button" id="btn-soporte">💬 Soporte</button>
-  <div id="toast"></div>
+<button id="btn-soporte-float" type="button" onclick="abrirSoporte()">
+  💬 Soporte <span id="sop-badge" class="badge-sop hidden">0</span>
+</button>
+<script src="js/app.js?v=20261220232043"></script>
+<script src="js/extras.js?v=20261218002504"></script>
 
-  <div class="modal-bg" id="modal-parada">
-    <div class="modal-card" id="modal-parada-body"></div>
-  </div>
 
-  <div class="modal-bg" id="modal-soporte">
-    <div class="modal-card">
-      <h3 style="margin:0 0 8px;color:#38bdf8">💬 Soporte RUTAVOY</h3>
-      <textarea id="sop-txt" rows="3" style="width:100%;background:#111c32;color:#fff;border:1px solid #334155;border-radius:8px;padding:8px" placeholder="Escribe tu mensaje para Soporte..."></textarea>
-      <div style="display:flex;gap:8px;margin-top:10px">
-        <button type="button" class="btn btn-gold" id="btn-sop-enviar">Enviar</button>
-        <button type="button" class="btn" id="btn-sop-cerrar">Cerrar</button>
-      </div>
-    </div>
-  </div>
 
-  
-  
-      <script>
-    (function () {
-      var S = String.fromCharCode(47);
-      var l = document.createElement("link");
-      l.rel = "stylesheet";
-      l.href = "https:" + S + S + "unpkg.com" + S + "leaflet@1.9.4" + S + "dist" + S + "leaflet.css";
-      document.head.appendChild(l);
+<script src="js/hud_mapa.js?v=20261218002504"></script>
+<script>
+(function() {
+  let bienvenidaReproducida = false;
+  let hablandoPortada = false;
+      const FRASES_PORTADA = [
+    "¡Bienvenido a Ruta Voy!",
+    "Estás entrando en la red definitiva de economía persistente y GPS en vivo para Euro Truck Simulator 2, creada íntegramente en Córdoba por Toni Rivas.",
+    "Aquí todo el juego funciona con créditos virtuales R$, que ganas conduciendo limpio y completando entregas. Tienes libertad total de camiones desde el primer segundo con el cien por cien de ingresos desde el primer segundo, sin alquileres ni suscripciones.",
+    "Lleva tu copiloto inteligente manos libres en cabina: dile Oye y pídele rutas, precios o diagnósticos sin soltar el volante. Habla por Radio CB Canal 19 y compra gasolineras, talleres, áreas, empresas o puertos con tus créditos R$ para cobrar comisiones reales.",
+    "Regístrate gratis en diez segundos, sube a cabina y trae a tus amigos para ganar un cinco por ciento de todo lo que ellos generen de por vida. ¡Nos vemos en la carretera!"
+  ];
 
-      function addJs(src, cb) {
-        var s = document.createElement("script");
-        s.src = src;
-        s.onload = cb;
-        document.body.appendChild(s);
+  function obtenerVozEs() {
+    const voces = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [];
+    return voces.find(v => /es-ES/i.test(v.lang)) || voces.find(v => /^es/i.test(v.lang)) || null;
+  }
+
+  window.rtBienvenidaPortada = function(manual) {
+    const authOverlay = document.getElementById('auth-overlay');
+    if (!authOverlay || authOverlay.classList.contains('hidden')) return;
+    if (!('speechSynthesis' in window)) return;
+
+    const btn = document.getElementById('btn-voz-portada');
+    if (manual && hablandoPortada) {
+      window.speechSynthesis.cancel();
+      hablandoPortada = false;
+      if (btn) btn.textContent = '🔊 Escuchar presentación de RUTAVOY';
+      return;
+    }
+    if (!manual && bienvenidaReproducida) return;
+
+    try {
+      window.speechSynthesis.cancel();
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      const voz = obtenerVozEs();
+      hablandoPortada = true;
+      bienvenidaReproducida = true;
+      if (btn) btn.textContent = '⏹️ Detener presentación (Hablando...)';
+
+      let idx = 0;
+      function hablarSiguiente() {
+        if (!hablandoPortada || idx >= FRASES_PORTADA.length) {
+          hablandoPortada = false;
+          if (btn) btn.textContent = '🔊 Escuchar presentación de RUTAVOY';
+          return;
+        }
+        const u = new SpeechSynthesisUtterance(FRASES_PORTADA[idx++]);
+        u.lang = 'es-ES';
+        if (voz) u.voice = voz;
+        u.rate = 1.03;
+        u.onend = hablarSiguiente;
+        u.onerror = function() {
+          hablandoPortada = false;
+          if (btn) btn.textContent = '🔊 Escuchar presentación de RUTAVOY';
+        };
+        window.speechSynthesis.speak(u);
       }
-      addJs("https:" + S + S + "unpkg.com" + S + "leaflet@1.9.4" + S + "dist" + S + "leaflet.js", function () {
-        addJs("https:" + S + S + "cdn.jsdelivr.net" + S + "npm" + S + "@supabase" + S + "supabase-js@2", function () {
-          addJs("js" + S + "taxi_app.js?v=20261220234153", function () {});
-        });
-      });
-    })();
-  </script>
+      hablarSiguiente();
+    } catch (_) {}
+  };
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.onvoiceschanged = function() { obtenerVozEs(); };
+  }
+
+  window.addEventListener('DOMContentLoaded', function() {
+    ['pointerdown', 'click', 'touchstart', 'keydown'].forEach(function(ev) {
+      document.addEventListener(ev, function(e) {
+        if (e.target && e.target.id === 'btn-voz-portada') return;
+        if (!bienvenidaReproducida) window.rtBienvenidaPortada(false);
+      }, { passive: true });
+    });
+  });
+})();
+</script>
+<script src="js/repostaje_real.js?v=20261218002504"></script>
+<script src="js/comunidad_viva.js?v=20261218002504"></script>
+<script src="js/contrato_ruta.js?v=20261218002504"></script>
+<script type="module" src="js/main_copilot.js?v=20261218002504"></script>
+<script>
+(function(){
+  const V_ACT = '20261216155633';
+  let syncEnCurso = false;
+  let avisoMostrado = false;
+
+  async function refrescarDatosEnVivo() {
+    if (syncEnCurso) return;
+    if (typeof cobrando !== 'undefined' && cobrando) return;
+    syncEnCurso = true;
+    try {
+      if (typeof perfil !== 'undefined' && perfil && typeof sb !== 'undefined') {
+        if (typeof cargarPerfil === 'function') await cargarPerfil();
+        if (typeof sincronizarEstadosNodos === 'function') await sincronizarEstadosNodos();
+        if (typeof cargarMisNodos === 'function') cargarMisNodos();
+        if (typeof leerSimulador === 'function') leerSimulador();
+      }
+      if (!avisoMostrado) {
+        const r = await fetch('version_web.json?t=' + Date.now(), { cache: 'no-store' });
+        if (r.ok) {
+          const j = await r.json();
+          if (j && j.v && j.v !== V_ACT) {
+            avisoMostrado = true;
+            if (typeof toast === 'function') toast('✨ Nueva versión lista. Pulsa F5 cuando aparques.', 'info');
+          }
+        }
+      }
+    } catch(_) {} finally {
+      syncEnCurso = false;
+    }
+  }
+
+  setInterval(refrescarDatosEnVivo, 10000);
+})();
+</script>
+
+<section class="rv-solo-portada" style="max-width:1120px;margin:22px auto 10px;padding:18px 20px;background:rgba(15,23,42,0.92);border:1px solid #1e293b;border-radius:14px;text-align:left"><h2 style="margin:0 0 12px;color:var(--gold);font-size:16px">📚 Guías Oficiales de Euro Truck Simulator 2 y American Truck Simulator (RUTAVOY Academy)</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 16px;font-size:13px"><a href="/guias/como-instalar-telemetria-ets2-gps-vivo.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 Cómo Conectar Telemetría en Euro Truck Simulator 2: GPS en Tiempo Real, Plugin DLL y Tacógrafo</a><a href="/guias/comprar-empresas-gasolineras-talleres-ets2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 Guía de Negocios en ETS2: Compra Empresas, Gasolineras, Talleres y Puertos y Cobra Comisiones</a><a href="/guias/copiloto-ia-voz-manos-libres-ets2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 Copiloto por Voz con Inteligencia Artificial para ETS2: Conduce Manos Libres sin Soltar el Volante</a><a href="/guias/crear-gestionar-vtc-euro-truck-simulator-2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 Cómo Crear y Gestionar una VTC (Empresa Virtual de Transporte) en ETS2 Gratis y con Caja Común</a><a href="/guias/economia-virtual-euro-truck-simulator-2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 Economía Virtual y Carrera Realista en Euro Truck Simulator 2 (ETS2): Guía Completa 2026</a><a href="/guias/guante-blanco-racha-limpia-conduccion-realista-ets2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 Conducción Realista en ETS2: Cómo Maximizar Ganancias con Conducción Realista y Límite 92 km/h</a><a href="/guias/miradores-postales-pasaporte-europeo-ets2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 Ruta de Miradores y Postales en Euro Truck Simulator 2: Completa tu Pasaporte y Gana Recompensas</a><a href="/guias/radio-cb-canal-19-multijugador-ets2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 Radio CB Canal 19 en Vivo para Euro Truck Simulator 2: Habla con Camioneros en Tiempo Real</a><a href="/guias/rutavoy-euro-truck-simulator-2-american-truck-simulator.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 El Futuro de la Simulación de Camiones: De Euro Truck Simulator 2 a American Truck Simulator en RUTAVOY</a><a href="/guias/supervivencia-camionero-fatiga-gasoil-talleres-ets2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 Mecánicas Automáticas en ETS2: Gasoil, Talleres Reales, Ferries y Mantenimiento por Odómetro</a></div>
+
+  <script src="js/portada_estudio.js?v=20261218002504"></script>
+  <script src="js/radar_social.js?v=20261218002504"></script>
+  <script src="js/portada_viva.js?v=20261218002504"></script>
+  <script src="js/cadena_suministro.js?v=20261218002504"></script>
+  <script src="js/tarjeta_entrega.js?v=20261218002504"></script>
+  <script src="js/taxi_override.js?v=20261220234519"></script>
 </body>
-</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
