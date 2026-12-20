@@ -1,8 +1,4 @@
 (function () {
-  if (new URLSearchParams(window.location.search).get("modo") === "camion") {
-    localStorage.setItem("rt_modo_activo", "camion");
-  }
-
   function mostrarSelector() {
     if (document.getElementById("rt-modal-modo-juego")) return;
     const ov = document.createElement("div");
@@ -31,10 +27,11 @@
     document.body.appendChild(ov);
   }
 
-  let preguntado = new URLSearchParams(window.location.search).get("modo") === "camion";
+  let preguntado = false;
   setInterval(() => {
     const saldoEl = document.getElementById("ui-saldo");
-    const logueado = !!(saldoEl && saldoEl.offsetParent !== null);
+    const mv = document.querySelector(".leaflet-container");
+    const logueado = !!((saldoEl && saldoEl.offsetParent !== null) || (mv && mv.offsetHeight > 200));
     if (!logueado) return;
 
     if (!document.getElementById("rt-ir-taxi-btn")) {
@@ -51,5 +48,5 @@
       preguntado = true;
       mostrarSelector();
     }
-  }, 600);
+  }, 500);
 })();
