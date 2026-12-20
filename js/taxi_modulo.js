@@ -773,3 +773,46 @@
   };
   setInterval(obs, 1200);
 })();
+
+(function () {
+  const s = document.createElement("style");
+  s.id = "rt-css-taxi-aislado";
+  s.textContent = "body.rt-juego-taxi #hud-km-rest,body.rt-juego-taxi #hud-km-tot{display:none!important;}body.rt-juego-taxi #rt-npc-toast,body.rt-juego-taxi .rt-npc-toast{bottom:54px!important;}";
+  document.head.appendChild(s);
+
+  setInterval(() => {
+    const esTaxi = document.body.classList.contains("rt-juego-taxi");
+    const side = document.querySelector("aside.sidebar");
+    if (side) {
+      side.querySelectorAll(".box").forEach((b) => { b.style.display = ""; });
+    }
+    const rEst = document.getElementById("ruta-est");
+    if (rEst) rEst.style.display = esTaxi ? "none" : "";
+
+    document.querySelectorAll("aside.sidebar span").forEach((sp) => {
+      if (/coger carga en ETS2/i.test(sp.textContent || "")) sp.style.display = esTaxi ? "none" : "";
+    });
+
+    const simSt = document.getElementById("sim-status");
+    if (simSt && simSt.parentElement) {
+      let boxTaxi = document.getElementById("rt-panel-carrera-side");
+      if (!boxTaxi) {
+        boxTaxi = document.createElement("div");
+        boxTaxi.id = "rt-panel-carrera-side";
+        boxTaxi.style.cssText = "margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(250,204,21,.10);border:1px solid rgba(250,204,21,.45);font-size:12px;color:#fde68a;";
+        simSt.parentElement.appendChild(boxTaxi);
+      }
+      if (!esTaxi) {
+        boxTaxi.style.display = "none";
+      } else {
+        boxTaxi.style.display = "block";
+        const c = window.__rtCarreraActiva;
+        if (c && c.o && c.d) {
+          boxTaxi.innerHTML = '<b>🚕 Carrera en curso:</b><br>' + c.o.nombre + ' → ' + c.d.nombre;
+        } else {
+          boxTaxi.innerHTML = '<b>🚕 Modo Taxi activo:</b><br><span style="color:#cbd5e1;">Pulsa <b>Pedir carrera</b> abajo para recibir un pasajero.</span>';
+        }
+      }
+    }
+  }, 900);
+})();
