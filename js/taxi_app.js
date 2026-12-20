@@ -1,0 +1,277 @@
+(function () {
+  const SB_URL = "https://supabase.co";
+  const SB_KEY = "sb_publishable_EvCwe5H5O0okTMO-eiyXxw_-E1vWdx5";
+  const PUENTE = "http://127.0.0.1:8765";
+  const ES_HUD = new URLSearchParams(window.location.search).get("hud") === "1";
+
+  if (ES_HUD) {
+    document.body.classList.add("es-hud");
+    document.title = "RUTAVOY HUD";
+    setInterval(() => {
+      if (document.title !== "RUTAVOY HUD") document.title = "RUTAVOY HUD";
+      localStorage.setItem("rt_hud_abierto_ts", String(Date.now()));
+    }, 1500);
+    window.addEventListener("beforeunload", () => localStorage.removeItem("rt_hud_abierto_ts"));
+  }
+
+  const sb = window.supabase.createClient(SB_URL, SB_KEY);
+  let perfil = null, paradas = new Array(), carrera = null, tel = null, seguirGps = true, manosLibres = false, recVoz = null;
+
+  const TILE = { x1: -94621.8047, x2: 68698.48, y1: -75039.13, y2: 88281.15 };
+  function etsToLatLng(x, y) {
+    const lng = ((Number(x) - TILE.x1) / (TILE.x2 - TILE.x1)) * 256;
+    const lat = -((Number(y) - TILE.y1) / (TILE.y2 - TILE.y1)) * 256;
+    return new Array(lat, lng);
+  }
+  function fmtKm(m) { return (Math.max(0, Number(m || 0)) / 1000).toFixed(1).replace(".", ","); }
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = "none"; }, 5000);
+  }
+  function hablar(txt) {
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = "es-ES";
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  const map = L.map("map", { crs: L.CRS.Simple, minZoom: 0, maxZoom: 8, zoomControl: true }).setView(new Array(-150, 90), 4);
+  L.tileLayer("Tiles/{z}/{x}/{y}.png", {
+    minZoom: 0, maxZoom: 8, maxNativeZoom: 6, noWrap: true, bounds: new Array(new Array(-256, 0), new Array(0, 256)),
+    errorTileUrl: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+  }).addTo(map);
+  map.on("dragstart", () => { seguirGps = false; });
+
+  const capaParadas = L.layerGroup().addTo(map);
+  const capaRuta = L.layerGroup().addTo(map);
+  let markerTaxi = null;
+  function dibujarCarrera() {
+    capaRuta.clearLayers();
+    const badge = document.getElementById("viaje-badge");
+    const info = document.getElementById("tx-carrera-info");
+    if (!carrera || !carrera.o || !carrera.d) {
+      badge.textContent = "🚕 Sin carrera activa";
+      info.innerHTML = 'Sin carrera activa. Pulsa <b>Pedir carrera</b> para recoger un pasajero.';
+      return;
+    }
+    const llO = etsToLatLng(carrera.o.x, carrera.o.y);
+    const llD = etsToLatLng(carrera.d.x, carrera.d.y);
+    L.polyline(new Array(llO, llD), { color: "#facc15", weight: 5, dashArray: "10,8" }).addTo(capaRuta);
+    L.circleMarker(llD, { radius: 8, color: "#4ade80", fillColor: "#22c55e", fillOpacity: 0.9 }).addTo(capaRuta);
+
+    const curX = (tel && tel.x != null) ? Number(tel.x) : Number(carrera.o.x);
+    const curY = (tel && (tel.z != null || tel.y != null)) ? Number(tel.z != null ? tel.z : tel.y) : Number(carrera.o.y);
+    const distTot = Math.hypot(Number(carrera.d.x) - Number(carrera.o.x), Number(carrera.d.y) - Number(carrera.o.y));
+    const distRest = Math.hypot(Number(carrera.d.x) - curX, Number(carrera.d.y) - curY);
+    const pago = Number(carrera.pago || Math.max(150, Math.round((distTot / 1000) * 10.5)));
+    const eta = Math.max(1, Math.round((distRest / 1000) / 70 * 60));
+
+    badge.innerHTML = '📏 Faltan: <b>' + fmtKm(distRest) + ' km</b> · 💰 <b style="color:#4ade80">+' + pago.toLocaleString("es-ES") + ' R$</b>';
+    info.innerHTML =
+      '<div style="margin-bottom:4px"><b>📍 Origen:</b> ' + carrera.o.nombre + '</div>' +
+      '<div style="margin-bottom:8px"><b>🏁 Destino:</b> ' + carrera.d.nombre + '</div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">' +
+      '<div>📏 Total: <b>' + fmtKm(distTot) + ' km</b></div>' +
+      '<div>🧭 Faltan: <b style="color:#38bdf8">' + fmtKm(distRest) + ' km</b></div>' +
+      '<div>⏱️ Llegada: <b>~' + eta + ' min</b></div>' +
+      '<div>💰 Pago: <b style="color:#4ade80">+' + pago.toLocaleString("es-ES") + ' R$</b></div>' +
+      '</div>' +
+      '<button type="button" class="btn" id="btn-cancelar-carrera" style="border-color:#ef4444;color:#fca5a5">❌ Cancelar carrera</button>';
+
+    const bCan = document.getElementById("btn-cancelar-carrera");
+    if (bCan) bCan.onclick = () => { carrera = null; localStorage.removeItem("rt_carrera_taxi_ui"); dibujarCarrera(); toast("Carrera cancelada."); };
+  }
+  function pedirCarrera() {
+    if (paradas.length < 2) { toast("Cargando paradas de taxi..."); return; }
+    let origen = paradas.at(0);
+    if (tel && tel.x != null) {
+      const cx = Number(tel.x), cy = Number(tel.z != null ? tel.z : tel.y);
+      let minD = Infinity;
+      for (const p of paradas) {
+        const d = Math.hypot(Number(p.x) - cx, Number(p.y) - cy);
+        if (d < minD) { minD = d; origen = p; }
+      }
+    }
+    const candidatas = paradas.filter((p) => {
+      if (p.codigo === origen.codigo) return false;
+      const d = Math.hypot(Number(p.x) - Number(origen.x), Number(p.y) - Number(origen.y));
+      return d >= 12000 && d <= 260000;
+    });
+    const lista = candidatas.length ? candidatas : paradas.filter((p) => p.codigo !== origen.codigo);
+    const destino = lista.at(Math.floor(Math.random() * lista.length));
+    const distTot = Math.hypot(Number(destino.x) - Number(origen.x), Number(destino.y) - Number(origen.y));
+    const pago = Math.max(150, Math.round((distTot / 1000) * 10.5));
+
+    carrera = { o: origen, d: destino, pago, t: Date.now() };
+    localStorage.setItem("rt_carrera_taxi_ui", JSON.stringify(carrera));
+    dibujarCarrera();
+    map.fitBounds(new Array(etsToLatLng(origen.x, origen.y), etsToLatLng(destino.x, destino.y)), { padding: new Array(40, 40) });
+    const msg = "Pasajero recogido en " + origen.nombre + ". Destino: " + destino.nombre + " (" + fmtKm(distTot) + " km · +" + pago + " R$).";
+    toast("🚕 " + msg);
+    hablar(msg);
+  }
+
+  async function completarCarreraSiLlego() {
+    if (!carrera || !tel || tel.x == null) return;
+    const cx = Number(tel.x), cy = Number(tel.z != null ? tel.z : tel.y);
+    const distRest = Math.hypot(Number(carrera.d.x) - cx, Number(carrera.d.y) - cy);
+    const vel = Number(tel.vel_kmh || tel.vel || 0);
+    if (distRest <= 180 && vel < 5 && (Date.now() - carrera.t) > 10000) {
+      const pago = Number(carrera.pago || 200);
+      const destNom = carrera.d.nombre;
+      carrera = null;
+      localStorage.removeItem("rt_carrera_taxi_ui");
+      dibujarCarrera();
+      const nuevoSaldo = Number(perfil.saldo || 0) + pago;
+      await sb.from("rt_pilotos").update({ saldo: nuevoSaldo }).eq("id", perfil.id);
+      perfil.saldo = nuevoSaldo;
+      pintarPerfil();
+      const msg = "¡Pasajero entregado en " + destNom + "! Has cobrado +" + pago.toLocaleString("es-ES") + " R$.";
+      toast("💰 " + msg);
+      hablar(msg);
+    }
+  }
+  async function leerPuente() {
+    try {
+      const r = await fetch(PUENTE + "/telemetry", { signal: AbortSignal.timeout(1200) });
+      const d = await r.json();
+      tel = d;
+      const st = document.getElementById("tx-sim-status");
+      if (d && d.conectado) {
+        const vel = Math.round(Number(d.vel_kmh || d.vel || 0));
+        const comb = Math.round(Number(d.comb_l || 0));
+        st.innerHTML = '🟢 <b>Škoda Superb conectado</b><br>Velocidad: <b>' + vel + ' km/h</b> · Combustible: <b>' + comb + ' L</b>';
+        if (d.x != null) {
+          const ll = etsToLatLng(d.x, d.z != null ? d.z : d.y);
+          if (!markerTaxi) {
+            const ic = L.divIcon({ className: "", html: '<div class="tx-car">🚕</div>', iconSize: new Array(28, 28), iconAnchor: new Array(14, 14) });
+            markerTaxi = L.marker(ll, { icon: ic }).addTo(map);
+          } else {
+            markerTaxi.setLatLng(ll);
+          }
+          if (seguirGps) map.setView(ll, Math.max(map.getZoom(), 7), { animate: false });
+        }
+        dibujarCarrera();
+        await completarCarreraSiLlego();
+      } else {
+        st.textContent = "🟡 Puente abierto, esperando partida en ETS2...";
+      }
+    } catch (_) {
+      document.getElementById("tx-sim-status").textContent = "🔴 Puente cerrado (abre C:\\RUTAVOY\\puente_rutavoy.exe)";
+    }
+  }
+
+  function procesarOrden(raw) {
+    const t = String(raw || "").trim();
+    if (!t) return;
+    if (/pedir\s+carrera|nuevo\s+pasajero|siguiente\s+carrera/i.test(t)) { pedirCarrera(); return; }
+    if (/cancelar\s+carrera|anular\s+carrera/i.test(t)) { carrera = null; localStorage.removeItem("rt_carrera_taxi_ui"); dibujarCarrera(); toast("Carrera cancelada."); return; }
+    if (/sigue|seguir|centra|d[oó]nde\s+est[aá]/i.test(t)) {
+      seguirGps = true;
+      if (markerTaxi) map.setView(markerTaxi.getLatLng(), 8, { animate: true });
+      hablar("Siguiendo al taxi en el mapa.");
+      return;
+    }
+    if (/saldo|dinero/i.test(t)) {
+      const m = "Tu saldo actual es de " + Number(perfil?.saldo || 0).toLocaleString("es-ES") + " R$.";
+      toast(m); hablar(m); return;
+    }
+    if (/cu[aá]nto\s+falta|destino|carrera/i.test(t)) {
+      if (!carrera) { hablar("No tienes ninguna carrera activa ahora mismo."); return; }
+      const m = "Vas hacia " + carrera.d.nombre + " por " + carrera.pago + " R$.";
+      toast(m); hablar(m); return;
+    }
+    toast("Orden recibida: " + t);
+  }
+  function toggleManosLibres() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast("Tu navegador no soporta reconocimiento de voz."); return; }
+    const b = document.getElementById("btn-voz");
+    manosLibres = !manosLibres;
+    if (!manosLibres) {
+      b.textContent = "⚪ Manos libres";
+      b.classList.remove("btn-on");
+      try { if (recVoz) recVoz.stop(); } catch (_) {}
+      return;
+    }
+    b.textContent = "🟢 Manos libres: ON";
+    b.classList.add("btn-on");
+    hablar("Manos libres de taxi activo.");
+    recVoz = new SR();
+    recVoz.lang = "es-ES";
+    recVoz.continuous = true;
+    recVoz.interimResults = false;
+    recVoz.onresult = (ev) => {
+      const last = ev.results.item(ev.results.length - 1);
+      const txt = (last && last.item(0) && last.item(0).transcript) || "";
+      if (/oye|taxi|carrera|sigue|saldo|destino|cancelar/i.test(txt)) procesarOrden(txt);
+    };
+    recVoz.onend = () => { if (manosLibres) { try { recVoz.start(); } catch (_) {} } };
+    try { recVoz.start(); } catch (_) {}
+  }
+
+  document.getElementById("btn-paradas").onclick = () => {
+    if (paradas.length) {
+      map.fitBounds(L.latLngBounds(paradas.map((p) => etsToLatLng(p.x, p.y))), { padding: new Array(30, 30) });
+      toast(paradas.length + " paradas T mostradas.");
+    }
+  };
+  document.getElementById("btn-ruta").onclick = () => document.getElementById("drawer-ruta").classList.toggle("open");
+  document.getElementById("btn-cerrar-drawer").onclick = () => document.getElementById("drawer-ruta").classList.remove("open");
+  document.getElementById("btn-pedir").onclick = pedirCarrera;
+  document.getElementById("btn-voz").onclick = toggleManosLibres;
+  document.getElementById("btn-clave-ia").onclick = () => {
+    const k = prompt("Pega tu clave API de Gemini (AIza...):", localStorage.getItem("rv_gemini_api_key") || "");
+    if (k !== null) {
+      if (k.trim()) localStorage.setItem("rv_gemini_api_key", k.trim());
+      else localStorage.removeItem("rv_gemini_api_key");
+      toast("Clave API de Gemini guardada.");
+    }
+  };
+  document.getElementById("btn-ia-send").onclick = () => { const inp = document.getElementById("ia-inp"); procesarOrden(inp.value); inp.value = ""; };
+  document.getElementById("ia-inp").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); document.getElementById("btn-ia-send").click(); } };
+  document.getElementById("btn-abrir-hud").onclick = () => {
+    const sw = screen.availWidth || screen.width, sh = screen.availHeight || screen.height;
+    window.open("taxi.html?hud=1&t=" + Date.now(), "rutavoy_hud", "popup=yes,width=980,height=520,left=" + Math.round((sw - 980) / 2) + ",top=" + Math.round(sh - 526));
+  };
+  document.getElementById("btn-camion").onclick = () => { localStorage.setItem("rt_modo_activo", "camion"); window.location.href = "index.html?modo=camion"; };
+
+  let minHud = false;
+  document.getElementById("btn-minmax").onclick = () => {
+    minHud = !minHud;
+    document.getElementById("btn-minmax").textContent = minHud ? "🔼 Maximizar" : "🔽 Minimizar";
+    try {
+      const sw = screen.availWidth || screen.width, sh = screen.availHeight || screen.height;
+      const h = minHud ? 235 : 520;
+      window.resizeTo(980, h);
+      window.moveTo(Math.round((sw - 980) / 2), Math.round(sh - h - 6));
+      setTimeout(() => map.invalidateSize(), 120);
+    } catch (_) {}
+  };
+
+  document.getElementById("btn-soporte").onclick = () => document.getElementById("modal-soporte").classList.add("open");
+  document.getElementById("btn-sop-cerrar").onclick = () => document.getElementById("modal-soporte").classList.remove("open");
+  document.getElementById("btn-sop-enviar").onclick = async () => {
+    const txt = (document.getElementById("sop-txt").value || "").trim();
+    if (!txt || !perfil) return;
+    await sb.from("rt_soporte").insert({ piloto_id: perfil.id, piloto_apodo: perfil.apodo, mensaje: txt });
+    document.getElementById("sop-txt").value = "";
+    document.getElementById("modal-soporte").classList.remove("open");
+    toast("✅ Mensaje enviado a Soporte.");
+  };
+
+  (async function init() {
+    const ok = await cargarSesion();
+    if (!ok) return;
+    try { carrera = JSON.parse(localStorage.getItem("rt_carrera_taxi_ui") || "null"); } catch (_) {}
+    await cargarParadas();
+    dibujarCarrera();
+    leerPuente();
+    setInterval(leerPuente, 1500);
+  })();
+})();
