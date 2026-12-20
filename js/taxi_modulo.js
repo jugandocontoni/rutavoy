@@ -893,3 +893,67 @@
     }
   }, 900);
 })();
+
+(function () {
+  if (new URLSearchParams(window.location.search).get("hud") !== "1") return;
+  const st = document.createElement("style");
+  st.id = "rt-hud-controles-top";
+  st.textContent = [
+    "aside.sidebar.rv-drawer-open{display:block!important;position:fixed!important;top:34px!important;right:0!important;bottom:0!important;width:300px!important;max-width:85vw!important;z-index:2147483646!important;background:rgba(15,23,42,.96)!important;overflow-y:auto!important;}",
+    "#rt-hud-btns{display:inline-flex;align-items:center;gap:5px;margin-left:10px;}",
+    "#rt-hud-btns button{display:inline-flex!important;align-items:center;padding:2px 7px;border-radius:6px;border:1px solid #334155;background:#111c32;color:#f8fafc;font:700 10.5px Segoe UI,sans-serif;cursor:pointer;white-space:nowrap;}",
+    "#rt-hud-btns button:hover{border-color:#facc15;color:#fde047;}"
+  ].join("");
+  document.head.appendChild(st);
+
+  let seguirAuto = true;
+  document.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      if (window.map && window.map.on) {
+        window.map.on("dragstart", () => { seguirAuto = false; });
+      }
+    }, 1500);
+  });
+
+  setInterval(() => {
+    const hd = document.querySelector("header");
+    if (hd && !document.getElementById("rt-hud-btns")) {
+      const wrap = document.createElement("div");
+      wrap.id = "rt-hud-btns";
+      wrap.innerHTML =
+        '<button type="button" id="rt-hb-ind">🗺️ Índice</button>' +
+        '<button type="button" id="rt-hb-ruta">📋 Ruta</button>' +
+        '<button type="button" id="rt-hb-gps">🎯 GPS</button>' +
+        '<button type="button" id="rt-hb-modo">🚕 Modo</button>';
+
+      wrap.querySelector("#rt-hb-ind").onclick = () => {
+        const drop = document.getElementById("rv-dropdown-indice");
+        if (drop) { drop.classList.toggle("hidden"); drop.style.display = drop.classList.contains("hidden") ? "none" : "block"; }
+        else { const s = document.querySelector("aside.sidebar"); if (s) s.classList.toggle("rv-drawer-open"); }
+      };
+      wrap.querySelector("#rt-hb-ruta").onclick = () => {
+        const s = document.querySelector("aside.sidebar");
+        if (s) s.classList.toggle("rv-drawer-open");
+      };
+      wrap.querySelector("#rt-hb-gps").onclick = () => {
+        seguirAuto = true;
+        const d = window.ultimaTelemetria;
+        if (window.map && d && d.x != null && typeof window.etsToLatLng === "function") {
+          const ll = window.etsToLatLng(Number(d.x), Number(d.z != null ? d.z : d.y));
+          if (ll) window.map.setView(ll, 9, { animate: true });
+        }
+      };
+      wrap.querySelector("#rt-hb-modo").onclick = () => {
+        const sig = (localStorage.getItem("rt_modo_activo") || "camion") === "taxi" ? "camion" : "taxi";
+        if (typeof window.aplicarModoJuego === "function") window.aplicarModoJuego(sig);
+      };
+
+      const pill = document.getElementById("rt-hud-live-pill");
+      if (pill) hd.insertBefore(wrap, pill);
+      else hd.appendChild(wrap);
+    }
+
+    const bm = document.getElementById("rt-hb-modo");
+    if (bm) bm.textContent = (localStorage.getItem("rt_modo_activo") === "taxi") ? "🚕 Taxi" : "🚛 Camión";
+  }, 800);
+})();
