@@ -270,7 +270,7 @@
     dibujarCarrera();
     leerPuente();
     setInterval(leerPuente, 1500);
-    cargarParadas();
+    cargarParadas().catch(() => {});
     try {
       const { data } = await sb.auth.getSession();
       const u = data && data.session && data.session.user;
