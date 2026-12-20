@@ -665,7 +665,7 @@
     if (barraTaxi) barraTaxi.style.display = esTaxi ? "flex" : "none";
 
     const btnCargas = document.getElementById("btn-abrir-cargas");
-    if (btnCargas) btnCargas.style.display = esTaxi ? "none" : "";
+    if (btnCargas) btnCargas.style.display = "";
 
     const btnSoloT = Array.from(document.querySelectorAll("button")).find((b) => /PARADA TAXI/i.test(b.textContent || ""));
     if (btnSoloT) btnSoloT.style.display = esTaxi ? "" : "none";
