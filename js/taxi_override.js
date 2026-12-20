@@ -260,36 +260,21 @@
     }
   }, 800);
 
-  // 3. Iconos planos semitransparentes solo con letra (T amarillo, G, E, R, P) sin imagenes
+  // 3. Cuadraditos semitransparentes con UNA sola letra limpia (T amarillo, G, E, R, P)
   const stClean = document.createElement("style");
   stClean.textContent = [
-    ".leaflet-marker-icon img, .leaflet-marker-icon svg { display:none !important; }",
-    ".ap-cat-area, .ap-cat-taxi { background:rgba(250,204,21,0.86) !important; color:#0f172a !important; border:1.5px solid #0f172a !important; border-radius:5px !important; font:900 11px Segoe UI,sans-serif !important; display:flex !important; align-items:center !important; justify-content:center !important; width:19px !important; height:19px !important; }",
-    ".ap-cat-area::after, .ap-cat-taxi::after { content:'T'; }",
-    ".ap-cat-gas { background:rgba(34,197,94,0.82) !important; color:#ffffff !important; border:1.5px solid #0f172a !important; border-radius:5px !important; font:900 11px Segoe UI,sans-serif !important; display:flex !important; align-items:center !important; justify-content:center !important; width:18px !important; height:18px !important; }",
-    ".ap-cat-gas::after { content:'G'; }",
-    ".ap-cat-empresa { background:rgba(59,130,246,0.82) !important; color:#ffffff !important; border:1.5px solid #0f172a !important; border-radius:5px !important; font:900 11px Segoe UI,sans-serif !important; display:flex !important; align-items:center !important; justify-content:center !important; width:18px !important; height:18px !important; }",
-    ".ap-cat-empresa::after { content:'E'; }",
-    ".ap-cat-taller { background:rgba(249,115,22,0.85) !important; color:#ffffff !important; border:1.5px solid #0f172a !important; border-radius:5px !important; font:900 11px Segoe UI,sans-serif !important; display:flex !important; align-items:center !important; justify-content:center !important; width:18px !important; height:18px !important; }",
-    ".ap-cat-taller::after { content:'R'; }",
-    ".ap-cat-puerto { background:rgba(168,85,247,0.82) !important; color:#ffffff !important; border:1.5px solid #0f172a !important; border-radius:5px !important; font:900 11px Segoe UI,sans-serif !important; display:flex !important; align-items:center !important; justify-content:center !important; width:18px !important; height:18px !important; }",
-    ".ap-cat-puerto::after { content:'P'; }"
+    ".ap-cat-area, .ap-cat-taxi, .ap-cat-gas, .ap-cat-empresa, .ap-cat-taller, .ap-cat-puerto, .ap-cat-base { font-size:0 !important; line-height:0 !important; border-radius:5px !important; border:1.5px solid #0f172a !important; display:flex !important; align-items:center !important; justify-content:center !important; width:19px !important; height:19px !important; box-shadow:0 2px 5px rgba(0,0,0,.6) !important; }",
+    ".ap-cat-area *, .ap-cat-taxi *, .ap-cat-gas *, .ap-cat-empresa *, .ap-cat-taller *, .ap-cat-puerto *, .ap-cat-base * { display:none !important; }",
+    ".ap-cat-area, .ap-cat-taxi { background:rgba(250,204,21,0.88) !important; }",
+    ".ap-cat-area::before, .ap-cat-taxi::before { content:'T'; font:900 12px Segoe UI,sans-serif !important; color:#0f172a !important; }",
+    ".ap-cat-gas { background:rgba(34,197,94,0.82) !important; }",
+    ".ap-cat-gas::before { content:'G'; font:900 11px Segoe UI,sans-serif !important; color:#ffffff !important; }",
+    ".ap-cat-empresa { background:rgba(59,130,246,0.82) !important; }",
+    ".ap-cat-empresa::before { content:'E'; font:900 11px Segoe UI,sans-serif !important; color:#ffffff !important; }",
+    ".ap-cat-taller { background:rgba(249,115,22,0.85) !important; }",
+    ".ap-cat-taller::before { content:'R'; font:900 11px Segoe UI,sans-serif !important; color:#ffffff !important; }",
+    ".ap-cat-puerto { background:rgba(168,85,247,0.82) !important; }",
+    ".ap-cat-puerto::before { content:'P'; font:900 11px Segoe UI,sans-serif !important; color:#ffffff !important; }"
   ].join("");
   document.head.appendChild(stClean);
-
-  setInterval(() => {
-    document.querySelectorAll(".leaflet-marker-icon").forEach((el) => {
-      if (el.dataset.txFlat) return;
-      const cls = el.className || "";
-      const html = el.innerHTML || "";
-      if (/camion|miMarker|paneCamiones/i.test(cls + html)) return;
-      el.querySelectorAll("img, svg").forEach((im) => im.remove());
-      el.dataset.txFlat = "1";
-      if (/ap-cat-area|ap-cat-taxi/i.test(cls)) { el.textContent = "T"; }
-      else if (/ap-cat-gas/i.test(cls)) { el.textContent = "G"; }
-      else if (/ap-cat-empresa/i.test(cls)) { el.textContent = "E"; }
-      else if (/ap-cat-taller/i.test(cls)) { el.textContent = "R"; }
-      else if (/ap-cat-puerto/i.test(cls)) { el.textContent = "P"; }
-    });
-  }, 800);
 })();
