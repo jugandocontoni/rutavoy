@@ -265,6 +265,58 @@
     toast("✅ Mensaje enviado a Soporte.");
   };
 
+async function cargarParadas() {
+    let todos = new Array();
+    for (let desde = 0; desde < 6000; desde += 1000) {
+      const res = await sb.from("rt_nodos").select("codigo,nombre,pais,cat,detalle,x,y").order("codigo", { ascending: true }).range(desde, desde + 999);
+      if (res.error) { toast("Error nodos: " + res.error.message); break; }
+      const rows = res.data || new Array();
+      if (!rows.length) break;
+      todos = todos.concat(rows);
+      if (rows.length < 1000) break;
+    }
+
+    const duenosMap = {};
+    try {
+      const est = await sb.from("rt_nodos").select("codigo,dueno_id,dueno_apodo").not("dueno_id", "is", null).limit(2000);
+      (est.data || new Array()).forEach((d) => { duenosMap[String(d.codigo).toUpperCase().trim()] = d; });
+    } catch (_) {}
+
+    capaParadas.clearLayers(); capaGas.clearLayers(); capaTal.clearLayers(); capaPue.clearLayers();
+    paradas = new Array();
+
+    for (const n of todos) {
+      const cat = String(n.cat || "").toUpperCase();
+      if (cat === "BASE") continue;
+      const ll = etsToLatLng(n.x, n.y);
+      if (!ll) continue;
+      const dInfo = duenosMap[String(n.codigo || "").toUpperCase().trim()];
+      if (dInfo) { n.dueno_id = dInfo.dueno_id; n.dueno_apodo = dInfo.dueno_apodo; }
+
+      if (cat === "GASOLINERA") {
+        const ic = L.divIcon({ className: "", html: '<div style="width:17px;height:17px;border-radius:50%;background:#0284c7;color:#fff;font:900 10px Segoe UI;display:flex;align-items:center;justify-content:center;border:1.5px solid #0f172a">G</div>', iconSize: new Array(17, 17), iconAnchor: new Array(8, 8) });
+        L.marker(ll, { icon: ic }).addTo(capaGas).on("click", () => abrirFichaParada(n));
+      } else if (cat === "TALLER") {
+        const ic = L.divIcon({ className: "", html: '<div style="width:17px;height:17px;border-radius:5px;background:#f97316;color:#fff;font:900 10px Segoe UI;display:flex;align-items:center;justify-content:center;border:1.5px solid #0f172a">R</div>', iconSize: new Array(17, 17), iconAnchor: new Array(8, 8) });
+        L.marker(ll, { icon: ic }).addTo(capaTal).on("click", () => abrirFichaParada(n));
+      } else if (cat === "PUERTO") {
+        paradas.push(n);
+        const ic = L.divIcon({ className: "", html: '<div style="width:21px;height:21px;border-radius:6px;background:#8b5cf6;color:#fff;font:900 11px Segoe UI;display:flex;align-items:center;justify-content:center;border:1.5px solid #0f172a">P</div>', iconSize: new Array(21, 21), iconAnchor: new Array(10, 10) });
+        L.marker(ll, { icon: ic }).addTo(capaPue).on("click", () => abrirFichaParada(n));
+      } else {
+        paradas.push(n);
+        const ic = L.divIcon({
+          className: "",
+          html: '<div class="tx-pin ' + (n.dueno_id ? "tx-dueno" : "tx-libre") + '">T</div>',
+          iconSize: new Array(21, 21),
+          iconAnchor: new Array(10, 10)
+        });
+        L.marker(ll, { icon: ic }).addTo(capaParadas).on("click", () => abrirFichaParada(n));
+      }
+    }
+    toast("🗺️ " + todos.length + " ubicaciones cargadas.");
+  }
+
   (async function init() {
     try { carrera = JSON.parse(localStorage.getItem("rt_carrera_taxi_ui") || "null"); } catch (_) {}
     dibujarCarrera();
