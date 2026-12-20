@@ -102,6 +102,25 @@
 
   
   
-  <script src="js/taxi_app.js?v=20261220194512"></script>
+    <script>
+    (function () {
+      var l = document.createElement("link");
+      l.rel = "stylesheet";
+      l.href = "https://unpkg.com" + "leaflet@1.9.4/dist/leaflet.css";
+      document.head.appendChild(l);
+
+      function addJs(src, cb) {
+        var s = document.createElement("script");
+        s.src = src;
+        s.onload = cb;
+        document.body.appendChild(s);
+      }
+      addJs("https://unpkg.com" + "leaflet@1.9.4/dist/leaflet.js", function () {
+        addJs("https://jsdelivr.net" + "npm/@supabase/supabase-js@2", function () {
+          addJs("js/taxi_app.js?v=20261220195121", function () {});
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
