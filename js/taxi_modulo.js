@@ -1162,3 +1162,51 @@
   envolverFuncionesVoz();
   setInterval(envolverFuncionesVoz, 1500);
 })();
+
+(function () {
+  function fmtKm(m) { return (Math.max(0, Number(m || 0)) / 1000).toFixed(1).replace(".", ","); }
+  setInterval(() => {
+    const esTaxi = (localStorage.getItem("rt_modo_activo") || "camion") === "taxi";
+    const c = window.__rtCarreraActiva || (function(){ try { return JSON.parse(localStorage.getItem("rt_carrera_taxi_ui") || "null"); } catch(_) { return null; } })();
+    const d = window.ultimaTelemetria;
+
+    let distTotM = 0, distRestM = 0, pagoEst = 0, etaMin = 0;
+    if (c && c.o && c.d && c.o.x != null && c.d.x != null) {
+      distTotM = Math.hypot(Number(c.d.x) - Number(c.o.x), Number(c.d.y) - Number(c.o.y));
+      const curX = (d && d.x != null) ? Number(d.x) : Number(c.o.x);
+      const curY = (d && (d.z != null || d.y != null)) ? Number(d.z != null ? d.z : d.y) : Number(c.o.y);
+      distRestM = Math.hypot(Number(c.d.x) - curX, Number(c.d.y) - curY);
+      pagoEst = Number(c.pago || Math.max(120, Math.round((distTotM / 1000) * 10.4)));
+      etaMin = Math.max(1, Math.round((distRestM / 1000) / 70 * 60));
+    }
+
+    const badge = document.getElementById("rt-hb-viaje-info");
+    if (badge) {
+      if (esTaxi && c && c.d) {
+        badge.innerHTML = '📏 Faltan: <b>' + fmtKm(distRestM) + ' km</b> · 💰 Ganancia: <b style="color:#4ade80;">+' + pagoEst.toLocaleString("es-ES") + ' R$</b>';
+      } else if (!esTaxi) {
+        const kmCam = document.getElementById("hud-km-rest")?.textContent || "—";
+        badge.innerHTML = kmCam !== "—" ? ('📏 Faltan: <b>' + kmCam + '</b>') : '🚛 Sin carga activa';
+      } else {
+        badge.innerHTML = '🚕 Sin carrera activa';
+      }
+    }
+
+    const boxSide = document.getElementById("rt-panel-carrera-side");
+    if (boxSide && esTaxi) {
+      if (c && c.o && c.d) {
+        boxSide.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b style="color:#fde047;">🚕 Carrera en curso</b><span style="font-size:10.5px;padding:1px 6px;border-radius:6px;background:rgba(74,222,128,.16);color:#4ade80;font-weight:800;">+' + pagoEst.toLocaleString("es-ES") + ' R$</span></div>' +
+          '<div style="font-size:11.5px;line-height:1.5;color:#f8fafc;">' +
+          '<div><span style="color:#94a3b8;">📍 Origen:</span> <b>' + c.o.nombre + '</b></div>' +
+          '<div><span style="color:#94a3b8;">🏁 Destino:</span> <b>' + c.d.nombre + '</b></div>' +
+          '<div style="margin-top:5px;padding-top:5px;border-top:1px solid rgba(250,204,21,.25);display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:11px;">' +
+          '<div>📏 Total: <b>' + fmtKm(distTotM) + ' km</b></div>' +
+          '<div>🧭 Faltan: <b style="color:#38bdf8;">' + fmtKm(distRestM) + ' km</b></div>' +
+          '<div>⏱️ Llegada: <b>~' + etaMin + ' min</b></div>' +
+          '<div>💰 Pago neto: <b style="color:#4ade80;">' + pagoEst.toLocaleString("es-ES") + ' R$</b></div>' +
+          '</div></div>';
+      }
+    }
+  }, 900);
+})();
