@@ -404,7 +404,7 @@
     });
   }
 
-  async function abrirFichaPiloto(sb, duenoId) {
+  async function abrirFichaPiloto(sb, duenoId, nom) { if (typeof window.abrirFichaPiloto === 'function') { cerrar(); return window.abrirFichaPiloto(nom || duenoId); }
     cerrar();
     const { data: pil } = await sb.from("rt_pilotos").select("*").eq("id", duenoId).maybeSingle();
     const { data: misParadas } = await sb.from("rt_nodos").select("codigo,nombre,pais").eq("cat", "PARADA_TAXI").eq("dueno_id", duenoId);
@@ -483,14 +483,14 @@
       '<div class="rt-card-btns" id="rt-card-btns"></div>' +
       '</div>';
 
-    const btns = box.querySelector("#rt-card-btns"); var _lk = box.querySelector(".rt-lk-owner"); if (_lk) _lk.onclick = (e) => { e.preventDefault(); abrirFichaPiloto(sb, p.dueno_id); };
+    const btns = box.querySelector("#rt-card-btns"); var _lk = box.querySelector(".rt-lk-owner"); if (_lk) _lk.onclick = (e) => { e.preventDefault(); abrirFichaPiloto(sb, p.dueno_id, duenoNombre); };
     const msg = box.querySelector("#rt-card-msg");
 
     if (p.dueno_id) {
       const btnFicha = document.createElement("button");
       btnFicha.textContent = "Ver mi ficha";
       btnFicha.style.cssText = "padding:6px 11px;border:0;border-radius:7px;background:#38bdf8;color:#082f49;font-weight:800;cursor:pointer;";
-      btnFicha.onclick = () => abrirFichaPiloto(sb, p.dueno_id);
+      btnFicha.onclick = () => abrirFichaPiloto(sb, p.dueno_id, duenoNombre);
       btns.appendChild(btnFicha);
     } else if (pid) {
       const btnComprar = document.createElement("button");
@@ -508,7 +508,7 @@
         if (typeof window.setSaldoReal === "function") window.setSaldoReal(data.nuevo_saldo); const uis = document.getElementById("ui-saldo"); if (uis) uis.textContent = Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$"; if (typeof window.cargarPerfil === "function") window.cargarPerfil();
         msg.style.color = "#4ade80";
         msg.textContent = "Comprada. Saldo actualizado: " + Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$"; if (window.perfil) window.perfil.saldo = Number(data.nuevo_saldo);
-        var _ow = box.querySelector("#rt-card-owner"); var _mn = (window.perfil && (window.perfil.apodo || window.perfil.nombre)) || "Conductor"; if (_ow) { _ow.innerHTML = '<a href="#" class="rt-lk-owner" style="color:#fde047;text-decoration:underline;cursor:pointer;">' + _mn + ' ↗</a>'; _ow.querySelector(".rt-lk-owner").onclick = (e) => { e.preventDefault(); abrirFichaPiloto(sb, pid); }; } btnComprar.remove();
+        var _ow = box.querySelector("#rt-card-owner"); var _mn = (window.perfil && (window.perfil.apodo || window.perfil.nombre)) || "Conductor"; if (_ow) { _ow.innerHTML = '<a href="#" class="rt-lk-owner" style="color:#fde047;text-decoration:underline;cursor:pointer;">' + _mn + ' ↗</a>'; _ow.querySelector(".rt-lk-owner").onclick = (e) => { e.preventDefault(); abrirFichaPiloto(sb, pid, _mn); }; } btnComprar.remove();
       };
       btns.appendChild(btnComprar);
     }
