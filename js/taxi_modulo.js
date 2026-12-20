@@ -83,7 +83,7 @@
     const { data: cfg } = await sb.from("rt_config").select("*").eq("id", 1).maybeSingle();
     const pago = Math.round(Number((cfg && cfg.tarifa_fija) || 250) + km * Number((cfg && (cfg.tarifa_km || cfg.tarifa_por_km)) || 12));
     npc = { n: elegir(NOMBRES), h: elegir(HUMORES) };
-    carrera = { o: o, d: d, t: Date.now() }; window.__rtCarreraActiva = carrera; if (typeof window.cargarGrafoRutas === "function") await window.cargarGrafoRutas(); const _rsTaxi = typeof window.calcularRutasAlternativas === "function" ? window.calcularRutasAlternativas(Number(o.x), Number(o.y), Number(d.x), Number(d.y)) : []; const _ptsTaxi = (_rsTaxi && _rsTaxi[0] && Array.isArray(_rsTaxi[0].latLngs) && _rsTaxi[0].latLngs.length > 2) ? _rsTaxi[0].latLngs : [aLL(o.x, o.y), aLL(d.x, d.y)];
+    carrera = { o: o, d: d, t: Date.now() }; window.__rtCarreraActiva = carrera; if (typeof window.cargarGrafoRutas === "function") await window.cargarGrafoRutas(); const _rsTaxi = typeof window.calcularRutasAlternativas === "function" ? window.calcularRutasAlternativas(Number(o.x), Number(o.y), Number(d.x), Number(d.y)) : []; console.log("[TAXI_RUTA]", _rsTaxi && _rsTaxi.length, _rsTaxi && _rsTaxi[0] && _rsTaxi[0].latLngs && _rsTaxi[0].latLngs.length); const _ptsTaxi = (_rsTaxi && _rsTaxi[0] && Array.isArray(_rsTaxi[0].latLngs) && _rsTaxi[0].latLngs.length > 2) ? _rsTaxi[0].latLngs : [aLL(o.x, o.y), aLL(d.x, d.y)];
     if (mp && window.L) {
       if (capaC) mp.removeLayer(capaC);
       capaC = window.L.layerGroup([
@@ -505,7 +505,7 @@
           msg.textContent = (data && data.msg) || (error && error.message) || "Error al descontar saldo.";
           return;
         }
-        pintarSaldoCabecera(data.nuevo_saldo);
+        pintarSaldoCabecera(data.nuevo_saldo); const _uis = document.getElementById("ui-saldo"); if (_uis) _uis.textContent = Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$";
         msg.style.color = "#4ade80";
         msg.textContent = "Comprada. Saldo actualizado: " + Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$";
         btnComprar.remove();
@@ -615,4 +615,31 @@
       });
     }
   }, 3000);
+})();
+
+(function () {
+  window.__rvInicioPaginaTs = Date.now();
+  window.__rvSeHaMovido = false;
+
+  setInterval(async () => {
+    try {
+      const r = await fetch("http://127.0.0", { signal: AbortSignal.timeout(900) });
+      const d = await r.json();
+      if (d && d.conectado && Number(d.vel_kmh || d.vel || 0) > 12) window.__rvSeHaMovido = true;
+    } catch (_) {}
+  }, 1500);
+
+  const sb = window.sb || window.supabaseClient;
+  if (sb && typeof sb.rpc === "function" && !sb.__rvGuardiaF5) {
+    const _rpc = sb.rpc.bind(sb);
+    sb.rpc = function (fn, args) {
+      const n = String(fn || "").toLowerCase();
+      const esCobroViaje = /entreg|liquid|viaje|complet|finaliz/.test(n) && !/comprar|transfer/.test(n);
+      if (esCobroViaje && ((Date.now() - window.__rvInicioPaginaTs) < 15000 || !window.__rvSeHaMovido)) {
+        return Promise.resolve({ data: null, error: null });
+      }
+      return _rpc(fn, args);
+    };
+    sb.__rvGuardiaF5 = true;
+  }
 })();
