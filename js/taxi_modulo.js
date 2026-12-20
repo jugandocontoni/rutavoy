@@ -107,7 +107,7 @@
   setInterval(async () => {
     const sb = getSb();
     if (sb && sb.rpc && !sb.__bt) { const r = sb.rpc.bind(sb); sb.rpc = (f, a) => (modo === "taxi" && /entrega|viaje|liquidar|cobrar/i.test(String(f)) && !/taxi/i.test(String(f)) ? Promise.resolve({ data: null, error: null }) : r(f, a)); sb.__bt = 1; }
-    try { const tel = await fetch(PUENTE + "/telemetry").then((r) => r.json()); if (tel && tel.conectado) { const det = /skoda superb|scout/i.test(String(tel.camion || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")) ? "taxi" : "camion"; if (det !== ultVeh) { ultVeh = det; if (det !== modo) setModo(det); } if (carrera && modo === "taxi" && dist({ x: tel.x, y: tel.z }, carrera.d) <= RADIO_M && Number(tel.vel_kmh || 0) < 3 && Date.now() - carrera.t > 15000) { carrera = null; window.__rtCarreraActiva = null; localStorage.removeItem("rt_carrera_taxi_ui"); const mp = getMapa(); if (mp && capaC) mp.removeLayer(capaC); capaC = null; if (sb && getPid()) await sb.from("rt_taxi_carreras").update({ estado: "completada", completada_en: new Date().toISOString() }).eq("piloto_id", getPid()).eq("estado", "activa"); show(await fraseNpc("llegada")); } } } catch (_) {}
+    try { const tel = await fetch(PUENTE + "/telemetry").then((r) => r.json()); if (tel && tel.conectado) { const det = /skoda superb|scout/i.test(String(tel.camion || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")) ? "taxi" : "camion"; ultVeh = det; if (carrera && modo === "taxi" && dist({ x: tel.x, y: tel.z }, carrera.d) <= RADIO_M && Number(tel.vel_kmh || 0) < 3 && Date.now() - carrera.t > 15000) { carrera = null; window.__rtCarreraActiva = null; localStorage.removeItem("rt_carrera_taxi_ui"); const mp = getMapa(); if (mp && capaC) mp.removeLayer(capaC); capaC = null; if (sb && getPid()) await sb.from("rt_taxi_carreras").update({ estado: "completada", completada_en: new Date().toISOString() }).eq("piloto_id", getPid()).eq("estado", "activa"); show(await fraseNpc("llegada")); } } } catch (_) {}
   }, 2500);
   setInterval(() => {
     if (!document.getElementById("rt-barra-taxi")) {
@@ -655,169 +655,6 @@
 })();
 
 (function () {
-  function aplicarModoJuego(modo) {
-    localStorage.setItem("rt_modo_activo", modo);
-    const esTaxi = modo === "taxi";
-    document.body.classList.toggle("rt-juego-taxi", esTaxi);
-    document.body.classList.toggle("rt-juego-camion", !esTaxi);
-
-    const barraTaxi = document.getElementById("rt-barra-taxi");
-    if (barraTaxi) barraTaxi.style.display = esTaxi ? "flex" : "none";
-
-    const btnCargas = document.getElementById("btn-abrir-cargas");
-    if (btnCargas) btnCargas.style.display = "";
-
-    const btnSoloT = Array.from(document.querySelectorAll("button")).find((b) => /PARADA TAXI/i.test(b.textContent || ""));
-    if (btnSoloT) btnSoloT.style.display = esTaxi ? "" : "none";
-
-    const uiCam = document.getElementById("ui-camion");
-    if (uiCam) {
-      if (esTaxi) {
-        uiCam.dataset.camOrig = uiCam.dataset.camOrig || uiCam.textContent;
-        uiCam.textContent = "Škoda Superb (TAXI)";
-      } else if (uiCam.dataset.camOrig) {
-        uiCam.textContent = uiCam.dataset.camOrig;
-      }
-    }
-
-    const swBtn = document.getElementById("rt-switch-modo");
-    if (swBtn) swBtn.textContent = esTaxi ? "🚕 Modo TAXI (cambiar)" : "🚛 Modo CAMIÓN (cambiar)";
-  }
-  window.aplicarModoJuego = aplicarModoJuego;
-
-  function mostrarPopupModo() {
-    if (document.getElementById("rt-modal-modo-juego")) return;
-    const ov = document.createElement("div");
-    ov.id = "rt-modal-modo-juego";
-    ov.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(2,6,23,.84);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;font:14px/1.4 Segoe UI,sans-serif;";
-    ov.innerHTML =
-      '<div style="width:430px;max-width:92vw;padding:22px;border-radius:16px;background:#0f172a;border:2px solid #facc15;color:#f8fafc;box-shadow:0 24px 60px rgba(0,0,0,.85);text-align:center;">' +
-      '<div style="font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">RUTAVOY · Selección de servicio</div>' +
-      '<h2 style="margin:0 0 8px;font-size:21px;color:#fde047;">¿Con qué juegas hoy?</h2>' +
-      '<p style="margin:0 0 18px;font-size:12.5px;color:#cbd5e1;">Elige tu vehículo para adaptar el mapa, las rutas y los controles.</p>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">' +
-      '<button id="rt-pick-camion" type="button" style="padding:16px 12px;border-radius:12px;border:1.5px solid #38bdf8;background:#111c32;color:#f8fafc;cursor:pointer;text-align:center;">' +
-      '<div style="font-size:28px;margin-bottom:6px;">🚛</div>' +
-      '<div style="font-weight:900;font-size:15px;color:#38bdf8;">CAMIÓN</div>' +
-      '<div style="font-size:11px;color:#94a3b8;margin-top:4px;">Cargas, mercancías, gasolineras y rutas largas</div>' +
-      '</button>' +
-      '<button id="rt-pick-taxi" type="button" style="padding:16px 12px;border-radius:12px;border:1.5px solid #facc15;background:#111c32;color:#f8fafc;cursor:pointer;text-align:center;">' +
-      '<div style="font-size:28px;margin-bottom:6px;">🚕</div>' +
-      '<div style="font-weight:900;font-size:15px;color:#fde047;">TAXI</div>' +
-      '<div style="font-size:11px;color:#94a3b8;margin-top:4px;">Škoda Superb, paradas T, pasajeros y carreras</div>' +
-      '</button>' +
-      '</div></div>';
-
-    ov.querySelector("#rt-pick-camion").onclick = () => { aplicarModoJuego("camion"); ov.remove(); };
-    ov.querySelector("#rt-pick-taxi").onclick = () => { aplicarModoJuego("taxi"); ov.remove(); };
-    document.body.appendChild(ov);
-  }
-
-  let preguntado = false;
-  setInterval(() => {
-    const uiSaldo = document.getElementById("ui-saldo");
-    const mapaVis = document.querySelector(".leaflet-container"); const logueado = !!(mapaVis && mapaVis.offsetParent !== null && mapaVis.offsetHeight > 200);
-    const btnHud = document.getElementById("rt-abrir-hud-popup");
-    if (btnHud) btnHud.style.display = logueado ? "" : "none";
-    document.querySelectorAll("div,button").forEach((el) => {
-      if (el.id === "rt-switch-modo" || el.id === "rt-abrir-hud-popup") return;
-      const t = (el.textContent || "").trim();
-      if (/Soporte/i.test(t)) { el.style.display = ""; return; }
-      if (/^Modo:\s*(TAXI|CAMI[OÓ]N)/i.test(t) || (el.children.length > 0 && el.children.length <= 4 && /Pedir carrera/.test(t) && /Pasajero NPC/.test(t) && !/Soporte/i.test(t))) {
-        if (!logueado) el.style.display = "none";
-      }
-    });
-    if (!logueado) return;
-
-    if (!document.getElementById("rt-switch-modo")) {
-      const sw = document.createElement("button");
-      sw.id = "rt-switch-modo";
-      sw.type = "button";
-      sw.style.cssText = "position:fixed;top:46px;right:14px;z-index:2147483645;padding:5px 10px;border-radius:8px;border:1.5px solid #facc15;background:#0f172a;color:#fde047;font:800 11px Segoe UI,sans-serif;cursor:pointer;";
-      sw.onclick = mostrarPopupModo;
-      document.body.appendChild(sw);
-    }
-
-    if (!preguntado) {
-      preguntado = true;
-      aplicarModoJuego(localStorage.getItem("rt_modo_activo") || "camion");
-      mostrarPopupModo();
-    } else {
-      aplicarModoJuego(localStorage.getItem("rt_modo_activo") || "camion");
-    }
-  }, 1000);
-})();
-
-(function () {
-  const s = document.createElement("style");
-  s.id = "rt-css-taxi-aislado";
-  s.textContent = [
-    "body.rt-juego-taxi #hud-km-rest,body.rt-juego-taxi #hud-km-tot{display:none!important;}",
-    "body.rt-juego-taxi #hud-mapa-bar,body.rt-juego-taxi #rv-hud-bar{display:none!important;}",
-    "body.rt-juego-taxi #rt-npc-toast,body.rt-juego-taxi .rt-npc-toast{bottom:54px!important;}"
-  ].join("");
-  document.head.appendChild(s);
-
-  const obs = () => {
-    const esTaxi = document.body.classList.contains("rt-juego-taxi");
-    const kmRest = document.getElementById("hud-km-rest");
-    if (kmRest && kmRest.parentElement && kmRest.parentElement.parentElement) {
-      kmRest.parentElement.parentElement.style.display = esTaxi ? "none" : "";
-    }
-    const side = document.querySelector("aside.sidebar");
-    if (side) {
-      side.querySelectorAll(".box").forEach((b) => {
-        if (/coger carga en ETS2|Tarifa base/i.test(b.textContent || "")) b.style.display = esTaxi ? "none" : "";
-      });
-    }
-  };
-  setInterval(obs, 1200);
-})();
-
-(function () {
-  const s = document.createElement("style");
-  s.id = "rt-css-taxi-aislado";
-  s.textContent = "body.rt-juego-taxi #hud-km-rest,body.rt-juego-taxi #hud-km-tot{display:none!important;}body.rt-juego-taxi #rt-npc-toast,body.rt-juego-taxi .rt-npc-toast{bottom:54px!important;}";
-  document.head.appendChild(s);
-
-  setInterval(() => {
-    const esTaxi = document.body.classList.contains("rt-juego-taxi");
-    const side = document.querySelector("aside.sidebar");
-    if (side) {
-      side.querySelectorAll(".box").forEach((b) => { b.style.display = ""; });
-    }
-    const rEst = document.getElementById("ruta-est");
-    if (rEst) rEst.style.display = esTaxi ? "none" : "";
-
-    document.querySelectorAll("aside.sidebar span").forEach((sp) => {
-      if (/coger carga en ETS2/i.test(sp.textContent || "")) sp.style.display = esTaxi ? "none" : "";
-    });
-
-    const simSt = document.getElementById("sim-status");
-    if (simSt && simSt.parentElement) {
-      let boxTaxi = document.getElementById("rt-panel-carrera-side");
-      if (!boxTaxi) {
-        boxTaxi = document.createElement("div");
-        boxTaxi.id = "rt-panel-carrera-side";
-        boxTaxi.style.cssText = "margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(250,204,21,.10);border:1px solid rgba(250,204,21,.45);font-size:12px;color:#fde68a;";
-        simSt.parentElement.appendChild(boxTaxi);
-      }
-      if (!esTaxi) {
-        boxTaxi.style.display = "none";
-      } else {
-        boxTaxi.style.display = "block";
-        const c = window.__rtCarreraActiva || (function(){ try { return JSON.parse(localStorage.getItem("rt_carrera_taxi_ui") || "null"); } catch(_) { return null; } })();
-        if (c && c.o && c.d) {
-          boxTaxi.innerHTML = '<b>🚕 Carrera en curso:</b><br>' + c.o.nombre + ' → ' + c.d.nombre;
-        } else {
-          boxTaxi.innerHTML = '<b>🚕 Modo Taxi activo:</b><br><span style="color:#cbd5e1;">Pulsa <b>Pedir carrera</b> abajo para recibir un pasajero.</span>';
-        }
-      }
-    }
-  }, 900);
-})();
-
-(function () {
   const st = document.createElement("style");
   st.id = "rt-css-unico-estable";
   st.textContent = [
@@ -924,3 +761,5 @@
     }
   }, 1500);
 })();
+
+
