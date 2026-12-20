@@ -474,7 +474,7 @@
       '<div style="padding:14px;">' +
       '<div style="font-size:11px;color:#cbd5e1;margin-bottom:6px;">' + (p.detalle || "Parada oficial de taxi en explanada.") + '</div>' +
       '<div class="rt-card-grid">' +
-      '<div class="rt-card-stat"><small>Propietario</small><b style="color:' + (p.dueno_id ? "#fde047" : "#4ade80") + ';">' + duenoNombre + '</b></div>' +
+      '<div class="rt-card-stat"><small>Propietario</small><b id="rt-card-owner">' + (p.dueno_id ? '<a href="#" class="rt-lk-owner" style="color:#fde047;text-decoration:underline;cursor:pointer;">' + duenoNombre + ' ↗</a>' : '<span style="color:#4ade80;">Libre</span>') + '</b></div>' +
       '<div class="rt-card-stat"><small>Valor parada</small><b>' + precio.toLocaleString("es-ES") + ' R$</b></div>' +
       '<div class="rt-card-stat"><small>Salidas registradas</small><b>' + totalCarreras + '</b></div>' +
       '<div class="rt-card-stat"><small>Volumen generado</small><b>' + volumen.toLocaleString("es-ES") + ' R$</b></div>' +
@@ -483,7 +483,7 @@
       '<div class="rt-card-btns" id="rt-card-btns"></div>' +
       '</div>';
 
-    const btns = box.querySelector("#rt-card-btns");
+    const btns = box.querySelector("#rt-card-btns"); var _lk = box.querySelector(".rt-lk-owner"); if (_lk) _lk.onclick = (e) => { e.preventDefault(); abrirFichaPiloto(sb, p.dueno_id); };
     const msg = box.querySelector("#rt-card-msg");
 
     if (p.dueno_id) {
@@ -508,7 +508,7 @@
         if (typeof window.setSaldoReal === "function") window.setSaldoReal(data.nuevo_saldo); const uis = document.getElementById("ui-saldo"); if (uis) uis.textContent = Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$"; if (typeof window.cargarPerfil === "function") window.cargarPerfil();
         msg.style.color = "#4ade80";
         msg.textContent = "Comprada. Saldo actualizado: " + Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$"; if (window.perfil) window.perfil.saldo = Number(data.nuevo_saldo);
-        btnComprar.remove();
+        var _ow = box.querySelector("#rt-card-owner"); var _mn = (window.perfil && (window.perfil.apodo || window.perfil.nombre)) || "Conductor"; if (_ow) { _ow.innerHTML = '<a href="#" class="rt-lk-owner" style="color:#fde047;text-decoration:underline;cursor:pointer;">' + _mn + ' ↗</a>'; _ow.querySelector(".rt-lk-owner").onclick = (e) => { e.preventDefault(); abrirFichaPiloto(sb, pid); }; } btnComprar.remove();
       };
       btns.appendChild(btnComprar);
     }
