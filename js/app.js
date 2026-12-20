@@ -677,7 +677,7 @@ cargarGrafoRutas();
   }
 }
 
-async function restaurarRutaDesdeSupabase() {
+async function restaurarRutaDesdeSupabase() { if (localStorage.getItem('rt_modo_activo') === 'taxi') return;
   if (!perfil || !perfil.destino_activo || typeof nodosMap === 'undefined' || !nodosMap[perfil.destino_activo]) return;
   if (destinoManualCod === perfil.destino_activo) return;
   destinoManualCod = perfil.destino_activo;
