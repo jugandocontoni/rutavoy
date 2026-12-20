@@ -1,18 +1,13 @@
 (function () {
   if (new URLSearchParams(window.location.search).get("modo") === "camion") {
     localStorage.setItem("rt_modo_activo", "camion");
-    return;
   }
-  let preguntado = false;
-  setInterval(() => {
-    const mv = document.querySelector(".leaflet-container");
-    const enApp = !!(mv && mv.offsetParent !== null && mv.offsetHeight > 200);
-    if (!enApp || preguntado || document.getElementById("rt-modal-modo-juego")) return;
-    preguntado = true;
 
+  function mostrarSelector() {
+    if (document.getElementById("rt-modal-modo-juego")) return;
     const ov = document.createElement("div");
     ov.id = "rt-modal-modo-juego";
-    ov.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(2,6,23,.86);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;font:14px/1.4 Segoe UI,sans-serif;";
+    ov.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:rgba(2,6,23,.88);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;font:14px/1.4 Segoe UI,sans-serif;";
     ov.innerHTML =
       '<div style="width:430px;max-width:92vw;padding:22px;border-radius:16px;background:#0f172a;border:2px solid #facc15;color:#f8fafc;box-shadow:0 24px 60px rgba(0,0,0,.85);text-align:center;">' +
       '<div style="font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">RUTAVOY · Selección de servicio</div>' +
@@ -34,5 +29,27 @@
     ov.querySelector("#rt-pick-camion").onclick = () => { localStorage.setItem("rt_modo_activo", "camion"); ov.remove(); };
     ov.querySelector("#rt-pick-taxi").onclick = () => { localStorage.setItem("rt_modo_activo", "taxi"); window.location.href = "taxi.html"; };
     document.body.appendChild(ov);
-  }, 700);
+  }
+
+  let preguntado = new URLSearchParams(window.location.search).get("modo") === "camion";
+  setInterval(() => {
+    const saldoEl = document.getElementById("ui-saldo");
+    const logueado = !!(saldoEl && saldoEl.offsetParent !== null);
+    if (!logueado) return;
+
+    if (!document.getElementById("rt-ir-taxi-btn")) {
+      const btn = document.createElement("button");
+      btn.id = "rt-ir-taxi-btn";
+      btn.type = "button";
+      btn.textContent = "🚕 Modo TAXI";
+      btn.style.cssText = "position:fixed;top:46px;right:14px;z-index:2147483645;padding:5px 10px;border-radius:8px;border:1.5px solid #facc15;background:#0f172a;color:#fde047;font:800 11px Segoe UI,sans-serif;cursor:pointer;";
+      btn.onclick = () => { localStorage.setItem("rt_modo_activo", "taxi"); window.location.href = "taxi.html"; };
+      document.body.appendChild(btn);
+    }
+
+    if (!preguntado) {
+      preguntado = true;
+      mostrarSelector();
+    }
+  }, 600);
 })();
