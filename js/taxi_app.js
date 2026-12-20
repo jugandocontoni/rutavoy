@@ -142,7 +142,7 @@
       const d = await r.json();
       tel = d;
       const st = document.getElementById("tx-sim-status");
-      if (d && d.conectado) {
+      const avOn = document.getElementById("aviso-puente-taxi"); if (avOn) avOn.style.display = "none"; if (d && d.conectado) {
         const vel = Math.round(Number(d.vel_kmh || d.vel || 0));
         const comb = Math.round(Number(d.comb_l || 0));
         st.innerHTML = '🟢 <b>Škoda Superb conectado</b><br>Velocidad: <b>' + vel + ' km/h</b> · Combustible: <b>' + comb + ' L</b>';
@@ -162,7 +162,7 @@
         st.textContent = "🟡 Puente abierto, esperando partida en ETS2...";
       }
     } catch (_) {
-      document.getElementById("tx-sim-status").textContent = "🔴 Puente cerrado (abre C:\\RUTAVOY\\puente_rutavoy.exe)";
+      document.getElementById("tx-sim-status").textContent = "🔴 Puente cerrado"; const av = document.getElementById("aviso-puente-taxi"); if (av) av.style.display = "flex";
     }
   }
 
@@ -215,7 +215,7 @@
     try { recVoz.start(); } catch (_) {}
   }
 
-  document.getElementById("btn-paradas").onclick = () => {
+  document.getElementById("btn-conectar-puente").onclick = () => { try { window.location.href = "rutavoy://iniciar"; } catch (_) {} toast("Abriendo puente_rutavoy.exe..."); setTimeout(leerPuente, 1800); }; document.getElementById("btn-indice").onclick = () => { const p = document.getElementById("panel-indice"); p.style.display = p.style.display === "block" ? "none" : "block"; }; document.getElementById("btn-iconos").onclick = () => { const dr = document.getElementById("drawer-ruta"); dr.classList.add("open"); toast("Leyenda e índice de iconos abierto a la derecha."); }; document.getElementById("chk-t").onchange = (e) => { if (e.target.checked) map.addLayer(capaParadas); else map.removeLayer(capaParadas); }; document.getElementById("chk-g").onchange = (e) => { if (e.target.checked) map.addLayer(capaGas); else map.removeLayer(capaGas); }; document.getElementById("chk-r").onchange = (e) => { if (e.target.checked) map.addLayer(capaTal); else map.removeLayer(capaTal); }; document.getElementById("chk-p").onchange = (e) => { if (e.target.checked) map.addLayer(capaPue); else map.removeLayer(capaPue); }; if (false) {
     if (paradas.length) {
       map.fitBounds(L.latLngBounds(paradas.map((p) => etsToLatLng(p.x, p.y))), { padding: new Array(30, 30) });
       toast(paradas.length + " paradas T mostradas.");

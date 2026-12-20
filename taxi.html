@@ -45,7 +45,7 @@
     <span class="pill">Conductor: <b id="tx-user">-</b></span>
     <span class="pill">Saldo: <b id="tx-saldo">0 R$</b></span>
     <span class="pill">Vehículo: <b style="color:#fde047">Škoda Superb</b></span>
-    <button type="button" class="btn" id="btn-paradas">🗺️ Paradas T</button>
+    <button type="button" class="btn" id="btn-indice">🗺️ Índice</button><button type="button" class="btn" id="btn-iconos">🔣 Índice iconos</button>
     <button type="button" class="btn" id="btn-ruta">📋 Ruta</button>
     <button type="button" class="btn btn-gold" id="btn-pedir">🚕 Pedir carrera</button>
     <button type="button" class="btn" id="btn-voz">⚪ Manos libres</button>
@@ -59,7 +59,7 @@
 
   <div id="map"></div>
 
-  <aside id="drawer-ruta">
+  <div id="aviso-puente-taxi" style="display:none;position:fixed;top:48px;right:12px;z-index:2200;align-items:center;gap:8px;background:rgba(15,23,42,.96);border:1.5px solid #f59e0b;border-radius:10px;padding:7px 11px;color:#fde68a;font:700 12px Segoe UI,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.75)"><span>⚠️ Puente cerrado</span><button type="button" class="btn btn-gold" id="btn-conectar-puente">🔌 Conectar puente</button></div><div id="panel-indice" style="display:none;position:fixed;top:46px;left:10px;z-index:2200;background:rgba(15,23,42,.97);border:1.5px solid #facc15;border-radius:10px;padding:10px;min-width:220px;box-shadow:0 10px 30px rgba(0,0,0,.8)"><b style="color:#fde047;display:block;margin-bottom:6px">🗺️ Capas del mapa Taxi</b><label style="display:block;margin:4px 0;cursor:pointer"><input type="checkbox" id="chk-t" checked> 🚕 Paradas Taxi (T)</label><label style="display:block;margin:4px 0;cursor:pointer"><input type="checkbox" id="chk-g" checked> ⛽ Gasolineras (G)</label><label style="display:block;margin:4px 0;cursor:pointer"><input type="checkbox" id="chk-r" checked> 🔧 Talleres (R)</label><label style="display:block;margin:4px 0;cursor:pointer"><input type="checkbox" id="chk-p" checked> ⚓ Puertos (P)</label></div><aside id="drawer-ruta">
     <div class="box">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <h4>📡 Telemetría Taxi</h4>
@@ -118,7 +118,7 @@
       }
       addJs("https:" + S + S + "unpkg.com" + S + "leaflet@1.9.4" + S + "dist" + S + "leaflet.js", function () {
         addJs("https:" + S + S + "cdn.jsdelivr.net" + S + "npm" + S + "@supabase" + S + "supabase-js@2", function () {
-          addJs("js" + S + "taxi_app.js?v=20261220195502", function () {});
+          addJs("js" + S + "taxi_app.js?v=20261220200030", function () {});
         });
       });
     })();
