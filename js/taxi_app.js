@@ -272,18 +272,25 @@
     setInterval(leerPuente, 1500);
     cargarParadas().catch(() => {});
     try {
+      let uid = localStorage.getItem("rt_uid_taxi") || null;
       const { data } = await sb.auth.getSession();
-      const u = data && data.session && data.session.user;
-      if (u) {
-        const { data: p } = await sb.from("rt_pilotos").select("*").eq("id", u.id).maybeSingle();
+      if (data && data.session && data.session.user) uid = data.session.user.id;
+      if (!uid) {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i) || "";
+          if (k.includes("auth-token")) {
+            try {
+              const o = JSON.parse(localStorage.getItem(k) || "{}");
+              uid = (o.user && o.user.id) || (o.currentSession && o.currentSession.user && o.currentSession.user.id) || null;
+            } catch (_) {}
+          }
+        }
+      }
+      if (uid) {
+        localStorage.setItem("rt_uid_taxi", uid);
+        const { data: p } = await sb.from("rt_pilotos").select("*").eq("id", uid).maybeSingle();
         if (p) { perfil = p; pintarPerfil(); }
       }
-      sb.auth.onAuthStateChange(async (_ev, ses) => {
-        if (ses && ses.user && !perfil) {
-          const { data: p } = await sb.from("rt_pilotos").select("*").eq("id", ses.user.id).maybeSingle();
-          if (p) { perfil = p; pintarPerfil(); }
-        }
-      });
     } catch (_) {}
   })();
 })();

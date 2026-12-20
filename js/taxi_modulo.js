@@ -23,7 +23,7 @@
       '</div></div>';
 
     ov.querySelector("#rt-pick-camion").onclick = () => { localStorage.setItem("rt_modo_activo", "camion"); ov.remove(); };
-    ov.querySelector("#rt-pick-taxi").onclick = () => { localStorage.setItem("rt_modo_activo", "taxi"); window.location.href = "taxi.html"; };
+    ov.querySelector("#rt-pick-taxi").onclick = () => { localStorage.setItem("rt_modo_activo", "taxi"); try { if (window.perfil && window.perfil.id) localStorage.setItem("rt_uid_taxi", window.perfil.id); } catch (_) {} window.location.href = "taxi.html"; };
     document.body.appendChild(ov);
   }
 
@@ -40,7 +40,7 @@
       btn.type = "button";
       btn.textContent = "🚕 Modo TAXI";
       btn.style.cssText = "position:fixed;top:46px;right:14px;z-index:2147483645;padding:5px 10px;border-radius:8px;border:1.5px solid #facc15;background:#0f172a;color:#fde047;font:800 11px Segoe UI,sans-serif;cursor:pointer;";
-      btn.onclick = () => { localStorage.setItem("rt_modo_activo", "taxi"); window.location.href = "taxi.html"; };
+      btn.onclick = () => { localStorage.setItem("rt_modo_activo", "taxi"); try { if (window.perfil && window.perfil.id) localStorage.setItem("rt_uid_taxi", window.perfil.id); } catch (_) {} window.location.href = "taxi.html"; };
       document.body.appendChild(btn);
     }
 
