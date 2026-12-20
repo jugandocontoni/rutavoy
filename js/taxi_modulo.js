@@ -505,7 +505,7 @@
           msg.textContent = (data && data.msg) || (error && error.message) || "Error al descontar saldo.";
           return;
         }
-        pintarSaldoCabecera(data.nuevo_saldo); const uis = document.getElementById("ui-saldo"); if (uis) uis.textContent = Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$"; if (typeof window.cargarPerfil === "function") window.cargarPerfil();
+        if (typeof window.setSaldoReal === "function") window.setSaldoReal(data.nuevo_saldo); const uis = document.getElementById("ui-saldo"); if (uis) uis.textContent = Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$"; if (typeof window.cargarPerfil === "function") window.cargarPerfil();
         msg.style.color = "#4ade80";
         msg.textContent = "Comprada. Saldo actualizado: " + Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$"; if (window.perfil) window.perfil.saldo = Number(data.nuevo_saldo);
         btnComprar.remove();
