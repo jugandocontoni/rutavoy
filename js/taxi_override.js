@@ -1,6 +1,7 @@
 (function () {
   localStorage.setItem("rt_modo_activo", "taxi");
   const ES_HUD = new URLSearchParams(window.location.search).get("hud") === "1";
+  const _fetch = window.fetch.bind(window);
 
   if (ES_HUD) {
     document.title = "RUTAVOY HUD";
@@ -10,7 +11,6 @@
     }, 1500);
     window.addEventListener("beforeunload", () => localStorage.removeItem("rt_hud_abierto_ts"));
   } else {
-    const _fetch = window.fetch.bind(window);
     window.fetch = function (input, init) {
       const url = typeof input === "string" ? input : (input && input.url) || "";
       if (/supabase\.co/i.test(url)) {
@@ -34,35 +34,62 @@
 
   let carrera = null;
   try { carrera = JSON.parse(localStorage.getItem("rt_carrera_taxi_ui") || "null"); } catch (_) {}
-  function fmtKm(m) { return (Math.max(0, Number(m || 0)) / 1000).toFixed(1).replace(".", ","); }
+  function fmtKm(km) { return Math.max(0, Number(km || 0)).toFixed(1).replace(".", ","); }
 
-  function pedirCarrera() {
-    const lista = (typeof nodosCache !== "undefined" && Array.isArray(nodosCache)) ? nodosCache.filter((n) => n && n.x != null && n.y != null && String(n.cat || "").toUpperCase() !== "BASE") : new Array();
-    if (lista.length < 2) { if (typeof toast === "function") toast("Cargando paradas del mapa..."); return; }
-    let origen = lista.at(0);
-    const d = window.ultimaTelemetria;
-    if (d && d.x != null) {
-      const cx = Number(d.x), cy = Number(d.z != null ? d.z : d.y);
-      let minD = Infinity;
-      for (const n of lista) {
-        const dist = Math.hypot(Number(n.x) - cx, Number(n.y) - cy);
-        if (dist < minD) { minD = dist; origen = n; }
-      }
+  function getPosActual() {
+    const d = (typeof ultimaTelemetria !== "undefined" && ultimaTelemetria) ? ultimaTelemetria : null;
+    if (d && d.x != null) return { x: Number(d.x), y: Number(d.z != null ? d.z : d.y), vel: Number(d.vel_kmh || d.vel || 0) };
+    if (typeof miMarker !== "undefined" && miMarker && typeof latLngToEts === "function") {
+      const ll = miMarker.getLatLng();
+      const e = latLngToEts(ll.lat, ll.lng);
+      return { x: Number(e.x), y: Number(e.y), vel: 0 };
     }
-    const cand = lista.filter((n) => n.codigo !== origen.codigo && Math.hypot(Number(n.x) - Number(origen.x), Number(n.y) - Number(origen.y)) >= 12000 && Math.hypot(Number(n.x) - Number(origen.x), Number(n.y) - Number(origen.y)) <= 240000);
-    const pool = cand.length ? cand : lista.filter((n) => n.codigo !== origen.codigo);
-    const destino = pool.at(Math.floor(Math.random() * pool.length));
-    const distTot = Math.hypot(Number(destino.x) - Number(origen.x), Number(destino.y) - Number(origen.y));
-    const pago = Math.max(150, Math.round((distTot / 1000) * 10.5));
-    carrera = { o: origen, d: destino, pago, t: Date.now() };
-    localStorage.setItem("rt_carrera_taxi_ui", JSON.stringify(carrera));
-    if (typeof map !== "undefined" && map && typeof etsToLatLng === "function") {
-      map.fitBounds(new Array(etsToLatLng(origen.x, origen.y), etsToLatLng(destino.x, destino.y)), { padding: new Array(50, 50) });
-    }
-    if (typeof toast === "function") toast("🚕 Pasajero hacia " + destino.nombre + " (" + fmtKm(distTot) + " km · +" + pago + " R$)", "ok");
+    return null;
   }
 
-  let lineaTx = null, mkDestTx = null, minHud = false;
+  function kmEntre(x1, y1, x2, y2) {
+    if (typeof distKmEts === "function") return distKmEts(x1, y1, x2, y2);
+    return Math.hypot(Number(x2) - Number(x1), Number(y2) - Number(y1)) / 1000;
+  }
+
+  function pedirCarrera() {
+    const pos = getPosActual();
+    if (!pos) { if (typeof toast === "function") toast("Conecta el puente para detectar tu posición en carretera.", "err"); return; }
+    const lista = (typeof nodosCache !== "undefined" && Array.isArray(nodosCache)) ? nodosCache.filter((n) => n && n.x != null && n.y != null && String(n.cat || "").toUpperCase() !== "BASE") : new Array();
+    if (lista.length < 2) { if (typeof toast === "function") toast("Cargando paradas del mapa..."); return; }
+
+    // Buscar paradas cercanas entre 25 km y 125 km de tu posición actual
+    let cercanas = lista.filter((n) => {
+      const k = kmEntre(pos.x, pos.y, n.x, n.y);
+      return k >= 25 && k <= 125;
+    });
+    if (!cercanas.length) {
+      cercanas = lista.filter((n) => {
+        const k = kmEntre(pos.x, pos.y, n.x, n.y);
+        return k >= 8 && k <= 200;
+      });
+    }
+    if (!cercanas.length) { if (typeof toast === "function") toast("No hay paradas cercanas en este tramo.", "err"); return; }
+
+    const destino = cercanas.at(Math.floor(Math.random() * cercanas.length));
+    const distKm = kmEntre(pos.x, pos.y, destino.x, destino.y);
+    const pago = Math.max(150, Math.round(distKm * 10.5));
+
+    carrera = { o: { nombre: "Posición actual", x: pos.x, y: pos.y }, d: destino, pago, t: Date.now() };
+    localStorage.setItem("rt_carrera_taxi_ui", JSON.stringify(carrera));
+
+    // Activar la ruta real por carretera del motor GPS de app.js
+    if (typeof destinoManualCod !== "undefined") {
+      destinoManualCod = destino.codigo;
+      if (typeof leerSimulador === "function") leerSimulador();
+    }
+    if (typeof map !== "undefined" && map && typeof etsToLatLng === "function") {
+      map.fitBounds(new Array(etsToLatLng(pos.x, pos.y), etsToLatLng(destino.x, destino.y)), { padding: new Array(70, 70) });
+    }
+    if (typeof toast === "function") toast("🚕 Destino: " + destino.nombre + " (" + fmtKm(distKm) + " km · +" + pago + " R$)", "ok");
+  }
+
+  let minHud = false;
   setInterval(async () => {
     const camEl = document.getElementById("ui-camion");
     if (camEl && camEl.textContent !== "Škoda Superb (Taxi)") camEl.textContent = "Škoda Superb (Taxi)";
@@ -91,7 +118,11 @@
         '<button type="button" class="hud" id="rt-tx-hud">' + (ES_HUD ? '🔽 Minimizar' : '🪟 Abrir HUD') + '</button>';
       document.body.appendChild(bar);
       bar.querySelector("#rt-tx-pedir").onclick = pedirCarrera;
-      bar.querySelector("#rt-tx-cancel").onclick = () => { carrera = null; localStorage.removeItem("rt_carrera_taxi_ui"); if (lineaTx) { lineaTx.remove(); lineaTx = null; } if (mkDestTx) { mkDestTx.remove(); mkDestTx = null; } };
+      bar.querySelector("#rt-tx-cancel").onclick = () => {
+        carrera = null;
+        localStorage.removeItem("rt_carrera_taxi_ui");
+        if (typeof destinoManualCod !== "undefined") { destinoManualCod = ""; if (typeof leerSimulador === "function") leerSimulador(); }
+      };
       bar.querySelector("#rt-tx-hud").onclick = () => {
         if (!ES_HUD) {
           const sw = screen.availWidth || screen.width, sh = screen.availHeight || screen.height;
@@ -112,29 +143,22 @@
 
     const infoEl = document.getElementById("rt-tx-info");
     const bCan = document.getElementById("rt-tx-cancel");
-    if (carrera && carrera.o && carrera.d) {
+    if (carrera && carrera.d) {
       if (bCan) bCan.style.display = "inline-block";
-      const d = window.ultimaTelemetria;
-      const cx = (d && d.x != null) ? Number(d.x) : Number(carrera.o.x);
-      const cy = (d && (d.z != null || d.y != null)) ? Number(d.z != null ? d.z : d.y) : Number(carrera.o.y);
-      const rest = Math.hypot(Number(carrera.d.x) - cx, Number(carrera.d.y) - cy);
-      if (infoEl) infoEl.innerHTML = '🏁 <b>' + carrera.d.nombre + '</b> · 🧭 Faltan: <b style="color:#38bdf8">' + fmtKm(rest) + ' km</b> · 💰 <b style="color:#4ade80">+' + carrera.pago + ' R$</b>';
-
-      if (typeof map !== "undefined" && map && typeof L !== "undefined" && typeof etsToLatLng === "function") {
-        const pts = new Array(etsToLatLng(cx, cy), etsToLatLng(carrera.d.x, carrera.d.y));
-        if (!lineaTx) lineaTx = L.polyline(pts, { color: "#facc15", weight: 5, dashArray: "10,8" }).addTo(map);
-        else lineaTx.setLatLngs(pts);
-        if (!mkDestTx) mkDestTx = L.circleMarker(pts.at(1), { radius: 8, color: "#4ade80", fillColor: "#22c55e", fillOpacity: 0.9 }).addTo(map);
+      if (typeof destinoManualCod !== "undefined" && destinoManualCod !== carrera.d.codigo) {
+        destinoManualCod = carrera.d.codigo;
+        if (typeof leerSimulador === "function") leerSimulador();
       }
+      const pos = getPosActual();
+      const restKm = pos ? kmEntre(pos.x, pos.y, carrera.d.x, carrera.d.y) : kmEntre(carrera.o.x, carrera.o.y, carrera.d.x, carrera.d.y);
+      if (infoEl) infoEl.innerHTML = '🏁 <b>' + carrera.d.nombre + '</b> · 🧭 Faltan: <b style="color:#38bdf8">' + fmtKm(restKm) + ' km</b> · 💰 <b style="color:#4ade80">+' + carrera.pago + ' R$</b>';
 
-      const vel = Number((d && (d.vel_kmh || d.vel)) || 0);
-      if (rest <= 180 && vel < 5 && (Date.now() - carrera.t) > 10000 && typeof sb !== "undefined" && typeof perfil !== "undefined" && perfil) {
+      if (pos && restKm <= 0.25 && pos.vel < 5 && (Date.now() - carrera.t) > 10000 && typeof sb !== "undefined" && typeof perfil !== "undefined" && perfil) {
         const pago = Number(carrera.pago || 200);
         const destNom = carrera.d.nombre;
         carrera = null;
         localStorage.removeItem("rt_carrera_taxi_ui");
-        if (lineaTx) { lineaTx.remove(); lineaTx = null; }
-        if (mkDestTx) { mkDestTx.remove(); mkDestTx = null; }
+        if (typeof destinoManualCod !== "undefined") { destinoManualCod = ""; if (typeof leerSimulador === "function") leerSimulador(); }
         const ns = Number(perfil.saldo || 0) + pago;
         await sb.from("rt_pilotos").update({ saldo: ns }).eq("id", perfil.id);
         perfil.saldo = ns;
