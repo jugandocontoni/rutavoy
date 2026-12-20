@@ -284,7 +284,7 @@
       btn.style.cssText = "margin-top:8px;margin-right:6px;padding:5px 10px;border:0;border-radius:6px;background:#facc15;color:#0f172a;font-weight:800;cursor:pointer;font-size:11px;";
       btn.onclick = async () => {
         btn.disabled = true;
-        const { data, error } = await sb.rpc("rt_comprar_parada_taxi", { p_codigo: p.codigo });
+        const { data, error } = await sb.rpc("rt_comprar", { p_tipo: "nodo", p_codigo: p.codigo });
         if (error || !data || !data.ok) {
           btn.disabled = false;
           box.insertAdjacentHTML("beforeend", '<div style="color:#f87171;margin-top:6px;">' + ((data && data.msg) || (error && error.message) || "Error al comprar") + "</div>");
@@ -498,7 +498,7 @@
       btnComprar.style.cssText = "padding:6px 11px;border:0;border-radius:7px;background:#facc15;color:#0f172a;font-weight:800;cursor:pointer;";
       btnComprar.onclick = async () => {
         btnComprar.disabled = true;
-        const { data, error } = await sb.rpc("rt_comprar_parada_taxi", { p_codigo: p.codigo });
+        const { data, error } = await sb.rpc("rt_comprar", { p_tipo: "nodo", p_codigo: p.codigo });
         if (error || !data || !data.ok) {
           btnComprar.disabled = false;
           msg.style.color = "#f87171";
