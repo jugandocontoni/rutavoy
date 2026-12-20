@@ -562,7 +562,7 @@
       const at = screen.availTop || 0;
       const left = Math.round(al + (sw - W) / 2);
       const top = Math.round(at + sh - H - 6);
-      const url = window.location.origin + window.location.pathname + "?hud=1";
+      const url = window.location.origin + window.location.pathname + "?hud=1&t=" + Date.now();
       window.open(url, "rutavoy_hud", "popup=yes,width=" + W + ",height=" + H + ",left=" + left + ",top=" + top + ",menubar=no,toolbar=no,location=no,status=no");
     };
     document.body.appendChild(btn);
@@ -866,7 +866,7 @@
   st.textContent = [
     "nav,aside,#btn-soporte-float,#rt-switch-modo,#rt-abrir-hud-popup,#btn-abrir-cargas,#btn-menu-filtros,.map-toolbar,#rt-modal-modo-juego,.leaflet-control-attribution{display:none!important;}",
     "header{display:flex!important;position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:2147483647!important;background:#090d16!important;border-bottom:1px solid #1e293b!important;padding:4px 10px!important;}",
-    "header button:not(:last-child),header input{display:none!important;}",
+    "header > button:not(:last-child),header > input,header > div:not(#rt-hud-btns) button{display:none!important;}",
     ".leaflet-container{position:fixed!important;top:34px!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:calc(100vh - 34px)!important;z-index:1!important;}",
     "#rt-barra-taxi{bottom:8px!important;right:8px!important;transform:scale(.88);transform-origin:bottom right;}",
     "body.rt-min .leaflet-container{display:none!important;}"
