@@ -488,7 +488,7 @@
 
     if (p.dueno_id) {
       const btnFicha = document.createElement("button");
-      btnFicha.textContent = "Ver mi ficha";
+      btnFicha.textContent = String(p.dueno_id) === String(pid) ? "Ver mi ficha" : ("Ver ficha de " + duenoNombre);
       btnFicha.style.cssText = "padding:6px 11px;border:0;border-radius:7px;background:#38bdf8;color:#082f49;font-weight:800;cursor:pointer;";
       btnFicha.onclick = () => abrirFichaPiloto(sb, p.dueno_id, duenoNombre);
       btns.appendChild(btnFicha);

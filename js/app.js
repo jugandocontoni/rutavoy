@@ -2110,7 +2110,7 @@ window.rtAdminReactivarChatFicha = async function(apodo, pilotoId) {
   }
   toast('Chat reactivado para ' + String(apodo || 'el piloto'), 'ok');
 };
-async function abrirFichaPiloto(apodo) {
+window.abrirFichaPiloto = abrirFichaPiloto; async function abrirFichaPiloto(apodo) {
   if (!apodo) return;
   const body = document.getElementById('ficha-piloto-body');
   body.innerHTML = '<p style="color:var(--muted);text-align:center">Cargando ficha...</p>';
