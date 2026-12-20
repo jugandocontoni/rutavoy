@@ -763,3 +763,17 @@
 })();
 
 
+
+(function () {
+  if (new URLSearchParams(window.location.search).get("hud") !== "1") return;
+  const st = document.createElement("style");
+  st.id = "rt-hud-popup-limpio";
+  st.textContent = [
+    "header,nav,aside,#btn-soporte-float,#rt-switch-modo,#rt-abrir-hud-popup,#btn-abrir-cargas,#btn-menu-filtros,.map-toolbar,[id*='indice']{display:none!important;}",
+    "body > div:not(.leaflet-container):not(#rt-hud-min-wrap),body > button:not(#rt-hud-min-btn){display:none!important;}",
+    "html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:#0f172a!important;}",
+    ".leaflet-container{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:1!important;}",
+    "body.rt-min .leaflet-container{display:none!important;}"
+  ].join("");
+  document.head.appendChild(st);
+})();
