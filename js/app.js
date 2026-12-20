@@ -2866,14 +2866,14 @@ window.rvConectarPuenteAhora = async function() {
 };
 
 setInterval(function() {
-  const esMovil = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || window.innerWidth < 700;
+  const esMovil = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || false;
   const existente = document.getElementById('rv-aviso-puente-pc');
   if (esMovil || typeof perfil === 'undefined' || !perfil) {
     if (existente) existente.remove();
     return;
   }
   if (typeof window._rvPuenteOffTs === "undefined") window._rvPuenteOffTs = Date.now();
-  const desconectado = window._rvPuenteOffTs > 0;
+  const stTxt = (document.getElementById('sim-status')?.textContent || ''); const desconectado = window._rvPuenteOffTs > 0 || /Puente cerrado|Sin conexi/i.test(stTxt);
   if (!desconectado) {
     if (existente) existente.remove();
     return;
