@@ -171,4 +171,58 @@
       if (infoEl) infoEl.textContent = "🚕 Škoda Superb · Pulsa Pedir carrera";
     }
   }, 1000);
+
+  // 2. Adaptar TODAS las órdenes de voz y texto de "taxi" en voice_copilot.js
+  function normalizarOrdenTaxi(txt) {
+    let t = String(txt || "").trim();
+    if (!t) return t;
+    if (/pedir\s+carrera|nuevo\s+pasajero|buscar\s+pasajero|siguiente\s+carrera/i.test(t)) {
+      pedirCarrera();
+    }
+    if (/cancelar\s+carrera|anular\s+carrera|quitar\s+carrera/i.test(t)) {
+      const bc = document.getElementById("rt-tx-cancel");
+      if (bc) bc.click();
+    }
+    if (/sigue|seguir|centra|enfoca|d[oó]nde\s+est[aá]/i.test(t) && /taxi|coche|skoda|veh[ií]culo|cami[oó]n/i.test(t)) {
+      if (typeof seguirCamion !== "undefined") seguirCamion = true;
+      if (typeof map !== "undefined" && map && typeof miMarker !== "undefined" && miMarker) {
+        map.setView(miMarker.getLatLng(), Math.max(map.getZoom(), 7), { animate: true });
+      }
+    }
+    return t
+      .replace(/\b(al|del|el|mi|este|un)\s+(taxi|coche|skoda|škoda|veh[ií]culo)\b/gi, (_, art) => art + " camión")
+      .replace(/\b(taxi|skoda|škoda)\b/gi, "camión");
+  }
+
+  setInterval(() => {
+    const vc = window.voiceCopilot;
+    if (vc) {
+      ["handleTranscript", "processCommand", "_onCommand", "execute"].forEach((m) => {
+        if (typeof vc[m] === "function" && !vc[m].__txWrapped) {
+          const orig = vc[m].bind(vc);
+          vc[m] = function (txt, ...args) {
+            return orig(normalizarOrdenTaxi(txt), ...args);
+          };
+          vc[m].__txWrapped = true;
+        }
+      });
+      if (typeof vc.speak === "function" && !vc.speak.__txWrapped) {
+        const origSpk = vc.speak.bind(vc);
+        vc.speak = function (txt, ...args) {
+          const adaptado = String(txt || "").replace(/\bcami[oó]n\b/gi, "taxi");
+          return origSpk(adaptado, ...args);
+        };
+        vc.speak.__txWrapped = true;
+      }
+    }
+    const inp = document.querySelector("header input");
+    if (inp && !inp.__txKeyWrapped) {
+      inp.__txKeyWrapped = true;
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          inp.value = normalizarOrdenTaxi(inp.value);
+        }
+      }, true);
+    }
+  }, 800);
 })();
