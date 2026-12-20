@@ -196,7 +196,7 @@
     const { data: paradas } = await sb.from("rt_nodos").select("*").eq("cat", "PARADA_TAXI").limit(300);
     const p = (paradas || []).find((n) => tip && tip.toLowerCase().includes(String(n.nombre || "").toLowerCase())) || (paradas && paradas[0]);
     if (!p) { body.textContent = "No se encontró la parada en rt_nodos."; return; }
-    const precio = Number(p.precio || 15000);
+    const precio = 35000;
     const dueno = p.dueno_id ? (String(p.dueno_id) === String(pid) ? "Tuya" : "Ocupada") : "Libre";
     body.innerHTML = "<b>" + p.nombre + "</b><br>País: " + (p.pais || "-") + "<br>Estado: <b>" + dueno + "</b><br>Precio: <b>" + precio.toLocaleString("es-ES") + " R$</b>";
 
@@ -274,7 +274,7 @@
     if (fichaEl) fichaEl.remove();
     const box = document.createElement("div");
     box.style.cssText = "position:fixed;bottom:52px;left:14px;z-index:2147483647;width:275px;padding:12px;border-radius:10px;background:#0f172a;color:#f8fafc;border:1.5px solid #facc15;font:12px/1.4 Segoe UI,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.6);";
-    const precio = Number(p.precio || 15000);
+    const precio = 35000;
     const estado = p.dueno_id ? (String(p.dueno_id) === String(pid) ? "Tuya" : "Ocupada") : "Libre";
     box.innerHTML = '<div style="font-weight:800;color:#facc15;margin-bottom:4px;">Parada de Taxi (T)</div><div><b>' + p.nombre + "</b><br>País: " + (p.pais || "-") + "<br>Estado: <b>" + estado + "</b><br>Precio: <b>" + precio.toLocaleString("es-ES") + " R$</b></div>";
 
@@ -465,7 +465,7 @@
     const { data: carrerasP } = await sb.from("rt_taxi_carreras").select("pago_base,estado").eq("parada_origen_codigo", p.codigo);
     const totalCarreras = (carrerasP || []).length;
     const volumen = (carrerasP || []).reduce((s, r) => s + Number(r.pago_base || 0), 0);
-    const precio = Number(p.precio || 15000);
+    const precio = 35000;
 
     const box = document.createElement("div");
     box.className = "rt-card-taxi";
@@ -505,9 +505,9 @@
           msg.textContent = (data && data.msg) || (error && error.message) || "Error al descontar saldo.";
           return;
         }
-        pintarSaldoCabecera(data.nuevo_saldo); const _uis = document.getElementById("ui-saldo"); if (_uis) _uis.textContent = Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$";
+        pintarSaldoCabecera(data.nuevo_saldo); const _uis = document.getElementById("ui-saldo"); if (_uis) _uis.textContent = Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$"; if (window.perfil) window.perfil.saldo = Number(data.nuevo_saldo);
         msg.style.color = "#4ade80";
-        msg.textContent = "Comprada. Saldo actualizado: " + Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$";
+        msg.textContent = "Comprada. Saldo actualizado: " + Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$"; if (window.perfil) window.perfil.saldo = Number(data.nuevo_saldo);
         btnComprar.remove();
       };
       btns.appendChild(btnComprar);

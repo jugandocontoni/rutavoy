@@ -562,7 +562,7 @@ async function cargarFlotaDb() {
   } catch (_) {}
 }
 
-function precioNodo(cat) {
+function precioNodo(cat) { return 35000;
   const c = (cat || '').toUpperCase();
   if (c === 'GASOLINERA') return Number(CFG.precio_gasolinera || 35000);
   if (c === 'AREA') return Number(CFG.precio_area || 45000);
