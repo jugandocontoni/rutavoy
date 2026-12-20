@@ -706,7 +706,7 @@
   let preguntado = false;
   setInterval(() => {
     const uiSaldo = document.getElementById("ui-saldo");
-    const logueado = uiSaldo && uiSaldo.offsetParent !== null && /R\$/.test(uiSaldo.textContent || "");
+    const mapaVis = document.querySelector(".leaflet-container"); const logueado = !!(mapaVis && mapaVis.offsetParent !== null && mapaVis.offsetHeight > 200);
     const btnHud = document.getElementById("rt-abrir-hud-popup");
     if (btnHud) btnHud.style.display = logueado ? "" : "none";
     document.querySelectorAll("div,button").forEach((el) => {
