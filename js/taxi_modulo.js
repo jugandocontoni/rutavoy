@@ -1110,3 +1110,55 @@
     }
   }, 500);
 })();
+
+(function () {
+  function adaptarTextoTaxi(txt) {
+    let t = String(txt || "").trim();
+    if (!t) return t;
+    // Órdenes directas de taxi por voz
+    if (/pedir\s+carrera|nuevo\s+pasajero|buscar\s+pasajero|siguiente\s+carrera/i.test(t)) {
+      const b = Array.from(document.querySelectorAll("#rt-barra-taxi button")).find((x) => /Pedir carrera/i.test(x.textContent || ""));
+      if (b) b.click();
+    }
+    if (/paradas?\s+de\s+taxi|mostrar\s+paradas/i.test(t)) {
+      const b = Array.from(document.querySelectorAll("button")).find((x) => /PARADA TAXI/i.test(x.textContent || ""));
+      if (b) b.click();
+    }
+    if (/modo\s+taxi|jugar\s+con\s+taxi|cambiar\s+a\s+taxi/i.test(t) && typeof window.aplicarModoJuego === "function") {
+      window.aplicarModoJuego("taxi");
+    }
+    if (/modo\s+cami[oó]n|jugar\s+con\s+cami[oó]n|cambiar\s+a\s+cami[oó]n/i.test(t) && typeof window.aplicarModoJuego === "function") {
+      window.aplicarModoJuego("camion");
+    }
+    // Equivalencias naturales: "sigue al taxi", "mi taxi", "el taxi", "coche", "skoda" -> "camión"
+    return t
+      .replace(/\b(al|del|el|mi|este)\s+(taxi|coche|skoda|škoda|veh[ií]culo)\b/gi, (_, art) => {
+        const mapArt = { al: "al", del: "del", el: "el", mi: "mi", este: "este" };
+        return (mapArt[art.toLowerCase()] || "el") + " camión";
+      })
+      .replace(/\b(taxi|skoda|škoda)\b/gi, "camión");
+  }
+
+  function envolverFuncionesVoz() {
+    ["procesarOrdenVoz", "ejecutarOrdenVoz", "manejarComandoVoz", "procesarTextoCopiloto", "enviarOrdenCopiloto"].forEach((fn) => {
+      if (typeof window[fn] === "function" && !window[fn].__rtTaxiVoz) {
+        const orig = window[fn];
+        window[fn] = function (texto, ...rest) {
+          return orig.call(this, adaptarTextoTaxi(texto), ...rest);
+        };
+        window[fn].__rtTaxiVoz = true;
+      }
+    });
+
+    if (window.voiceCopilot && typeof window.voiceCopilot.handleTranscript === "function" && !window.voiceCopilot.handleTranscript.__rtTaxiVoz) {
+      const origH = window.voiceCopilot.handleTranscript.bind(window.voiceCopilot);
+      window.voiceCopilot.handleTranscript = function (texto, ...rest) {
+        return origH(adaptarTextoTaxi(texto), ...rest);
+      };
+      window.voiceCopilot.handleTranscript.__rtTaxiVoz = true;
+    }
+  }
+
+  envolverFuncionesVoz();
+  setInterval(envolverFuncionesVoz, 1500);
+})();
