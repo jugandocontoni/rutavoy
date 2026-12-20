@@ -1,4 +1,14 @@
 (function () {
+  const s = document.createElement("style");
+  s.id = "rt-css-portada-vs-app";
+  s.textContent = [
+    "body:not(.en-app) #rt-barra-taxi,body:not(.en-app) #rt-abrir-hud-popup,body:not(.en-app) #rt-switch-modo,body:not(.en-app) #rt-modal-modo-juego{display:none!important;}",
+    "body.rt-juego-camion #rt-barra-taxi{display:none!important;}",
+    "body:not(.en-app) #btn-soporte-float{display:inline-flex!important;align-items:center;gap:6px;position:fixed!important;right:16px!important;bottom:14px!important;z-index:2147483647!important;}"
+  ].join("");
+  document.head.appendChild(s);
+})();
+(function () {
   const PUENTE = "http://localhost:8765", ESCALA = 19, RADIO_M = 45;
   const G_URL = "https://googleapis.com";
   const NOMBRES = ["Carmen", "Antonio", "Lucía", "Manuel", "Sofía", "João", "Lucas", "Giulia"];
