@@ -694,7 +694,7 @@ async function restaurarRutaDesdeSupabase() {
   if (typeof leerSimulador === 'function') leerSimulador();
 }
 setInterval(restaurarRutaDesdeSupabase, 1500);
-async function cargarPerfil() {
+window.cargarPerfil = cargarPerfil; async function cargarPerfil() {
   const { data: { user } } = await sb.auth.getUser(); if (!user) return;
   try { await sb.rpc('rt_asegurar_piloto'); } catch (_) {}
   const { data, error } = await sb.from('rt_pilotos').select('*').eq('id', user.id).single();

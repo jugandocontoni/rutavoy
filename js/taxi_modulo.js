@@ -220,7 +220,7 @@
   }
 
   document.addEventListener("click", (e) => {
-    const t = e.target && e.target.closest && e.target.closest(".rt-cat-taxi");
+    const t = null;
     if (t) { e.stopPropagation(); abrirFichaParada(t.closest(".leaflet-marker-icon") || t); }
   }, true);
 })();
@@ -436,7 +436,7 @@
 
   document.addEventListener("click", async (ev) => {
     const hit = ev.target && ev.target.closest && ev.target.closest(".rt-cat-taxi");
-    if (true || !hit) return;
+    if (!hit) return;
     ev.preventDefault();
     ev.stopImmediatePropagation();
 
@@ -505,7 +505,7 @@
           msg.textContent = (data && data.msg) || (error && error.message) || "Error al descontar saldo.";
           return;
         }
-        pintarSaldoCabecera(data.nuevo_saldo); document.querySelectorAll("*").forEach((el) => { if (el.children.length === 0 && /^Saldo:\s*[\d.]+\s*R\$/i.test((el.textContent || "").trim())) el.textContent = "Saldo: " + Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$"; }); if (typeof window.cargarPerfil === "function") window.cargarPerfil(); const _uis = document.getElementById("ui-saldo"); if (_uis) _uis.textContent = Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$"; if (window.perfil) window.perfil.saldo = Number(data.nuevo_saldo);
+        pintarSaldoCabecera(data.nuevo_saldo); const uis = document.getElementById("ui-saldo"); if (uis) uis.textContent = Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$"; if (typeof window.cargarPerfil === "function") window.cargarPerfil();
         msg.style.color = "#4ade80";
         msg.textContent = "Comprada. Saldo actualizado: " + Number(data.nuevo_saldo).toLocaleString("es-ES") + " R$"; if (window.perfil) window.perfil.saldo = Number(data.nuevo_saldo);
         btnComprar.remove();
