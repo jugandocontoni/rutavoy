@@ -396,43 +396,79 @@ async function cargarParadas() {
     await cargarParadas();
   })();
 
-  (async function fixTodoTaxi() {
-    const bInd = document.getElementById("btn-indice");
-    if (bInd) {
-      bInd.onclick = (e) => {
-        e.stopPropagation();
-        const m = document.getElementById("menu-indice-taxi");
-        if (m) m.style.display = m.style.display === "block" ? "none" : "block";
-      };
-    }
-    document.querySelectorAll("#menu-indice-taxi button[data-sec]").forEach((b) => {
-      b.onclick = async () => {
-        const sec = b.getAttribute("data-sec");
-        document.getElementById("menu-indice-taxi").style.display = "none";
-        const mod = document.getElementById("modal-seccion");
-        const body = document.getElementById("modal-seccion-body");
-        body.innerHTML = '<div style="color:#fde047">Cargando...</div>';
-        mod.classList.add("open");
-        if (sec === "ranking") {
-          const { data: top } = await sb.from("rt_pilotos").select("apodo,saldo").order("saldo", { ascending: false }).limit(15);
-          body.innerHTML = '<h3 style="margin:0 0 8px;color:#fde047">🏆 Ranking Jugadores</h3>' + (top || new Array()).map((r, i) => '<div class="box" style="display:flex;justify-content:space-between;padding:6px"><span>#' + (i + 1) + ' ' + r.apodo + '</span><b style="color:#4ade80">' + Number(r.saldo || 0).toLocaleString("es-ES") + ' R$</b></div>').join("") + '<button type="button" class="btn" onclick="document.getElementById(\'modal-seccion\').classList.remove(\'open\')">Cerrar</button>';
-        } else if (sec === "propiedades") {
-          const mias = paradas.filter((p) => perfil && String(p.dueno_id) === String(perfil.id));
-          body.innerHTML = '<h3 style="margin:0 0 8px;color:#fde047">🏢 Mis Paradas (' + mias.length + ')</h3>' + (mias.length ? mias.map((p) => '<div class="box">' + p.nombre + '</div>').join("") : '<p>No tienes paradas aún. Haz clic en una <b>T verde</b> para comprarla.</p>') + '<button type="button" class="btn" onclick="document.getElementById(\'modal-seccion\').classList.remove(\'open\')">Cerrar</button>';
-        } else {
-          body.innerHTML = '<h3 style="margin:0 0 8px;color:#fde047">🪪 ' + (perfil?.apodo || "Piloto") + '</h3><div class="box">Saldo: <b style="color:#4ade80">' + Number(perfil?.saldo || 0).toLocaleString("es-ES") + ' R$</b> · Vehículo: <b>Škoda Superb</b></div><button type="button" class="btn" onclick="document.getElementById(\'modal-seccion\').classList.remove(\'open\')">Cerrar</button>';
-        }
-      };
-    });
+  // 1. Menú desplegable de Índice
+  const bInd = document.getElementById("btn-indice");
+  if (bInd) {
+    bInd.onclick = (e) => {
+      e.stopPropagation();
+      const m = document.getElementById("menu-indice-taxi");
+      if (m) m.style.display = m.style.display === "block" ? "none" : "block";
+    };
+  }
+  document.addEventListener("click", () => {
+    const m = document.getElementById("menu-indice-taxi");
+    if (m) m.style.display = "none";
+  });
+  document.querySelectorAll("#menu-indice-taxi button[data-sec]").forEach((b) => {
+    b.onclick = async (e) => {
+      e.stopPropagation();
+      const sec = b.getAttribute("data-sec");
+      document.getElementById("menu-indice-taxi").style.display = "none";
+      const mod = document.getElementById("modal-seccion");
+      const body = document.getElementById("modal-seccion-body");
+      body.innerHTML = '<div style="color:#fde047;font-weight:800">Cargando...</div>';
+      mod.classList.add("open");
+      if (sec === "ranking") {
+        const { data: top } = await sb.from("rt_pilotos").select("apodo,saldo").order("saldo", { ascending: false }).limit(15);
+        body.innerHTML = '<h3 style="margin:0 0 8px;color:#fde047">🏆 Ranking de Jugadores</h3>' +
+          (top || new Array()).map((r, i) => '<div class="box" style="display:flex;justify-content:space-between;padding:6px 10px"><span><b>#' + (i + 1) + '</b> ' + (r.apodo || "Piloto") + '</span><b style="color:#4ade80">' + Number(r.saldo || 0).toLocaleString("es-ES") + ' R$</b></div>').join("") +
+          '<button type="button" class="btn" onclick="document.getElementById(\'modal-seccion\').classList.remove(\'open\')">Cerrar</button>';
+      } else if (sec === "propiedades") {
+        const mias = paradas.filter((p) => perfil && String(p.dueno_id) === String(perfil.id));
+        body.innerHTML = '<h3 style="margin:0 0 8px;color:#fde047">🏢 Mis Paradas en propiedad (' + mias.length + ')</h3>' +
+          (mias.length ? mias.map((p) => '<div class="box"><b>' + p.nombre + '</b> <small style="color:#94a3b8">(' + (p.pais || "-") + ')</small></div>').join("") : '<p style="color:#cbd5e1">Aún no tienes paradas en propiedad. Haz clic en una <b>T verde</b> del mapa para comprarla por 35.000 R$.</p>') +
+          '<button type="button" class="btn" onclick="document.getElementById(\'modal-seccion\').classList.remove(\'open\')">Cerrar</button>';
+      } else if (sec === "taller") {
+        body.innerHTML = '<h3 style="margin:0 0 8px;color:#38bdf8">🔧 Taller y Gasolinera Škoda Superb</h3>' +
+          '<div style="display:flex;gap:8px;margin-bottom:10px">' +
+          '<button type="button" class="btn btn-gold" id="tx-rep">🔧 Reparar (450 R$)</button>' +
+          '<button type="button" class="btn btn-cyan" id="tx-gas">⛽ Repostar (120 R$)</button>' +
+          '</div><button type="button" class="btn" onclick="document.getElementById(\'modal-seccion\').classList.remove(\'open\')">Cerrar</button>';
+        body.querySelector("#tx-rep").onclick = async () => {
+          if (!perfil || Number(perfil.saldo) < 450) { toast("Saldo insuficiente."); return; }
+          const ns = Number(perfil.saldo) - 450;
+          await sb.from("rt_pilotos").update({ saldo: ns }).eq("id", perfil.id);
+          perfil.saldo = ns; pintarPerfil(); toast("🔧 Taxi reparado (-450 R$).");
+        };
+        body.querySelector("#tx-gas").onclick = async () => {
+          if (!perfil || Number(perfil.saldo) < 120) { toast("Saldo insuficiente."); return; }
+          const ns = Number(perfil.saldo) - 120;
+          await sb.from("rt_pilotos").update({ saldo: ns }).eq("id", perfil.id);
+          perfil.saldo = ns; pintarPerfil(); toast("⛽ Depósito lleno (-120 R$).");
+        };
+      } else {
+        body.innerHTML = '<h3 style="margin:0 0 8px;color:#fde047">🪪 Mi Ficha de Piloto</h3>' +
+          '<div class="box"><b>Conductor:</b> ' + (perfil?.apodo || "-") + '<br><b>Saldo:</b> <b style="color:#4ade80">' + Number(perfil?.saldo || 0).toLocaleString("es-ES") + ' R$</b><br><b>Vehículo:</b> Škoda Superb (Taxi)</div>' +
+          '<button type="button" class="btn" onclick="document.getElementById(\'modal-seccion\').classList.remove(\'open\')">Cerrar</button>';
+      }
+    };
+  });
 
+  // 2. Cargar sesión y saldo real
+  (async function cargarTodoAhora() {
     try {
       const { data: uData } = await sb.auth.getUser();
       const uid = (uData && uData.user && uData.user.id) || localStorage.getItem("rt_uid_taxi") || null;
       if (uid) {
+        localStorage.setItem("rt_uid_taxi", uid);
         const { data: p } = await sb.from("rt_pilotos").select("*").eq("id", uid).maybeSingle();
         if (p) { perfil = p; pintarPerfil(); }
       }
     } catch (_) {}
-    if (!paradas.length && typeof cargarParadas === "function") await cargarParadas();
+
+    // 3. Cargar nodos e iconos en el mapa
+    if (typeof cargarParadas === "function") {
+      await cargarParadas();
+    }
   })();
 })();
