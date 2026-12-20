@@ -472,49 +472,4 @@ async function cargarParadas() {
     }
   })();
 
-  const bInd = document.getElementById("btn-indice");
-  if (bInd) {
-    bInd.onclick = (e) => {
-      e.stopPropagation();
-      const m = document.getElementById("menu-indice-taxi");
-      if (m) m.style.display = m.style.display === "block" ? "none" : "block";
-    };
-  }
-  document.addEventListener("click", () => {
-    const m = document.getElementById("menu-indice-taxi");
-    if (m) m.style.display = "none";
-  });
-
-  document.querySelectorAll("#menu-indice-taxi button[data-sec]").forEach((b) => {
-    b.onclick = async (e) => {
-      e.stopPropagation();
-      const sec = b.getAttribute("data-sec");
-      document.getElementById("menu-indice-taxi").style.display = "none";
-      const mod = document.getElementById("modal-seccion");
-      const body = document.getElementById("modal-seccion-body");
-      body.innerHTML = '<div style="color:#fde047;font-weight:800">Cargando...</div>';
-      mod.classList.add("open");
-      if (sec === "ranking") {
-        const { data: top } = await sb.from("rt_pilotos").select("apodo,saldo").order("saldo", { ascending: false }).limit(15);
-        body.innerHTML = '<h3 style="margin:0 0 8px;color:#fde047">🏆 Ranking</h3>' + (top || new Array()).map((r, i) => '<div class="box" style="display:flex;justify-content:space-between;padding:6px"><span>#' + (i + 1) + ' ' + r.apodo + '</span><b style="color:#4ade80">' + Number(r.saldo || 0).toLocaleString("es-ES") + ' R$</b></div>').join("") + '<button type="button" class="btn" onclick="document.getElementById(\'modal-seccion\').classList.remove(\'open\')">Cerrar</button>';
-      } else if (sec === "propiedades") {
-        const mias = paradas.filter((p) => perfil && String(p.dueno_id) === String(perfil.id));
-        body.innerHTML = '<h3 style="margin:0 0 8px;color:#fde047">🏢 Mis Paradas (' + mias.length + ')</h3>' + (mias.length ? mias.map((p) => '<div class="box">' + p.nombre + '</div>').join("") : '<p>No tienes paradas aún. Haz clic en una <b>T verde</b> para comprarla.</p>') + '<button type="button" class="btn" onclick="document.getElementById(\'modal-seccion\').classList.remove(\'open\')">Cerrar</button>';
-      } else {
-        body.innerHTML = '<h3 style="margin:0 0 8px;color:#fde047">🪪 ' + (perfil?.apodo || "Piloto") + '</h3><div class="box">Saldo: <b style="color:#4ade80">' + Number(perfil?.saldo || 0).toLocaleString("es-ES") + ' R$</b> · Vehículo: <b>Škoda Superb</b></div><button type="button" class="btn" onclick="document.getElementById(\'modal-seccion\').classList.remove(\'open\')">Cerrar</button>';
-      }
-    };
-  });
-
-  (async function cargarTodoAhora() {
-    try {
-      const { data: uData } = await sb.auth.getUser();
-      const uid = (uData && uData.user && uData.user.id) || localStorage.getItem("rt_uid_taxi") || null;
-      if (uid) {
-        const { data: p } = await sb.from("rt_pilotos").select("*").eq("id", uid).maybeSingle();
-        if (p) { perfil = p; pintarPerfil(); }
-      }
-    } catch (_) {}
-    if (typeof cargarParadas === "function") await cargarParadas();
-  })();
 })();
