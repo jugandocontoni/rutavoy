@@ -102,11 +102,12 @@
 
   
   
-    <script>
+      <script>
     (function () {
+      var S = String.fromCharCode(47);
       var l = document.createElement("link");
       l.rel = "stylesheet";
-      l.href = "https://unpkg.com" + "leaflet@1.9.4/dist/leaflet.css";
+      l.href = "https:" + S + S + "unpkg.com" + S + "leaflet@1.9.4" + S + "dist" + S + "leaflet.css";
       document.head.appendChild(l);
 
       function addJs(src, cb) {
@@ -115,9 +116,9 @@
         s.onload = cb;
         document.body.appendChild(s);
       }
-      addJs("https://unpkg.com" + "leaflet@1.9.4/dist/leaflet.js", function () {
-        addJs("https://jsdelivr.net" + "npm/@supabase/supabase-js@2", function () {
-          addJs("js/taxi_app.js?v=20261220195121", function () {});
+      addJs("https:" + S + S + "unpkg.com" + S + "leaflet@1.9.4" + S + "dist" + S + "leaflet.js", function () {
+        addJs("https:" + S + S + "cdn.jsdelivr.net" + S + "npm" + S + "@supabase" + S + "supabase-js@2", function () {
+          addJs("js" + S + "taxi_app.js?v=20261220195242", function () {});
         });
       });
     })();
