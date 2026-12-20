@@ -957,3 +957,69 @@
     if (bm) bm.textContent = (localStorage.getItem("rt_modo_activo") === "taxi") ? "🚕 Taxi" : "🚛 Camión";
   }, 800);
 })();
+
+(function () {
+  if (new URLSearchParams(window.location.search).get("hud") !== "1") return;
+  const st = document.createElement("style");
+  st.id = "rt-hud-dock-css";
+  st.textContent = [
+    "#rt-hud-dock{position:fixed!important;bottom:8px!important;left:50%!important;transform:translateX(-50%)!important;z-index:2147483647!important;display:flex!important;align-items:center!important;gap:6px!important;padding:5px 10px!important;border-radius:999px!important;background:rgba(15,23,42,.95)!important;border:1.5px solid #facc15!important;box-shadow:0 6px 20px rgba(0,0,0,.75)!important;white-space:nowrap!important;}",
+    "#rt-hud-dock button{display:inline-flex!important;align-items:center!important;padding:4px 9px!important;border-radius:999px!important;border:1px solid #334155!important;background:#111c32!important;color:#f8fafc!important;font:800 11px Segoe UI,sans-serif!important;cursor:pointer!important;}",
+    "#rt-hud-dock button:hover{border-color:#facc15!important;color:#fde047!important;}",
+    "#rt-hud-dock .rt-hd-go{background:#facc15!important;color:#0f172a!important;border-color:#facc15!important;}",
+    "body.rt-min .leaflet-container{display:none!important;}"
+  ].join("");
+  document.head.appendChild(st);
+
+  setInterval(() => {
+    if (document.getElementById("rt-hud-dock")) return;
+    const dock = document.createElement("div");
+    dock.id = "rt-hud-dock";
+    dock.innerHTML =
+      '<button type="button" id="rt-dk-ind">🗺️ Índice</button>' +
+      '<button type="button" id="rt-dk-ruta">📋 Ruta</button>' +
+      '<button type="button" id="rt-dk-gps">🎯 GPS</button>' +
+      '<button type="button" id="rt-dk-modo">🚕 Taxi</button>' +
+      '<button type="button" id="rt-dk-carrera" class="rt-hd-go">🚕 Pedir carrera</button>' +
+      '<button type="button" id="rt-dk-min">Minimizar ▼</button>';
+
+    dock.querySelector("#rt-dk-ind").onclick = () => {
+      const d = document.getElementById("rv-dropdown-indice");
+      if (d) { d.classList.toggle("hidden"); d.style.display = d.classList.contains("hidden") ? "none" : "block"; }
+      else { const s = document.querySelector("aside.sidebar"); if (s) s.classList.toggle("rv-drawer-open"); }
+    };
+    dock.querySelector("#rt-dk-ruta").onclick = () => {
+      const s = document.querySelector("aside.sidebar");
+      if (s) s.classList.toggle("rv-drawer-open");
+    };
+    dock.querySelector("#rt-dk-gps").onclick = () => {
+      const d = window.ultimaTelemetria;
+      if (window.map && d && d.x != null && typeof window.etsToLatLng === "function") {
+        const ll = window.etsToLatLng(Number(d.x), Number(d.z != null ? d.z : d.y));
+        if (ll) window.map.setView(ll, 9, { animate: true });
+      }
+    };
+    dock.querySelector("#rt-dk-modo").onclick = () => {
+      const sig = (localStorage.getItem("rt_modo_activo") || "camion") === "taxi" ? "camion" : "taxi";
+      if (typeof window.aplicarModoJuego === "function") window.aplicarModoJuego(sig);
+      dock.querySelector("#rt-dk-modo").textContent = sig === "taxi" ? "🚕 Taxi" : "🚛 Camión";
+    };
+    dock.querySelector("#rt-dk-carrera").onclick = () => {
+      const bOrig = Array.from(document.querySelectorAll("#rt-barra-taxi button")).find((x) => /Pedir carrera/i.test(x.textContent || ""));
+      if (bOrig) bOrig.click();
+    };
+    let min = false;
+    dock.querySelector("#rt-dk-min").onclick = () => {
+      min = !min;
+      document.body.classList.toggle("rt-min", min);
+      dock.querySelector("#rt-dk-min").textContent = min ? "Maximizar ▲" : "Minimizar ▼";
+      try {
+        const sw = screen.availWidth || screen.width, sh = screen.availHeight || screen.height;
+        const w = min ? 420 : 920, h = min ? 78 : 240;
+        window.resizeTo(w, h);
+        window.moveTo(Math.round((sw - w) / 2), Math.round(sh - h - 6));
+      } catch (_) {}
+    };
+    document.body.appendChild(dock);
+  }, 600);
+})();
