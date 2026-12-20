@@ -1210,3 +1210,29 @@
     }
   }, 900);
 })();
+
+(function () {
+  if (new URLSearchParams(window.location.search).get("hud") !== "1") return;
+  setInterval(() => {
+    const inp = document.getElementById("rt-hb-ia-txt");
+    const snd = document.getElementById("rt-hb-ia-send");
+    if (inp && snd && !snd._ok) {
+      snd._ok = 1;
+      const enviar = () => {
+        const q = (inp.value || "").trim();
+        if (!q) return;
+        inp.value = "";
+        const origInp = document.querySelector("header input:not(#rt-hb-ia-txt)");
+        if (origInp) {
+          origInp.value = q;
+          origInp.dispatchEvent(new Event("input", { bubbles: true }));
+          origInp.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true }));
+        } else if (typeof window.enviarOrdenCopiloto === "function") {
+          window.enviarOrdenCopiloto(q);
+        }
+      };
+      snd.onclick = enviar;
+      inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); enviar(); } };
+    }
+  }, 600);
+})();
