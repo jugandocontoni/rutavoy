@@ -71,7 +71,7 @@
   async function setModo(m) {
     modo = m; localStorage.setItem("rt_modo_activo", m);
     if (m === "taxi") { try { localStorage.removeItem("rt_contrato_activo"); } catch (_) {} }
-    else { carrera = null; const mp = getMapa(); if (mp && capaC) mp.removeLayer(capaC); capaC = null; }
+    else { carrera = null; window.__rtCarreraActiva = null; localStorage.removeItem("rt_carrera_taxi_ui"); const mp = getMapa(); if (mp && capaC) mp.removeLayer(capaC); capaC = null; }
     draw();
     const sb = getSb(), pid = getPid();
     if (sb && pid) { try { await sb.from("rt_pilotos").update({ modo_activo: m }).eq("id", pid); } catch (_) {} }
@@ -93,7 +93,7 @@
     const { data: cfg } = await sb.from("rt_config").select("*").eq("id", 1).maybeSingle();
     const pago = Math.round(Number((cfg && cfg.tarifa_fija) || 250) + km * Number((cfg && (cfg.tarifa_km || cfg.tarifa_por_km)) || 12));
     npc = { n: elegir(NOMBRES), h: elegir(HUMORES) };
-    carrera = { o: o, d: d, t: Date.now() }; window.__rtCarreraActiva = carrera; if (typeof window.cargarGrafoRutas === "function") await window.cargarGrafoRutas(); const _rsTaxi = typeof window.calcularRutasAlternativas === "function" ? window.calcularRutasAlternativas(Number(o.x), Number(o.y), Number(d.x), Number(d.y)) : []; console.log("[TAXI_RUTA]", _rsTaxi && _rsTaxi.length, _rsTaxi && _rsTaxi[0] && _rsTaxi[0].latLngs && _rsTaxi[0].latLngs.length); const _ptsTaxi = (_rsTaxi && _rsTaxi[0] && Array.isArray(_rsTaxi[0].latLngs) && _rsTaxi[0].latLngs.length > 2) ? _rsTaxi[0].latLngs : [aLL(o.x, o.y), aLL(d.x, d.y)];
+    carrera = { o: o, d: d, t: Date.now() }; window.__rtCarreraActiva = carrera; try { localStorage.setItem("rt_carrera_taxi_ui", JSON.stringify({ o: { nombre: o.nombre }, d: { nombre: d.nombre } })); } catch(_) {} if (typeof window.cargarGrafoRutas === "function") await window.cargarGrafoRutas(); const _rsTaxi = typeof window.calcularRutasAlternativas === "function" ? window.calcularRutasAlternativas(Number(o.x), Number(o.y), Number(d.x), Number(d.y)) : []; console.log("[TAXI_RUTA]", _rsTaxi && _rsTaxi.length, _rsTaxi && _rsTaxi[0] && _rsTaxi[0].latLngs && _rsTaxi[0].latLngs.length); const _ptsTaxi = (_rsTaxi && _rsTaxi[0] && Array.isArray(_rsTaxi[0].latLngs) && _rsTaxi[0].latLngs.length > 2) ? _rsTaxi[0].latLngs : [aLL(o.x, o.y), aLL(d.x, d.y)];
     if (mp && window.L) {
       if (capaC) mp.removeLayer(capaC);
       capaC = window.L.layerGroup([
@@ -107,7 +107,7 @@
   setInterval(async () => {
     const sb = getSb();
     if (sb && sb.rpc && !sb.__bt) { const r = sb.rpc.bind(sb); sb.rpc = (f, a) => (modo === "taxi" && /entrega|viaje|liquidar|cobrar/i.test(String(f)) && !/taxi/i.test(String(f)) ? Promise.resolve({ data: null, error: null }) : r(f, a)); sb.__bt = 1; }
-    try { const tel = await fetch(PUENTE + "/telemetry").then((r) => r.json()); if (tel && tel.conectado) { const det = /skoda superb|scout/i.test(String(tel.camion || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")) ? "taxi" : "camion"; if (det !== ultVeh) { ultVeh = det; if (det !== modo) setModo(det); } if (carrera && modo === "taxi" && dist({ x: tel.x, y: tel.z }, carrera.d) <= RADIO_M && Number(tel.vel_kmh || 0) < 3 && Date.now() - carrera.t > 15000) { carrera = null; const mp = getMapa(); if (mp && capaC) mp.removeLayer(capaC); capaC = null; if (sb && getPid()) await sb.from("rt_taxi_carreras").update({ estado: "completada", completada_en: new Date().toISOString() }).eq("piloto_id", getPid()).eq("estado", "activa"); show(await fraseNpc("llegada")); } } } catch (_) {}
+    try { const tel = await fetch(PUENTE + "/telemetry").then((r) => r.json()); if (tel && tel.conectado) { const det = /skoda superb|scout/i.test(String(tel.camion || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")) ? "taxi" : "camion"; if (det !== ultVeh) { ultVeh = det; if (det !== modo) setModo(det); } if (carrera && modo === "taxi" && dist({ x: tel.x, y: tel.z }, carrera.d) <= RADIO_M && Number(tel.vel_kmh || 0) < 3 && Date.now() - carrera.t > 15000) { carrera = null; window.__rtCarreraActiva = null; localStorage.removeItem("rt_carrera_taxi_ui"); const mp = getMapa(); if (mp && capaC) mp.removeLayer(capaC); capaC = null; if (sb && getPid()) await sb.from("rt_taxi_carreras").update({ estado: "completada", completada_en: new Date().toISOString() }).eq("piloto_id", getPid()).eq("estado", "activa"); show(await fraseNpc("llegada")); } } } catch (_) {}
   }, 2500);
   setInterval(() => {
     if (!document.getElementById("rt-barra-taxi")) {
@@ -806,7 +806,7 @@
         boxTaxi.style.display = "none";
       } else {
         boxTaxi.style.display = "block";
-        const c = window.__rtCarreraActiva;
+        const c = window.__rtCarreraActiva || (function(){ try { return JSON.parse(localStorage.getItem("rt_carrera_taxi_ui") || "null"); } catch(_) { return null; } })();
         if (c && c.o && c.d) {
           boxTaxi.innerHTML = '<b>🚕 Carrera en curso:</b><br>' + c.o.nombre + ' → ' + c.d.nombre;
         } else {
