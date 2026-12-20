@@ -777,3 +777,33 @@
   ].join("");
   document.head.appendChild(st);
 })();
+
+(function () {
+  if (new URLSearchParams(window.location.search).get("hud") !== "1") return;
+  const st = document.createElement("style");
+  st.textContent = [
+    "header,nav,aside,#btn-soporte-float,#rt-switch-modo,#rt-abrir-hud-popup,#btn-abrir-cargas,#btn-menu-filtros,.map-toolbar,#rt-modal-modo-juego{display:none!important;}",
+    "#rt-barra-taxi{bottom:10px!important;right:10px!important;transform:scale(.9);transform-origin:bottom right;}",
+    "#hud-km-rest,#hud-km-tot{display:inline!important;}",
+    ".leaflet-container{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:1!important;}"
+  ].join("");
+  document.head.appendChild(st);
+
+  setInterval(() => {
+    document.querySelectorAll("button").forEach((b) => {
+      const t = (b.textContent || "").trim();
+      if (/^(ÍNDICE|T PARADA TAXI|Cargas|Soporte)/i.test(t) || /cambiar\)/i.test(t)) {
+        if (b.parentElement && b.parentElement.children.length <= 4) b.parentElement.style.display = "none";
+        b.style.display = "none";
+      }
+      if (/Minimizar|Maximizar/i.test(t)) {
+        b.style.bottom = "44px";
+        b.style.zIndex = "2147483647";
+      }
+    });
+    if (window.map && window.ultimaTelemetria && window.ultimaTelemetria.x != null && typeof window.etsToLatLng === "function") {
+      const ll = window.etsToLatLng(Number(window.ultimaTelemetria.x), Number(window.ultimaTelemetria.z || window.ultimaTelemetria.y));
+      if (ll) window.map.setView(ll, Math.max(window.map.getZoom(), 8), { animate: false });
+    }
+  }, 1000);
+})();
