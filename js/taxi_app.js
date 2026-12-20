@@ -40,7 +40,7 @@
     } catch (_) {}
   }
 
-  const map = L.map("map", { crs: L.CRS.Simple, minZoom: 0, maxZoom: 8, zoomControl: true }).setView(new Array(-150, 90), 4);
+  const map = L.map("map", { crs: L.CRS.Simple, minZoom: 1, maxZoom: 8, maxBounds: new Array(new Array(-256, 0), new Array(0, 256)), maxBoundsViscosity: 1.0, zoomControl: true }).setView(new Array(-165, 115), 4);
   L.tileLayer("Tiles/{z}/{x}/{y}.png", {
     minZoom: 0, maxZoom: 8, maxNativeZoom: 6, noWrap: true, bounds: new Array(new Array(-256, 0), new Array(0, 256)),
     errorTileUrl: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
