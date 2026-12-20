@@ -225,4 +225,28 @@
       }, true);
     }
   }, 800);
+
+  // 3. Pintar iconos T (Paradas de Taxi) sobre el mapa y en Índice del mapa
+  let capaTaxis = null, taxisPintados = false;
+  setInterval(() => {
+    if (!taxisPintados && typeof map !== "undefined" && map && typeof L !== "undefined" && typeof nodosCache !== "undefined" && Array.isArray(nodosCache) && nodosCache.length > 50 && typeof etsToLatLng === "function") {
+      taxisPintados = true;
+      capaTaxis = L.layerGroup().addTo(map);
+      for (const n of nodosCache) {
+        const cat = String(n.cat || "").toUpperCase();
+        if (cat !== "AREA" && cat !== "EMPRESA" && cat !== "PUERTO") continue;
+        if (n.x == null || n.y == null) continue;
+        const ll = etsToLatLng(n.x, n.y);
+        const esDueno = !!n.dueno_id;
+        const ic = L.divIcon({
+          className: "",
+          html: '<div title="Parada Taxi: ' + String(n.nombre || "").replace(/"/g, "") + '" style="width:18px;height:18px;border-radius:5px;background:' + (esDueno ? '#facc15' : '#22c55e') + ';color:' + (esDueno ? '#0f172a' : '#052e16') + ';font:900 11px Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;border:1.5px solid #0f172a;box-shadow:0 2px 5px rgba(0,0,0,.75);">T</div>',
+          iconSize: new Array(18, 18),
+          iconAnchor: new Array(9, 9)
+        });
+        const mk = L.marker(ll, { icon: ic, zIndexOffset: 650 }).addTo(capaTaxis);
+        mk.on("click", () => { if (typeof abrirModalNodo === "function") abrirModalNodo(n.codigo); });
+      }
+    }
+  }, 1500);
 })();
