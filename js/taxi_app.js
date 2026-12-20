@@ -1,5 +1,5 @@
 (function () {
-  const SB_URL = "https://supabase.co";
+  const SB_URL = "https://" + "dbpfmdxmssiwlcacctec" + ".supabase.co";
   const SB_KEY = "sb_publishable_EvCwe5H5O0okTMO-eiyXxw_-E1vWdx5";
   const PUENTE = "http://127.0.0.1:8765";
   const ES_HUD = new URLSearchParams(window.location.search).get("hud") === "1";
