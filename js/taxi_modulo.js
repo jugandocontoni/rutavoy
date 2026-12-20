@@ -536,7 +536,7 @@
 
 (function () {
   const esHud = new URLSearchParams(window.location.search).get("hud") === "1";
-  const W = 920, H = 230;
+  const W = 980, H = 520;
 
   function colocar(ancho, alto) {
     try {
@@ -1015,7 +1015,7 @@
       dock.querySelector("#rt-dk-min").textContent = min ? "Maximizar ▲" : "Minimizar ▼";
       try {
         const sw = screen.availWidth || screen.width, sh = screen.availHeight || screen.height;
-        const w = min ? 420 : 920, h = min ? 78 : 240;
+        const w = min ? 320 : 980, h = min ? 84 : 520;
         window.resizeTo(w, h);
         window.moveTo(Math.round((sw - w) / 2), Math.round(sh - h - 6));
       } catch (_) {}
