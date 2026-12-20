@@ -23,7 +23,7 @@
   const st = document.createElement("style");
   st.textContent = ".ap-badge{display:flex!important;align-items:center!important;justify-content:center!important;border-radius:4px!important;font-weight:900!important;line-height:1!important;box-shadow:none!important;text-shadow:0 1px 2px #000!important;}.ap-cat-gas{background:rgba(249,115,22,.34)!important;border:1.5px solid #f97316!important;color:#ffedd5!important;}.ap-cat-empresa{background:rgba(59,130,246,.34)!important;border:1.5px solid #60a5fa!important;color:#dbeafe!important;}.ap-cat-taller{background:rgba(239,68,68,.38)!important;border:1.5px solid #ef4444!important;color:#fee2e2!important;}.ap-cat-puerto{background:rgba(6,182,212,.34)!important;border:1.5px solid #22d3ee!important;color:#cffafe!important;}.ap-cat-area{background:rgba(34,197,94,.34)!important;border:1.5px solid #4ade80!important;color:#dcfce7!important;}.rt-cat-taxi{background:rgba(250,204,21,.36)!important;border:1.5px solid #facc15!important;color:#fef9c3!important;}.rt-cat-taxi-dst{background:rgba(250,204,21,.62)!important;border:2px solid #fde047!important;color:#0f172a!important;text-shadow:none!important;}";
   document.head.appendChild(st);
-  let modo = localStorage.getItem("rt_modo_activo") || "camion";
+  let modo = localStorage.getItem("rt_modo_activo") || "camion"; setInterval(() => { const mLs = localStorage.getItem("rt_modo_activo"); if (mLs && mLs !== modo) modo = mLs; }, 500);
   let npc = null, carrera = null, ultVeh = null, capaC = null, soloT = false;
   const elegir = (l) => l[Math.floor(Math.random() * l.length)];
   const dist = (a, b) => Math.hypot(Number(a.x) - Number(b.x), Number(a.y) - Number(b.y));
@@ -107,7 +107,7 @@
   setInterval(async () => {
     const sb = getSb();
     if (sb && sb.rpc && !sb.__bt) { const r = sb.rpc.bind(sb); sb.rpc = (f, a) => (modo === "taxi" && /entrega|viaje|liquidar|cobrar/i.test(String(f)) && !/taxi/i.test(String(f)) ? Promise.resolve({ data: null, error: null }) : r(f, a)); sb.__bt = 1; }
-    try { const tel = await fetch(PUENTE + "/telemetry").then((r) => r.json()); if (tel && tel.conectado) { const det = /skoda superb|scout/i.test(String(tel.camion || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")) ? "taxi" : "camion"; ultVeh = det; if (carrera && modo === "taxi" && dist({ x: tel.x, y: tel.z }, carrera.d) <= RADIO_M && Number(tel.vel_kmh || 0) < 3 && Date.now() - carrera.t > 15000) { carrera = null; window.__rtCarreraActiva = null; localStorage.removeItem("rt_carrera_taxi_ui"); const mp = getMapa(); if (mp && capaC) mp.removeLayer(capaC); capaC = null; if (sb && getPid()) await sb.from("rt_taxi_carreras").update({ estado: "completada", completada_en: new Date().toISOString() }).eq("piloto_id", getPid()).eq("estado", "activa"); show(await fraseNpc("llegada")); } } } catch (_) {}
+    try { const tel = await fetch(PUENTE + "/telemetry").then((r) => r.json()); if (tel && tel.conectado) { const det = localStorage.getItem("rt_modo_activo") || modo; ultVeh = det; if (carrera && modo === "taxi" && dist({ x: tel.x, y: tel.z }, carrera.d) <= RADIO_M && Number(tel.vel_kmh || 0) < 3 && Date.now() - carrera.t > 15000) { carrera = null; window.__rtCarreraActiva = null; localStorage.removeItem("rt_carrera_taxi_ui"); const mp = getMapa(); if (mp && capaC) mp.removeLayer(capaC); capaC = null; if (sb && getPid()) await sb.from("rt_taxi_carreras").update({ estado: "completada", completada_en: new Date().toISOString() }).eq("piloto_id", getPid()).eq("estado", "activa"); show(await fraseNpc("llegada")); } } } catch (_) {}
   }, 2500);
   setInterval(() => {
     if (!document.getElementById("rt-barra-taxi")) {
@@ -1099,7 +1099,7 @@
       };
     }
 
-    const bMl = document.getElementById("rt-hb-ml");
+    const bMl = document.getElementById("rt-hb-ml"); if (bMl) { const origHf = Array.from(document.querySelectorAll("button")).find((x) => x.id !== "rt-hb-ml" && /Manos libres/i.test(x.textContent || "")); if (origHf) { const on = /ON/i.test(origHf.textContent || ""); bMl.textContent = on ? "🟢 Manos libres: ON" : "⚪ Manos libres"; bMl.style.borderColor = on ? "#22c55e" : "#334155"; bMl.style.color = on ? "#86efac" : "#f8fafc"; } }
     if (bMl && !bMl._hudFix) {
       bMl._hudFix = 1;
       bMl.onclick = () => {
