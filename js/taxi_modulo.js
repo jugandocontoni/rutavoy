@@ -769,7 +769,7 @@
   const st = document.createElement("style");
   st.id = "rt-hud-popup-limpio";
   st.textContent = [
-    "header,nav,aside,#btn-soporte-float,#rt-switch-modo,#rt-abrir-hud-popup,#btn-abrir-cargas,#btn-menu-filtros,.map-toolbar,[id*='indice']{display:none!important;}",
+    "header,nav,aside,#rt-switch-modo,#rt-abrir-hud-popup,#btn-abrir-cargas,#btn-menu-filtros,.map-toolbar,[id*='indice']{display:none!important;}",
     "body > div:not(.leaflet-container):not(#rt-hud-min-wrap),body > button:not(#rt-hud-min-btn){display:none!important;}",
     "html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:#0f172a!important;}",
     ".leaflet-container{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:1!important;}",
@@ -782,7 +782,7 @@
   if (new URLSearchParams(window.location.search).get("hud") !== "1") return;
   const st = document.createElement("style");
   st.textContent = [
-    "header,nav,aside,#btn-soporte-float,#rt-switch-modo,#rt-abrir-hud-popup,#btn-abrir-cargas,#btn-menu-filtros,.map-toolbar,#rt-modal-modo-juego{display:none!important;}",
+    "header,nav,aside,#rt-switch-modo,#rt-abrir-hud-popup,#btn-abrir-cargas,#btn-menu-filtros,.map-toolbar,#rt-modal-modo-juego{display:none!important;}",
     "#rt-barra-taxi{bottom:10px!important;right:10px!important;transform:scale(.9);transform-origin:bottom right;}",
     "#hud-km-rest,#hud-km-tot{display:inline!important;}",
     ".leaflet-container{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:1!important;}"
@@ -813,7 +813,7 @@
   const st = document.createElement("style");
   st.id = "rt-hud-pro-v2";
   st.textContent = [
-    "header,nav,aside,#btn-soporte-float,#rt-switch-modo,#rt-abrir-hud-popup,#btn-abrir-cargas,#btn-menu-filtros,.map-toolbar,#rt-modal-modo-juego,.leaflet-control-attribution{display:none!important;}",
+    "header,nav,aside,#rt-switch-modo,#rt-abrir-hud-popup,#btn-abrir-cargas,#btn-menu-filtros,.map-toolbar,#rt-modal-modo-juego,.leaflet-control-attribution{display:none!important;}",
     "#rt-hud-top{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:2147483647;display:flex;align-items:center;gap:12px;padding:5px 14px;border-radius:999px;background:rgba(15,23,42,.92);border:1.5px solid #facc15;color:#f8fafc;font:700 11.5px Segoe UI,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.6);white-space:nowrap;}",
     "#rt-barra-taxi{bottom:8px!important;right:8px!important;transform:scale(.88);transform-origin:bottom right;}",
     "body.rt-min #rt-hud-top{top:50%;transform:translate(-50%,-50%);}"
@@ -864,7 +864,7 @@
   const st = document.createElement("style");
   st.id = "rt-hud-barra-negra";
   st.textContent = [
-    "nav,aside,#btn-soporte-float,#rt-switch-modo,#rt-abrir-hud-popup,#btn-abrir-cargas,#btn-menu-filtros,.map-toolbar,#rt-modal-modo-juego,.leaflet-control-attribution{display:none!important;}",
+    "nav,aside,#rt-switch-modo,#rt-abrir-hud-popup,#btn-abrir-cargas,#btn-menu-filtros,.map-toolbar,#rt-modal-modo-juego,.leaflet-control-attribution{display:none!important;}",
     "header{display:flex!important;position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:2147483647!important;background:#090d16!important;border-bottom:1px solid #1e293b!important;padding:4px 10px!important;}",
     "header > button:not(:last-child),header > input,header > div:not(#rt-hud-btns) button{display:none!important;}",
     ".leaflet-container{position:fixed!important;top:34px!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:calc(100vh - 34px)!important;z-index:1!important;}",
@@ -924,7 +924,7 @@
         '<button type="button" id="rt-hb-ind">🗺️ Índice</button>' +
         '<button type="button" id="rt-hb-ruta">📋 Ruta</button>' +
         '<button type="button" id="rt-hb-gps">🎯 GPS</button>' +
-        '<button type="button" id="rt-hb-modo">🚕 Modo</button>';
+        '<button type="button" id="rt-hb-modo">🚕 Modo</button><button type="button" id="rt-hb-pedir" style="background:#facc15;color:#0f172a;border-color:#facc15;font-weight:900;">🚕 Pedir carrera</button>';
 
       wrap.querySelector("#rt-hb-ind").onclick = () => {
         const drop = document.getElementById("rv-dropdown-indice");
@@ -953,7 +953,7 @@
       else hd.appendChild(wrap);
     }
 
-    const bm = document.getElementById("rt-hb-modo");
+    const bp = document.getElementById("rt-hb-pedir"); if (bp) { const enTx = (localStorage.getItem("rt_modo_activo") === "taxi"); bp.style.setProperty("display", enTx ? "inline-flex" : "none", "important"); if (!bp._ok) { bp._ok = 1; bp.onclick = () => { const bOrig = Array.from(document.querySelectorAll("#rt-barra-taxi button")).find((x) => /Pedir carrera/i.test(x.textContent || "")); if (bOrig) bOrig.click(); }; } } const bm = document.getElementById("rt-hb-modo");
     if (bm) bm.textContent = (localStorage.getItem("rt_modo_activo") === "taxi") ? "🚕 Taxi" : "🚛 Camión";
   }, 800);
 })();
