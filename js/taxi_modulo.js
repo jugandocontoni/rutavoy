@@ -747,3 +747,29 @@
     }
   }, 1000);
 })();
+
+(function () {
+  const s = document.createElement("style");
+  s.id = "rt-css-taxi-aislado";
+  s.textContent = [
+    "body.rt-juego-taxi #hud-km-rest,body.rt-juego-taxi #hud-km-tot{display:none!important;}",
+    "body.rt-juego-taxi #hud-mapa-bar,body.rt-juego-taxi #rv-hud-bar{display:none!important;}",
+    "body.rt-juego-taxi #rt-npc-toast,body.rt-juego-taxi .rt-npc-toast{bottom:54px!important;}"
+  ].join("");
+  document.head.appendChild(s);
+
+  const obs = () => {
+    const esTaxi = document.body.classList.contains("rt-juego-taxi");
+    const kmRest = document.getElementById("hud-km-rest");
+    if (kmRest && kmRest.parentElement && kmRest.parentElement.parentElement) {
+      kmRest.parentElement.parentElement.style.display = esTaxi ? "none" : "";
+    }
+    const side = document.querySelector("aside.sidebar");
+    if (side) {
+      side.querySelectorAll(".box").forEach((b) => {
+        if (/coger carga en ETS2|Tarifa base/i.test(b.textContent || "")) b.style.display = esTaxi ? "none" : "";
+      });
+    }
+  };
+  setInterval(obs, 1200);
+})();
