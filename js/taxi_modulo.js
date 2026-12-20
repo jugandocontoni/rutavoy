@@ -807,3 +807,54 @@
     }
   }, 1000);
 })();
+
+(function () {
+  if (new URLSearchParams(window.location.search).get("hud") !== "1") return;
+  const st = document.createElement("style");
+  st.id = "rt-hud-pro-v2";
+  st.textContent = [
+    "header,nav,aside,#btn-soporte-float,#rt-switch-modo,#rt-abrir-hud-popup,#btn-abrir-cargas,#btn-menu-filtros,.map-toolbar,#rt-modal-modo-juego,.leaflet-control-attribution{display:none!important;}",
+    "#rt-hud-top{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:2147483647;display:flex;align-items:center;gap:12px;padding:5px 14px;border-radius:999px;background:rgba(15,23,42,.92);border:1.5px solid #facc15;color:#f8fafc;font:700 11.5px Segoe UI,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.6);white-space:nowrap;}",
+    "#rt-barra-taxi{bottom:8px!important;right:8px!important;transform:scale(.88);transform-origin:bottom right;}",
+    "body.rt-min #rt-hud-top{top:50%;transform:translate(-50%,-50%);}"
+  ].join("");
+  document.head.appendChild(st);
+
+  const top = document.createElement("div");
+  top.id = "rt-hud-top";
+  top.innerHTML = '<span id="rt-ht-veh" style="color:#fde047;">🚕 GPS</span><span>·</span><span id="rt-ht-vel">0 km/h</span><span>·</span><span id="rt-ht-comb">-- L</span><span>·</span><span id="rt-ht-dest" style="color:#38bdf8;">Sin ruta activa</span>';
+  document.body.appendChild(top);
+
+  setInterval(() => {
+    document.querySelectorAll("button").forEach((b) => {
+      const t = (b.textContent || "").trim();
+      if (/^(ÍNDICE|T PARADA TAXI|Cargas|Soporte)/i.test(t) || /cambiar\)/i.test(t)) {
+        if (b.parentElement && b.parentElement.children.length <= 4) b.parentElement.style.display = "none";
+        b.style.display = "none";
+      }
+      if (/Minimizar|Maximizar/i.test(t)) {
+        b.style.bottom = "42px";
+        b.style.left = "50%";
+        b.style.transform = "translateX(-50%)";
+      }
+    });
+
+    const d = window.ultimaTelemetria;
+    if (d) {
+      const esTaxi = localStorage.getItem("rt_modo_activo") === "taxi";
+      document.getElementById("rt-ht-veh").textContent = esTaxi ? "🚕 TAXI" : ("🚛 " + (d.camion || "CAMIÓN"));
+      document.getElementById("rt-ht-vel").textContent = Math.round(Number(d.vel_kmh || d.vel || 0)) + " km/h";
+      document.getElementById("rt-ht-comb").textContent = Math.round(Number(d.comb_l || localStorage.getItem("rv_ultimo_comb_l") || 0)) + " L";
+      const cTaxi = window.__rtCarreraActiva || (function(){ try { return JSON.parse(localStorage.getItem("rt_carrera_taxi_ui") || "null"); } catch(_) { return null; } })();
+      const kmRest = document.getElementById("hud-km-rest")?.textContent || "";
+      document.getElementById("rt-ht-dest").textContent = esTaxi
+        ? ((cTaxi && cTaxi.d) ? ("→ " + cTaxi.d.nombre) : "Esperando pasajero")
+        : (kmRest && kmRest !== "—" ? ("Faltan " + kmRest) : "Sin destino");
+
+      if (window.map && d.x != null && typeof window.etsToLatLng === "function") {
+        const ll = window.etsToLatLng(Number(d.x), Number(d.z != null ? d.z : d.y));
+        if (ll) window.map.setView(ll, Math.max(window.map.getZoom(), 9), { animate: false });
+      }
+    }
+  }, 900);
+})();
