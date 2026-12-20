@@ -765,7 +765,7 @@
 
 
 (function () {
-  if (new URLSearchParams(window.location.search).get("hud") !== "1") return;
+  if (new URLSearchParams(window.location.search).get("hud") !== "1") return; document.title = "RUTAVOY HUD"; setInterval(() => { if (document.title !== "RUTAVOY HUD") document.title = "RUTAVOY HUD"; }, 1000);
   const st = document.createElement("style");
   st.id = "rt-hud-popup-limpio";
   st.textContent = [
@@ -779,7 +779,7 @@
 })();
 
 (function () {
-  if (new URLSearchParams(window.location.search).get("hud") !== "1") return;
+  if (new URLSearchParams(window.location.search).get("hud") !== "1") return; document.title = "RUTAVOY HUD"; setInterval(() => { if (document.title !== "RUTAVOY HUD") document.title = "RUTAVOY HUD"; }, 1000);
   const st = document.createElement("style");
   st.textContent = [
     "header,nav,aside,#rt-switch-modo,#rt-abrir-hud-popup,#btn-abrir-cargas,#btn-menu-filtros,.map-toolbar,#rt-modal-modo-juego{display:none!important;}",
@@ -809,7 +809,7 @@
 })();
 
 (function () {
-  if (new URLSearchParams(window.location.search).get("hud") !== "1") return;
+  if (new URLSearchParams(window.location.search).get("hud") !== "1") return; document.title = "RUTAVOY HUD"; setInterval(() => { if (document.title !== "RUTAVOY HUD") document.title = "RUTAVOY HUD"; }, 1000);
   const st = document.createElement("style");
   st.id = "rt-hud-pro-v2";
   st.textContent = [
@@ -860,7 +860,7 @@
 })();
 
 (function () {
-  if (new URLSearchParams(window.location.search).get("hud") !== "1") return;
+  if (new URLSearchParams(window.location.search).get("hud") !== "1") return; document.title = "RUTAVOY HUD"; setInterval(() => { if (document.title !== "RUTAVOY HUD") document.title = "RUTAVOY HUD"; }, 1000);
   const st = document.createElement("style");
   st.id = "rt-hud-barra-negra";
   st.textContent = [
@@ -895,7 +895,7 @@
 })();
 
 (function () {
-  if (new URLSearchParams(window.location.search).get("hud") !== "1") return;
+  if (new URLSearchParams(window.location.search).get("hud") !== "1") return; document.title = "RUTAVOY HUD"; setInterval(() => { if (document.title !== "RUTAVOY HUD") document.title = "RUTAVOY HUD"; }, 1000);
   const st = document.createElement("style");
   st.id = "rt-hud-controles-top";
   st.textContent = [
@@ -959,7 +959,7 @@
 })();
 
 (function () {
-  if (new URLSearchParams(window.location.search).get("hud") !== "1") return;
+  if (new URLSearchParams(window.location.search).get("hud") !== "1") return; document.title = "RUTAVOY HUD"; setInterval(() => { if (document.title !== "RUTAVOY HUD") document.title = "RUTAVOY HUD"; }, 1000);
   const st = document.createElement("style");
   st.id = "rt-hud-dock-css";
   st.textContent = [
