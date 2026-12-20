@@ -60,7 +60,18 @@
 
   <div id="map"></div>
 
-  <div id="aviso-puente-taxi" style="display:none;position:fixed;top:48px;right:12px;z-index:2200;align-items:center;gap:8px;background:rgba(15,23,42,.96);border:1.5px solid #f59e0b;border-radius:10px;padding:7px 11px;color:#fde68a;font:700 12px Segoe UI,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.75)"><span>⚠️ Puente cerrado</span><button type="button" class="btn btn-gold" id="btn-conectar-puente">🔌 Conectar puente</button></div><div id="panel-indice" style="display:none;position:fixed;top:46px;left:10px;z-index:2200;background:rgba(15,23,42,.97);border:1.5px solid #facc15;border-radius:10px;padding:10px;min-width:220px;box-shadow:0 10px 30px rgba(0,0,0,.8)"><b style="color:#fde047;display:block;margin-bottom:6px">🗺️ Capas del mapa Taxi</b><label style="display:block;margin:4px 0;cursor:pointer"><input type="checkbox" id="chk-t" checked> 🚕 Paradas Taxi (T)</label><label style="display:block;margin:4px 0;cursor:pointer"><input type="checkbox" id="chk-g" checked> ⛽ Gasolineras (G)</label><label style="display:block;margin:4px 0;cursor:pointer"><input type="checkbox" id="chk-r" checked> 🔧 Talleres (R)</label><label style="display:block;margin:4px 0;cursor:pointer"><input type="checkbox" id="chk-p" checked> ⚓ Puertos (P)</label></div><aside id="drawer-ruta">
+  <div id="aviso-puente-taxi" style="display:none;position:fixed;top:48px;right:12px;z-index:2200;align-items:center;gap:8px;background:rgba(15,23,42,.96);border:1.5px solid #f59e0b;border-radius:10px;padding:7px 11px;color:#fde68a;font:700 12px Segoe UI,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.75)"><span>⚠️ Puente cerrado</span><button type="button" class="btn btn-gold" id="btn-conectar-puente">🔌 Conectar puente</button></div><div id="panel-indice" style="display:none;position:fixed;top:46px;left:10px;z-index:2200;background:rgba(15,23,42,.97);border:1.5px solid #facc15;border-radius:10px;padding:10px;min-width:220px;box-shadow:0 10px 30px rgba(0,0,0,.8)"><b style="color:#fde047;display:block;margin-bottom:6px">🗺️ Capas del mapa Taxi</b><label style="display:block;margin:4px 0;cursor:pointer"><input type="checkbox" id="chk-t" checked> 🚕 Paradas Taxi (T)</label><label style="display:block;margin:4px 0;cursor:pointer"><input type="checkbox" id="chk-g" checked> ⛽ Gasolineras (G)</label><label style="display:block;margin:4px 0;cursor:pointer"><input type="checkbox" id="chk-r" checked> 🔧 Talleres (R)</label><label style="display:block;margin:4px 0;cursor:pointer"><input type="checkbox" id="chk-p" checked> ⚓ Puertos (P)</label></div><div id="menu-indice-taxi" style="display:none;position:fixed;top:46px;left:180px;z-index:2300;background:rgba(15,23,42,.98);border:1.5px solid #facc15;border-radius:12px;padding:8px;min-width:230px;box-shadow:0 12px 32px rgba(0,0,0,.85)">
+  <b style="color:#fde047;font-size:11.5px;display:block;padding:4px 8px;border-bottom:1px solid #1e293b;margin-bottom:4px">📑 VENTANAS Y SECCIONES</b>
+  <button type="button" class="btn" data-sec="propiedades" style="width:100%;text-align:left;margin:2px 0;border:0">🏢 Mis Paradas en propiedad</button>
+  <button type="button" class="btn" data-sec="ranking" style="width:100%;text-align:left;margin:2px 0;border:0">🏆 Ranking de Jugadores</button>
+  <button type="button" class="btn" data-sec="comunidad" style="width:100%;text-align:left;margin:2px 0;border:0">💬 Comunidad y Chat</button>
+  <button type="button" class="btn" data-sec="taller" style="width:100%;text-align:left;margin:2px 0;border:0">🔧 Taller y Gasolinera</button>
+  <button type="button" class="btn" data-sec="perfil" style="width:100%;text-align:left;margin:2px 0;border:0">🪪 Mi Ficha de Piloto</button>
+</div>
+<div class="modal-bg" id="modal-seccion">
+  <div class="modal-card" style="width:520px;max-height:82vh;overflow-y:auto" id="modal-seccion-body"></div>
+</div>
+<aside id="drawer-ruta">
     <div class="box">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <h4>📡 Telemetría Taxi</h4>
@@ -119,7 +130,7 @@
       }
       addJs("https:" + S + S + "unpkg.com" + S + "leaflet@1.9.4" + S + "dist" + S + "leaflet.js", function () {
         addJs("https:" + S + S + "cdn.jsdelivr.net" + S + "npm" + S + "@supabase" + S + "supabase-js@2", function () {
-          addJs("js" + S + "taxi_app.js?v=20261220232248", function () {});
+          addJs("js" + S + "taxi_app.js?v=20261220232646", function () {});
         });
       });
     })();
