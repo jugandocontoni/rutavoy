@@ -706,7 +706,7 @@ async function cargarPerfil() {
   }
   perfil = data; perfil.camiones = Array.isArray(perfil.camiones) ? perfil.camiones : [];
   if (document.getElementById('ui-apodo')) document.getElementById('ui-apodo').textContent = perfil.apodo || '-';
-  document.getElementById('ui-saldo').textContent = Number(perfil.saldo || 0).toLocaleString('es-ES') + ' ' + M();
+  try { if (perfil && perfil.id) localStorage.setItem('rt_uid_taxi', perfil.id); } catch(_) {} document.getElementById('ui-saldo').textContent = Number(perfil.saldo || 0).toLocaleString('es-ES') + ' ' + M();
   document.getElementById('ui-ubic').textContent = perfil.ubicacion || 'MADRID';
   document.getElementById('ui-camion').textContent = perfil.camion_actual || 'RENAULT_T';
   const rachaActual = Number(perfil.racha_limpia || 0);
