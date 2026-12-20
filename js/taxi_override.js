@@ -172,6 +172,40 @@
     }
   }, 1000);
 
+  // 4. Interceptar SpeechRecognition a nivel nativo para traducir "taxi" -> "camión" al instante
+  ["SpeechRecognition", "webkitSpeechRecognition"].forEach((api) => {
+    const OrigSR = window[api];
+    if (typeof OrigSR === "function" && !OrigSR.__txHooked) {
+      function PatchedSR() {
+        const rec = new OrigSR();
+        let userOnResult = null;
+        Object.defineProperty(rec, "onresult", {
+          get() { return userOnResult; },
+          set(fn) {
+            userOnResult = fn;
+            rec.addEventListener("result", (ev) => {
+              try {
+                for (let i = ev.resultIndex || 0; i < ev.results.length; i++) {
+                  const res = ev.results.item(i);
+                  if (res && res.item(0) && typeof res.item(0).transcript === "string") {
+                    const origTxt = res.item(0).transcript;
+                    const trad = normalizarOrdenTaxi(origTxt);
+                    if (trad !== origTxt) {
+                      Object.defineProperty(res.item(0), "transcript", { value: trad, configurable: true });
+                    }
+                  }
+                }
+              } catch (_) {}
+            });
+          }
+        });
+        return rec;
+      }
+      PatchedSR.prototype = OrigSR.prototype;
+      PatchedSR.__txHooked = true;
+      window[api] = PatchedSR;
+    }
+  });
   // 2. Adaptar TODAS las órdenes de voz y texto de "taxi" en voice_copilot.js
   function normalizarOrdenTaxi(txt) {
     let t = String(txt || "").trim();
