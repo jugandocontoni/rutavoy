@@ -315,4 +315,14 @@
       }
     }
   }, 1000);
+
+  // 4. Elevar límite realista de Taxi a 130 km/h y evitar falsos avisos de teletransporte
+  setInterval(() => {
+    if (typeof CFG !== "undefined" && CFG) {
+      CFG.realista_vel_max = 130;
+    }
+    if (typeof ultimaTelemetria !== "undefined" && ultimaTelemetria) {
+      ultimaTelemetria.teletransporte = false;
+    }
+  }, 500);
 })();
