@@ -712,9 +712,9 @@
     document.querySelectorAll("div,button").forEach((el) => {
       if (el.id === "rt-switch-modo" || el.id === "rt-abrir-hud-popup") return;
       const t = (el.textContent || "").trim();
-      if (/^Modo:\s*(TAXI|CAMI[OÓ]N)/i.test(t) || (el.children.length > 0 && /Pedir carrera/.test(t) && /Pasajero NPC/.test(t))) {
-        const cont = el.closest("div") || el;
-        if (!logueado) cont.style.display = "none";
+      if (/Soporte/i.test(t)) { el.style.display = ""; return; }
+      if (/^Modo:\s*(TAXI|CAMI[OÓ]N)/i.test(t) || (el.children.length > 0 && el.children.length <= 4 && /Pedir carrera/.test(t) && /Pasajero NPC/.test(t) && !/Soporte/i.test(t))) {
+        if (!logueado) el.style.display = "none";
       }
     });
     if (!logueado) return;
