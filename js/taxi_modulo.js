@@ -6,7 +6,7 @@
   let preguntado = false;
   setInterval(() => {
     const mv = document.querySelector(".leaflet-container");
-    const enApp = document.body.classList.contains("en-app") && !!(mv && mv.offsetParent !== null && mv.offsetHeight > 200);
+    const enApp = !!(mv && mv.offsetParent !== null && mv.offsetHeight > 200);
     if (!enApp || preguntado || document.getElementById("rt-modal-modo-juego")) return;
     preguntado = true;
 
