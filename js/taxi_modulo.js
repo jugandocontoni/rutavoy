@@ -924,7 +924,7 @@
         '<button type="button" id="rt-hb-ind">🗺️ Índice</button>' +
         '<button type="button" id="rt-hb-ruta">📋 Ruta</button>' +
         '<button type="button" id="rt-hb-gps">🎯 GPS</button>' +
-        '<button type="button" id="rt-hb-modo">🚕 Modo</button><button type="button" id="rt-hb-pedir" style="background:#facc15;color:#0f172a;border-color:#facc15;font-weight:900;">🚕 Pedir carrera</button>';
+        '<button type="button" id="rt-hb-modo">🚕 Modo</button><button type="button" id="rt-hb-pedir" style="background:#facc15;color:#0f172a;border-color:#facc15;font-weight:900;">🚕 Pedir carrera</button><button type="button" id="rt-hb-ml">🎙️ Manos libres</button><button type="button" id="rt-hb-ia">✨ IA</button>';
 
       wrap.querySelector("#rt-hb-ind").onclick = () => {
         const drop = document.getElementById("rv-dropdown-indice");
@@ -953,7 +953,7 @@
       else hd.appendChild(wrap);
     }
 
-    const bp = document.getElementById("rt-hb-pedir"); if (bp) { const enTx = (localStorage.getItem("rt_modo_activo") === "taxi"); bp.style.setProperty("display", enTx ? "inline-flex" : "none", "important"); if (!bp._ok) { bp._ok = 1; bp.onclick = () => { const bOrig = Array.from(document.querySelectorAll("#rt-barra-taxi button")).find((x) => /Pedir carrera/i.test(x.textContent || "")); if (bOrig) bOrig.click(); }; } } const bm = document.getElementById("rt-hb-modo");
+    const bp = document.getElementById("rt-hb-pedir"); if (bp) { const enTx = (localStorage.getItem("rt_modo_activo") === "taxi"); bp.style.setProperty("display", enTx ? "inline-flex" : "none", "important"); if (!bp._ok) { bp._ok = 1; bp.onclick = () => { const bOrig = Array.from(document.querySelectorAll("#rt-barra-taxi button")).find((x) => /Pedir carrera/i.test(x.textContent || "")); if (bOrig) bOrig.click(); }; } } const bml = document.getElementById("rt-hb-ml"); if (bml && !bml._ok) { bml._ok = 1; bml.onclick = () => { const o = Array.from(document.querySelectorAll("header button")).find((x) => /Manos libres/i.test(x.textContent || "") && x.id !== "rt-hb-ml"); if (o) o.click(); }; } const bia = document.getElementById("rt-hb-ia"); if (bia && !bia._ok) { bia._ok = 1; bia.onclick = () => { const o = Array.from(document.querySelectorAll("header button")).find((x) => /^✨?\s*IA:/i.test((x.textContent || "").trim()) && x.id !== "rt-hb-ia"); if (o) o.click(); else { const inp = document.querySelector("header input"); if (inp) { inp.style.setProperty("display", "inline-block", "important"); inp.focus(); } } }; } const bm = document.getElementById("rt-hb-modo");
     if (bm) bm.textContent = (localStorage.getItem("rt_modo_activo") === "taxi") ? "🚕 Taxi" : "🚛 Camión";
   }, 800);
 })();
