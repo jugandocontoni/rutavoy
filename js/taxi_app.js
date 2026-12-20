@@ -18,7 +18,7 @@
   let perfil = null, paradas = new Array(), carrera = null, tel = null, seguirGps = true, manosLibres = false, recVoz = null;
 
   const TILE = { x1: -94621.8047, x2: 68698.48, y1: -75039.13, y2: 88281.15 };
-  function etsToLatLng(x, y) {
+  function etsToLatLng(x, y) { const nx = Number(x), ny = Number(y); if (!Number.isFinite(nx) || !Number.isFinite(ny)) return null;
     const lng = ((Number(x) - TILE.x1) / (TILE.x2 - TILE.x1)) * 256;
     const lat = -((Number(y) - TILE.y1) / (TILE.y2 - TILE.y1)) * 256;
     return new Array(lat, lng);
@@ -59,8 +59,8 @@
       info.innerHTML = 'Sin carrera activa. Pulsa <b>Pedir carrera</b> para recoger un pasajero.';
       return;
     }
-    const llO = etsToLatLng(carrera.o.x, carrera.o.y);
-    const llD = etsToLatLng(carrera.d.x, carrera.d.y);
+    const llO = etsToLatLng(carrera.o.x, carrera.o.y); if (!llO) { carrera = null; localStorage.removeItem("rt_carrera_taxi_ui"); return; }
+    const llD = etsToLatLng(carrera.d.x, carrera.d.y); if (!llD) { carrera = null; localStorage.removeItem("rt_carrera_taxi_ui"); return; }
     L.polyline(new Array(llO, llD), { color: "#facc15", weight: 5, dashArray: "10,8" }).addTo(capaRuta);
     L.circleMarker(llD, { radius: 8, color: "#4ade80", fillColor: "#22c55e", fillOpacity: 0.9 }).addTo(capaRuta);
 
