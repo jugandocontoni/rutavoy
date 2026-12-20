@@ -707,6 +707,16 @@
   setInterval(() => {
     const uiSaldo = document.getElementById("ui-saldo");
     const logueado = uiSaldo && uiSaldo.offsetParent !== null && /R\$/.test(uiSaldo.textContent || "");
+    const btnHud = document.getElementById("rt-abrir-hud-popup");
+    if (btnHud) btnHud.style.display = logueado ? "" : "none";
+    document.querySelectorAll("div,button").forEach((el) => {
+      if (el.id === "rt-switch-modo" || el.id === "rt-abrir-hud-popup") return;
+      const t = (el.textContent || "").trim();
+      if (/^Modo:\s*(TAXI|CAMI[OÓ]N)/i.test(t) || (el.children.length > 0 && /Pedir carrera/.test(t) && /Pasajero NPC/.test(t))) {
+        const cont = el.closest("div") || el;
+        if (!logueado) cont.style.display = "none";
+      }
+    });
     if (!logueado) return;
 
     if (!document.getElementById("rt-switch-modo")) {
