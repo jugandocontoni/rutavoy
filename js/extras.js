@@ -120,7 +120,7 @@ window._rtInitUI = function() {
 
 /* ===== RUTAVOY EXTRAS (BLOQUE 3: BUCLE Y COBRO) ===== */
 (function() {
-  let cobrando = false, litrosYaCobrados = 0, kmUltimoDesgaste = 0;
+  let cobrando = false, litrosYaCobrados = 0, litrosInicializados = false, kmUltimoDesgaste = 0;
 
   document.addEventListener('click', function(e) {
     const btn = e.target && e.target.closest('button');
@@ -167,19 +167,19 @@ window._rtInitUI = function() {
       }
     }
 
-    if (/taxi\.html$/i.test(location.pathname)) return;
+    const esTaxi = /taxi\.html$/i.test(location.pathname);
     if (!perfil || !sb || typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
     const e = Number(perfil.energia ?? 100), h = Number(perfil.hambre ?? 100), s = Number(perfil.sed ?? 100);
     if (document.getElementById('ui-energia')) document.getElementById('ui-energia').textContent = Math.round(e) + '%';
     if (document.getElementById('ui-hambre')) document.getElementById('ui-hambre').textContent = Math.round(h) + '%';
     if (document.getElementById('ui-sed')) document.getElementById('ui-sed').textContent = Math.round(s) + '%';
 
-    if (e < 40) window.rtHablarAhora('tienes la energía al ' + Math.round(e) + ' por ciento. Para a descansar.', false);
-    else if (s < 40) window.rtHablarAhora('tienes la hidratación al ' + Math.round(s) + ' por ciento. Para a beber algo.', false);
-    else if (h < 40) window.rtHablarAhora('tienes el hambre al ' + Math.round(h) + ' por ciento. Para a comer algo.', false);
+    if (!esTaxi && e < 40) window.rtHablarAhora('tienes la energía al ' + Math.round(e) + ' por ciento. Para a descansar.', false);
+    else if (!esTaxi && s < 40) window.rtHablarAhora('tienes la hidratación al ' + Math.round(s) + ' por ciento. Para a beber algo.', false);
+    else if (!esTaxi && h < 40) window.rtHablarAhora('tienes el hambre al ' + Math.round(h) + ' por ciento. Para a comer algo.', false);
 
     let c = null; try { c = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch (_) {}
-    if (c && c.destinoCod && typeof nodosMap !== 'undefined' && nodosMap[c.destinoCod]) {
+    if (!esTaxi && c && c.destinoCod && typeof nodosMap !== 'undefined' && nodosMap[c.destinoCod]) {
       const orig = nodosMap[c.origenCod] || { x: ultimaTelemetria.x, y: ultimaTelemetria.z }, dest = nodosMap[c.destinoCod];
       if (nodosMap[c.origenCod]) origenViaje = nodosMap[c.origenCod];
       
@@ -215,9 +215,9 @@ window._rtInitUI = function() {
     }
 
     const litros = Number(ultimaTelemetria.litros_repostados || 0), vel = Number(ultimaTelemetria.vel_kmh || 0);
-    if (litros === 0) litrosYaCobrados = 0;
+    if (!litrosInicializados) { litrosYaCobrados = litros; litrosInicializados = true; } else if (litros === 0) litrosYaCobrados = 0;
     else if (litros > 1 && litros > litrosYaCobrados && vel > 5) {
-      const aCobrar = Number((litros - litrosYaCobrados).toFixed(2)); litrosYaCobrados = litros;
+      const aCobrar = Number(Math.min(esTaxi ? 80 : Infinity, litros - litrosYaCobrados).toFixed(2)); litrosYaCobrados = litros;
       let codGas = null;
       try {
         const gx = Number(ultimaTelemetria.x), gz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
@@ -237,7 +237,7 @@ window._rtInitUI = function() {
 
     const kmAct = Number(ultimaTelemetria.km_viaje || 0);
     if (kmAct <= 0 || kmAct < kmUltimoDesgaste) kmUltimoDesgaste = kmAct;
-    else if (vel > 5 && (kmAct - kmUltimoDesgaste) >= 2) {
+    else if (!esTaxi && vel > 5 && (kmAct - kmUltimoDesgaste) >= 2) {
       const delta = Math.min(3, kmAct - kmUltimoDesgaste); kmUltimoDesgaste = kmAct;
       perfil.energia = Math.max(0, e - (delta * 0.35)); perfil.hambre = Math.max(0, h - (delta * 0.50)); perfil.sed = Math.max(0, s - (delta * 0.65));
       await sb.rpc('rt_actualizar_estado_piloto', { p_energia: perfil.energia, p_hambre: perfil.hambre, p_sed: perfil.sed });
