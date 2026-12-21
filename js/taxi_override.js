@@ -115,7 +115,7 @@
     window.rvIniciarRecogidaCercana = function () {};
   window.rtProponerRutaPorVoz = function () {};
   let _ultimoAvisoTaxiStr = "", _ultimoAvisoTaxiTs = 0;
-  function hablarTaxi(msg) { const now = Date.now(); if (msg === _ultimoAvisoTaxiStr && (now - _ultimoAvisoTaxiTs) < 25000) return; _ultimoAvisoTaxiStr = msg; _ultimoAvisoTaxiTs = now;
+  function hablarTaxi(msg) { if (window.voiceCopilot) window.voiceCopilot.muteListenUntil = Date.now() + 8000; const now = Date.now(); if (msg === _ultimoAvisoTaxiStr && (now - _ultimoAvisoTaxiTs) < 25000) return; _ultimoAvisoTaxiStr = msg; _ultimoAvisoTaxiTs = now;
     const limpio = aTaxi(msg);
     if (window.voiceCopilot && typeof window.voiceCopilot.speak === "function") {
       window.voiceCopilot.speak(limpio, true);
@@ -219,7 +219,7 @@
   let minHud = false, danoCompensadoTaxi = Number(localStorage.getItem("rt_dano_comp_taxi") || 0), saldoPrevioTaxi = null; if (danoCompensadoTaxi === 0) { _fetch("http://127.0.0.1:" + "8765/telemetry").then(r => r.json()).then(j => { if (j && Number(j.dano_camion || 0) > 0) { danoCompensadoTaxi = Number(j.dano_camion); localStorage.setItem("rt_dano_comp_taxi", String(danoCompensadoTaxi)); } }).catch(() => {}); }
 
   setInterval(async () => {
-    if (typeof CFG !== "undefined" && CFG) CFG.realista_vel_max = 130;
+    if (typeof CFG !== "undefined" && CFG) CFG.realista_vel_max = 130; window.rvIniciarRecogidaCercana = function () {}; window.rtProponerRutaPorVoz = function () {};
 
     if (typeof perfil !== "undefined" && perfil && perfil.saldo != null) {
       const sAct = Number(perfil.saldo);
