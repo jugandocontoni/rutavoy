@@ -935,7 +935,7 @@
     <section class="hero-copy">
       <div class="rv-hero-foto-completa">
         <div class="rv-hero-izq">
-          <div class="hero-brand">🚛 RUTA<span>VOY</span> • EURO TRUCK SIMULATOR 2</div>
+          <div class="hero-brand">🚕 RUTA<span>VOY</span> • EURO TRUCK SIMULATOR 2</div>
       <div id="hero-badge" class="beta-badge">🟢 BETA ABIERTA — 100% GRATIS</div>
       <h1 id="hero-title">Tu carrera de transporte real en <span>ETS2</span>. Cada entrega cuenta.</h1>
       <p id="hero-sub" class="hero-sub">Conecta tu camión en segundos, conduce sin dañar la carga ni recibir multas, coordina rutas por <b>Radio CB Canal 19</b> y compra ciudades, puertos y gasolineras en el mapa exacto de carreteras.</p>
@@ -945,7 +945,7 @@
           <div class="rv-hero-truck-banner">
         <img src="img/portada-rutavoy.jpg" alt="Camión Scania RUTA VOY - Economía Virtual y Mapa GPS en Vivo para Euro Truck Simulator 2" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='img/portada-rutavoy.png';}">
         <div class="rv-hero-truck-tag">
-          <span>🚛 +1.600 empresas, gasolineras y talleres reales</span>
+          <span>🚕 +1.600 empresas, gasolineras y talleres reales</span>
           <span>📡 GPS Móvil • Copiloto IA • Radio CB</span>
         </div>
       </div>
@@ -968,7 +968,7 @@
       <div class="trust-row">
         <span class="trust-chip">🗺️ Mapa exacto ETS2 (Iberia, Francia, Italia y Base)</span>
         <span class="trust-chip">📻 Radio CB Canal 19 y Chat en vivo</span>
-        <span class="trust-chip">🚛 Bonus Convoy +15%</span>
+        <span class="trust-chip">🚕 Bonus Convoy +15%</span>
         <span class="trust-chip">🛡️ Economía anti-trampas</span>
       </div>
     
@@ -982,7 +982,7 @@
       <img src="img/vista-mapa-rutavoy.png?v=20261218002504" alt="Panel interno de RUTAVOY con mapa GPS en vivo de carreteras ETS2, nodos, copiloto por voz y barra de desgaste">
     </figure>
     <section id="rv-acceso-bloque" class="auth-card" aria-label="Acceso de camioneros">
-      <h2 style="margin-top:0;margin-bottom:4px;font-size:20px">🚛 Sube a cabina</h2>
+      <h2 style="margin-top:0;margin-bottom:4px;font-size:20px">🚕 Sube a cabina</h2>
       <p style="color:var(--muted);font-size:13px;margin-top:0;margin-bottom:12px">Entra con tu cuenta o crea tu licencia de transportista en 10 segundos.</p>
       <button type="button" class="btn btn-cyan" style="width:100%;margin-bottom:10px;font-weight:900;box-shadow:0 4px 14px rgba(56,189,248,0.35)" onclick="abrirModal('modal-instrucciones')">📖 Cómo funciona RUTAVOY (Guía y Conector)</button>
       <button id="btn-voz-portada" type="button" class="btn btn-dark btn-sm" style="width:100%;margin-bottom:10px;border:1px solid var(--gold);color:var(--gold);font-weight:700" onclick="window.rtBienvenidaPortada(true)">🔊 Escuchar presentación de RUTAVOY</button>
@@ -1100,7 +1100,7 @@
   <div class="pill">Conductor: <b id="ui-apodo">-</b></div>
   <div class="pill">Saldo: <b id="ui-saldo">0 R$</b></div>
   <div class="pill">Base: <b id="ui-ubic">-</b></div>
-  <div class="pill">Camión: <b id="ui-camion">RENAULT_T</b></div>
+  <div class="pill">Taxi: <b id="ui-camion">RENAULT_T</b></div>
   <button id="btn-admin-millon" type="button" class="pill hidden" style="background:#7c3aed;color:#fff;cursor:pointer" onclick="adminMillon()">🧪 +1M <span class="ui-moneda">R$</span></button>
   <button type="button" class="btn btn-cyan btn-sm" style="margin:0 0 0 auto;font-weight:900;box-shadow:0 0 12px rgba(56,189,248,0.55);letter-spacing:.03em" onclick="abrirModal('modal-instrucciones')">📖 INSTRUCCIONES</button>
   
@@ -1116,7 +1116,7 @@
 
 <nav class="tabs" aria-label="Navegación principal">
   <button type="button" class="active" onclick="verTab('mapa', this)">🗺️ Mapa</button>
-  <button type="button" onclick="verTab('flota', this)">🚛 Flota</button>
+  <button type="button" onclick="verTab('flota', this)">🚕 Flota</button>
   <button type="button" onclick="verTab('nodos', this)">🏭 Nodos</button>
   <button type="button" onclick="verTab('misnodos', this)">⭐ Mis Nodos</button>
   <button type="button" onclick="verTab('enviar', this)">🤝 Mercado / <span class="ui-moneda">R$</span></button>
@@ -1137,7 +1137,7 @@
       <button type="button" class="map-chip" onclick="aplicarFiltroMapa('gas', this)">⛽ Gasolineras</button>
 <button type="button" class="map-chip" onclick="aplicarFiltroMapa('empresa', this)">🏢 Empresas</button>
       <button type="button" class="map-chip" onclick="aplicarFiltroMapa('taller', this)">🔧 Talleres</button>
-      <button id="btn-seguir" type="button" class="map-chip" onclick="toggleSeguirCamion()">🎯 Seguir mi camión</button>
+      <button id="btn-seguir" type="button" class="map-chip" onclick="toggleSeguirCamion()">🎯 Seguir mi taxi</button>
       <span id="map-count" class="map-count">📍 0 nodos</span>
     </div>
     <div id="map"></div>
@@ -1152,7 +1152,7 @@
         </div>
         <div id="sim-status" style="font-size:13px;color:var(--muted);margin-top:6px">Buscando puente_rutavoy.exe (C:\RUTAVOY) en puerto 8765...</div>
         <div style="display:flex;gap:6px;margin-top:8px">
-          <span style="font-size:12px;color:var(--muted)">🚛 La ruta y el pago se cargan automáticamente al coger carga en ETS2.</span>
+          <span style="font-size:12px;color:var(--muted)">🚕 La ruta y el pago se cargan automáticamente al coger carga en ETS2.</span>
         </div>
         <div id="ruta-est" style="margin-top:8px;font-size:13px;color:var(--gold)"></div>
       </div>
@@ -1181,7 +1181,7 @@
 
     <div id="tab-flota" class="hidden">
       <div class="box">
-        <h3>🚛 Cabezas Tractoras</h3>
+        <h3>🚕 Cabezas Tractoras</h3>
         <div id="flota-msg" style="font-size:12px;margin-bottom:6px;color:var(--cyan)"></div>
         <div id="lista-flota"></div>
       </div>
@@ -1212,7 +1212,7 @@
           <input id="prop-nombre" placeholder="Nombre del lugar">
           <div class="grid2"><input id="prop-pais" placeholder="País"><input id="prop-det" placeholder="Detalle (ej: A-4 km 245)"></div>
           <div class="grid2"><input id="prop-x" type="number" step="any" placeholder="Coord X ETS2"><input id="prop-y" type="number" step="any" placeholder="Coord Y (Z) ETS2"></div>
-          <button type="button" class="btn btn-dark btn-sm" style="margin-top:6px" onclick="usarGpsEn('prop-x','prop-y')">🚛 Usar mi GPS de ETS2</button>
+          <button type="button" class="btn btn-dark btn-sm" style="margin-top:6px" onclick="usarGpsEn('prop-x','prop-y')">🚕 Usar mi GPS de ETS2</button>
           <button type="button" class="btn btn-cyan" onclick="enviarPropuestaNodo()">Enviar propuesta a Admin</button>
         </div>
       </div>
@@ -1245,7 +1245,7 @@
 
     <div id="tab-pasaporte" class="hidden">
       <div class="box"><h3>🎖️ Mis Medallas</h3><div id="lista-medallas"></div></div>
-      <div class="box"><h3>🚛 Mi Tacógrafo / Diario</h3><div id="logbook-stats" style="font-size:12px;color:var(--muted);margin-bottom:6px"></div><div id="lista-logbook"></div></div>
+      <div class="box"><h3>🚕 Mi Tacógrafo / Diario</h3><div id="logbook-stats" style="font-size:12px;color:var(--muted);margin-bottom:6px"></div><div id="lista-logbook"></div></div>
       <div class="box"><h3>🏆 Ranking Mundial (por viajes)</h3><div id="lista-ranking" class="rank-wrap"></div></div>
     </div>
 
@@ -1342,7 +1342,7 @@
 <div id="tab-admin" class="hidden">
       <div class="adm-tabs">
         <button type="button" class="active" onclick="verAdminTab('resumen', this)">📊 Resumen</button>
-        <button type="button" onclick="verAdminTab('flota', this)">🚛 Flota</button>
+        <button type="button" onclick="verAdminTab('flota', this)">🚕 Flota</button>
         <button type="button" onclick="verAdminTab('nodos', this)">🏭 Nodos</button>
         <button type="button" onclick="verAdminTab('eco', this)">⚙️ Economía</button>
         <button type="button" onclick="verAdminTab('notam', this)">📢 Portada</button>
@@ -1362,7 +1362,7 @@
 
       <div id="adm-panel-flota" class="hidden">
         <div class="box">
-          <h3>🚛 Añadir / Editar Camión</h3>
+          <h3>🚕 Añadir / Editar Camión</h3>
           <label class="lbl">Cargar camión existente o crear nuevo</label>
           <select id="adm-av-sel" onchange="admCargarCamionForm(this.value)"></select>
           <div class="grid2">
@@ -1419,7 +1419,7 @@
             <div><label class="lbl">Coord Y (Z) ETS2</label><input id="adm-ap-y" type="number" step="any"></div>
           </div>
           <div class="grid2" style="margin-top:6px">
-            <button type="button" class="btn btn-dark btn-sm" onclick="usarGpsEn('adm-ap-x','adm-ap-y')">🚛 GPS ETS2</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="usarGpsEn('adm-ap-x','adm-ap-y')">🚕 GPS ETS2</button>
             <button type="button" class="btn btn-dark btn-sm" onclick="activarPinMapa()">📍 Pinchar mapa</button>
           </div>
           <label class="chk-row"><input id="adm-ap-cal" type="checkbox"> 🔥 Nodo Caliente</label>
@@ -1645,14 +1645,14 @@
 </script>
 
 <section class="rv-solo-portada" style="max-width:1120px;margin:22px auto 10px;padding:18px 20px;background:rgba(15,23,42,0.92);border:1px solid #1e293b;border-radius:14px;text-align:left"><h2 style="margin:0 0 12px;color:var(--gold);font-size:16px">📚 Guías Oficiales de Euro Truck Simulator 2 y American Truck Simulator (RUTAVOY Academy)</h2>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 16px;font-size:13px"><a href="/guias/como-instalar-telemetria-ets2-gps-vivo.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 Cómo Conectar Telemetría en Euro Truck Simulator 2: GPS en Tiempo Real, Plugin DLL y Tacógrafo</a><a href="/guias/comprar-empresas-gasolineras-talleres-ets2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 Guía de Negocios en ETS2: Compra Empresas, Gasolineras, Talleres y Puertos y Cobra Comisiones</a><a href="/guias/copiloto-ia-voz-manos-libres-ets2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 Copiloto por Voz con Inteligencia Artificial para ETS2: Conduce Manos Libres sin Soltar el Volante</a><a href="/guias/crear-gestionar-vtc-euro-truck-simulator-2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 Cómo Crear y Gestionar una VTC (Empresa Virtual de Transporte) en ETS2 Gratis y con Caja Común</a><a href="/guias/economia-virtual-euro-truck-simulator-2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 Economía Virtual y Carrera Realista en Euro Truck Simulator 2 (ETS2): Guía Completa 2026</a><a href="/guias/guante-blanco-racha-limpia-conduccion-realista-ets2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 Conducción Realista en ETS2: Cómo Maximizar Ganancias con Conducción Realista y Límite 92 km/h</a><a href="/guias/miradores-postales-pasaporte-europeo-ets2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 Ruta de Miradores y Postales en Euro Truck Simulator 2: Completa tu Pasaporte y Gana Recompensas</a><a href="/guias/radio-cb-canal-19-multijugador-ets2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 Radio CB Canal 19 en Vivo para Euro Truck Simulator 2: Habla con Camioneros en Tiempo Real</a><a href="/guias/rutavoy-euro-truck-simulator-2-american-truck-simulator.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 El Futuro de la Simulación de Camiones: De Euro Truck Simulator 2 a American Truck Simulator en RUTAVOY</a><a href="/guias/supervivencia-camionero-fatiga-gasoil-talleres-ets2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚛 Mecánicas Automáticas en ETS2: Gasoil, Talleres Reales, Ferries y Mantenimiento por Odómetro</a></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 16px;font-size:13px"><a href="/guias/como-instalar-telemetria-ets2-gps-vivo.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚕 Cómo Conectar Telemetría en Euro Truck Simulator 2: GPS en Tiempo Real, Plugin DLL y Tacógrafo</a><a href="/guias/comprar-empresas-gasolineras-talleres-ets2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚕 Guía de Negocios en ETS2: Compra Empresas, Gasolineras, Talleres y Puertos y Cobra Comisiones</a><a href="/guias/copiloto-ia-voz-manos-libres-ets2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚕 Copiloto por Voz con Inteligencia Artificial para ETS2: Conduce Manos Libres sin Soltar el Volante</a><a href="/guias/crear-gestionar-vtc-euro-truck-simulator-2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚕 Cómo Crear y Gestionar una VTC (Empresa Virtual de Transporte) en ETS2 Gratis y con Caja Común</a><a href="/guias/economia-virtual-euro-truck-simulator-2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚕 Economía Virtual y Carrera Realista en Euro Truck Simulator 2 (ETS2): Guía Completa 2026</a><a href="/guias/guante-blanco-racha-limpia-conduccion-realista-ets2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚕 Conducción Realista en ETS2: Cómo Maximizar Ganancias con Conducción Realista y Límite 92 km/h</a><a href="/guias/miradores-postales-pasaporte-europeo-ets2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚕 Ruta de Miradores y Postales en Euro Truck Simulator 2: Completa tu Pasaporte y Gana Recompensas</a><a href="/guias/radio-cb-canal-19-multijugador-ets2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚕 Radio CB Canal 19 en Vivo para Euro Truck Simulator 2: Habla con Camioneros en Tiempo Real</a><a href="/guias/rutavoy-euro-truck-simulator-2-american-truck-simulator.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚕 El Futuro de la Simulación de Camiones: De Euro Truck Simulator 2 a American Truck Simulator en RUTAVOY</a><a href="/guias/supervivencia-camionero-fatiga-gasoil-talleres-ets2.html" style="color:#38bdf8;text-decoration:none;font-weight:600">🚕 Mecánicas Automáticas en ETS2: Gasoil, Talleres Reales, Ferries y Mantenimiento por Odómetro</a></div>
 
   <script src="js/portada_estudio.js?v=20261218002504"></script>
   <script src="js/radar_social.js?v=20261218002504"></script>
   <script src="js/portada_viva.js?v=20261218002504"></script>
   <script src="js/cadena_suministro.js?v=20261218002504"></script>
   <script src="js/tarjeta_entrega.js?v=20261218002504"></script>
-  <script src="js/taxi_override.js?v=20261221124732"></script>
+  <script src="js/taxi_override.js?v=20261221131735"></script>
 </body>
 
 
