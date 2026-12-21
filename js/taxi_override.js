@@ -96,7 +96,7 @@
   let litrosTaxiYa = 0, litrosTaxiInit = false, repostandoTaxi = false;
   async function cobrarRepostajeTaxi(j) {
     const litros = Number(j.litros_repostados || 0), vel = Number(j.vel_kmh || 0);
-    if (!litrosTaxiInit) { litrosTaxiYa = litros; litrosTaxiInit = true; return; }
+    if (!litrosTaxiInit) { litrosTaxiYa = litros; litrosTaxiInit = true; if (typeof toast === "function") toast("⛽ Repostaje taxi activo. Base: " + litros + " L", "ok"); return; }
     if (litros === 0) { litrosTaxiYa = 0; return; }
     if (repostandoTaxi || litros <= litrosTaxiYa || vel <= 5) return;
     if (typeof sb === "undefined" || !sb || typeof perfil === "undefined" || !perfil) return;
