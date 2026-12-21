@@ -93,6 +93,35 @@
   function fmtKm(km) { return Math.max(0, Number(km || 0)).toFixed(1).replace(".", ","); }
   function kmEntre(x1, y1, x2, y2) { return Math.hypot(Number(x2) - Number(x1), Number(y2) - Number(y1)) * 19 / 1000; }
 
+  let litrosTaxiYa = 0, litrosTaxiInit = false, repostandoTaxi = false;
+  async function cobrarRepostajeTaxi(j) {
+    const litros = Number(j.litros_repostados || 0), vel = Number(j.vel_kmh || 0);
+    if (!litrosTaxiInit) { litrosTaxiYa = litros; litrosTaxiInit = true; return; }
+    if (litros === 0) { litrosTaxiYa = 0; return; }
+    if (repostandoTaxi || litros <= litrosTaxiYa || vel <= 5) return;
+    if (typeof sb === "undefined" || !sb || typeof perfil === "undefined" || !perfil) return;
+    const aCobrar = Number(Math.min(80, litros - litrosTaxiYa).toFixed(2));
+    let codGas = null, minD = 1.2;
+    if (typeof nodosCache !== "undefined" && Array.isArray(nodosCache)) {
+      nodosCache.forEach(function(n) {
+        if (n && String(n.cat || "").toUpperCase() === "GASOLINERA") {
+          const d = kmEntre(Number(j.x), Number(j.z != null ? j.z : j.y), Number(n.x), Number(n.y));
+          if (d < minD) { minD = d; codGas = n.codigo; }
+        }
+      });
+    }
+    repostandoTaxi = true;
+    try {
+      const { data, error } = await sb.rpc("rt_repostar", { p_litros: aCobrar, p_nodo_codigo: codGas });
+      if (!error && data && data.ok) {
+        litrosTaxiYa = litros;
+        if (typeof toast === "function") toast("⛽ Repostaje taxi: " + aCobrar + " L (-" + data.coste + " R$)", "warn");
+        if (typeof cargarPerfil === "function") await cargarPerfil();
+      } else if (typeof toast === "function") {
+        toast("⚠️ Repostaje no cobrado: " + ((error && error.message) || "sin respuesta"), "err");
+      }
+    } finally { setTimeout(function() { repostandoTaxi = false; }, 15000); }
+  }
   let telTaxiLive = null;
   setInterval(async () => {
     try {
@@ -100,7 +129,7 @@
       if (r && r.ok) {
         const j = await r.json();
         if (j && j.conectado && j.x != null) {
-          telTaxiLive = { x: Number(j.x), y: Number(j.z != null ? j.z : j.y), vel: Number(j.vel_kmh || j.vel || 0) };
+          telTaxiLive = { x: Number(j.x), y: Number(j.z != null ? j.z : j.y), vel: Number(j.vel_kmh || j.vel || 0) }; cobrarRepostajeTaxi(j);
         }
       }
     } catch (_) {}

@@ -216,7 +216,7 @@ window._rtInitUI = function() {
 
     const litros = Number(ultimaTelemetria.litros_repostados || 0), vel = Number(ultimaTelemetria.vel_kmh || 0);
     if (!litrosInicializados) { litrosYaCobrados = litros; litrosInicializados = true; } else if (litros === 0) litrosYaCobrados = 0;
-    else if (!repostando && litros > 1 && litros > litrosYaCobrados && vel > 5) {
+    else if (!esTaxi && !repostando && litros > 1 && litros > litrosYaCobrados && vel > 5) {
       const aCobrar = Number(Math.min(esTaxi ? 80 : Infinity, litros - litrosYaCobrados).toFixed(2));
       let codGas = null;
       try {
