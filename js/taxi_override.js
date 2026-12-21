@@ -324,8 +324,8 @@
   if (ES_HUD) {
     const stHud = document.createElement("style");
     stHud.textContent = [
-      "header, #rv-chat-dock, #rv-telemetria-bar, .rv-solo-portada, #btn-soporte { display:none !important; }",
-      "#map, .leaflet-container { position:fixed !important; inset:0 !important; width:100vw !important; height:100vh !important; }",
+      "#rv-chat-dock, #rv-telemetria-bar, .rv-solo-portada, #btn-soporte, #rt-btn-volver-camion { display:none !important; } header { height:34px !important; font-size:11px !important; padding:0 8px !important; }",
+      "#map, .leaflet-container { position:fixed !important; top:34px !important; left:0 !important; right:0 !important; bottom:0 !important; width:100vw !important; height:calc(100vh - 34px) !important; }",
       "#rt-tx-bar { bottom:8px !important; padding:5px 12px !important; font-size:11.5px !important; background:rgba(9,13,22,0.86) !important; }"
     ].join("");
     document.head.appendChild(stHud);
