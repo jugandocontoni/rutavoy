@@ -163,9 +163,20 @@
       }
       const restKm = pos ? kmEntre(pos.x, pos.y, objetivo.x, objetivo.y) : kmEntre(carrera.o.x, carrera.o.y, objetivo.x, objetivo.y);
 
+            if (infoEl && pos && restKm <= 1.5 && !document.getElementById("rt-tx-manual-step")) {
+        const bm = document.createElement("button");
+        bm.id = "rt-tx-manual-step";
+        bm.type = "button";
+        bm.className = "go";
+        bm.textContent = esRecogida ? "🧍 Subir pasajero" : "💰 Entregar pasajero";
+        bm.onclick = () => { carrera.t = 0; bm.remove(); };
+        infoEl.insertAdjacentElement("afterend", bm);
+      } else if ((!pos || restKm > 1.5) && document.getElementById("rt-tx-manual-step")) {
+        document.getElementById("rt-tx-manual-step").remove();
+      }
       if (esRecogida) {
         if (infoEl) infoEl.innerHTML = '🧍 Recoger en: <b style="color:#fde047">' + objetivo.nombre + '</b> · 🧭 Faltan: <b style="color:#38bdf8">' + fmtKm(restKm) + ' km</b> · Luego → <b>' + carrera.d.nombre + '</b>';
-        if (pos && restKm <= 0.25 && pos.vel < 5 && (Date.now() - carrera.t) > 6000) {
+        if (pos && restKm <= 0.65 && pos.vel < 15 && (Date.now() - carrera.t) > 6000) {
           carrera.fase = "llevar";
           carrera.t = Date.now();
           localStorage.setItem("rt_carrera_taxi_ui", JSON.stringify(carrera));
@@ -177,7 +188,7 @@
         }
       } else {
         if (infoEl) infoEl.innerHTML = '🏁 Llevar a: <b>' + carrera.d.nombre + '</b> · 🧭 Faltan: <b style="color:#38bdf8">' + fmtKm(restKm) + ' km</b> · 💰 <b style="color:#4ade80">+' + carrera.pago + ' R$</b>';
-        if (pos && restKm <= 0.25 && pos.vel < 5 && (Date.now() - carrera.t) > 10000 && typeof sb !== "undefined" && typeof perfil !== "undefined" && perfil) {
+        if (pos && restKm <= 0.65 && pos.vel < 15 && (Date.now() - carrera.t) > 10000 && typeof sb !== "undefined" && typeof perfil !== "undefined" && perfil) {
           const pago = Number(carrera.pago || 200);
           const destNom = carrera.d.nombre;
           carrera = null;
