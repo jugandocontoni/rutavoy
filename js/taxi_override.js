@@ -112,7 +112,10 @@
     return null;
   }
 
-  function hablarTaxi(msg) {
+    window.rvIniciarRecogidaCercana = function () {};
+  window.rtProponerRutaPorVoz = function () {};
+  let _ultimoAvisoTaxiStr = "", _ultimoAvisoTaxiTs = 0;
+  function hablarTaxi(msg) { const now = Date.now(); if (msg === _ultimoAvisoTaxiStr && (now - _ultimoAvisoTaxiTs) < 25000) return; _ultimoAvisoTaxiStr = msg; _ultimoAvisoTaxiTs = now;
     const limpio = aTaxi(msg);
     if (window.voiceCopilot && typeof window.voiceCopilot.speak === "function") {
       window.voiceCopilot.speak(limpio, true);
