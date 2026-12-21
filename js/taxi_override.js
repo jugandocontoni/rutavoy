@@ -91,7 +91,7 @@
   let carrera = null;
   try { carrera = JSON.parse(localStorage.getItem("rt_carrera_taxi_ui") || "null"); } catch (_) {}
   function fmtKm(km) { return Math.max(0, Number(km || 0)).toFixed(1).replace(".", ","); }
-  function kmEntre(x1, y1, x2, y2) { return Math.hypot(Number(x2) - Number(x1), Number(y2) - Number(y1)) / 1000; }
+  function kmEntre(x1, y1, x2, y2) { return Math.hypot(Number(x2) - Number(x1), Number(y2) - Number(y1)) * 19 / 1000; }
 
   let telTaxiLive = null;
   setInterval(async () => {
@@ -195,8 +195,8 @@
     if (!recogidas.length) { if (typeof toast === "function") toast("No hay puntos de recogida cercanos en este tramo.", "err"); return; }
     const recogida = recogidas.at(Math.floor(Math.random() * recogidas.length));
 
-    let destinos = lista.filter((n) => n.codigo !== recogida.codigo && kmEntre(recogida.x, recogida.y, n.x, n.y) >= 25 && kmEntre(recogida.x, recogida.y, n.x, n.y) <= 125);
-    if (!destinos.length) destinos = lista.filter((n) => n.codigo !== recogida.codigo && kmEntre(recogida.x, recogida.y, n.x, n.y) >= 8 && kmEntre(recogida.x, recogida.y, n.x, n.y) <= 200);
+    let destinos = lista.filter((n) => n.codigo !== recogida.codigo && kmEntre(recogida.x, recogida.y, n.x, n.y) >= 70 && kmEntre(recogida.x, recogida.y, n.x, n.y) <= 150);
+    if (!destinos.length) destinos = lista.filter((n) => n.codigo !== recogida.codigo && kmEntre(recogida.x, recogida.y, n.x, n.y) >= 40 && kmEntre(recogida.x, recogida.y, n.x, n.y) <= 220);
     const destino = destinos.at(Math.floor(Math.random() * destinos.length));
     const distRec = kmEntre(pos.x, pos.y, recogida.x, recogida.y);
     const distViaje = kmEntre(recogida.x, recogida.y, destino.x, destino.y);
