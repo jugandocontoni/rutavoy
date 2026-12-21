@@ -2,6 +2,27 @@
   localStorage.setItem("rt_modo_activo", "taxi");
   const ES_HUD = new URLSearchParams(window.location.search).get("hud") === "1";
   const _fetch = window.fetch.bind(window);
+  // Interceptar 8765/telemetry en fetch para aplicar desgaste neto compensado antes de que app.js lo pinte
+  const _fetchBase = window.fetch;
+  window.fetch = async function (input, init) {
+    const res = await _fetchBase.apply(this, arguments);
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    if (/8765\/telemetry/i.test(url) && res && res.ok) {
+      try {
+        const j = await res.clone().json();
+        const comp = Number(localStorage.getItem("rt_dano_comp_taxi") || 0);
+        const dFis = Number(j.dano_camion || j.dano || 0);
+        if (dFis > 0 && dFis < comp) {
+          localStorage.setItem("rt_dano_comp_taxi", String(dFis));
+        }
+        const neto = Math.max(0, Number((dFis - Number(localStorage.getItem("rt_dano_comp_taxi") || 0)).toFixed(1)));
+        j.dano_camion = neto;
+        if (j.dano != null) j.dano = neto;
+        return new Response(JSON.stringify(j), { status: 200, headers: { "Content-Type": "application/json" } });
+      } catch (_) {}
+    }
+    return res;
+  };
 
   function aTaxi(str) {
     return String(str || "")
@@ -192,7 +213,7 @@
     hablarTaxi("Pasajero esperando en " + recogida.nombre + ", a " + fmtKm(distRec) + " kilómetros.");
   }
 
-  let minHud = false, danoCompensadoTaxi = Number(localStorage.getItem("rt_dano_comp_taxi") || 0), saldoPrevioTaxi = null;
+  let minHud = false, danoCompensadoTaxi = Number(localStorage.getItem("rt_dano_comp_taxi") || 0), saldoPrevioTaxi = null; if (danoCompensadoTaxi === 0) { _fetch("http://127.0.0.1:" + "8765/telemetry").then(r => r.json()).then(j => { if (j && Number(j.dano_camion || 0) > 0) { danoCompensadoTaxi = Number(j.dano_camion); localStorage.setItem("rt_dano_comp_taxi", String(danoCompensadoTaxi)); } }).catch(() => {}); }
 
   setInterval(async () => {
     if (typeof CFG !== "undefined" && CFG) CFG.realista_vel_max = 130;
