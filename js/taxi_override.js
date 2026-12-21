@@ -126,15 +126,15 @@
       bar.querySelector("#rt-tx-hud").onclick = () => {
         if (!ES_HUD) {
           const sw = screen.availWidth || screen.width, sh = screen.availHeight || screen.height;
-          window.open("taxi.html?hud=1&t=" + Date.now(), "rutavoy_hud", "popup=yes,width=980,height=520,left=" + Math.round((sw - 980) / 2) + ",top=" + Math.round(sh - 526));
+          window.open("taxi.html?hud=1&t=" + Date.now(), "rutavoy_hud", "popup=yes,width=760,height=310,left=" + Math.round((sw - 760) / 2) + ",top=" + Math.round(sh - 318));
         } else {
           minHud = !minHud;
           bar.querySelector("#rt-tx-hud").textContent = minHud ? "🔼 Maximizar" : "🔽 Minimizar";
           try {
             const sw = screen.availWidth || screen.width, sh = screen.availHeight || screen.height;
-            const h = minHud ? 235 : 520;
-            window.resizeTo(980, h);
-            window.moveTo(Math.round((sw - 980) / 2), Math.round(sh - h - 6));
+            const h = minHud ? 155 : 310;
+            window.resizeTo(760, h);
+            window.moveTo(Math.round((sw - 760) / 2), Math.round(sh - h - 8));
             setTimeout(() => { if (typeof map !== "undefined" && map) map.invalidateSize(); }, 120);
           } catch (_) {}
         }
@@ -325,4 +325,15 @@
       ultimaTelemetria.teletransporte = false;
     }
   }, 500);
+
+  // 5. Modo HUD limpio centrado encima del capó con Minimizar / Maximizar
+  if (ES_HUD) {
+    const stHud = document.createElement("style");
+    stHud.textContent = [
+      "header, #rv-chat-dock, #rv-telemetria-bar, .rv-solo-portada, #btn-soporte { display:none !important; }",
+      "#map, .leaflet-container { position:fixed !important; inset:0 !important; width:100vw !important; height:100vh !important; }",
+      "#rt-tx-bar { bottom:8px !important; padding:5px 12px !important; font-size:11.5px !important; background:rgba(9,13,22,0.86) !important; }"
+    ].join("");
+    document.head.appendChild(stHud);
+  }
 })();
