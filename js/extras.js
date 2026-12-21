@@ -120,7 +120,7 @@ window._rtInitUI = function() {
 
 /* ===== RUTAVOY EXTRAS (BLOQUE 3: BUCLE Y COBRO) ===== */
 (function() {
-  let cobrando = false, litrosYaCobrados = 0, litrosInicializados = false, kmUltimoDesgaste = 0;
+  let cobrando = false, repostando = false, litrosYaCobrados = 0, litrosInicializados = false, kmUltimoDesgaste = 0;
 
   document.addEventListener('click', function(e) {
     const btn = e.target && e.target.closest('button');
@@ -216,8 +216,8 @@ window._rtInitUI = function() {
 
     const litros = Number(ultimaTelemetria.litros_repostados || 0), vel = Number(ultimaTelemetria.vel_kmh || 0);
     if (!litrosInicializados) { litrosYaCobrados = litros; litrosInicializados = true; } else if (litros === 0) litrosYaCobrados = 0;
-    else if (litros > 1 && litros > litrosYaCobrados && vel > 5) {
-      const aCobrar = Number(Math.min(esTaxi ? 80 : Infinity, litros - litrosYaCobrados).toFixed(2)); litrosYaCobrados = litros;
+    else if (!repostando && litros > 1 && litros > litrosYaCobrados && vel > 5) {
+      const aCobrar = Number(Math.min(esTaxi ? 80 : Infinity, litros - litrosYaCobrados).toFixed(2));
       let codGas = null;
       try {
         const gx = Number(ultimaTelemetria.x), gz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y);
@@ -231,8 +231,12 @@ window._rtInitUI = function() {
           });
         }
       } catch (_) {}
-      const { data, error } = await sb.rpc('rt_repostar', { p_litros: aCobrar, p_nodo_codigo: codGas });
-      if (!error && data && data.ok) { toast('⛽ Repostaje: ' + aCobrar + ' L (-' + data.coste + ' ' + M() + ')', 'warn'); if (typeof cargarPerfil === 'function') await cargarPerfil(); }
+      repostando = true;
+      try {
+        const { data, error } = await sb.rpc('rt_repostar', { p_litros: aCobrar, p_nodo_codigo: codGas });
+        if (!error && data && data.ok) { litrosYaCobrados = litros; toast('⛽ Repostaje: ' + aCobrar + ' L (-' + data.coste + ' ' + M() + ')', 'warn'); if (typeof cargarPerfil === 'function') await cargarPerfil(); }
+        else { toast('⚠️ Repostaje no cobrado: ' + ((error && error.message) || 'sin respuesta'), 'err'); }
+      } finally { setTimeout(function() { repostando = false; }, 15000); }
     }
 
     const kmAct = Number(ultimaTelemetria.km_viaje || 0);
