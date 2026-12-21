@@ -149,39 +149,47 @@
       carrera.cobrando = true;
       const pago = Number(carrera.pago || 200);
       const destObj = carrera.d;
+      if (typeof sb === "undefined" || !sb || typeof perfil === "undefined" || !perfil) {
+        carrera.cobrando = false;
+        if (typeof toast === "function") toast("No se pudo cobrar: sesión no lista. Inténtalo otra vez.", "err");
+        return;
+      }
+      const ns = Number(perfil.saldo || 0) + pago;
+      const { error: errorPago } = await sb.from("rt_pilotos").update({ saldo: ns }).eq("id", perfil.id);
+      if (errorPago) {
+        carrera.cobrando = false;
+        if (typeof toast === "function") toast("No se pudo cobrar la carrera: " + errorPago.message, "err");
+        return;
+      }
       carrera = null;
       localStorage.removeItem("rt_carrera_taxi_ui");
       if (typeof destinoManualCod !== "undefined") {
         destinoManualCod = "";
         if (typeof leerSimulador === "function") leerSimulador();
       }
-      if (typeof sb !== "undefined" && typeof perfil !== "undefined" && perfil) {
-        const ns = Number(perfil.saldo || 0) + pago;
-        await sb.from("rt_pilotos").update({ saldo: ns }).eq("id", perfil.id);
-        perfil.saldo = ns;
-        const sEl = document.getElementById("ui-saldo");
-        if (sEl) sEl.textContent = ns.toLocaleString("es-ES") + " R$";
+      perfil.saldo = ns;
+      const sEl = document.getElementById("ui-saldo");
+      if (sEl) sEl.textContent = ns.toLocaleString("es-ES") + " R$";
 
-        let txtComision = "";
-        if (typeof nodosCache !== "undefined" && Array.isArray(nodosCache)) {
-          let mejorParada = null, minKmP = 15;
-          for (const n of nodosCache) {
-            if (!n || !n.dueno_id || String(n.dueno_id) === String(perfil.id)) continue;
-            const dP = kmEntre(destObj.x, destObj.y, n.x, n.y);
-            if (dP <= minKmP) { minKmP = dP; mejorParada = n; }
-          }
-          if (mejorParada) {
-            const comision = Math.max(15, Math.round(pago * 0.20));
-            const { data: duenoRow } = await sb.from("rt_pilotos").select("id,apodo,saldo").eq("id", mejorParada.dueno_id).maybeSingle();
-            if (duenoRow) {
-              await sb.from("rt_pilotos").update({ saldo: Number(duenoRow.saldo || 0) + comision }).eq("id", duenoRow.id);
-              txtComision = " · 🏢 Comisión parada (" + (duenoRow.apodo || "Dueño") + "): +" + comision + " R$";
-            }
+      let txtComision = "";
+      if (typeof nodosCache !== "undefined" && Array.isArray(nodosCache)) {
+        let mejorParada = null, minKmP = 15;
+        for (const n of nodosCache) {
+          if (!n || !n.dueno_id || String(n.dueno_id) === String(perfil.id)) continue;
+          const dP = kmEntre(destObj.x, destObj.y, n.x, n.y);
+          if (dP <= minKmP) { minKmP = dP; mejorParada = n; }
+        }
+        if (mejorParada) {
+          const comision = Math.max(15, Math.round(pago * 0.20));
+          const { data: duenoRow } = await sb.from("rt_pilotos").select("id,apodo,saldo").eq("id", mejorParada.dueno_id).maybeSingle();
+          if (duenoRow) {
+            await sb.from("rt_pilotos").update({ saldo: Number(duenoRow.saldo || 0) + comision }).eq("id", duenoRow.id);
+            txtComision = " · 🏢 Comisión parada (" + (duenoRow.apodo || "Dueño") + "): +" + comision + " R$";
           }
         }
-        if (typeof toast === "function") toast("💰 ¡Carrera completada en " + destObj.nombre + "! +" + pago + " R$" + txtComision, "ok");
-        hablarTaxi("Pasajero entregado en " + destObj.nombre + ". Has cobrado " + pago + " R$." + (txtComision ? " Comisión abonada al dueño de la parada." : ""));
       }
+      if (typeof toast === "function") toast("💰 ¡Carrera completada en " + destObj.nombre + "! +" + pago + " R$" + txtComision, "ok");
+      hablarTaxi("Pasajero entregado en " + destObj.nombre + ". Has cobrado " + pago + " R$." + (txtComision ? " Comisión abonada al dueño de la parada." : ""));
     }
   }
   function pedirCarrera() {
