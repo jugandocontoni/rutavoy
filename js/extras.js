@@ -125,7 +125,8 @@ window._rtInitUI = function() {
   document.addEventListener('click', function(e) {
     const btn = e.target && e.target.closest('button');
     if (!btn) return;
-    if ((btn.textContent || '').includes('Quitar')) localStorage.removeItem('rt_contrato_activo'); if (sb) sb.rpc('rt_guardar_ruta_activa', { p_ruta: null });
+    if (/taxi\.html$/i.test(location.pathname)) return;
+    if ((btn.textContent || '').includes('Quitar')) { localStorage.removeItem('rt_contrato_activo'); if (sb) sb.rpc('rt_guardar_ruta_activa', { p_ruta: null }); }
     else if ((btn.textContent || '').includes('Fijar')) {
       setTimeout(function() {
         if (typeof origenViaje !== 'undefined' && origenViaje && typeof destinoManualCod !== 'undefined' && destinoManualCod && nodosMap[destinoManualCod]) {
@@ -166,6 +167,7 @@ window._rtInitUI = function() {
       }
     }
 
+    if (/taxi\.html$/i.test(location.pathname)) return;
     if (!perfil || !sb || typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return;
     const e = Number(perfil.energia ?? 100), h = Number(perfil.hambre ?? 100), s = Number(perfil.sed ?? 100);
     if (document.getElementById('ui-energia')) document.getElementById('ui-energia').textContent = Math.round(e) + '%';
@@ -260,6 +262,7 @@ window._rtInitUI = function() {
 
 /* ===== RESTAURACIÓN INFALIBLE DE RUTA TRAS F5 O MÓVIL ===== */
 (function() {
+  if (/taxi\.html$/i.test(location.pathname)) return;
   let restaurada = false;
 
   document.addEventListener('click', function(e) {

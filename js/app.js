@@ -256,6 +256,7 @@ let radarPropioChannel = null, ultimoSyncCambioTs = 0;
 
 
 async function sincronizarRutaRemota(destCod, rIdx) {
+  if (/taxi\.html$/i.test(location.pathname)) return;
   if (!perfil || !sb) return;
 
   ultimoSyncCambioTs = Date.now();
@@ -1658,6 +1659,7 @@ sb.from('rt_radar').upsert({
 }
 
 async function procesarEntrega(v) {
+  if (/taxi\.html$/i.test(location.pathname)) return;
   const idViaje = `${v.x_ini}_${v.z_ini}_${v.x_fin}_${v.z_fin}_${v.km}_${v.dano}`;
   if (ultimoViajeProcesadoId === idViaje) return;
   ultimoViajeProcesadoId = idViaje;
