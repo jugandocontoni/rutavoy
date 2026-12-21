@@ -270,40 +270,4 @@
       }, true);
     }
   }, 800);
-
-  // 3. Iconos limpios semitransparentes: PARADA_TAXI = T amarilla, AREA = A, GAS = G, EMPRESA = E, TALLER = R, PUERTO = P
-  const stClean = document.createElement("style");
-  stClean.textContent = [
-    ".rt-cat-taxi, .ap-cat-area, .ap-cat-gas, .ap-cat-empresa, .ap-cat-taller, .ap-cat-puerto { font-size:0 !important; line-height:0 !important; border-radius:5px !important; border:1.5px solid #0f172a !important; display:flex !important; align-items:center !important; justify-content:center !important; width:19px !important; height:19px !important; box-shadow:0 2px 5px rgba(0,0,0,.6) !important; }",
-    ".rt-cat-taxi *, .ap-cat-area *, .ap-cat-gas *, .ap-cat-empresa *, .ap-cat-taller *, .ap-cat-puerto * { display:none !important; }",
-    ".rt-cat-taxi { background:rgba(250,204,21,0.88) !important; }",
-    ".rt-cat-taxi::before { content:'T'; font:900 12px Segoe UI,sans-serif !important; color:#0f172a !important; }",
-    ".ap-cat-area { background:rgba(148,163,184,0.80) !important; }",
-    ".ap-cat-area::before { content:'A'; font:900 11px Segoe UI,sans-serif !important; color:#0f172a !important; }",
-    ".ap-cat-gas { background:rgba(34,197,94,0.82) !important; }",
-    ".ap-cat-gas::before { content:'G'; font:900 11px Segoe UI,sans-serif !important; color:#ffffff !important; }",
-    ".ap-cat-empresa { background:rgba(59,130,246,0.82) !important; }",
-    ".ap-cat-empresa::before { content:'E'; font:900 11px Segoe UI,sans-serif !important; color:#ffffff !important; }",
-    ".ap-cat-taller { background:rgba(249,115,22,0.85) !important; }",
-    ".ap-cat-taller::before { content:'R'; font:900 11px Segoe UI,sans-serif !important; color:#ffffff !important; }",
-    ".ap-cat-puerto { background:rgba(168,85,247,0.82) !important; }",
-    ".ap-cat-puerto::before { content:'P'; font:900 11px Segoe UI,sans-serif !important; color:#ffffff !important; }"
-  ].join("");
-  document.head.appendChild(stClean);
-
-  // Ocultar iconos SVG de llave inglesa y dar prioridad visual a las paradas T amarillas
-  const stWrench = document.createElement("style");
-  stWrench.textContent = ".rt-cat-taxi, .ap-cat-area { z-index: 850 !important; position: relative !important; }";
-  document.head.appendChild(stWrench);
-
-  setInterval(() => {
-    document.querySelectorAll(".leaflet-marker-icon").forEach((el) => {
-      if (el.dataset.txWrenchChecked) return;
-      const html = el.innerHTML || "";
-      if (el.querySelector("svg") && !el.querySelector(".ap-badge") && !/camion|miMarker|paneCamiones/i.test((el.className || "") + html)) {
-        el.dataset.txWrenchChecked = "1";
-        el.style.setProperty("display", "none", "important");
-      }
-    });
-  }, 600);
 })();

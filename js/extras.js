@@ -461,10 +461,10 @@ window._rtInitUI = function() {
 /* ===== ICONOS ETS2 SOLO EN GASOLINERAS, TALLERES, ÁREAS Y PUERTOS ===== */
 (function() {
   const SVGS_ETS2 = {
-    GASOLINERA: '<svg viewBox="0 0 28 28" width="24" height="24"><circle cx="14" cy="14" r="12.5" fill="#16a34a" stroke="#fff" stroke-width="2"/><path d="M9 8h7v12H9zm7 3h2l2 2v5a1 1 0 0 1-2 0v-4h-2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
-    TALLER: '<svg viewBox="0 0 28 28" width="24" height="24"><circle cx="14" cy="14" r="12.5" fill="#2563eb" stroke="#fff" stroke-width="2"/><path d="M17.5 8.5a4 4 0 0 0-4.9 4.9L8 18l2 2 4.6-4.6a4 4 0 0 0 4.9-4.9l-2.2 2.2-1.8-1.8 2-2.4z" fill="#fff"/></svg>',
-    AREA: '<svg viewBox="0 0 28 28" width="20" height="20"><circle cx="14" cy="14" r="12" fill="#0284c7" stroke="#fff" stroke-width="1.8"/><path d="M7 17h14M8 14h12v3H8zm1-3h4v3H9z" fill="none" stroke="#fff" stroke-width="1.8"/></svg>',
-    PUERTO: '<svg viewBox="0 0 28 28" width="24" height="24"><circle cx="14" cy="14" r="12.5" fill="#0891b2" stroke="#fff" stroke-width="2"/><path d="M14 7v13m-5-5c0 3 2.2 5 5 5s5-2 5-5m-7-5h4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>'
+    GASOLINERA: '<div style="width:19px;height:19px;border-radius:5px;background:rgba(34,197,94,0.82);color:#fff;font:900 11px Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;border:1.5px solid #0f172a">G</div>',
+    TALLER: '<div style="width:19px;height:19px;border-radius:5px;background:rgba(249,115,22,0.85);color:#fff;font:900 11px Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;border:1.5px solid #0f172a">R</div>',
+    AREA: '<div style="width:19px;height:19px;border-radius:5px;background:rgba(250,204,21,0.88);color:#0f172a;font:900 12px Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;border:1.5px solid #0f172a">T</div>',
+    PUERTO: '<div style="width:19px;height:19px;border-radius:5px;background:rgba(168,85,247,0.82);color:#fff;font:900 11px Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;border:1.5px solid #0f172a">P</div>'
   };
 
   setInterval(function() {

@@ -982,7 +982,7 @@ function cargarNodosZona() {
            ((false ? 30 : 0) + (false ? 20 : 0) + (a.dueno_id ? 10 : 0) + pesoCat(a.cat));
   });
 
-  const maxNodos = z <= 2 ? 150 : z <= 4 ? 240 : 350;
+  const maxNodos = z <= 2 ? 250 : z <= 4 ? 500 : 900;
   capaNodos.clearLayers();
   filtrados.slice(0, maxNodos).forEach(function(item) {
     const a = item.a;
