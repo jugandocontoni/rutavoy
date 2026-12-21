@@ -54,6 +54,7 @@
     }, 1500);
     window.addEventListener("beforeunload", () => localStorage.removeItem("rt_hud_abierto_ts"));
   } else {
+    const _fetchConDano = window.fetch;
     window.fetch = function (input, init) {
       const url = typeof input === "string" ? input : (input && input.url) || "";
       if (/supabase\.co/i.test(url)) {
@@ -62,7 +63,7 @@
           return Promise.resolve(new Response("[]", { status: 200, headers: { "Content-Type": "application/json" } }));
         }
       }
-      return _fetch(input, init);
+      return _fetchConDano(input, init);
     };
   }
 
