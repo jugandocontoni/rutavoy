@@ -955,7 +955,7 @@ function iconoNodo(a) {
 function cargarNodosZona() {
   if (!map || !capaNodos) return;
   const b = map.getBounds(), z = map.getZoom();
-  const s = b.getSouth(), n = b.getNorth(), w = b.getWest(), e = b.getEast(), filtrados = [];
+  const s = b.getSouth(), n = b.getNorth(), w = b.getWest(), e = b.getEast(), filtrados = [], _coordsVistasZona = [];
 
   for (let i = 0; i < nodosCache.length; i++) {
     const a = nodosCache[i];
@@ -964,7 +964,7 @@ function cargarNodosZona() {
     if (false && z <= 3 && filtroMapa === 'todos' && (cat === 'AREA' || cat === 'GASOLINERA' || cat === 'EMPRESA' || cat === 'TALLER') && !a.dueno_id && !false && !false) continue;
 
     const ll = etsToLatLng(a.x, a.y);
-    if (ll[0] < s || ll[0] > n || ll[1] < w || ll[1] > e) continue;
+    if (ll[0] < s || ll[0] > n || ll[1] < w || ll[1] > e) continue; if (_coordsVistasZona.some(v => v.c === cat && Math.hypot(v.x - a.x, v.y - a.y) < 900)) continue; _coordsVistasZona.push({ c: cat, x: a.x, y: a.y });
     if (filtroMapa === 'dueno' && !a.dueno_id) continue;
     if (filtroMapa === 'mias' && (!perfil || a.dueno_id !== perfil.id)) continue;
     if (filtroMapa === 'calientes' && !false) continue;

@@ -271,13 +271,15 @@
     }
   }, 800);
 
-  // 3. Todos los iconos en cuadradito semitransparente con su letra + Paradas de Taxi (T amarillo)
+  // 3. Iconos limpios semitransparentes: PARADA_TAXI = T amarilla, AREA = A, GAS = G, EMPRESA = E, TALLER = R, PUERTO = P
   const stClean = document.createElement("style");
   stClean.textContent = [
-    ".ap-cat-area, .ap-cat-taxi, .ap-cat-gas, .ap-cat-empresa, .ap-cat-taller, .ap-cat-puerto, .ap-cat-base, .ap-cat-monumento { font-size:0 !important; line-height:0 !important; border-radius:5px !important; border:1.5px solid #0f172a !important; display:flex !important; align-items:center !important; justify-content:center !important; width:19px !important; height:19px !important; box-shadow:0 2px 5px rgba(0,0,0,.6) !important; }",
-    ".ap-cat-area *, .ap-cat-taxi *, .ap-cat-gas *, .ap-cat-empresa *, .ap-cat-taller *, .ap-cat-puerto *, .ap-cat-base *, .ap-cat-monumento * { display:none !important; }",
-    ".ap-cat-area, .ap-cat-taxi { background:rgba(250,204,21,0.88) !important; }",
-    ".ap-cat-area::before, .ap-cat-taxi::before { content:'T'; font:900 12px Segoe UI,sans-serif !important; color:#0f172a !important; }",
+    ".rt-cat-taxi, .ap-cat-area, .ap-cat-gas, .ap-cat-empresa, .ap-cat-taller, .ap-cat-puerto { font-size:0 !important; line-height:0 !important; border-radius:5px !important; border:1.5px solid #0f172a !important; display:flex !important; align-items:center !important; justify-content:center !important; width:19px !important; height:19px !important; box-shadow:0 2px 5px rgba(0,0,0,.6) !important; }",
+    ".rt-cat-taxi *, .ap-cat-area *, .ap-cat-gas *, .ap-cat-empresa *, .ap-cat-taller *, .ap-cat-puerto * { display:none !important; }",
+    ".rt-cat-taxi { background:rgba(250,204,21,0.88) !important; }",
+    ".rt-cat-taxi::before { content:'T'; font:900 12px Segoe UI,sans-serif !important; color:#0f172a !important; }",
+    ".ap-cat-area { background:rgba(148,163,184,0.80) !important; }",
+    ".ap-cat-area::before { content:'A'; font:900 11px Segoe UI,sans-serif !important; color:#0f172a !important; }",
     ".ap-cat-gas { background:rgba(34,197,94,0.82) !important; }",
     ".ap-cat-gas::before { content:'G'; font:900 11px Segoe UI,sans-serif !important; color:#ffffff !important; }",
     ".ap-cat-empresa { background:rgba(59,130,246,0.82) !important; }",
@@ -288,133 +290,4 @@
     ".ap-cat-puerto::before { content:'P'; font:900 11px Segoe UI,sans-serif !important; color:#ffffff !important; }"
   ].join("");
   document.head.appendChild(stClean);
-
-  let capaParadasT = null, paradasTPintadas = false;
-  setInterval(() => {
-    // Limpiar cualquier circulito gráfico residual de gasolinera/área
-    document.querySelectorAll(".leaflet-marker-icon").forEach((el) => {
-      if (el.dataset.txOk) return;
-      const html = el.innerHTML || "";
-      if (/camion|miMarker|paneCamiones/i.test((el.className || "") + html)) return;
-      if (el.querySelector("svg, img") && !el.querySelector(".ap-cat-empresa, .ap-cat-taller, .ap-cat-puerto")) {
-        el.dataset.txOk = "1";
-        const esGas = /gas|surtidor|fuel|verde|#22c55e|#16a34a/i.test(html);
-        el.querySelectorAll("svg, img").forEach((x) => x.remove());
-        el.style.cssText += ";width:19px!important;height:19px!important;border-radius:5px!important;border:1.5px solid #0f172a!important;display:flex!important;align-items:center!important;justify-content:center!important;font:900 11px Segoe UI,sans-serif!important;background:" + (esGas ? "rgba(34,197,94,0.82)" : "rgba(250,204,21,0.88)") + "!important;color:" + (esGas ? "#fff" : "#0f172a") + "!important;";
-        el.textContent = esGas ? "G" : "T";
-      }
-    });
-
-    // Pintar las Paradas de Taxi (T amarillo semitransparente) sobre todas las áreas/estaciones del mapa
-    if (!paradasTPintadas && typeof map !== "undefined" && map && typeof L !== "undefined" && typeof nodosCache !== "undefined" && Array.isArray(nodosCache) && nodosCache.length > 50 && typeof etsToLatLng === "function") {
-      paradasTPintadas = true;
-      capaParadasT = L.layerGroup();
-      const puestasT = new Array();
-      for (const n of nodosCache) {
-        const cat = String(n.cat || "").toUpperCase();
-        if (cat !== "AREA" && cat !== "PARADA_TAXI") continue;
-        if (n.x == null || n.y == null) continue;
-        if (puestasT.some((p) => kmEntre(p.x, p.y, n.x, n.y) < 2.5)) continue;
-        puestasT.push(n);
-        const ll = etsToLatLng(n.x, n.y);
-        const ic = L.divIcon({
-          className: "",
-          html: '<div title="Parada Taxi: ' + String(n.nombre || "").replace(/"/g, "") + '" style="width:19px;height:19px;border-radius:5px;background:rgba(250,204,21,0.88);color:#0f172a;font:900 12px Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center;border:1.5px solid #0f172a;box-shadow:0 2px 5px rgba(0,0,0,.65);">T</div>',
-          iconSize: new Array(19, 19),
-          iconAnchor: new Array(9, 9)
-        });
-        L.marker(ll, { icon: ic, zIndexOffset: 700 }).addTo(capaParadasT).on("click", () => {
-          if (typeof abrirModalNodo === "function") abrirModalNodo(n.codigo);
-        });
-      }
-    }
-  }, 1000);
-
-  // 4. Elevar límite realista de Taxi a 130 km/h y evitar falsos avisos de teletransporte
-  setInterval(() => {
-    if (typeof CFG !== "undefined" && CFG) {
-      CFG.realista_vel_max = 130;
-    }
-    if (typeof ultimaTelemetria !== "undefined" && ultimaTelemetria) {
-      ultimaTelemetria.teletransporte = false;
-    }
-  }, 500);
-
-  // 5. Modo HUD limpio centrado encima del capó con Minimizar / Maximizar
-  if (ES_HUD) {
-    const stHud = document.createElement("style");
-    stHud.textContent = [
-      "#rv-chat-dock, #rv-telemetria-bar, .rv-solo-portada, #btn-soporte, #rt-btn-volver-camion { display:none !important; } header { height:34px !important; font-size:11px !important; padding:0 8px !important; }",
-      "#map, .leaflet-container { position:fixed !important; top:34px !important; left:0 !important; right:0 !important; bottom:0 !important; width:100vw !important; height:calc(100vh - 34px) !important; }",
-      "#rt-tx-bar { bottom:8px !important; padding:5px 12px !important; font-size:11.5px !important; background:rgba(9,13,22,0.86) !important; }"
-    ].join("");
-    document.head.appendChild(stHud);
-  }
-
-  // 6. Evitar conflicto de micrófono entre HUD y ventana principal
-  if (ES_HUD) {
-    setTimeout(() => {
-      const btnHf = document.getElementById("btn-handsfree");
-      if (btnHf && /ON/i.test(btnHf.textContent || "")) {
-        btnHf.click();
-      }
-    }, 1500);
-  }
-
-  // 7. Diccionario fonético e intérprete natural para voz en modo Taxi
-  function corregirFoneticaTaxi(txt) {
-    let t = String(txt || "").trim();
-    if (!t) return t;
-    // Corregir confusiones fonéticas frecuentes de Chrome en español
-    if (/(sigue|seguir|centra|enfoca|mira|busca|d[oó]nde).*(taxi|tasi|taksi|coche|skoda|auto|m[ií]|veh[ií]culo)/i.test(t)) {
-      if (typeof seguirCamion !== "undefined") seguirCamion = true;
-      if (typeof map !== "undefined" && map && typeof miMarker !== "undefined" && miMarker) {
-        map.setView(miMarker.getLatLng(), Math.max(map.getZoom(), 7), { animate: true });
-      }
-      return "sigue al camión";
-    }
-    if (/(suelta|deja\s+de\s+seguir|no\s+sigas|mapa\s+libre).*(taxi|tasi|coche|skoda|cami[oó]n)?/i.test(t)) {
-      if (typeof seguirCamion !== "undefined") seguirCamion = false;
-      return "suelta el camión";
-    }
-    if (/(pedir|pide|dame|nueva|nuevo|siguiente|buscar|busca).*(carrera|pasajero|cliente|viaje)/i.test(t)) {
-      const b = document.getElementById("rt-tx-pedir");
-      if (b) b.click();
-      return "";
-    }
-    if (/(cancelar|cancela|anular|anula|quitar|quita).*(carrera|pasajero|cliente|viaje)/i.test(t)) {
-      const bc = document.getElementById("rt-tx-cancel");
-      if (bc) bc.click();
-      return "";
-    }
-    return t.replace(/\b(taxi|tasi|taksi|coche|skoda|škoda)\b/gi, "camión");
-  }
-
-  setInterval(() => {
-    const vc = window.voiceCopilot;
-    if (vc && typeof vc.execute === "function" && !vc.execute.__smartTaxi) {
-      const origExec = vc.execute.bind(vc);
-      vc.execute = async function (raw, opts) {
-        const fijo = corregirFoneticaTaxi(raw);
-        if (!fijo) return;
-        return origExec(fijo, opts);
-      };
-      vc.execute.__smartTaxi = true;
-    }
-  }, 600);
-
-  setInterval(() => {
-    const tNodes = Array.from(document.querySelectorAll(".ap-cat-area, .ap-cat-taxi"));
-    const visibles = new Array();
-    for (const el of tNodes) {
-      const r = el.getBoundingClientRect();
-      if (!r.width && !r.height) continue;
-      if (visibles.some((v) => Math.hypot(v.left - r.left, v.top - r.top) < 34)) {
-        el.style.setProperty("display", "none", "important");
-      } else {
-        el.style.setProperty("display", "flex", "important");
-        visibles.push(r);
-      }
-    }
-  }, 700);
 })();
