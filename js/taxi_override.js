@@ -290,4 +290,20 @@
     ".ap-cat-puerto::before { content:'P'; font:900 11px Segoe UI,sans-serif !important; color:#ffffff !important; }"
   ].join("");
   document.head.appendChild(stClean);
+
+  // Ocultar iconos SVG de llave inglesa y dar prioridad visual a las paradas T amarillas
+  const stWrench = document.createElement("style");
+  stWrench.textContent = ".rt-cat-taxi, .ap-cat-area { z-index: 850 !important; position: relative !important; }";
+  document.head.appendChild(stWrench);
+
+  setInterval(() => {
+    document.querySelectorAll(".leaflet-marker-icon").forEach((el) => {
+      if (el.dataset.txWrenchChecked) return;
+      const html = el.innerHTML || "";
+      if (el.querySelector("svg") && !el.querySelector(".ap-badge") && !/camion|miMarker|paneCamiones/i.test((el.className || "") + html)) {
+        el.dataset.txWrenchChecked = "1";
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+  }, 600);
 })();
