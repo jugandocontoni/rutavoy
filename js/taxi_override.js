@@ -336,4 +336,14 @@
     ].join("");
     document.head.appendChild(stHud);
   }
+
+  // 6. Evitar conflicto de micrófono entre HUD y ventana principal
+  if (ES_HUD) {
+    setTimeout(() => {
+      const btnHf = document.getElementById("btn-handsfree");
+      if (btnHf && /ON/i.test(btnHf.textContent || "")) {
+        btnHf.click();
+      }
+    }, 1500);
+  }
 })();
