@@ -58,35 +58,43 @@
     const lista = (typeof nodosCache !== "undefined" && Array.isArray(nodosCache)) ? nodosCache.filter((n) => n && n.x != null && n.y != null && String(n.cat || "").toUpperCase() !== "BASE") : new Array();
     if (lista.length < 2) { if (typeof toast === "function") toast("Cargando paradas del mapa..."); return; }
 
-    // Buscar paradas cercanas entre 25 km y 125 km de tu posición actual
-    let cercanas = lista.filter((n) => {
+    let recogidas = lista.filter((n) => {
       const k = kmEntre(pos.x, pos.y, n.x, n.y);
+      return k >= 1.5 && k <= 28;
+    });
+    if (!recogidas.length) {
+      recogidas = lista.filter((n) => kmEntre(pos.x, pos.y, n.x, n.y) <= 45);
+    }
+    if (!recogidas.length) { if (typeof toast === "function") toast("No hay puntos de recogida cercanos en este tramo.", "err"); return; }
+    const recogida = recogidas.at(Math.floor(Math.random() * recogidas.length));
+
+    let destinos = lista.filter((n) => {
+      if (n.codigo === recogida.codigo) return false;
+      const k = kmEntre(recogida.x, recogida.y, n.x, n.y);
       return k >= 25 && k <= 125;
     });
-    if (!cercanas.length) {
-      cercanas = lista.filter((n) => {
-        const k = kmEntre(pos.x, pos.y, n.x, n.y);
-        return k >= 8 && k <= 200;
-      });
+    if (!destinos.length) {
+      destinos = lista.filter((n) => n.codigo !== recogida.codigo && kmEntre(recogida.x, recogida.y, n.x, n.y) >= 8 && kmEntre(recogida.x, recogida.y, n.x, n.y) <= 200);
     }
-    if (!cercanas.length) { if (typeof toast === "function") toast("No hay paradas cercanas en este tramo.", "err"); return; }
+    const destino = destinos.at(Math.floor(Math.random() * destinos.length));
+    const distRec = kmEntre(pos.x, pos.y, recogida.x, recogida.y);
+    const distViaje = kmEntre(recogida.x, recogida.y, destino.x, destino.y);
+    const pago = Math.max(180, Math.round((distRec + distViaje) * 11));
 
-    const destino = cercanas.at(Math.floor(Math.random() * cercanas.length));
-    const distKm = kmEntre(pos.x, pos.y, destino.x, destino.y);
-    const pago = Math.max(150, Math.round(distKm * 10.5));
-
-    carrera = { o: { nombre: "Posición actual", x: pos.x, y: pos.y }, d: destino, pago, t: Date.now() };
+    carrera = { fase: "recoger", r: recogida, o: recogida, d: destino, pago, t: Date.now() };
     localStorage.setItem("rt_carrera_taxi_ui", JSON.stringify(carrera));
 
-    // Activar la ruta real por carretera del motor GPS de app.js
     if (typeof destinoManualCod !== "undefined") {
-      destinoManualCod = destino.codigo;
+      destinoManualCod = recogida.codigo;
       if (typeof leerSimulador === "function") leerSimulador();
     }
     if (typeof map !== "undefined" && map && typeof etsToLatLng === "function") {
-      map.fitBounds(new Array(etsToLatLng(pos.x, pos.y), etsToLatLng(destino.x, destino.y)), { padding: new Array(70, 70) });
+      map.fitBounds(new Array(etsToLatLng(pos.x, pos.y), etsToLatLng(recogida.x, recogida.y)), { padding: new Array(70, 70) });
     }
-    if (typeof toast === "function") toast("🚕 Destino: " + destino.nombre + " (" + fmtKm(distKm) + " km · +" + pago + " R$)", "ok");
+    if (typeof toast === "function") toast("🧍 Ve a recoger al pasajero a " + recogida.nombre + " (" + fmtKm(distRec) + " km)", "ok");
+    if (window.voiceCopilot && typeof window.voiceCopilot.speak === "function") {
+      window.voiceCopilot.speak("Pasajero esperando en " + recogida.nombre + ", a " + fmtKm(distRec) + " kilómetros.", true);
+    }
   }
 
   let minHud = false;
@@ -145,26 +153,46 @@
     const bCan = document.getElementById("rt-tx-cancel");
     if (carrera && carrera.d) {
       if (bCan) bCan.style.display = "inline-block";
-      if (typeof destinoManualCod !== "undefined" && destinoManualCod !== carrera.d.codigo) {
-        destinoManualCod = carrera.d.codigo;
+      const pos = getPosActual();
+      const esRecogida = carrera.fase === "recoger" && carrera.r;
+      const objetivo = esRecogida ? carrera.r : carrera.d;
+
+      if (typeof destinoManualCod !== "undefined" && destinoManualCod !== objetivo.codigo) {
+        destinoManualCod = objetivo.codigo;
         if (typeof leerSimulador === "function") leerSimulador();
       }
-      const pos = getPosActual();
-      const restKm = pos ? kmEntre(pos.x, pos.y, carrera.d.x, carrera.d.y) : kmEntre(carrera.o.x, carrera.o.y, carrera.d.x, carrera.d.y);
-      if (infoEl) infoEl.innerHTML = '🏁 <b>' + carrera.d.nombre + '</b> · 🧭 Faltan: <b style="color:#38bdf8">' + fmtKm(restKm) + ' km</b> · 💰 <b style="color:#4ade80">+' + carrera.pago + ' R$</b>';
+      const restKm = pos ? kmEntre(pos.x, pos.y, objetivo.x, objetivo.y) : kmEntre(carrera.o.x, carrera.o.y, objetivo.x, objetivo.y);
 
-      if (pos && restKm <= 0.25 && pos.vel < 5 && (Date.now() - carrera.t) > 10000 && typeof sb !== "undefined" && typeof perfil !== "undefined" && perfil) {
-        const pago = Number(carrera.pago || 200);
-        const destNom = carrera.d.nombre;
-        carrera = null;
-        localStorage.removeItem("rt_carrera_taxi_ui");
-        if (typeof destinoManualCod !== "undefined") { destinoManualCod = ""; if (typeof leerSimulador === "function") leerSimulador(); }
-        const ns = Number(perfil.saldo || 0) + pago;
-        await sb.from("rt_pilotos").update({ saldo: ns }).eq("id", perfil.id);
-        perfil.saldo = ns;
-        const sEl = document.getElementById("ui-saldo");
-        if (sEl) sEl.textContent = ns.toLocaleString("es-ES") + " R$";
-        if (typeof toast === "function") toast("💰 ¡Pasajero entregado en " + destNom + "! +" + pago + " R$", "ok");
+      if (esRecogida) {
+        if (infoEl) infoEl.innerHTML = '🧍 Recoger en: <b style="color:#fde047">' + objetivo.nombre + '</b> · 🧭 Faltan: <b style="color:#38bdf8">' + fmtKm(restKm) + ' km</b> · Luego → <b>' + carrera.d.nombre + '</b>';
+        if (pos && restKm <= 0.25 && pos.vel < 5 && (Date.now() - carrera.t) > 6000) {
+          carrera.fase = "llevar";
+          carrera.t = Date.now();
+          localStorage.setItem("rt_carrera_taxi_ui", JSON.stringify(carrera));
+          if (typeof destinoManualCod !== "undefined") { destinoManualCod = carrera.d.codigo; if (typeof leerSimulador === "function") leerSimulador(); }
+          if (typeof toast === "function") toast("🚕 ¡Pasajero a bordo! Llévalo a " + carrera.d.nombre + " (+" + carrera.pago + " R$)", "ok");
+          if (window.voiceCopilot && typeof window.voiceCopilot.speak === "function") {
+            window.voiceCopilot.speak("Pasajero a bordo. Destino: " + carrera.d.nombre + ".", true);
+          }
+        }
+      } else {
+        if (infoEl) infoEl.innerHTML = '🏁 Llevar a: <b>' + carrera.d.nombre + '</b> · 🧭 Faltan: <b style="color:#38bdf8">' + fmtKm(restKm) + ' km</b> · 💰 <b style="color:#4ade80">+' + carrera.pago + ' R$</b>';
+        if (pos && restKm <= 0.25 && pos.vel < 5 && (Date.now() - carrera.t) > 10000 && typeof sb !== "undefined" && typeof perfil !== "undefined" && perfil) {
+          const pago = Number(carrera.pago || 200);
+          const destNom = carrera.d.nombre;
+          carrera = null;
+          localStorage.removeItem("rt_carrera_taxi_ui");
+          if (typeof destinoManualCod !== "undefined") { destinoManualCod = ""; if (typeof leerSimulador === "function") leerSimulador(); }
+          const ns = Number(perfil.saldo || 0) + pago;
+          await sb.from("rt_pilotos").update({ saldo: ns }).eq("id", perfil.id);
+          perfil.saldo = ns;
+          const sEl = document.getElementById("ui-saldo");
+          if (sEl) sEl.textContent = ns.toLocaleString("es-ES") + " R$";
+          if (typeof toast === "function") toast("💰 ¡Pasajero entregado en " + destNom + "! +" + pago + " R$", "ok");
+          if (window.voiceCopilot && typeof window.voiceCopilot.speak === "function") {
+            window.voiceCopilot.speak("Pasajero entregado en " + destNom + ". Has cobrado " + pago + " R$.", true);
+          }
+        }
       }
     } else {
       if (bCan) bCan.style.display = "none";
