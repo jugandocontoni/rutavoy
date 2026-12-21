@@ -29,10 +29,16 @@
 
   let preguntado = false;
   setInterval(() => {
-    const saldoEl = document.getElementById("ui-saldo");
-    const mv = document.querySelector(".leaflet-container");
-    const logueado = !!((saldoEl && saldoEl.offsetParent !== null) || (mv && mv.offsetHeight > 200));
-    if (!logueado) return;
+    const authOv = document.getElementById("auth-overlay");
+    const authOculto = !!(authOv && (authOv.classList.contains("hidden") || authOv.style.display === "none"));
+    const logueado = document.body.classList.contains("en-app") && authOculto;
+    if (!logueado) {
+      const modal = document.getElementById("rt-modal-modo-juego");
+      if (modal) modal.remove();
+      const btnTaxi = document.getElementById("rt-ir-taxi-btn");
+      if (btnTaxi) btnTaxi.remove();
+      return;
+    }
 
     if (!document.getElementById("rt-ir-taxi-btn")) {
       const btn = document.createElement("button");
@@ -46,7 +52,15 @@
 
     if (!preguntado) {
       preguntado = true;
-      mostrarSelector();
+      const modoParam = new URLSearchParams(window.location.search).get("modo");
+      if (modoParam === "camion") {
+        localStorage.setItem("rt_modo_activo", "camion");
+        return;
+      }
+      const modoGuardado = localStorage.getItem("rt_modo_activo");
+      if (modoGuardado !== "camion" && modoGuardado !== "taxi") {
+        mostrarSelector();
+      }
     }
   }, 500);
 })();
