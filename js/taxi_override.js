@@ -39,8 +39,8 @@
 
   if ("speechSynthesis" in window && typeof window.speechSynthesis.speak === "function" && !window.speechSynthesis.speak.__rtTaxiProto) {
     const _origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
-    window.speechSynthesis.speak = function (utt) {
-      if (utt && typeof utt.text === "string") utt.text = aTaxi(utt.text);
+    window.speechSynthesis.speak = function (utt) { if (ES_HUD) return; if (utt && typeof utt.text === "string") { utt.text = aTaxi(utt.text); if (/cargas?\s+disponibles|propongo|mercanc/i.test(utt.text)) return; }
+      
       return _origSpeak(utt);
     };
     window.speechSynthesis.speak.__rtTaxiProto = true;
