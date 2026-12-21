@@ -308,7 +308,7 @@
     // Pintar las Paradas de Taxi (T amarillo semitransparente) sobre todas las áreas/estaciones del mapa
     if (!paradasTPintadas && typeof map !== "undefined" && map && typeof L !== "undefined" && typeof nodosCache !== "undefined" && Array.isArray(nodosCache) && nodosCache.length > 50 && typeof etsToLatLng === "function") {
       paradasTPintadas = true;
-      capaParadasT = L.layerGroup().addTo(map);
+      capaParadasT = L.layerGroup();
       const puestasT = new Array();
       for (const n of nodosCache) {
         const cat = String(n.cat || "").toUpperCase();
@@ -402,4 +402,19 @@
       vc.execute.__smartTaxi = true;
     }
   }, 600);
+
+  setInterval(() => {
+    const tNodes = Array.from(document.querySelectorAll(".ap-cat-area, .ap-cat-taxi"));
+    const visibles = new Array();
+    for (const el of tNodes) {
+      const r = el.getBoundingClientRect();
+      if (!r.width && !r.height) continue;
+      if (visibles.some((v) => Math.hypot(v.left - r.left, v.top - r.top) < 34)) {
+        el.style.setProperty("display", "none", "important");
+      } else {
+        el.style.setProperty("display", "flex", "important");
+        visibles.push(r);
+      }
+    }
+  }, 700);
 })();
