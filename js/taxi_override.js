@@ -126,7 +126,7 @@
       bar.querySelector("#rt-tx-hud").onclick = () => {
         if (!ES_HUD) {
           const sw = screen.availWidth || screen.width, sh = screen.availHeight || screen.height;
-          window.open("taxi.html?hud=1&t=" + Date.now(), "rutavoy_hud", "popup=yes,width=760,height=310,left=" + Math.round((sw - 760) / 2) + ",top=" + Math.round(sh - 318));
+          try { window.location.href = "rutavoy-hud://abrir"; } catch (_) {}
         } else {
           minHud = !minHud;
           bar.querySelector("#rt-tx-hud").textContent = minHud ? "🔼 Maximizar" : "🔽 Minimizar";
