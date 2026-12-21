@@ -39,7 +39,7 @@
 
   if ("speechSynthesis" in window && typeof window.speechSynthesis.speak === "function" && !window.speechSynthesis.speak.__rtTaxiProto) {
     const _origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
-    window.speechSynthesis.speak = function (utt) { if (ES_HUD) return; if (utt && typeof utt.text === "string") { utt.text = aTaxi(utt.text); if (/cargas?\s+disponibles|propongo|mercanc/i.test(utt.text)) return; }
+    window.speechSynthesis.speak = function (utt) { if (ES_HUD || !window.__rvPermitirVozTaxi) return; window.speechSynthesis.cancel(); if (utt && typeof utt.text === "string") utt.text = aTaxi(utt.text);
       
       return _origSpeak(utt);
     };
@@ -115,7 +115,7 @@
     window.rvIniciarRecogidaCercana = function () {};
   window.rtProponerRutaPorVoz = function () {};
   let _ultimoAvisoTaxiStr = "", _ultimoAvisoTaxiTs = 0;
-  function hablarTaxi(msg) { if (window.voiceCopilot) window.voiceCopilot.muteListenUntil = Date.now() + 8000; const now = Date.now(); if (msg === _ultimoAvisoTaxiStr && (now - _ultimoAvisoTaxiTs) < 25000) return; _ultimoAvisoTaxiStr = msg; _ultimoAvisoTaxiTs = now;
+  function hablarTaxi(msg) { if (ES_HUD) return; window.__rvPermitirVozTaxi = true; setTimeout(() => { window.__rvPermitirVozTaxi = false; }, 1200); if (window.voiceCopilot) window.voiceCopilot.muteListenUntil = Date.now() + 8000; const now = Date.now(); if (msg === _ultimoAvisoTaxiStr && (now - _ultimoAvisoTaxiTs) < 25000) return; _ultimoAvisoTaxiStr = msg; _ultimoAvisoTaxiTs = now;
     const limpio = aTaxi(msg);
     if (window.voiceCopilot && typeof window.voiceCopilot.speak === "function") {
       window.voiceCopilot.speak(limpio, true);
@@ -189,8 +189,8 @@
     const lista = (typeof nodosCache !== "undefined" && Array.isArray(nodosCache)) ? nodosCache.filter((n) => n && n.x != null && n.y != null && String(n.cat || "").toUpperCase() !== "BASE") : new Array();
     if (lista.length < 2) { if (typeof toast === "function") toast("Cargando paradas del mapa..."); return; }
 
-    let recogidas = lista.filter((n) => { const k = kmEntre(pos.x, pos.y, n.x, n.y); return k >= 1.5 && k <= 28; });
-    if (!recogidas.length) recogidas = lista.filter((n) => kmEntre(pos.x, pos.y, n.x, n.y) <= 45);
+    let recogidas = lista.filter((n) => { const k = kmEntre(pos.x, pos.y, n.x, n.y); return k >= 0.3 && k <= 10; }).sort((a, b) => kmEntre(pos.x, pos.y, a.x, a.y) - kmEntre(pos.x, pos.y, b.x, b.y)).slice(0, 4);
+    if (!recogidas.length) recogidas = lista.sort((a, b) => kmEntre(pos.x, pos.y, a.x, a.y) - kmEntre(pos.x, pos.y, b.x, b.y)).slice(0, 2);
     if (!recogidas.length) { if (typeof toast === "function") toast("No hay puntos de recogida cercanos en este tramo.", "err"); return; }
     const recogida = recogidas.at(Math.floor(Math.random() * recogidas.length));
 
@@ -354,4 +354,24 @@
       if (infoEl) infoEl.textContent = "🚕 Škoda Superb · Pulsa Pedir carrera";
     }
   }, 500);
+
+  document.addEventListener("click", async (e) => {
+    const btn = e.target && e.target.closest("button");
+    if (!btn || !/reparar/i.test(btn.textContent || "")) return;
+    try {
+      const r = await _fetch("http://127.0.0.1:" + "8765/telemetry", { cache: "no-store" });
+      if (r && r.ok) {
+        const j = await r.json();
+        const dFis = Number(j.dano_camion || j.dano || 0);
+        if (dFis > 0) {
+          danoCompensadoTaxi = dFis;
+          localStorage.setItem("rt_dano_comp_taxi", String(dFis));
+        }
+      }
+      if (typeof sb !== "undefined" && typeof perfil !== "undefined" && perfil) {
+        await sb.from("rt_pilotos").update({ desgaste: 0 }).eq("id", perfil.id);
+        perfil.desgaste = 0;
+      }
+    } catch (_) {}
+  }, true);
 })();
