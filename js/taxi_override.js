@@ -181,9 +181,15 @@
           carrera.t = Date.now();
           localStorage.setItem("rt_carrera_taxi_ui", JSON.stringify(carrera));
           if (typeof destinoManualCod !== "undefined") { destinoManualCod = carrera.d.codigo; if (typeof leerSimulador === "function") leerSimulador(); }
-          if (typeof toast === "function") toast("🚕 ¡Pasajero a bordo! Llévalo a " + carrera.d.nombre + " (+" + carrera.pago + " R$)", "ok");
+          const kmDest = Math.round(kmEntre(carrera.r.x, carrera.r.y, carrera.d.x, carrera.d.y));
+          const msgVoz = "Pasajero recogido. Hay que llevarlo a " + carrera.d.nombre + ", a " + kmDest + " kilómetros, y cobrarás " + carrera.pago + " R$.";
+          if (typeof toast === "function") toast("🚕 ¡Pasajero recogido! Destino: " + carrera.d.nombre + " (" + kmDest + " km · +" + carrera.pago + " R$)", "ok");
           if (window.voiceCopilot && typeof window.voiceCopilot.speak === "function") {
-            window.voiceCopilot.speak("Pasajero a bordo. Destino: " + carrera.d.nombre + ".", true);
+            window.voiceCopilot.speak(msgVoz, true);
+          } else if ("speechSynthesis" in window) {
+            const u = new SpeechSynthesisUtterance(msgVoz);
+            u.lang = "es-ES";
+            window.speechSynthesis.speak(u);
           }
         }
       } else {
