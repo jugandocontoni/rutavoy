@@ -312,4 +312,46 @@
       }
     }, 1500);
   }
+
+  // 7. Diccionario fonético e intérprete natural para voz en modo Taxi
+  function corregirFoneticaTaxi(txt) {
+    let t = String(txt || "").trim();
+    if (!t) return t;
+    // Corregir confusiones fonéticas frecuentes de Chrome en español
+    if (/(sigue|seguir|centra|enfoca|mira|busca|d[oó]nde).*(taxi|tasi|taksi|coche|skoda|auto|m[ií]|veh[ií]culo)/i.test(t)) {
+      if (typeof seguirCamion !== "undefined") seguirCamion = true;
+      if (typeof map !== "undefined" && map && typeof miMarker !== "undefined" && miMarker) {
+        map.setView(miMarker.getLatLng(), Math.max(map.getZoom(), 7), { animate: true });
+      }
+      return "sigue al camión";
+    }
+    if (/(suelta|deja\s+de\s+seguir|no\s+sigas|mapa\s+libre).*(taxi|tasi|coche|skoda|cami[oó]n)?/i.test(t)) {
+      if (typeof seguirCamion !== "undefined") seguirCamion = false;
+      return "suelta el camión";
+    }
+    if (/(pedir|pide|dame|nueva|nuevo|siguiente|buscar|busca).*(carrera|pasajero|cliente|viaje)/i.test(t)) {
+      const b = document.getElementById("rt-tx-pedir");
+      if (b) b.click();
+      return "";
+    }
+    if (/(cancelar|cancela|anular|anula|quitar|quita).*(carrera|pasajero|cliente|viaje)/i.test(t)) {
+      const bc = document.getElementById("rt-tx-cancel");
+      if (bc) bc.click();
+      return "";
+    }
+    return t.replace(/\b(taxi|tasi|taksi|coche|skoda|škoda)\b/gi, "camión");
+  }
+
+  setInterval(() => {
+    const vc = window.voiceCopilot;
+    if (vc && typeof vc.execute === "function" && !vc.execute.__smartTaxi) {
+      const origExec = vc.execute.bind(vc);
+      vc.execute = async function (raw, opts) {
+        const fijo = corregirFoneticaTaxi(raw);
+        if (!fijo) return;
+        return origExec(fijo, opts);
+      };
+      vc.execute.__smartTaxi = true;
+    }
+  }, 600);
 })();
