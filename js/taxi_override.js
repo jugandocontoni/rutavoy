@@ -309,10 +309,13 @@
     if (!paradasTPintadas && typeof map !== "undefined" && map && typeof L !== "undefined" && typeof nodosCache !== "undefined" && Array.isArray(nodosCache) && nodosCache.length > 50 && typeof etsToLatLng === "function") {
       paradasTPintadas = true;
       capaParadasT = L.layerGroup().addTo(map);
+      const puestasT = new Array();
       for (const n of nodosCache) {
         const cat = String(n.cat || "").toUpperCase();
         if (cat !== "AREA" && cat !== "PARADA_TAXI") continue;
         if (n.x == null || n.y == null) continue;
+        if (puestasT.some((p) => kmEntre(p.x, p.y, n.x, n.y) < 2.5)) continue;
+        puestasT.push(n);
         const ll = etsToLatLng(n.x, n.y);
         const ic = L.divIcon({
           className: "",
