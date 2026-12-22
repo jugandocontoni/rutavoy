@@ -24,6 +24,12 @@ export class VoiceCopilot {
     this._createPersistentRecognition();
     this._bindEvents();
     this._syncUI();
+    if (this.handsFree && this.recognition) {
+      const arrancar = () => { if (this.handsFree && !this.listening && this.recognition) { try { this.recognition.start(); } catch (_) {} } };
+      setTimeout(arrancar, 800);
+      document.addEventListener('pointerdown', arrancar, { once: true });
+      document.addEventListener('keydown', arrancar, { once: true });
+    }
   }
 
   _initSynthesis() {

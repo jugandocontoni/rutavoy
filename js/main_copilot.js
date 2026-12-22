@@ -4,7 +4,7 @@ window.rtActivarSeguimientoMapa = function() {
   if (typeof window.rtFijarSeguimiento === 'function') window.rtFijarSeguimiento(true);
 };
 import { buscarEnBaseConocimiento } from './copilot_kb.js';
-import { VoiceCopilot } from './voice_copilot.js?v=20261222153700';
+import { VoiceCopilot } from './voice_copilot.js?v=20261222154200';
 import { GeminiBrain } from './gemini_brain.js?v=20261216154805';
 import { CopilotMemory } from './copilot_memory.js';
 const mem = new CopilotMemory();
