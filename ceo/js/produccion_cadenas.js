@@ -1,4 +1,4 @@
-﻿import { NUEVAS_CADENAS } from './cadenas_espana.js';
+import { NUEVAS_CADENAS } from './cadenas_espana.js';
 
 export function initProductionAndChains(ctx) {
     const { state, map, empresas, refinerias, areas, copilot, renderLists, renderDriversPanel } = ctx;
@@ -65,6 +65,7 @@ export function initProductionAndChains(ctx) {
     setInterval(() => {
         const mult = state.timeMult || 1;
         empresas.forEach(emp => {
+            if (emp.produce && !emp.necesita) emp.stock = Math.min(160, (emp.stock ?? 100) + 0.25 * mult);
             if (emp.necesita && emp.produce && (emp.stockMateria || 0) > 0) {
                 const batch = Math.min(emp.stockMateria, 0.4 * mult);
                 emp.stockMateria -= batch;
@@ -91,10 +92,11 @@ export function initProductionAndChains(ctx) {
             if (d.cargo && nearEmp) {
                 const cType = d.cargo.tipo.toLowerCase();
                 const needs = (nearEmp.necesita || '').toLowerCase();
-                const isMatch = (needs && (cType.includes('madera') && needs.includes('madera') || cType.includes('mueble') && needs.includes('mueble') || cType.includes('piedra') && needs.includes('piedra') || cType.includes('cemento') && needs.includes('cemento') || cType.includes('aceituna') && needs.includes('aceituna') || cType.includes('aceite') && needs.includes('aceite'))) || nearEmp.comprada;
+                const isMatch = (needs && (cType.includes(needs) || cType.includes('madera') && needs.includes('madera') || cType.includes('mueble') && needs.includes('mueble') || cType.includes('piedra') && needs.includes('piedra') || cType.includes('cemento') && needs.includes('cemento') || cType.includes('aceituna') && needs.includes('aceituna') || cType.includes('aceite') && needs.includes('aceite'))) || nearEmp.comprada;
 
                 if (isMatch) {
-                    const payout = cType.includes('mueble') ? 11500 : cType.includes('aceite') ? 10800 : cType.includes('cemento') ? 8600 : 6900;
+                    const kmRuta = (d.cargo.origenCoords) ? window.getDistanceMeters(d.cargo.origenCoords, nearEmp.coords) / 1000 : 0;
+                    const payout = (d.cargo.pagoKm && kmRuta > 0) ? Math.round(600 + kmRuta * d.cargo.pagoKm) : (cType.includes('mueble') ? 11500 : cType.includes('aceite') ? 10800 : cType.includes('cemento') ? 8600 : 6900);
                     state.money += payout;
                     nearEmp.stockMateria = (nearEmp.stockMateria || 0) + 24;
                     d.cargo = null;
@@ -120,12 +122,12 @@ export function initProductionAndChains(ctx) {
                 const prod = nearEmp.produce;
                 const avail = nearEmp.necesita ? (nearEmp.stockProducto || 0) : (nearEmp.stock ?? 50);
                 if (avail >= 15) {
-                    const cost = prod.includes('Mueble') ? 5800 : prod.includes('Aceite') ? 5400 : 4200;
+                    const cost = nearEmp.buyCost || (prod.includes('Mueble') ? 5800 : prod.includes('Aceite') ? 5400 : 4200);
                     if (state.money >= cost) {
                         state.money -= cost;
                         if (nearEmp.necesita) nearEmp.stockProducto -= 24;
                         else nearEmp.stock = Math.max(0, (nearEmp.stock || 50) - 24);
-                        d.cargo = { tipo: prod + ' (24t)' };
+                        d.cargo = { tipo: prod + ' (24t)', material: prod, pagoKm: nearEmp.pagoKm || 24, origenCoords: [...nearEmp.coords], origenNombre: nearEmp.nombre };
                         d.status = 'Cargado de ' + prod + ' en ' + nearEmp.nombre;
                         copilot.speak(copilot.userName + ', soy ' + d.name + '. He cargado 24 toneladas de ' + prod + ' en ' + nearEmp.nombre + '. Dime dónde lo llevo.', true);
                         renderDriversPanel();
