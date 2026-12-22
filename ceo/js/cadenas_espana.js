@@ -1,0 +1,12 @@
+﻿export const NUEVAS_CADENAS = [
+    // Cadena Construcción
+    { id: 'cantera_cordoba_norte', nombre: 'Cantera Cerro Muriano (Córdoba)', ciudad: 'Córdoba Norte (N-432)', sector: 'Cantera', code: 'CN', cls: 'cat-CN', coords: [-4.7685, 38.0015], precioCompra: 36000, comprada: false, produce: 'Piedra Caliza', necesita: null, stock: 120, stockMateria: 0, stockProducto: 120, buyCost: 3200, sellPrice: 5400, beneficioPasivoHora: 280 },
+    { id: 'cementera_alcolea', nombre: 'Cementera del Guadalquivir (Alcolea)', ciudad: 'Córdoba Este (A-4)', sector: 'Cementera', code: 'CM', cls: 'cat-CM', coords: [-4.6785, 37.9345], precioCompra: 68000, comprada: false, produce: 'Cemento Envasado', necesita: 'Piedra Caliza', stock: 40, stockMateria: 30, stockProducto: 30, buyCost: 5600, sellPrice: 8600, beneficioPasivoHora: 540 },
+    { id: 'obra_sevilla_este', nombre: 'Gran Almacén de Obra Aerópolis (Sevilla)', ciudad: 'La Rinconada (A-4)', sector: 'Obra', code: 'OB', cls: 'cat-OB', coords: [-5.8815, 37.4285], precioCompra: 45000, comprada: false, produce: null, necesita: 'Cemento Envasado', stockMateria: 10, sellPrice: 8600, beneficioPasivoHora: 390 },
+    { id: 'obra_madrid_sur', nombre: 'Centro Materiales Obra Getafe (Madrid)', ciudad: 'Madrid Sur (A-4 / M-50)', sector: 'Obra', code: 'OB', cls: 'cat-OB', coords: [-3.7115, 40.3015], precioCompra: 58000, comprada: false, produce: null, necesita: 'Cemento Envasado', stockMateria: 15, sellPrice: 9200, beneficioPasivoHora: 460 },
+
+    // Cadena Alimentación
+    { id: 'olivar_baena', nombre: 'Finca Olivarera Campiña Este (Baena)', ciudad: 'Baena (Córdoba)', sector: 'Olivar', code: 'OL', cls: 'cat-OL', coords: [-4.3285, 37.6215], precioCompra: 34000, comprada: false, produce: 'Aceituna a Granel', necesita: null, stock: 100, stockMateria: 0, stockProducto: 100, buyCost: 3800, sellPrice: 6100, beneficioPasivoHora: 260 },
+    { id: 'supermercado_malaga', nombre: 'Plataforma Alimentaria Guadalhorce (Málaga)', ciudad: 'Málaga (A-7 / A-357)', sector: 'Supermercado', code: 'SM', cls: 'cat-SM', coords: [-4.5115, 36.7125], precioCompra: 52000, comprada: false, produce: null, necesita: 'Aceite de Oliva Virgen', stockMateria: 10, sellPrice: 10800, beneficioPasivoHora: 440 },
+    { id: 'supermercado_madrid', nombre: 'Plataforma MercaCentro (Madrid)', ciudad: 'Madrid (M-40 / A-4)', sector: 'Supermercado', code: 'SM', cls: 'cat-SM', coords: [-3.6585, 40.3615], precioCompra: 72000, comprada: false, produce: null, necesita: 'Aceite de Oliva Virgen', stockMateria: 20, sellPrice: 11400, beneficioPasivoHora: 590 }
+];

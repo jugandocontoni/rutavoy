@@ -1,0 +1,1550 @@
+﻿import { EMPRESAS_ANDALUCIA } from './empresas_andalucia.js';
+import { AREAS_SERVICIO } from './areas_servicio.js';
+import { REFINERIAS_ESPANA } from './refinerias_espana.js';
+import { EMPRESAS_NACIONAL, AREAS_NACIONAL } from './expansion_espana.js';
+import { VoiceCopilot } from './voice_copilot.js?v=8';
+
+EMPRESAS_NACIONAL.forEach(e => { if (!EMPRESAS_ANDALUCIA.find(x => x.id === e.id)) EMPRESAS_ANDALUCIA.push(e); });
+AREAS_NACIONAL.forEach(a => { if (!AREAS_SERVICIO.find(x => x.id === a.id)) AREAS_SERVICIO.push(a); });
+
+window.showToast = function(msg) {
+    const t = document.getElementById('toast');
+    if (t) { t.textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 4000); }
+};
+
+window.getDistanceMeters = function([lon1, lat1], [lon2, lat2]) {
+    const R = 6371000, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+};
+
+document.addEventListener('click', (e) => { if (e.target && e.target.tagName === 'BUTTON') e.target.blur(); });
+
+const hCarto = ['https://a.basemaps', 'cartocdn', 'com/rastertiles/voyager/{z}/{x}/{y}@2x.png'].join('.');
+const hPnoa = ['https://www.ign', 'es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}'].join('.');
+const hOsrm = ['https://router.project-osrm', 'org/route/v1/driving/'].join('.');
+
+const state = {
+    money: 300000,
+    gameMinutes: 8 * 60 + 30,
+    timeMult: 1,
+    isSatellite: false,
+    buildMode: false,
+    pendingBuildCoords: null,
+    followedDriverId: null,
+    driverNames: ['Pepe', 'Carlos', 'Lucía', 'Javier', 'Marta', 'Antonio', 'Elena', 'Raúl'],
+    fleet: []
+};
+
+const copilot = new VoiceCopilot(handleVoiceCommand);
+document.getElementById('input-username').value = copilot.userName;
+document.getElementById('input-username').onchange = (e) => copilot.setUserName(e.target.value);
+document.getElementById('btn-voice-mic').onclick = () => copilot.toggleListen();
+document.getElementById('btn-voice-mute').onclick = (e) => { copilot.muted = !copilot.muted; e.target.textContent = copilot.muted ? '🔇' : '🔊'; };
+
+const styleVial = { version: 8, sources: { osm: { type: 'raster', tiles: [hCarto], tileSize: 256 } }, layers: [{ id: 'osm-layer', type: 'raster', source: 'osm' }] };
+const styleSatelite = { version: 8, sources: { pnoa: { type: 'raster', tiles: [hPnoa], tileSize: 256 } }, layers: [{ id: 'pnoa-layer', type: 'raster', source: 'pnoa' }] };
+
+const map = new maplibregl.Map({ container: 'map', style: styleVial, center: [-4.7945, 37.8565], zoom: 8, pitch: 20 });
+map.addControl(new maplibregl.NavigationControl(), 'bottom-right');
+
+function createTruckElement(color = '#16a34a') {
+    const el = document.createElement('div');
+    el.className = 'truck-wrapper';
+    el.innerHTML = '<svg class="truck-svg" viewBox="0 0 64 64"><rect x="24" y="20" width="16" height="38" rx="2" fill="#f8fafc" stroke="#334155" stroke-width="2"/><rect x="25" y="6" width="14" height="13" rx="3" fill="' + color + '" stroke="#0f172a" stroke-width="2"/><rect x="26" y="8" width="12" height="4" rx="1" fill="#38bdf8"/></svg>';
+    return el;
+}
+
+function updateSmoothRotation(el, currentAngle, fromCoords, toCoords) {
+    const dLon = toCoords[0] - fromCoords[0], dLat = toCoords[1] - fromCoords[1];
+    if (Math.abs(dLon) < 1e-7 && Math.abs(dLat) < 1e-7) return currentAngle;
+    const targetAngle = Math.atan2(dLon * Math.cos(fromCoords[1] * Math.PI / 180), dLat) * 180 / Math.PI;
+    const diff = ((targetAngle - currentAngle + 540) % 360) - 180;
+    const nextAngle = currentAngle + diff * 0.25;
+    const svg = el.querySelector('.truck-svg');
+    if (svg) svg.style.transform = 'rotate(' + nextAngle.toFixed(1) + 'deg)';
+    return nextAngle;
+}
+async function fetchOsrmRoute(fromCoords, toCoords) {
+    try {
+        const res = await fetch(hOsrm + fromCoords[0] + ',' + fromCoords[1] + ';' + toCoords[0] + ',' + toCoords[1] + '?overview=full&geometries=geojson');
+        const data = await res.json();
+        if (data.routes && data.routes.length > 0 && data.routes[0].geometry.coordinates.length > 1) return data.routes[0];
+    } catch (e) {}
+    const d = window.getDistanceMeters(fromCoords, toCoords);
+    const steps = Math.max(20, Math.ceil(d / 400));
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        pts.push([fromCoords[0] + (toCoords[0] - fromCoords[0]) * t, fromCoords[1] + (toCoords[1] - fromCoords[1]) * t]);
+    }
+    return { distance: d, geometry: { coordinates: pts } };
+}
+
+function addCompanyMarker(emp) {
+    const el = document.createElement('div');
+    el.className = 'poi-marker' + (emp.comprada ? ' owned' : '');
+    el.innerHTML = '🏭 ' + emp.nombre;
+    el.onclick = (e) => { e.stopPropagation(); openCompanyInspector(emp); };
+    new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(emp.coords).addTo(map);
+}
+EMPRESAS_ANDALUCIA.forEach(addCompanyMarker);
+
+REFINERIAS_ESPANA.forEach(ref => {
+    const el = document.createElement('div');
+    el.className = 'poi-marker refinery' + (ref.comprada ? ' owned' : '');
+    el.innerHTML = '🛢️ ' + ref.nombre;
+    el.onclick = (e) => { e.stopPropagation(); openRefineryInspector(ref); };
+    new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(ref.coords).addTo(map);
+});
+
+AREAS_SERVICIO.forEach(st => {
+    const el = document.createElement('div');
+    el.className = 'poi-marker station';
+    el.innerHTML = '⛽ ' + st.nombre;
+    el.onclick = (e) => { e.stopPropagation(); openStationInspector(st); };
+    new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(st.coords).addTo(map);
+});
+
+function hireNpcDriver(savedDriver = null) {
+    if (!savedDriver && state.money < 38000) return window.showToast('❌ Necesitas 38.000 R$');
+    if (!savedDriver) state.money -= 38000;
+    const idx = state.fleet.length;
+    const name = savedDriver ? savedDriver.name : state.driverNames[idx % state.driverNames.length];
+    const coords = savedDriver ? savedDriver.coords : [-4.7945, 37.8565];
+    const el = createTruckElement('#16a34a');
+    el.style.pointerEvents = 'auto';
+    el.style.cursor = 'pointer';
+    const marker = new maplibregl.Marker({ element: el }).setLngLat(coords).addTo(map);
+
+    const driver = {
+        id: idx + 1, name, coords: [...coords], angle: 0, el, marker,
+        coordsList: [], routeIdx: 0,
+        status: savedDriver ? savedDriver.status : 'En espera de orden',
+        cargo: savedDriver ? savedDriver.cargo : null,
+        fuel: savedDriver ? (savedDriver.fuel ?? 100) : 100,
+        energy: savedDriver ? (savedDriver.energy ?? 100) : 100,
+        hunger: savedDriver ? (savedDriver.hunger ?? 10) : 10,
+        pauseTimer: 0,
+        pendingAction: null,
+        targetName: '',
+        savedMission: null
+    };
+    el.onclick = (e) => { e.stopPropagation(); state.followedDriverId = driver.id; map.flyTo({ center: driver.coords, zoom: 13 }); renderDriversPanel(); };
+    state.fleet.push(driver);
+    renderDriversPanel();
+    if (!savedDriver) {
+        copilot.speak(copilot.userName + ', hemos contratado a ' + name + '. Ya está en cabina esperando tus órdenes por voz.', true);
+    }
+}
+
+document.getElementById('btn-buy-truck').onclick = () => hireNpcDriver();
+
+async function dispatchDriver(driver, destCoords, destName, action) {
+    driver.status = 'Calculando ruta a ' + destName + '...';
+    driver.targetName = destName;
+    driver.pendingAction = action;
+    renderDriversPanel();
+    const route = await fetchOsrmRoute(driver.coords, destCoords);
+    driver.coordsList = route.geometry.coordinates;
+    driver.routeIdx = 0;
+    driver.status = 'En ruta a ' + destName + ' (' + (route.distance / 1000).toFixed(1) + ' km)';
+    renderDriversPanel();
+}
+
+function handleVoiceCommand(cmd) {
+    window.showToast('🎙️ Orden: "' + cmd + '"');
+    const u = copilot.userName;
+
+    if (cmd.includes('preparar camión') || cmd.includes('comprar camión') || cmd.includes('contratar')) {
+        hireNpcDriver();
+        return;
+    }
+
+    const driver = state.fleet.find(d => cmd.includes(d.name.toLowerCase()));
+    if (driver) {
+        if (cmd.includes('refinería') || cmd.includes('refineria') || cmd.includes('san roque') || cmd.includes('gibraltar')) {
+            const ref = REFINERIAS_ESPANA[0];
+            dispatchDriver(driver, ref.coords, ref.nombre, 'LOAD_FUEL');
+            copilot.speak('Entendido ' + u + ', ' + driver.name + ' sale hacia ' + ref.nombre + ' a cargar 24 mil litros de gasóleo.', true);
+        } else if (cmd.includes('huelva')) {
+            const ref = REFINERIAS_ESPANA[1];
+            dispatchDriver(driver, ref.coords, ref.nombre, 'LOAD_FUEL');
+            copilot.speak(driver.name + ' va a Huelva a cargar gasóleo, ' + u + '.', true);
+        } else if (cmd.includes('gasolinera') || cmd.includes('repostar') || cmd.includes('descargar')) {
+            let st = AREAS_SERVICIO[0];
+            if (cmd.includes('écija') || cmd.includes('ecija')) st = AREAS_SERVICIO[1];
+            else if (cmd.includes('sevilla')) st = AREAS_SERVICIO[2];
+            else if (cmd.includes('bailén') || cmd.includes('jaén')) st = AREAS_SERVICIO[3];
+            else if (cmd.includes('málaga') || cmd.includes('malaga')) st = AREAS_SERVICIO[4];
+            else if (cmd.includes('madrid')) st = AREAS_SERVICIO.find(x => x.id === 'es_madrid_a4') || st;
+            const act = (driver.cargo && driver.cargo.tipo.includes('Gasóleo')) ? 'UNLOAD_FUEL' : 'UNLOAD_WOOD';
+            dispatchDriver(driver, st.coords, st.nombre, act);
+            copilot.speak('Orden enviada: ' + driver.name + ' se dirige a ' + st.nombre + '.', true);
+        } else if (cmd.includes('aserradero') || cmd.includes('córdoba') || cmd.includes('cordoba')) {
+            const emp = EMPRESAS_ANDALUCIA[0];
+            dispatchDriver(driver, emp.coords, emp.nombre, 'LOAD_WOOD');
+            copilot.speak(driver.name + ' va al Aserradero de Córdoba a cargar madera, ' + u + '.', true);
+        } else if (cmd.includes('fábrica') || cmd.includes('fabrica') || cmd.includes('alcalá')) {
+            const emp = EMPRESAS_ANDALUCIA[1];
+            dispatchDriver(driver, emp.coords, emp.nombre, 'UNLOAD_WOOD');
+            copilot.speak(driver.name + ' pone rumbo a la Fábrica de Alcalá, ' + u + '.', true);
+        } else {
+            copilot.speak(u + ', dime a qué refinería, gasolinera o fábrica envío a ' + driver.name + '.', true);
+        }
+        return;
+    }
+
+    if (cmd.includes('estado') || cmd.includes('informe')) {
+        copilot.speak(u + ', tienes ' + Math.round(state.money).toLocaleString('es-ES') + ' R dólares en caja y ' + state.fleet.length + ' conductores trabajando en tu empresa.', true);
+    } else {
+        copilot.speak(u + ', estoy a tu disposición. Dime qué quieres analizar o qué orden ejecutamos.', true);
+    }
+}
+function openRefineryInspector(ref) {
+    const panel = document.getElementById('company-inspector');
+    panel.classList.remove('hidden');
+    document.getElementById('insp-name').innerHTML = '🛢️ ' + ref.nombre + (ref.comprada ? ' <span class="owned-badge">TUYA</span>' : '');
+    let html = '<div class="insp-row"><span>📍 Polo Energético:</span><strong>' + ref.ciudad + '</strong></div>' +
+        '<div class="insp-row"><span>💼 Valor compra:</span><strong>' + ref.precioCompra.toLocaleString('es-ES') + ' R$</strong></div>' +
+        '<div class="insp-row"><span>📈 Beneficio pasivo:</span><strong>+' + ref.beneficioPasivoHora + ' R$/h</strong></div>';
+    if (!ref.comprada) html += '<button class="btn-success" id="ref-buy">🏢 Comprar Refinería (' + ref.precioCompra.toLocaleString('es-ES') + ' R$)</button>';
+    document.getElementById('insp-body').innerHTML = html;
+    if (document.getElementById('ref-buy')) document.getElementById('ref-buy').onclick = () => {
+        if (state.money >= ref.precioCompra) { state.money -= ref.precioCompra; ref.comprada = true; openRefineryInspector(ref); copilot.speak('¡Enhorabuena ' + copilot.userName + ', has comprado ' + ref.nombre + '!'); }
+    };
+}
+
+function openCompanyInspector(emp) {
+    const panel = document.getElementById('company-inspector');
+    panel.classList.remove('hidden');
+    document.getElementById('insp-name').innerHTML = emp.nombre + (emp.comprada ? ' <span class="owned-badge">TUYA</span>' : '');
+    let html = '<div class="insp-row"><span>📍 Ciudad:</span><strong>' + emp.ciudad + '</strong></div>' +
+        '<div class="insp-row"><span>💼 Valor compra:</span><strong>' + emp.precioCompra.toLocaleString('es-ES') + ' R$</strong></div>' +
+        '<div class="insp-row"><span>📈 Beneficio pasivo:</span><strong>+' + emp.beneficioPasivoHora + ' R$/h</strong></div>';
+    if (!emp.comprada) html += '<button class="btn-success" id="act-buy">🏢 Comprar Empresa (' + emp.precioCompra.toLocaleString('es-ES') + ' R$)</button>';
+    document.getElementById('insp-body').innerHTML = html;
+    if (document.getElementById('act-buy')) document.getElementById('act-buy').onclick = () => {
+        if (state.money >= emp.precioCompra) { state.money -= emp.precioCompra; emp.comprada = true; openCompanyInspector(emp); copilot.speak('Empresa comprada, ' + copilot.userName + '.'); }
+    };
+}
+
+function openStationInspector(st) {
+    const panel = document.getElementById('company-inspector');
+    panel.classList.remove('hidden');
+    document.getElementById('insp-name').textContent = '⛽ ' + st.nombre;
+    document.getElementById('insp-body').innerHTML = '<div class="insp-row"><span>📍 Zona:</span><strong>' + st.ciudad + '</strong></div><div class="insp-row"><span>⛽ Precio Diésel:</span><strong>' + st.precioDiesel + ' R$/L</strong></div><p class="hint">Tus conductores NPC paran aquí solos cuando necesitan repostar, comer o descansar.</p>';
+}
+
+function renderDriversPanel() {
+    document.getElementById('ui-fleet-count').textContent = state.fleet.length;
+    document.getElementById('ui-fleet-stat').textContent = state.fleet.length + ' activos';
+    const panel = document.getElementById('active-drivers-panel');
+    if (state.fleet.length === 0) return;
+    panel.innerHTML = state.fleet.map(d =>
+        '<div class="comp-item" style="border-left-color:' + (state.followedDriverId === d.id ? '#fbbf24' : '#16a34a') + '" data-drv="' + d.id + '">' +
+        '<strong>🚛 ' + d.name + (state.followedDriverId === d.id ? ' (Siguiendo)' : '') + '</strong>' +
+        '<div style="font-size:0.76rem;color:#cbd5e1;">' + d.status + '</div>' +
+        '<div style="font-size:0.72rem;color:#94a3b8;margin-top:3px;">⛽ ' + Math.round(d.fuel) + '% | ⚡ ' + Math.round(d.energy) + '% | 🍔 ' + Math.round(d.hunger) + '%</div></div>'
+    ).join('');
+    document.querySelectorAll('[data-drv]').forEach(el => el.onclick = () => {
+        const d = state.fleet.find(x => x.id === Number(el.dataset.drv));
+        state.followedDriverId = (state.followedDriverId === d.id) ? null : d.id;
+        map.flyTo({ center: d.coords, zoom: 13 });
+        renderDriversPanel();
+    });
+}
+function renderLists() {
+    document.getElementById('station-list').innerHTML = AREAS_SERVICIO.slice(0, 6).map(s => '<div class="comp-item" style="border-left-color:#f59e0b" data-st="' + s.id + '"><strong>⛽ ' + s.nombre + '</strong></div>').join('');
+    document.querySelectorAll('[data-st]').forEach(el => el.onclick = () => { const s = AREAS_SERVICIO.find(x => x.id === el.dataset.st); map.flyTo({ center: s.coords, zoom: 13 }); openStationInspector(s); });
+    document.getElementById('company-list').innerHTML = EMPRESAS_ANDALUCIA.slice(0, 8).map(emp => '<div class="comp-item" style="border-left-color:' + (emp.comprada ? '#22c55e' : '#38bdf8') + '" data-id="' + emp.id + '"><strong>' + emp.nombre + '</strong></div>').join('');
+    document.querySelectorAll('[data-id]').forEach(el => el.onclick = () => { const emp = EMPRESAS_ANDALUCIA.find(x => x.id === el.dataset.id); map.flyTo({ center: emp.coords, zoom: 13 }); openCompanyInspector(emp); });
+}
+renderLists();
+
+map.on('click', (e) => {
+    if (state.buildMode) {
+        state.pendingBuildCoords = [e.lngLat.lng, e.lngLat.lat];
+        document.getElementById('modal-build').classList.remove('hidden');
+    }
+});
+
+const btnBuild = document.getElementById('btn-build-mode');
+btnBuild.onclick = () => { state.buildMode = !state.buildMode; btnBuild.classList.toggle('active', state.buildMode); };
+document.getElementById('btn-cancel-build').onclick = () => document.getElementById('modal-build').classList.add('hidden');
+document.getElementById('btn-confirm-build').onclick = () => {
+    const name = document.getElementById('build-name').value.trim() || 'Empresa Rutavoy';
+    if (state.money < 35000) return window.showToast('❌ Saldo insuficiente');
+    state.money -= 35000;
+    const emp = { id: 'emp_' + Date.now(), nombre: name, ciudad: 'España', coords: state.pendingBuildCoords, precioCompra: 35000, comprada: true, beneficioPasivoHora: 350 };
+    EMPRESAS_ANDALUCIA.push(emp); addCompanyMarker(emp); renderLists();
+    document.getElementById('modal-build').classList.add('hidden'); state.buildMode = false; btnBuild.classList.remove('active');
+    copilot.speak(copilot.userName + ', nueva empresa ' + name + ' construida.');
+};
+
+document.getElementById('btn-fleet-modal').onclick = () => { document.getElementById('modal-fleet').classList.remove('hidden'); };
+document.getElementById('btn-close-fleet').onclick = () => document.getElementById('modal-fleet').classList.add('hidden');
+document.getElementById('btn-close-insp').onclick = () => document.getElementById('company-inspector').classList.add('hidden');
+document.getElementById('btn-layer').onclick = () => { state.isSatellite = !state.isSatellite; map.setStyle(state.isSatellite ? styleSatelite : styleVial); };
+document.querySelectorAll('.speed-btn').forEach(btn => btn.onclick = () => { document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); state.timeMult = Number(btn.dataset.mult); });
+document.getElementById('btn-reset-save').onclick = () => { localStorage.clear(); location.reload(); };
+
+let lastTime = performance.now();
+function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min((now - lastTime) / 1000, 0.1);
+    lastTime = now;
+
+    state.fleet.forEach(d => {
+        if (d.pauseTimer > 0) {
+            d.pauseTimer -= dt * state.timeMult;
+            if (d.pauseTimer <= 0) {
+                d.fuel = 100; d.energy = 100; d.hunger = 0;
+                d.status = 'Reanudando ruta a ' + d.targetName;
+                copilot.speak(copilot.userName + ', soy ' + d.name + ', ya he repostado y comido. Sigo hacia ' + d.targetName + '.');
+            }
+            return;
+        }
+        if (d.coordsList.length < 2 || d.routeIdx >= d.coordsList.length - 1) return;
+
+        if (d.fuel < 18 || d.energy < 15 || d.hunger > 85) {
+            d.pauseTimer = 6;
+            state.money -= 165;
+            d.status = '⛽ Parada autónoma (Repostando / Comiendo)';
+            copilot.speak(copilot.userName + ', soy ' + d.name + ', hago parada en área de servicio para repostar y comer.');
+            renderDriversPanel();
+            return;
+        }
+
+        const step = (85 / 3.6) * dt * state.timeMult;
+        const target = d.coordsList[d.routeIdx + 1];
+        const dist = window.getDistanceMeters(d.coords, target);
+        d.angle = updateSmoothRotation(d.el, d.angle, d.coords, target);
+        const km = Math.min(step, dist) / 1000;
+        d.fuel = Math.max(0, d.fuel - km * 0.15);
+        d.energy = Math.max(0, d.energy - dt * 0.04 * state.timeMult);
+        d.hunger = Math.min(100, d.hunger + dt * 0.05 * state.timeMult);
+
+        if (dist <= step) {
+            d.coords = [...target];
+            d.routeIdx++;
+            if (d.routeIdx >= d.coordsList.length - 1) {
+                d.coordsList = [];
+                d.status = 'En destino (' + d.targetName + ')';
+                if (d.pendingAction === 'LOAD_FUEL') { state.money -= 22080; d.cargo = { tipo: 'Gasóleo A (24.000L)' }; copilot.speak(copilot.userName + ', soy ' + d.name + '. Gasóleo cargado. Dime a qué gasolinera lo llevo.', true); }
+                else if (d.pendingAction === 'UNLOAD_FUEL' && d.cargo) { state.money += 26880; d.cargo = null; copilot.speak(copilot.userName + ', soy ' + d.name + '. Gasóleo descargado, cobrados 26 mil 880 R dólares.', true); }
+                else if (d.pendingAction === 'LOAD_WOOD') { state.money -= 4800; d.cargo = { tipo: 'Madera (24t)' }; copilot.speak(copilot.userName + ', soy ' + d.name + '. Madera cargada. Dime dónde descargo.', true); }
+                else if (d.pendingAction === 'UNLOAD_WOOD' && d.cargo) { state.money += 6900; d.cargo = null; copilot.speak(copilot.userName + ', soy ' + d.name + '. Madera entregada, cobrados 6 mil 900 R dólares.', true); }
+                d.pendingAction = null;
+                renderDriversPanel();
+            }
+        } else {
+            const r = step / dist;
+            d.coords = [d.coords[0] + (target[0] - d.coords[0]) * r, d.coords[1] + (target[1] - d.coords[1]) * r];
+        }
+        d.marker.setLngLat(d.coords);
+        if (state.followedDriverId === d.id) map.setCenter(d.coords);
+    });
+
+    state.gameMinutes = (state.gameMinutes + dt * 0.33 * state.timeMult) % 1440;
+    document.getElementById('ui-money').textContent = Math.round(state.money).toLocaleString('es-ES') + ' R$';
+    document.getElementById('ui-time').textContent = String(Math.floor(state.gameMinutes / 60)).padStart(2, '0') + ':' + String(Math.floor(state.gameMinutes % 60)).padStart(2, '0');
+}
+requestAnimationFrame(loop);
+
+// --- ACTUALIZACIÓN VISUAL: ICONOS CUADRADOS CON SIGLAS, TOOLTIP Y REMOLQUES REALES ---
+import { BASES_REMOLQUES } from './bases_remolques.js';
+
+function getNodeSigla(emp) {
+    const n = (emp.nombre + ' ' + (emp.sector || '')).toLowerCase();
+    if (n.includes('aserradero') || n.includes('pinares')) return { code: 'AS', cls: 'cat-AS', reqTrailer: 'Plataforma Maderera' };
+    if (n.includes('mueble') || n.includes('factoría') || n.includes('sagra')) return { code: 'FM', cls: 'cat-FM', reqTrailer: 'Caja Cerrada' };
+    if (n.includes('hogar') || n.includes('tienda') || n.includes('nervión') || n.includes('llobregat')) return { code: 'TM', cls: 'cat-TM', reqTrailer: 'Caja Cerrada' };
+    if (n.includes('almazara') || n.includes('agroalimentaria')) return { code: 'AL', cls: 'cat-AL', reqTrailer: 'Cisterna Alimentaria' };
+    return { code: 'P', cls: 'cat-P', reqTrailer: 'Portacontenedores' };
+}
+
+const tooltipEl = document.getElementById('map-tooltip');
+function bindTooltip(el, getHtmlFn) {
+    el.addEventListener('mouseenter', () => {
+        tooltipEl.innerHTML = getHtmlFn();
+        tooltipEl.classList.remove('hidden');
+    });
+    el.addEventListener('mousemove', (e) => {
+        tooltipEl.style.left = (e.clientX + 14) + 'px';
+        tooltipEl.style.top = (e.clientY + 14) + 'px';
+    });
+    el.addEventListener('mouseleave', () => tooltipEl.classList.add('hidden'));
+}
+
+// Reemplazar marcadores antiguos por los nuevos iconos cuadrados con siglas
+document.querySelectorAll('.poi-marker').forEach(m => m.remove());
+
+EMPRESAS_ANDALUCIA.forEach(emp => {
+    const info = getNodeSigla(emp);
+    if (emp.stock === undefined) emp.stock = 50;
+    if (emp.stockMateria === undefined) emp.stockMateria = 15;
+    if (emp.stockProducto === undefined) emp.stockProducto = 20;
+
+    const el = document.createElement('div');
+    el.className = 'node-badge ' + info.cls + (emp.comprada ? ' owned' : '');
+    el.textContent = info.code;
+    el.onclick = (e) => { e.stopPropagation(); openCompanyInspector(emp); };
+
+    bindTooltip(el, () => {
+        let rows = '<h4>[' + info.code + '] ' + emp.nombre + '</h4>';
+        rows += '<div class="tt-row"><span>📍 Zona:</span><b>' + emp.ciudad + '</b></div>';
+        if (emp.necesita) rows += '<div class="tt-row"><span>📥 Necesita:</span><b style="color:#fbbf24">' + emp.necesita + ' (' + Math.floor(emp.stockMateria) + 't)</b></div>';
+        if (emp.produce) rows += '<div class="tt-row"><span>📦 Produce:</span><b style="color:#4ade80">' + emp.produce + ' (' + Math.floor(emp.produce === 'Muebles Terminados' ? emp.stockProducto : emp.stock) + 't)</b></div>';
+        rows += '<div class="tt-row"><span>🚛 Remolque req.:</span><b>' + info.reqTrailer + '</b></div>';
+        rows += '<div class="tt-row"><span>🏷️ Estado:</span><b>' + (emp.comprada ? '✅ Tu propiedad' : emp.precioCompra.toLocaleString('es-ES') + ' R$') + '</b></div>';
+        return rows;
+    });
+    new maplibregl.Marker({ element: el }).setLngLat(emp.coords).addTo(map);
+});
+
+REFINERIAS_ESPANA.forEach(ref => {
+    const el = document.createElement('div');
+    el.className = 'node-badge cat-R' + (ref.comprada ? ' owned' : '');
+    el.textContent = 'R';
+    el.onclick = (e) => { e.stopPropagation(); openRefineryInspector(ref); };
+    bindTooltip(el, () =>
+        '<h4>[R] ' + ref.nombre + '</h4>' +
+        '<div class="tt-row"><span>📍 Polo:</span><b>' + ref.ciudad + '</b></div>' +
+        '<div class="tt-row"><span>🛢️ Produce:</span><b style="color:#4ade80">Gasóleo A (' + Math.floor(ref.stockGasoil) + ' mil L)</b></div>' +
+        '<div class="tt-row"><span>🚛 Remolque req.:</span><b>Cisterna Gasóleo</b></div>'
+    );
+    new maplibregl.Marker({ element: el }).setLngLat(ref.coords).addTo(map);
+});
+
+AREAS_SERVICIO.forEach(st => {
+    if (st.stockLitros === undefined) st.stockLitros = 18000;
+    const el = document.createElement('div');
+    el.className = 'node-badge cat-G';
+    el.textContent = 'G';
+    el.onclick = (e) => { e.stopPropagation(); openStationInspector(st); };
+    bindTooltip(el, () =>
+        '<h4>[G] ' + st.nombre + '</h4>' +
+        '<div class="tt-row"><span>📍 Zona:</span><b>' + st.ciudad + '</b></div>' +
+        '<div class="tt-row"><span>⛽ Depósito:</span><b style="color:#fbbf24">' + Math.floor(st.stockLitros).toLocaleString('es-ES') + ' L</b></div>' +
+        '<div class="tt-row"><span>💶 Venta surtidor:</span><b>' + st.precioDiesel + ' R$/L</b></div>'
+    );
+    new maplibregl.Marker({ element: el }).setLngLat(st.coords).addTo(map);
+});
+
+BASES_REMOLQUES.forEach(bq => {
+    const el = document.createElement('div');
+    el.className = 'node-badge cat-BQ' + (bq.comprada ? ' owned' : '');
+    el.textContent = 'BQ';
+    bindTooltip(el, () =>
+        '<h4>[BQ] ' + bq.nombre + '</h4>' +
+        '<div class="tt-row"><span>🚛 Servicios:</span><b>Enganche / Alquiler Remolques</b></div>' +
+        '<div class="tt-row"><span>💶 Alquiler viaje:</span><b>' + (bq.comprada ? 'Gratis (Base propia)' : bq.alquilerViaje + ' R$') + '</b></div>'
+    );
+    new maplibregl.Marker({ element: el }).setLngLat(bq.coords).addTo(map);
+});
+
+// Avisos proactivos por voz del asistente avisando a Toni qué materiales faltan en las fábricas
+
+
+
+// --- CONEXIÓN CON GEMINI 2.5 FLASH (INTELIGENCIA ARTIFICIAL AVANZADA) ---
+import { GeminiBrain } from './gemini_brain.js?v=140';
+
+const gemini = new GeminiBrain();
+const btnGemini = document.getElementById('btn-gemini-key');
+function updateGeminiBtn() {
+    if (!btnGemini) return;
+    btnGemini.style.borderColor = gemini.isEnabled() ? '#22c55e' : '#475569';
+    btnGemini.textContent = gemini.isEnabled() ? '🧠 IA: ON' : '🧠 IA';
+}
+updateGeminiBtn();
+
+if (btnGemini) {
+    btnGemini.onclick = () => {
+        if (gemini.promptKey()) {
+            updateGeminiBtn();
+            copilot.speak(copilot.userName + ', inteligencia artificial conectada. Pregúntame lo que quieras o dame órdenes complejas.', true);
+        }
+    };
+}
+
+function getAllNodesMap() {
+    const all = {};
+    EMPRESAS_ANDALUCIA.forEach(e => all[e.id] = { coords: e.coords, nombre: e.nombre });
+    REFINERIAS_ESPANA.forEach(r => all[r.id] = { coords: r.coords, nombre: r.nombre });
+    AREAS_SERVICIO.forEach(s => all[s.id] = { coords: s.coords, nombre: s.nombre });
+    return all;
+}
+
+const localFallbackHandler = handleVoiceCommand;
+handleVoiceCommand = async function(cmd) {
+    window.showToast('🎙️ Tú: "' + cmd + '"');
+
+    if (!gemini.isEnabled()) {
+        localFallbackHandler(cmd);
+        return;
+    }
+
+    document.getElementById('ui-status') && (document.getElementById('ui-status').textContent = '🧠 Pensando...');
+    const snapshot = {
+        userName: copilot.userName,
+        money: state.money,
+        time: document.getElementById('ui-time')?.textContent || '08:30',
+        drivers: state.fleet.map(d => ({ name: d.name, status: d.status, cargo: d.cargo?.tipo || 'Vacío', fuel: Math.round(d.fuel) + '%' })),
+        companies: [...EMPRESAS_ANDALUCIA, ...REFINERIAS_ESPANA]
+            .sort((a, b) => (b.comprada ? 1 : 0) - (a.comprada ? 1 : 0))
+            .map(c => ({
+                id: c.id, nombre: c.nombre, ciudad: c.ciudad, comprada: Boolean(c.comprada),
+                precioCompra: c.precioCompra, beneficioHora: c.beneficioPasivoHora,
+                necesita: c.necesita || null, stockMateria: Math.floor(c.stockMateria || 0),
+                produce: c.produce || null, stockProducto: Math.floor(c.stockProducto ?? c.stock ?? 0)
+            }))
+    };
+
+    const aiResponse = await gemini.ask(cmd, snapshot);
+    if (!aiResponse) {
+        localFallbackHandler(cmd);
+        return;
+    }
+
+    if (aiResponse.speech) {
+        copilot.speak(aiResponse.speech, true);
+    }
+
+    if (Array.isArray(aiResponse.actions)) {
+        const nodes = getAllNodesMap();
+        for (const act of aiResponse.actions) {
+            if (act.type === 'HIRE_DRIVER') {
+                hireNpcDriver();
+            } else if (act.type === 'DISPATCH' && act.driverName && act.targetId) {
+                const drv = state.fleet.find(d => d.name.toLowerCase() === act.driverName.toLowerCase());
+                const dest = nodes[act.targetId];
+                if (drv && dest) {
+                    dispatchDriver(drv, dest.coords, dest.nombre, act.action || null);
+                }
+            }
+        }
+    }
+};
+
+window.handleVoiceCommand = handleVoiceCommand;
+copilot.onCommand = (txt) => window.handleVoiceCommand(txt);
+
+
+
+const smartLocalHandler = handleVoiceCommand;
+handleVoiceCommand = async function(cmd) {
+    const u = copilot.userName;
+    if (!gemini.isEnabled() && (cmd.includes('hola') || cmd.includes('inteligencia') || cmd.includes('quién eres') || cmd.includes('quien eres'))) {
+        copilot.speak('Hola ' + u + ', soy tu Director Adjunto de Rutavoy. Ahora mismo estoy en modo local. Si pulsas el botón I A arriba y pegas una clave AIza de Google AI Studio, activaremos mi cerebro completo. Mientras tanto dime qué quieres hacer con tus empresas o conductores.', true);
+        return;
+    }
+    await smartLocalHandler(cmd);
+};
+window.handleVoiceCommand = handleVoiceCommand;
+copilot.onCommand = (txt) => window.handleVoiceCommand(txt);
+
+
+
+
+
+// --- REPARACIÓN DE FUNDAR EMPRESA Y EJECUCIÓN DE ACCIONES IA ---
+function createSingleNodeMarker(emp) {
+    const info = getNodeSigla(emp);
+    const el = document.createElement('div');
+    el.className = 'node-badge ' + info.cls + (emp.comprada ? ' owned' : '');
+    el.textContent = info.code;
+    el.onclick = (e) => { e.stopPropagation(); openCompanyInspector(emp); };
+    bindTooltip(el, () =>
+        '<h4>[' + info.code + '] ' + emp.nombre + '</h4>' +
+        '<div class="tt-row"><span>📍 Ubicación:</span><b>' + emp.ciudad + '</b></div>' +
+        '<div class="tt-row"><span>💼 Sector:</span><b>' + (emp.sector || 'Industria') + '</b></div>' +
+        '<div class="tt-row"><span>📈 Beneficio:</span><b>+' + emp.beneficioPasivoHora + ' R$/h</b></div>' +
+        '<div class="tt-row"><span>🏷️ Estado:</span><b>' + (emp.comprada ? '✅ Tu propiedad' : emp.precioCompra.toLocaleString('es-ES') + ' R$') + '</b></div>'
+    );
+    new maplibregl.Marker({ element: el }).setLngLat(emp.coords).addTo(map);
+}
+
+// Reemplazar botón Fundar Empresa para que funcione paso a paso sin fallos
+const buildBtnClean = document.getElementById('btn-build-mode');
+buildBtnClean.onclick = () => {
+    state.buildMode = !state.buildMode;
+    buildBtnClean.classList.toggle('active', state.buildMode);
+    buildBtnClean.textContent = state.buildMode ? '📍 Pincha una parcela...' : '🏗️ Fundar Empresa';
+    if (state.buildMode) window.showToast('🏗️ Haz clic en cualquier parcela libre del mapa para construir');
+};
+
+document.getElementById('btn-confirm-build').onclick = () => {
+    if (!state.pendingBuildCoords) return window.showToast('⚠️ Primero haz clic en el mapa');
+    const name = document.getElementById('build-name').value.trim() || 'Nueva Empresa Rutavoy';
+    const type = document.getElementById('build-type').value;
+    const cfgMap = {
+        aserradero: { cost: 25000, sector: 'Madera', produce: 'Tablones de Madera', passive: 210 },
+        fabrica: { cost: 50000, sector: 'Industria del Mueble', produce: 'Muebles Terminados', necesita: 'Tablones de Madera', passive: 450 },
+        tienda: { cost: 35000, sector: 'Tienda Muebles', necesita: 'Muebles Terminados', passive: 330 },
+        almazara: { cost: 40000, sector: 'Almazara / Aceite', produce: 'Aceite de Oliva Virgen', passive: 380 }
+    };
+    const cfg = cfgMap[type] || cfgMap.fabrica;
+    if (state.money < cfg.cost) return window.showToast('❌ Necesitas ' + cfg.cost.toLocaleString('es-ES') + ' R$');
+
+    state.money -= cfg.cost;
+    const emp = {
+        id: 'emp_' + Date.now(), nombre: name, ciudad: 'Parcela Propia (España)',
+        sector: cfg.sector, coords: [...state.pendingBuildCoords],
+        precioCompra: cfg.cost, comprada: true,
+        produce: cfg.produce || null, necesita: cfg.necesita || null,
+        stock: 50, stockMateria: 20, stockProducto: 10,
+        beneficioPasivoHora: cfg.passive
+    };
+    EMPRESAS_ANDALUCIA.push(emp);
+    createSingleNodeMarker(emp);
+    renderLists();
+    document.getElementById('modal-build').classList.add('hidden');
+    document.getElementById('build-name').value = '';
+    state.buildMode = false;
+    buildBtnClean.classList.remove('active');
+    buildBtnClean.textContent = '🏗️ Fundar Empresa';
+    window.showToast('🎉 ¡Empresa "' + name + '" fundada!');
+    copilot.speak(copilot.userName + ', hemos fundado ' + name + '. Ya aparece en el mapa con su icono y generando beneficios.', true);
+};
+
+
+// Detector garantizado de clic en parcela para Fundar Empresa
+map.on('click', (e) => {
+    if (!state.buildMode) return;
+    state.pendingBuildCoords = [e.lngLat.lng, e.lngLat.lat];
+    const lbl = document.getElementById('build-coords-label');
+    if (lbl) lbl.textContent = 'Parcela seleccionada: ' + e.lngLat.lat.toFixed(4) + ', ' + e.lngLat.lng.toFixed(4);
+    const modal = document.getElementById('modal-build');
+    if (modal) {
+        modal.classList.remove('hidden');
+        const nameInp = document.getElementById('build-name');
+        if (nameInp) nameInp.focus();
+    }
+});
+
+// Detector garantizado de clic en parcela para Fundar Empresa
+map.on('click', (e) => {
+    if (!state.buildMode) return;
+    state.pendingBuildCoords = [e.lngLat.lng, e.lngLat.lat];
+    const lbl = document.getElementById('build-coords-label');
+    if (lbl) lbl.textContent = 'Parcela seleccionada: ' + e.lngLat.lat.toFixed(4) + ', ' + e.lngLat.lng.toFixed(4);
+    const modal = document.getElementById('modal-build');
+    if (modal) {
+        modal.classList.remove('hidden');
+        const nameInp = document.getElementById('build-name');
+        if (nameInp) nameInp.focus();
+    }
+});
+
+// Captura directa sobre el contenedor HTML del mapa cuando está activo Fundar Empresa
+document.getElementById('map').addEventListener('click', (ev) => {
+    if (!state.buildMode) return;
+    const rect = ev.currentTarget.getBoundingClientRect();
+    const lngLat = map.unproject([ev.clientX - rect.left, ev.clientY - rect.top]);
+    state.pendingBuildCoords = [lngLat.lng, lngLat.lat];
+    const lbl = document.getElementById('build-coords-label');
+    if (lbl) lbl.textContent = 'Parcela: ' + lngLat.lat.toFixed(4) + ', ' + lngLat.lng.toFixed(4);
+    document.getElementById('modal-build').classList.remove('hidden');
+    document.getElementById('build-name').focus();
+}, true);
+
+window.rutavoyMap = map;
+window.rutavoyState = state;
+window.rutavoyEmpresas = EMPRESAS_ANDALUCIA;
+window.rutavoyCreateNode = createSingleNodeMarker;
+window.rutavoyRenderLists = renderLists;
+window.rutavoySpeak = (txt) => copilot.speak(txt, true);
+
+// --- SISTEMA DE GUARDADO AUTOMÁTICO TOTAL (LOCALSTORAGE) ---
+const RUTAVOY_MEM_KEY = 'rutavoy_ceo_empire_v1';
+
+window.rutavoySaveAll = function() {
+    try {
+        const snapshot = {
+            money: state.money,
+            gameMinutes: state.gameMinutes,
+            empresas: EMPRESAS_ANDALUCIA,
+            refinerias: REFINERIAS_ESPANA.map(r => ({ id: r.id, comprada: r.comprada, stockGasoil: r.stockGasoil })),
+            fleet: state.fleet.map(d => ({
+                name: d.name, coords: d.coords, status: d.status,
+                cargo: d.cargo, fuel: d.fuel, energy: d.energy, hunger: d.hunger
+            }))
+        };
+        localStorage.setItem(RUTAVOY_MEM_KEY, JSON.stringify(snapshot));
+    } catch (e) {}
+};
+
+// Cargar partida guardada al arrancar
+(function restoreEmpire() {
+    try {
+        const raw = localStorage.getItem(RUTAVOY_MEM_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (typeof data.money === 'number') state.money = data.money;
+        if (typeof data.gameMinutes === 'number') state.gameMinutes = data.gameMinutes;
+
+        if (Array.isArray(data.empresas)) {
+            data.empresas.forEach(savedEmp => {
+                const existing = EMPRESAS_ANDALUCIA.find(x => x.id === savedEmp.id);
+                if (existing) {
+                    Object.assign(existing, savedEmp);
+                } else {
+                    EMPRESAS_ANDALUCIA.push(savedEmp);
+                    createSingleNodeMarker(savedEmp);
+                }
+            });
+        }
+        if (Array.isArray(data.refinerias)) {
+            data.refinerias.forEach(sr => {
+                const ref = REFINERIAS_ESPANA.find(x => x.id === sr.id);
+                if (ref) Object.assign(ref, sr);
+            });
+        }
+        if (Array.isArray(data.fleet)) {
+            data.fleet.forEach(sd => hireNpcDriver(sd));
+        }
+        renderLists();
+        const ownedCount = EMPRESAS_ANDALUCIA.filter(e => e.comprada).length + REFINERIAS_ESPANA.filter(r => r.comprada).length;
+        const propEl = document.getElementById('ui-props-stat');
+        if (propEl) propEl.textContent = ownedCount;
+    } catch (e) {}
+})();
+
+// Guardar cada 3 segundos automáticamente y al pulsar Reset borrar memoria limpia
+setInterval(() => {
+    window.rutavoySaveAll();
+    const ownedCount = EMPRESAS_ANDALUCIA.filter(e => e.comprada).length + REFINERIAS_ESPANA.filter(r => r.comprada).length;
+    const propEl = document.getElementById('ui-props-stat');
+    if (propEl) propEl.textContent = ownedCount;
+}, 3000);
+
+document.getElementById('btn-reset-save').onclick = () => {
+    localStorage.removeItem(RUTAVOY_MEM_KEY);
+    location.reload();
+};
+
+// Reparación directa del Modal de Contratación de Chóferes NPC
+const fleetModalEl = document.getElementById('modal-fleet');
+const btnOpenFleet = document.getElementById('btn-fleet-modal');
+const btnCloseFleet = document.getElementById('btn-close-fleet');
+const btnHireNpc = document.getElementById('btn-buy-truck');
+
+if (btnOpenFleet && fleetModalEl) {
+    btnOpenFleet.onclick = () => {
+        fleetModalEl.classList.remove('hidden');
+        fleetModalEl.style.display = 'flex';
+        fleetModalEl.style.zIndex = '99999';
+    };
+}
+if (btnCloseFleet && fleetModalEl) {
+    btnCloseFleet.onclick = () => {
+        fleetModalEl.classList.add('hidden');
+        fleetModalEl.style.display = 'none';
+    };
+}
+if (btnHireNpc) {
+    btnHireNpc.onclick = () => {
+        hireNpcDriver();
+        if (window.rutavoySaveAll) window.rutavoySaveAll();
+        const listDiv = document.getElementById('fleet-list');
+        if (listDiv) {
+            listDiv.innerHTML = state.fleet.map(u => '<div class="card" style="border-left-color:#16a34a;"><strong>🚛 ' + u.name + '</strong><br><small>' + u.status + '</small></div>').join('');
+        }
+    };
+}
+
+// --- RECORDAR VISTA DE MAPA (SATÉLITE/VIAL), POSICIÓN Y EVITAR PANTALLA BLANCA AL F5 ---
+const savedViewPref = localStorage.getItem('rutavoy_map_view');
+if (savedViewPref === 'sat') {
+    state.isSatellite = true;
+    map.setStyle(styleSatelite);
+}
+
+const savedCam = localStorage.getItem('rutavoy_map_cam');
+if (savedCam) {
+    try {
+        const cam = JSON.parse(savedCam);
+        map.jumpTo({ center: cam.center, zoom: cam.zoom, pitch: cam.pitch || 20 });
+    } catch (e) {}
+}
+
+map.on('moveend', () => {
+    try {
+        const c = map.getCenter();
+        localStorage.setItem('rutavoy_map_cam', JSON.stringify({ center: [c.lng, c.lat], zoom: map.getZoom(), pitch: map.getPitch() }));
+    } catch (e) {}
+});
+
+document.getElementById('btn-layer').onclick = () => {
+    state.isSatellite = !state.isSatellite;
+    localStorage.setItem('rutavoy_map_view', state.isSatellite ? 'sat' : 'vial');
+    map.setStyle(state.isSatellite ? styleSatelite : styleVial);
+};
+
+// Forzar redibujado tras cargar el DOM para evitar mapa en blanco al pulsar F5
+window.addEventListener('load', () => {
+    setTimeout(() => { if (map) map.resize(); }, 150);
+    setTimeout(() => { if (map) map.resize(); }, 600);
+});
+
+// --- HISTORIAL DE MOVIMIENTOS R$ Y CONTINUIDAD DE RUTAS TRAS F5 ---
+const ledgerBox = document.createElement('div');
+ledgerBox.innerHTML = '<h3 style="margin-top:12px;">📊 Últimos Movimientos R$</h3><div id="money-ledger" style="max-height:140px;overflow-y:auto;font-size:0.76rem;"></div>';
+document.getElementById('hud-left')?.appendChild(ledgerBox);
+
+const ledgerHistory = JSON.parse(localStorage.getItem('rutavoy_ledger_v1') || '[]');
+function renderLedger() {
+    const el = document.getElementById('money-ledger');
+    if (!el) return;
+    el.innerHTML = ledgerHistory.length === 0 ? '<p class="hint">Sin movimientos aún.</p>' :
+        ledgerHistory.slice(0, 12).map(m => '<div class="card" style="padding:5px 8px;margin-bottom:4px;border-left-color:' + (m.diff >= 0 ? '#22c55e' : '#ef4444') + ';"><b>' + (m.diff >= 0 ? '+' : '') + Math.round(m.diff).toLocaleString('es-ES') + ' R$</b> • ' + m.time + '</div>').join('');
+}
+renderLedger();
+
+// Detectar automáticamente cualquier cambio de dinero mayor a 5 R$
+let trackedMoney = state.money;
+setInterval(() => {
+    const diff = state.money - trackedMoney;
+    if (Math.abs(diff) >= 5) {
+        const timeStr = document.getElementById('ui-time')?.textContent || '';
+        ledgerHistory.unshift({ diff, time: timeStr });
+        if (ledgerHistory.length > 25) ledgerHistory.pop();
+        localStorage.setItem('rutavoy_ledger_v1', JSON.stringify(ledgerHistory));
+        renderLedger();
+        window.showToast((diff > 0 ? '💰 +' : '💸 ') + Math.round(diff).toLocaleString('es-ES') + ' R$');
+    }
+    trackedMoney = state.money;
+}, 400);
+
+// Mejorar guardado para conservar rutas activas y cargas tras F5
+window.rutavoySaveAll = function() {
+    try {
+        const snapshot = {
+            money: state.money,
+            gameMinutes: state.gameMinutes,
+            empresas: EMPRESAS_ANDALUCIA,
+            refinerias: REFINERIAS_ESPANA.map(r => ({ id: r.id, comprada: r.comprada, stockGasoil: r.stockGasoil })),
+            fleet: state.fleet.map(d => ({
+                name: d.name, coords: d.coords, status: d.status,
+                cargo: d.cargo, fuel: d.fuel, energy: d.energy, hunger: d.hunger,
+                coordsList: d.coordsList, routeIdx: d.routeIdx,
+                pendingAction: d.pendingAction, targetName: d.targetName
+            }))
+        };
+        localStorage.setItem('rutavoy_ceo_empire_v1', JSON.stringify(snapshot));
+    } catch (e) {}
+};
+
+// Restaurar rutas activas de conductores que ya estaban cargados
+try {
+    const saved = JSON.parse(localStorage.getItem('rutavoy_ceo_empire_v1') || 'null');
+    if (saved && Array.isArray(saved.fleet)) {
+        saved.fleet.forEach((sd, i) => {
+            if (state.fleet[i] && Array.isArray(sd.coordsList) && sd.coordsList.length > 1) {
+                state.fleet[i].coordsList = sd.coordsList;
+                state.fleet[i].routeIdx = sd.routeIdx || 0;
+                state.fleet[i].pendingAction = sd.pendingAction || null;
+                state.fleet[i].targetName = sd.targetName || '';
+            }
+        });
+    }
+} catch (e) {}
+
+// --- SIMULACIÓN OFFLINE EN TIEMPO REAL (AUNQUE CIERRES NAVEGADOR O APAGUES EL PC) ---
+setInterval(() => {
+    localStorage.setItem('rutavoy_last_timestamp', String(Date.now()));
+}, 2000);
+
+(function simulateOfflineElapsedTime() {
+    const lastTs = Number(localStorage.getItem('rutavoy_last_timestamp') || 0);
+    if (!lastTs) return;
+    const elapsedSec = Math.floor((Date.now() - lastTs) / 1000);
+    if (elapsedSec < 10) return; // Ignorar recargas rápidas normales
+
+    const mult = state.timeMult || 1;
+    const simSec = elapsedSec * mult;
+    let offlineEarnings = 0;
+    let deliveriesDone = 0;
+
+    // 1. Adelantar el viaje de cada camión en ruta según los kilómetros reales recorridos mientras estabas fuera
+    state.fleet.forEach(d => {
+        if (Array.isArray(d.coordsList) && d.coordsList.length > 1 && d.routeIdx < d.coordsList.length - 1) {
+            let metersBudget = (85 / 3.6) * simSec;
+            while (metersBudget > 0 && d.routeIdx < d.coordsList.length - 1) {
+                const target = d.coordsList[d.routeIdx + 1];
+                const dist = window.getDistanceMeters(d.coords, target);
+                if (metersBudget >= dist) {
+                    metersBudget -= dist;
+                    d.coords = [...target];
+                    d.routeIdx++;
+                } else {
+                    const r = metersBudget / dist;
+                    d.coords = [d.coords[0] + (target[0] - d.coords[0]) * r, d.coords[1] + (target[1] - d.coords[1]) * r];
+                    metersBudget = 0;
+                }
+            }
+            d.marker.setLngLat(d.coords);
+
+            // Si completó el viaje mientras el PC estaba apagado, cobrar y actualizar estado
+            if (d.routeIdx >= d.coordsList.length - 1) {
+                d.coordsList = [];
+                d.status = 'En destino (' + (d.targetName || 'Destino') + ')';
+                if (d.pendingAction === 'LOAD_FUEL') { state.money -= 22080; offlineEarnings -= 22080; d.cargo = { tipo: 'Gasóleo A (24.000L)' }; }
+                else if (d.pendingAction === 'UNLOAD_FUEL' && d.cargo) { state.money += 26880; offlineEarnings += 26880; d.cargo = null; deliveriesDone++; }
+                else if (d.pendingAction === 'LOAD_WOOD') { state.money -= 4800; offlineEarnings -= 4800; d.cargo = { tipo: 'Madera (24t)' }; }
+                else if (d.pendingAction === 'UNLOAD_WOOD' && d.cargo) { state.money += 6900; offlineEarnings += 6900; d.cargo = null; deliveriesDone++; }
+                d.pendingAction = null;
+            }
+        }
+    });
+
+    // 2. Adelantar beneficios pasivos de tus empresas compradas/fundadas
+    const gameHoursPassed = (simSec * 0.33) / 60;
+    let hourlyPassive = 0;
+    [...EMPRESAS_ANDALUCIA, ...REFINERIAS_ESPANA].forEach(c => { if (c.comprada) hourlyPassive += (c.beneficioPasivoHora || 0); });
+    const passiveGain = Math.round(hourlyPassive * gameHoursPassed);
+    state.money += passiveGain;
+    offlineEarnings += passiveGain;
+
+    renderDriversPanel();
+    if (window.rutavoySaveAll) window.rutavoySaveAll();
+
+    const minsAway = Math.max(1, Math.round(elapsedSec / 60));
+    setTimeout(() => {
+        copilot.speak('Bienvenido de nuevo ' + copilot.userName + '. Han pasado ' + minsAway + ' minutos reales mientras estabas fuera. ' +
+            (deliveriesDone > 0 ? 'Se han completado ' + deliveriesDone + ' entregas. ' : '') +
+            'El balance neto durante tu ausencia ha sido de ' + Math.round(offlineEarnings).toLocaleString('es-ES') + ' R dólares.', true);
+    }, 1500);
+})();
+
+// --- INSPECTOR DE CAMIÓN AL PINCHAR + REMOLQUES VISUALES + AUTO-CARGA/DESCARGA ---
+function updateTruckVisualTrailer(driver) {
+    if (!driver || !driver.el) return;
+    const cargoType = (driver.cargo && driver.cargo.tipo) ? driver.cargo.tipo.toLowerCase() : '';
+    let trailerSvg = '<rect x="24" y="20" width="16" height="38" rx="2" fill="#f8fafc" stroke="#334155" stroke-width="2"/>'; // Vacío / Caja blanca
+    if (cargoType.includes('gasóleo') || cargoType.includes('gasoil')) {
+        trailerSvg = '<rect x="24" y="20" width="16" height="38" rx="6" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><rect x="28" y="22" width="8" height="34" rx="3" fill="#f59e0b"/>'; // Cisterna combustible
+    } else if (cargoType.includes('madera')) {
+        trailerSvg = '<rect x="24" y="20" width="16" height="38" rx="2" fill="#78350f" stroke="#451a03" stroke-width="2"/><line x1="28" y1="22" x2="28" y2="56" stroke="#d97706" stroke-width="3"/><line x1="36" y1="22" x2="36" y2="56" stroke="#d97706" stroke-width="3"/>'; // Plataforma maderera
+    } else if (cargoType.includes('mueble')) {
+        trailerSvg = '<rect x="24" y="20" width="16" height="38" rx="2" fill="#0284c7" stroke="#0f172a" stroke-width="2"/>'; // Caja cerrada muebles
+    }
+    const svg = driver.el.querySelector('.truck-svg');
+    if (svg) {
+        svg.innerHTML = trailerSvg + '<rect x="25" y="6" width="14" height="13" rx="3" fill="#16a34a" stroke="#0f172a" stroke-width="2"/><rect x="26" y="8" width="12" height="4" rx="1" fill="#38bdf8"/>';
+    }
+}
+
+window.openDriverInspector = function(driver) {
+    const panel = document.getElementById('company-inspector');
+    panel.classList.remove('hidden');
+    panel.style.display = 'block';
+    document.getElementById('insp-name').textContent = '🚛 Conductor: ' + driver.name;
+    const cargoLabel = driver.cargo ? driver.cargo.tipo : 'Remolque Vacío';
+    document.getElementById('insp-body').innerHTML =
+        '<div class="insp-row"><span>📍 Estado:</span><strong>' + driver.status + '</strong></div>' +
+        '<div class="insp-row"><span>📦 Carga actual:</span><strong style="color:#4ade80">' + cargoLabel + '</strong></div>' +
+        '<div class="insp-row"><span>⛽ Combustible:</span><strong>' + Math.round(driver.fuel) + '%</strong></div>' +
+        '<div class="insp-row"><span>⚡ Energía / Hambre:</span><strong>' + Math.round(driver.energy) + '% / ' + Math.round(driver.hunger) + '%</strong></div>' +
+        '<button class="btn-primary" style="width:100%;margin-top:10px;" id="btn-follow-drv-insp">' + (state.followedDriverId === driver.id ? '🎯 Dejar de seguir cámara' : '🎯 Seguir con cámara') + '</button>';
+
+    document.getElementById('btn-follow-drv-insp').onclick = () => {
+        state.followedDriverId = (state.followedDriverId === driver.id) ? null : driver.id;
+        map.flyTo({ center: driver.coords, zoom: 14 });
+        renderDriversPanel();
+        window.openDriverInspector(driver);
+    };
+};
+
+// Enlazar clic en todos los camiones actuales y futuros + mostrar carga en la ficha izquierda
+setInterval(() => {
+    state.fleet.forEach(d => {
+        updateTruckVisualTrailer(d);
+        if (d.el && !d.el.dataset.inspBound) {
+            d.el.dataset.inspBound = '1';
+            d.el.style.pointerEvents = 'auto';
+            d.el.style.cursor = 'pointer';
+            d.el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                window.openDriverInspector(d);
+            }, true);
+        }
+    });
+    // Actualizar línea de carga en la lista izquierda
+    document.querySelectorAll('[data-drv]').forEach(card => {
+        const drv = state.fleet.find(x => x.id === Number(card.dataset.drv));
+        if (drv && !card.querySelector('.drv-cargo-tag')) {
+            const tag = document.createElement('div');
+            tag.className = 'drv-cargo-tag';
+            tag.style.cssText = 'font-size:0.74rem;color:#fbbf24;margin-top:2px;font-weight:700;';
+            tag.textContent = '📦 ' + (drv.cargo ? drv.cargo.tipo : 'Vacío');
+            card.appendChild(tag);
+        } else if (drv) {
+            card.querySelector('.drv-cargo-tag').textContent = '📦 ' + (drv.cargo ? drv.cargo.tipo : 'Vacío');
+        }
+    });
+}, 1000);
+
+// --- CONEXIÓN DE PRODUCCIÓN INDUSTRIAL Y NUEVAS CADENAS ---
+import { initProductionAndChains } from './produccion_cadenas.js';
+initProductionAndChains({
+    state, map,
+    empresas: EMPRESAS_ANDALUCIA,
+    refinerias: REFINERIAS_ESPANA,
+    areas: AREAS_SERVICIO,
+    copilot, renderLists, renderDriversPanel
+});
+
+
+// --- RUTA AUTOMÁTICA EN BUCLE DESDE LA FICHA DEL CAMIÓN ---
+const prevDriverInspector = window.openDriverInspector;
+window.openDriverInspector = function(driver) {
+    prevDriverInspector(driver);
+    const body = document.getElementById('insp-body');
+    if (!body) return;
+
+    const allDestinos = [...EMPRESAS_ANDALUCIA, ...REFINERIAS_ESPANA, ...AREAS_SERVICIO];
+    const optionsHtml = allDestinos.map(d => '<option value="' + d.id + '">' + d.nombre + '</option>').join('');
+
+    const loopBox = document.createElement('div');
+    loopBox.className = 'card';
+    loopBox.style.cssText = 'margin-top:12px; border-left-color:#fbbf24;';
+    loopBox.innerHTML =
+        '<strong>🔁 Ruta Automática Continua</strong>' +
+        '<div style="font-size:0.75rem;color:#94a3b8;margin:4px 0;">El conductor hará ida y vuelta cargando y descargando solo.</div>' +
+        '<label style="font-size:0.75rem;display:block;margin-top:6px;">Punto A (Carga):</label>' +
+        '<select id="drv-loop-a" style="width:100%;padding:5px;background:#0f172a;color:white;border:1px solid #475569;border-radius:5px;">' + optionsHtml + '</select>' +
+        '<label style="font-size:0.75rem;display:block;margin-top:6px;">Punto B (Descarga):</label>' +
+        '<select id="drv-loop-b" style="width:100%;padding:5px;background:#0f172a;color:white;border:1px solid #475569;border-radius:5px;">' + optionsHtml + '</select>' +
+        '<button id="btn-toggle-loop" class="' + (driver.autoLoop ? 'btn-warning' : 'btn-success') + '" style="margin-top:8px;">' +
+        (driver.autoLoop ? '⏹️ Detener Ruta Automática' : '▶️ Iniciar Ruta Automática') + '</button>';
+
+    body.appendChild(loopBox);
+
+    if (driver.loopA) document.getElementById('drv-loop-a').value = driver.loopA;
+    if (driver.loopB) document.getElementById('drv-loop-b').value = driver.loopB;
+
+    document.getElementById('btn-toggle-loop').onclick = () => {
+        driver.autoLoop = !driver.autoLoop;
+        if (driver.autoLoop) {
+            driver.loopA = document.getElementById('drv-loop-a').value;
+            driver.loopB = document.getElementById('drv-loop-b').value;
+            const nodeA = allDestinos.find(x => x.id === driver.loopA);
+            const nodeB = allDestinos.find(x => x.id === driver.loopB);
+            const firstTarget = driver.cargo ? nodeB : nodeA;
+            if (firstTarget) dispatchDriver(driver, firstTarget.coords, firstTarget.nombre, null);
+            copilot.speak(copilot.userName + ', ' + driver.name + ' inicia ruta automática continua entre ' + nodeA.nombre + ' y ' + nodeB.nombre + '.', true);
+        } else {
+            copilot.speak(copilot.userName + ', ruta automática detenida para ' + driver.name + '.', true);
+        }
+        window.openDriverInspector(driver);
+    };
+};
+
+// Vigilar cada 2 segundos si algún conductor en modo autoLoop terminó su carga/descarga para lanzarlo al otro extremo
+setInterval(() => {
+    const allDestinos = [...EMPRESAS_ANDALUCIA, ...REFINERIAS_ESPANA, ...AREAS_SERVICIO];
+    state.fleet.forEach(d => {
+        if (!d.autoLoop) return;
+        if (d.coordsList && d.coordsList.length > 0) return; // Ya está conduciendo
+        if (d.pauseTimer && d.pauseTimer > 0) return; // Está repostando/comiendo
+
+        const nodeA = allDestinos.find(x => x.id === d.loopA);
+        const nodeB = allDestinos.find(x => x.id === d.loopB);
+        if (!nodeA || !nodeB) return;
+
+        // Si lleva carga va hacia B; si está vacío va hacia A
+        const nextNode = d.cargo ? nodeB : nodeA;
+        if (window.getDistanceMeters(d.coords, nextNode.coords) > 650) {
+            dispatchDriver(d, nextNode.coords, nextNode.nombre, null);
+        }
+    });
+}, 2500);
+
+// --- PERSISTENCIA DE RUTAS AUTOMÁTICAS EN BUCLE TRAS F5 O CIERRE ---
+window.rutavoySaveAll = function() {
+    try {
+        const snapshot = {
+            money: state.money,
+            gameMinutes: state.gameMinutes,
+            empresas: EMPRESAS_ANDALUCIA,
+            refinerias: REFINERIAS_ESPANA.map(r => ({ id: r.id, comprada: r.comprada, stockGasoil: r.stockGasoil })),
+            fleet: state.fleet.map(d => ({
+                name: d.name, coords: d.coords, status: d.status,
+                cargo: d.cargo, fuel: d.fuel, energy: d.energy, hunger: d.hunger,
+                coordsList: d.coordsList, routeIdx: d.routeIdx,
+                pendingAction: d.pendingAction, targetName: d.targetName,
+                autoLoop: Boolean(d.autoLoop), loopA: d.loopA || null, loopB: d.loopB || null
+            }))
+        };
+        localStorage.setItem('rutavoy_ceo_empire_v1', JSON.stringify(snapshot));
+    } catch (e) {}
+};
+
+// Restaurar configuración de bucle automático en los camiones al arrancar
+try {
+    const saved = JSON.parse(localStorage.getItem('rutavoy_ceo_empire_v1') || 'null');
+    if (saved && Array.isArray(saved.fleet)) {
+        saved.fleet.forEach((sd, i) => {
+            if (state.fleet[i]) {
+                state.fleet[i].autoLoop = Boolean(sd.autoLoop);
+                state.fleet[i].loopA = sd.loopA || null;
+                state.fleet[i].loopB = sd.loopB || null;
+            }
+        });
+    }
+} catch (e) {}
+
+// --- VISUALIZACIÓN DE RUTA EN ROJO AL PINCHAR SOBRE UN CAMIÓN ---
+let selectedDriverForRoute = null;
+
+function ensureRedRouteLayer() {
+    if (!map.getSource('driver-red-route')) {
+        map.addSource('driver-red-route', {
+            type: 'geojson',
+            data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } }
+        });
+        map.addLayer({
+            id: 'driver-red-route-line',
+            type: 'line',
+            source: 'driver-red-route',
+            paint: { 'line-color': '#ef4444', 'line-width': 5, 'line-opacity': 0.9 }
+        });
+    }
+}
+map.on('load', ensureRedRouteLayer);
+map.on('styledata', ensureRedRouteLayer);
+
+function showDriverRedRoute(driver) {
+    selectedDriverForRoute = driver;
+    ensureRedRouteLayer();
+    const coords = (driver && Array.isArray(driver.coordsList) && driver.coordsList.length > 1)
+        ? driver.coordsList
+        : [];
+    if (map.getSource('driver-red-route')) {
+        map.getSource('driver-red-route').setData({
+            type: 'Feature',
+            geometry: { type: 'LineString', coordinates: coords }
+        });
+    }
+}
+
+// Conectar la ruta roja al abrir la ficha de cualquier camión
+const origOpenDriverInsp = window.openDriverInspector;
+window.openDriverInspector = function(driver) {
+    origOpenDriverInsp(driver);
+    showDriverRedRoute(driver);
+};
+
+// Mantener la línea roja actualizada si el camión inicia una nueva ruta mientras está seleccionado
+setInterval(() => {
+    if (selectedDriverForRoute) {
+        const panel = document.getElementById('company-inspector');
+        if (panel && (panel.classList.contains('hidden') || panel.style.display === 'none')) {
+            selectedDriverForRoute = null;
+            showDriverRedRoute(null);
+        } else {
+            showDriverRedRoute(selectedDriverForRoute);
+        }
+    }
+}, 1000);
+
+// --- ALTERNAR RUTA ROJA AL PINCHAR EL MISMO CAMIÓN O CAMBIAR A OTRO ---
+const baseOpenDriverInsp = window.openDriverInspector;
+window.openDriverInspector = function(driver) {
+    const panel = document.getElementById('company-inspector');
+    const isPanelOpen = panel && !panel.classList.contains('hidden') && panel.style.display !== 'none';
+
+    // Si volvemos a pinchar el mismo camión que ya estaba seleccionado, ocultamos ficha y ruta roja
+    if (isPanelOpen && selectedDriverForRoute && selectedDriverForRoute.id === driver.id) {
+        panel.classList.add('hidden');
+        panel.style.display = 'none';
+        selectedDriverForRoute = null;
+        showDriverRedRoute(null);
+        return;
+    }
+
+    // Si es otro camión, cambiamos directamente a su ficha y su ruta roja
+    baseOpenDriverInsp(driver);
+    showDriverRedRoute(driver);
+};
+
+// --- DESPACHO VISUAL EN 3 CLICS (CAMIÓN -> ORIGEN CARGA -> DESTINO DESCARGA) ---
+window.visualDispatchState = { driver: null, originNode: null };
+
+function findNodeAtLngLat(lngLat) {
+    const clickPos = [lngLat.lng, lngLat.lat];
+    const allNodes = [...EMPRESAS_ANDALUCIA, ...REFINERIAS_ESPANA, ...AREAS_SERVICIO];
+    let best = null;
+    let minDist = 1800; // Radio de detección cómodo (1.8 km según zoom)
+    allNodes.forEach(n => {
+        const d = window.getDistanceMeters(clickPos, n.coords);
+        if (d < minDist) { minDist = d; best = n; }
+    });
+    return best;
+}
+
+// Interceptar selección de camión para iniciar modo despacho rápido
+const prevInspHook = window.openDriverInspector;
+window.openDriverInspector = function(driver) {
+    prevInspHook(driver);
+    if (selectedDriverForRoute && selectedDriverForRoute.id === driver.id) {
+        window.visualDispatchState = { driver: driver, originNode: null };
+        window.showToast('🎯 ' + driver.name + ' listo: pincha en el mapa el icono de CARGA');
+    } else {
+        window.visualDispatchState = { driver: null, originNode: null };
+    }
+};
+
+// Capturar los clics en iconos del mapa cuando hay un camión seleccionado
+document.getElementById('map').addEventListener('click', (ev) => {
+    const vd = window.visualDispatchState;
+    if (!vd.driver) return;
+
+    const rect = ev.currentTarget.getBoundingClientRect();
+    const lngLat = map.unproject([ev.clientX - rect.left, ev.clientY - rect.top]);
+    const clickedNode = findNodeAtLngLat(lngLat);
+    if (!clickedNode) return;
+
+    ev.stopImmediatePropagation();
+
+    if (!vd.originNode) {
+        vd.originNode = clickedNode;
+        window.showToast('📦 Origen fijado: ' + clickedNode.nombre + '. Ahora pincha el DESTINO');
+        copilot.speak(copilot.userName + ', origen fijado en ' + clickedNode.nombre + '. Pincha ahora dónde descargamos.');
+    } else {
+        const drv = vd.driver;
+        const orig = vd.originNode;
+        const dest = clickedNode;
+        window.visualDispatchState = { driver: null, originNode: null };
+
+        drv.autoLoop = true;
+        drv.loopA = orig.id;
+        drv.loopB = dest.id;
+
+        const firstStop = drv.cargo ? dest : orig;
+        dispatchDriver(drv, firstStop.coords, firstStop.nombre, null).then(() => {
+            showDriverRedRoute(drv);
+            if (window.rutavoySaveAll) window.rutavoySaveAll();
+        });
+
+        window.showToast('🚛 ' + drv.name + ' en marcha: ' + orig.nombre + ' ➔ ' + dest.nombre);
+        copilot.speak('Orden confirmada ' + copilot.userName + '. ' + drv.name + ' sale ahora hacia ' + firstStop.nombre + '.', true);
+    }
+}, true);
+
+// --- EJECUTAR COMPRA AUTOMÁTICA DE EMPRESAS/REFINERÍAS POR VOZ (BUY_COMPANY) ---
+window.buyPropertyById = function(targetId) {
+    const allProps = [...EMPRESAS_ANDALUCIA, ...REFINERIAS_ESPANA];
+    const prop = allProps.find(x => x.id === targetId);
+    if (!prop) return false;
+    if (prop.comprada) {
+        window.showToast('ℹ️ Ya eres propietario de ' + prop.nombre);
+        return true;
+    }
+    if (state.money < prop.precioCompra) {
+        window.showToast('❌ Saldo insuficiente (' + prop.precioCompra.toLocaleString('es-ES') + ' R$)');
+        copilot.speak(copilot.userName + ', no tenemos saldo suficiente para comprar ' + prop.nombre + '. Cuesta ' + prop.precioCompra.toLocaleString('es-ES') + ' R dólares.', true);
+        return false;
+    }
+
+    state.money -= prop.precioCompra;
+    prop.comprada = true;
+
+    // Iluminar su marcador cuadrado en el mapa como propiedad tuya
+    document.querySelectorAll('.node-badge').forEach(badge => {
+        if (badge.title === prop.nombre) badge.classList.add('owned');
+    });
+
+    renderLists();
+    if (window.rutavoySaveAll) window.rutavoySaveAll();
+    window.showToast('🏢 ¡Comprado: ' + prop.nombre + ' (-' + prop.precioCompra.toLocaleString('es-ES') + ' R$)!');
+    return true;
+};
+
+// Interceptar las acciones de Gemini para ejecutar BUY_COMPANY automáticamente
+const origGeminiAsk = gemini.ask.bind(gemini);
+gemini.ask = async function(userMessage, gameSnapshot) {
+    const res = await origGeminiAsk(userMessage, gameSnapshot);
+    if (res && Array.isArray(res.actions)) {
+        res.actions.forEach(act => {
+            if (act.type === 'BUY_COMPANY' && act.targetId) {
+                window.buyPropertyById(act.targetId);
+            }
+        });
+    }
+    return res;
+};
+
+
+// --- GUARDADO Y CARGA PERSISTENTE EN DISCO DURO (partida_guardada.json) ---
+let diskLoaded = false;
+
+window.rutavoySaveAll = function() {
+    if (!diskLoaded) return; // Nunca sobreescribir antes de terminar de leer el archivo del disco
+    try {
+        const snapshot = {
+            savedAt: Date.now(),
+            money: state.money,
+            gameMinutes: state.gameMinutes,
+            empresas: EMPRESAS_ANDALUCIA,
+            refinerias: REFINERIAS_ESPANA.map(r => ({ id: r.id, comprada: r.comprada, stockGasoil: r.stockGasoil })),
+            fleet: state.fleet.map(d => ({
+                name: d.name, coords: d.coords, status: d.status,
+                cargo: d.cargo, fuel: d.fuel, energy: d.energy, hunger: d.hunger,
+                coordsList: d.coordsList, routeIdx: d.routeIdx,
+                pendingAction: d.pendingAction, targetName: d.targetName,
+                autoLoop: Boolean(d.autoLoop), loopA: d.loopA || null, loopB: d.loopB || null
+            }))
+        };
+        localStorage.setItem('rutavoy_ceo_empire_v1', JSON.stringify(snapshot));
+        fetch('/api/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(snapshot) }).catch(() => {});
+    } catch (e) {}
+};
+
+(async function loadFromDisk() {
+    let data = null;
+    try {
+        const res = await fetch('/api/load');
+        if (res.ok) data = await res.json();
+    } catch (e) {}
+    if (!data) {
+        try { data = JSON.parse(localStorage.getItem('rutavoy_ceo_empire_v1') || 'null'); } catch (e) {}
+    }
+
+    if (data) {
+        if (typeof data.money === 'number') state.money = data.money;
+        if (typeof data.gameMinutes === 'number') state.gameMinutes = data.gameMinutes;
+
+        if (Array.isArray(data.empresas)) {
+            data.empresas.forEach(savedEmp => {
+                const existing = EMPRESAS_ANDALUCIA.find(x => x.id === savedEmp.id);
+                if (existing) {
+                    Object.assign(existing, savedEmp);
+                } else {
+                    EMPRESAS_ANDALUCIA.push(savedEmp);
+                    createSingleNodeMarker(savedEmp);
+                }
+            });
+        }
+        if (Array.isArray(data.refinerias)) {
+            data.refinerias.forEach(sr => {
+                const ref = REFINERIAS_ESPANA.find(x => x.id === sr.id);
+                if (ref) Object.assign(ref, sr);
+            });
+        }
+        if (Array.isArray(data.fleet) && state.fleet.length === 0) {
+            data.fleet.forEach(sd => {
+                hireNpcDriver(sd);
+                const lastDrv = state.fleet[state.fleet.length - 1];
+                if (lastDrv) {
+                    lastDrv.coordsList = sd.coordsList || [];
+                    lastDrv.routeIdx = sd.routeIdx || 0;
+                    lastDrv.pendingAction = sd.pendingAction || null;
+                    lastDrv.targetName = sd.targetName || '';
+                    lastDrv.autoLoop = Boolean(sd.autoLoop);
+                    lastDrv.loopA = sd.loopA || null;
+                    lastDrv.loopB = sd.loopB || null;
+                }
+            });
+        }
+        renderLists();
+        renderDriversPanel();
+    }
+    diskLoaded = true;
+    window.rutavoySaveAll();
+})();
+
+document.getElementById('btn-reset-save').onclick = async () => {
+    diskLoaded = false;
+    localStorage.clear();
+    await fetch('/api/save', { method: 'POST', body: 'null' }).catch(() => {});
+    location.reload();
+};
+
+// --- EDITOR DE POSICIÓN DE NODOS (BOTÓN MOVER EN FICHA) ---
+window.movingNodeTarget = null;
+
+// Registrar referencia directa de marcador en cada empresa, refinería y gasolinera
+const origMarkerAddTo = maplibregl.Marker.prototype.addTo;
+maplibregl.Marker.prototype.addTo = function(m) {
+    const res = origMarkerAddTo.call(this, m);
+    const el = this.getElement();
+    if (el && el.classList.contains('node-badge')) {
+        const ll = this.getLngLat();
+        const allNodes = [...EMPRESAS_ANDALUCIA, ...REFINERIAS_ESPANA, ...AREAS_SERVICIO];
+        const match = allNodes.find(n => Math.abs(n.coords[0] - ll.lng) < 0.0005 && Math.abs(n.coords[1] - ll.lat) < 0.0005);
+        if (match) match._marker = this;
+    }
+    return res;
+};
+
+function injectMoveButton(nodeObj) {
+    const body = document.getElementById('insp-body');
+    if (!body || !nodeObj) return;
+    const moveBtn = document.createElement('button');
+    moveBtn.className = 'btn-warning';
+    moveBtn.style.marginTop = '8px';
+    moveBtn.textContent = '📍 MOVER ubicación en el mapa';
+    moveBtn.onclick = () => {
+        window.movingNodeTarget = nodeObj;
+        map.getCanvas().style.cursor = 'crosshair';
+        window.showToast('📍 Pincha en el mapa dónde quieres colocar: ' + nodeObj.nombre);
+        copilot.speak('Pincha en el mapa la nueva ubicación para ' + nodeObj.nombre + '.', true);
+    };
+    body.appendChild(moveBtn);
+}
+
+// Envolver los 3 inspectores (Empresas, Refinerías y Gasolineras) para mostrar siempre el botón MOVER
+const prevCompInsp = openCompanyInspector;
+openCompanyInspector = function(emp) { prevCompInsp(emp); injectMoveButton(emp); };
+
+const prevRefInsp = openRefineryInspector;
+openRefineryInspector = function(ref) { prevRefInsp(ref); injectMoveButton(ref); };
+
+const prevStInsp = openStationInspector;
+openStationInspector = function(st) { prevStInsp(st); injectMoveButton(st); };
+
+// Capturar el clic en el mapa cuando estamos moviendo una empresa
+window.addEventListener('pointerdown', (ev) => {
+    if (!window.movingNodeTarget) return;
+    const mapBox = document.getElementById('map');
+    const rect = mapBox.getBoundingClientRect();
+    if (ev.clientY < rect.top) return;
+
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+
+    const ll = map.unproject([ev.clientX - rect.left, ev.clientY - rect.top]);
+    const target = window.movingNodeTarget;
+    target.coords = [ll.lng, ll.lat];
+    if (target._marker) target._marker.setLngLat(target.coords);
+
+    window.movingNodeTarget = null;
+    map.getCanvas().style.cursor = '';
+
+    if (window.rutavoySaveAll) window.rutavoySaveAll();
+    window.showToast('✅ ' + target.nombre + ' reubicada y guardada');
+    copilot.speak(target.nombre + ' movida a su nueva ubicación.', true);
+}, true);
+
+// --- REPARACIÓN VISUAL INSTANTÁNEA AL MOVER EMPRESAS ---
+// Mapear todos los marcadores existentes en el mapa con su objeto correspondiente
+window.allMapMarkersList = window.allMapMarkersList || [];
+const origSetLngLat = maplibregl.Marker.prototype.setLngLat;
+maplibregl.Marker.prototype.setLngLat = function(lngLat) {
+    if (!window.allMapMarkersList.includes(this)) window.allMapMarkersList.push(this);
+    return origSetLngLat.call(this, lngLat);
+};
+
+// Reemplazar captura de movimiento para desplazar físicamente el marcador en el mapa
+window.addEventListener('pointerdown', (ev) => {
+    if (!window.movingNodeTarget) return;
+    const mapBox = document.getElementById('map');
+    const rect = mapBox.getBoundingClientRect();
+    if (ev.clientY < rect.top) return;
+
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+
+    const target = window.movingNodeTarget;
+    const oldCoords = [...target.coords];
+    const ll = map.unproject([ev.clientX - rect.left, ev.clientY - rect.top]);
+    const newCoords = [ll.lng, ll.lat];
+    target.coords = newCoords;
+
+    // Buscar el marcador en el mapa por referencia directa o por coincidencia con su coordenada anterior
+    let moved = false;
+    if (target._marker) {
+        target._marker.setLngLat(newCoords);
+        moved = true;
+    } else {
+        for (const m of window.allMapMarkersList) {
+            const mPos = m.getLngLat();
+            if (Math.abs(mPos.lng - oldCoords[0]) < 0.001 && Math.abs(mPos.lat - oldCoords[1]) < 0.001) {
+                target._marker = m;
+                m.setLngLat(newCoords);
+                moved = true;
+                break;
+            }
+        }
+    }
+
+    // Si aún no estaba registrado, recargar estilo/marcador o crear uno nuevo en la nueva posición
+    if (!moved) {
+        location.reload();
+    }
+
+    window.movingNodeTarget = null;
+    map.getCanvas().style.cursor = '';
+
+    if (window.rutavoySaveAll) window.rutavoySaveAll();
+    window.showToast('✅ ' + target.nombre + ' movida y guardada');
+}, true);
+
+// Sincronizar posición visual de todos los marcadores con las coordenadas guardadas en disco
+setTimeout(() => {
+    if (!window.rutavoyNodeMarkers) return;
+    [...EMPRESAS_ANDALUCIA, ...REFINERIAS_ESPANA, ...AREAS_SERVICIO].forEach(item => {
+        if (window.rutavoyNodeMarkers[item.id]) {
+            window.rutavoyNodeMarkers[item.id].setLngLat(item.coords);
+        }
+    });
+}, 800);
+
+// --- REPINTADO LIMPIO E INSTANTÁNEO DE TODOS LOS ICONOS AL MOVER O CARGAR ---
+window.repaintAllNodeBadges = function() {
+    if (!window.rutavoyMap) return;
+    // Eliminar todos los marcadores de empresas/refinerías/gasolineras actuales (sin tocar los camiones)
+    document.querySelectorAll('.node-badge').forEach(el => {
+        const wrapper = el.closest('.maplibregl-marker');
+        if (wrapper) wrapper.remove();
+        else el.remove();
+    });
+
+    // Repintar Empresas (incluidas fundadas y nuevas cadenas)
+    EMPRESAS_ANDALUCIA.forEach(emp => {
+        const info = emp.code ? { code: emp.code, cls: emp.cls } : getNodeSigla(emp);
+        const el = document.createElement('div');
+        el.className = 'node-badge ' + info.cls + (emp.comprada ? ' owned' : '');
+        el.textContent = info.code;
+        el.onclick = (e) => { e.stopPropagation(); openCompanyInspector(emp); };
+        bindTooltip(el, () => '<h4>[' + info.code + '] ' + emp.nombre + '</h4><div class="tt-row"><span>📍 Zona:</span><b>' + emp.ciudad + '</b></div>');
+        new maplibregl.Marker({ element: el }).setLngLat(emp.coords).addTo(window.rutavoyMap);
+    });
+
+    // Repintar Refinerías
+    REFINERIAS_ESPANA.forEach(ref => {
+        const el = document.createElement('div');
+        el.className = 'node-badge cat-R' + (ref.comprada ? ' owned' : '');
+        el.textContent = 'R';
+        el.onclick = (e) => { e.stopPropagation(); openRefineryInspector(ref); };
+        bindTooltip(el, () => '<h4>[R] ' + ref.nombre + '</h4><div class="tt-row"><span>📍 Polo:</span><b>' + ref.ciudad + '</b></div>');
+        new maplibregl.Marker({ element: el }).setLngLat(ref.coords).addTo(window.rutavoyMap);
+    });
+
+    // Repintar Gasolineras
+    AREAS_SERVICIO.forEach(st => {
+        const el = document.createElement('div');
+        el.className = 'node-badge cat-G';
+        el.textContent = 'G';
+        el.onclick = (e) => { e.stopPropagation(); openStationInspector(st); };
+        bindTooltip(el, () => '<h4>[G] ' + st.nombre + '</h4><div class="tt-row"><span>📍 Zona:</span><b>' + st.ciudad + '</b></div>');
+        new maplibregl.Marker({ element: el }).setLngLat(st.coords).addTo(window.rutavoyMap);
+    });
+
+    // Repintar Bases BQ
+    if (typeof BASES_REMOLQUES !== 'undefined') {
+        BASES_REMOLQUES.forEach(bq => {
+            const el = document.createElement('div');
+            el.className = 'node-badge cat-BQ' + (bq.comprada ? ' owned' : '');
+            el.textContent = 'BQ';
+            new maplibregl.Marker({ element: el }).setLngLat(bq.coords).addTo(window.rutavoyMap);
+        });
+    }
+};
+
+// Repintar al terminar de cargar desde disco
+setTimeout(() => { window.repaintAllNodeBadges(); }, 900);
