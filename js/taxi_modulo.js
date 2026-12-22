@@ -57,8 +57,7 @@
         localStorage.setItem("rt_modo_activo", "camion");
         return;
       }
-      const modoGuardado = localStorage.getItem("rt_modo_activo");
-      if (modoGuardado !== "camion" && modoGuardado !== "taxi") {
+      if (new URLSearchParams(window.location.search).get("hud") !== "1") {
         mostrarSelector();
       }
     }
