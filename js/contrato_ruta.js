@@ -208,13 +208,13 @@
     const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y), vel = Number(ultimaTelemetria.vel_kmh || 0);
     if (isNaN(px) || isNaN(pz) || dest.x == null) return;
 
-    if ((distKmEts(px, pz, dest.x, dest.y) <= 1.3 || (ultimaTelemetria.viaje_listo && distKmEts(px, pz, dest.x, dest.y) <= 6)) && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
+    if ((distKmEts(px, pz, dest.x, dest.y) <= 1.3 || ((ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo) && distKmEts(px, pz, dest.x, dest.y) <= 6)) && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
       cobrando = true;
       const dano = Number(ultimaTelemetria.dano_carga || 0), vmax = Math.round(Number(ultimaTelemetria.vel_max_viaje || 85));
       try {
         const _estCad = window._rvCadenaActiva || null;
         const _esSoloRecogida = Boolean(_estCad && (_estCad.fase === 'recogida' || _estCad.fase === 'eligiendo_destino'));
-        const _kmViajeCheck = (typeof km !== 'undefined' && Number(km) > 0)
+        const _kmViajeCheck = Number(c.km || 0) > 0 ? Number(c.km) : (typeof km !== 'undefined' && Number(km) > 0)
           ? Number(km)
           : ((window._rvRutaTarifaFija && Number(window._rvRutaTarifaFija.km) > 0)
             ? Number(window._rvRutaTarifaFija.km)
