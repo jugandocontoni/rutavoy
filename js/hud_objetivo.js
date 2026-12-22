@@ -3,11 +3,11 @@
 (function () {
   var css = document.createElement("style");
   css.textContent = [
-    "#rt-objetivo{position:fixed;bottom:108px;left:50%;transform:translateX(-50%);z-index:2147482999;min-width:420px;max-width:92vw;padding:14px 20px;border-radius:18px;background:linear-gradient(160deg,rgba(15,23,42,.97),rgba(30,41,59,.94));border:1.5px solid #38bdf8;box-shadow:0 18px 50px rgba(0,0,0,.85),0 0 24px rgba(56,189,248,.25);color:#f8fafc;font:700 13px Segoe UI,sans-serif;text-align:center;backdrop-filter:blur(6px);}",
+    "#rt-objetivo{position:fixed;bottom:104px;left:12px;z-index:2147482999;min-width:0;max-width:330px;padding:8px 12px;border-radius:18px;background:linear-gradient(160deg,rgba(15,23,42,.97),rgba(30,41,59,.94));border:1.5px solid #38bdf8;box-shadow:0 18px 50px rgba(0,0,0,.85),0 0 24px rgba(56,189,248,.25);color:#f8fafc;font:700 13px Segoe UI,sans-serif;text-align:center;backdrop-filter:blur(6px);}",
     "#rt-objetivo .obj-tipo{font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:#7dd3fc;}",
-    "#rt-objetivo .obj-dest{font-size:20px;font-weight:900;margin:2px 0;}",
+    "#rt-objetivo .obj-dest{font-size:15px;font-weight:900;margin:2px 0;}",
     "#rt-objetivo .obj-det{font-size:12.5px;color:#cbd5e1;}",
-    "#rt-objetivo .obj-pago{font-size:18px;font-weight:900;color:#4ade80;}",
+    "#rt-objetivo .obj-pago{font-size:14px;font-weight:900;color:#4ade80;}",
     "#rt-objetivo .obj-saldo{font-size:11.5px;color:#94a3b8;margin-top:4px;}"
   ].join("\n");
   document.head.appendChild(css);
