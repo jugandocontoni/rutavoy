@@ -11,6 +11,14 @@
   // Envuelve rtHablarAhora para garantizar que SIEMPRE empieza por tu nombre
   const hablarOriginal = window.rtHablarAhora;
   window.rtHablarAhora = function(texto, forzar) {
+    const _claveVoz = String(texto || '').trim().toLowerCase();
+    if (/entrega completada|has cobrado|total ingresado|pago ingresado/.test(_claveVoz)) {
+      const _ult = Number(localStorage.getItem('rt_voz_entrega_ts') || 0);
+      const _ultTxt = localStorage.getItem('rt_voz_entrega_txt') || '';
+      if (_ultTxt === _claveVoz && Date.now() - _ult < 180000) return;
+      localStorage.setItem('rt_voz_entrega_ts', String(Date.now()));
+      localStorage.setItem('rt_voz_entrega_txt', _claveVoz);
+    }
     const nom = nombrePiloto();
     let msg = String(texto || '').trim();
     if (msg && !msg.toLowerCase().startsWith(nom.toLowerCase()) && !msg.toLowerCase().startsWith('hola ' + nom.toLowerCase())) {
