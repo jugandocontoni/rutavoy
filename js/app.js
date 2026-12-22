@@ -1246,7 +1246,7 @@ function subirFotoNodo(inp, codigo) {
 }
 function iconoCamion(hdg, color, modoForzado) {
   const esTaxi = modoForzado ? modoForzado === 'taxi' : /taxi\.html$/i.test(location.pathname);
-  const rot = Number(hdg || 0);
+  let _h = Number(hdg || 0); if (_h >= 0 && _h <= 1) _h = _h * 360; const rot = ((360 - _h) % 360);
   const svgTaxi = '<svg viewBox="0 0 40 64" width="20" height="32" style="transition:transform .35s linear;transform:rotate(' + rot + 'deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))">'
     + '<rect x="6" y="4" width="28" height="56" rx="10" fill="#facc15" stroke="#854d0e" stroke-width="2"/>'
     + '<rect x="10" y="14" width="20" height="12" rx="4" fill="#0f172a"/>'
