@@ -1155,7 +1155,7 @@ window.rtProponerRutaPorVoz = function(retrasoMs) {
     if (empresas.length < 2) return;
     const pos = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) ? ultimaTelemetria : (window.ultimaTelemetria || null);
     const origen = pos
-      ? empresas.slice().sort(function(a, b) { return distKmEts(pos.x, pos.y, a.x, a.y) - distKmEts(pos.x, pos.y, b.x, b.y); })[0]
+      ? empresas.slice().sort(function(a, b) { const py = (pos.z != null ? pos.z : pos.y); return distKmEts(pos.x, py, a.x, a.y) - distKmEts(pos.x, py, b.x, b.y); })[0]
       : empresas[0];
     const miId = (typeof perfil !== 'undefined' && perfil && perfil.id) ? perfil.id : null;
     const candidatas = empresas
@@ -1720,7 +1720,7 @@ async function procesarEntrega(v) {
           if (empresas.length < 2) return;
           const pos = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) ? ultimaTelemetria : (window.ultimaTelemetria || null);
           const origen = pos
-            ? empresas.slice().sort(function(a, b) { return distKmEts(pos.x, pos.y, a.x, a.y) - distKmEts(pos.x, pos.y, b.x, b.y); })[0]
+            ? empresas.slice().sort(function(a, b) { const py = (pos.z != null ? pos.z : pos.y); return distKmEts(pos.x, py, a.x, a.y) - distKmEts(pos.x, py, b.x, b.y); })[0]
             : empresas[0];
           const top = typeof window.rtNodosDemandaAlta === 'function' ? window.rtNodosDemandaAlta() : [];
           const destino = top.find(function(n) { return n && n.codigo !== origen.codigo; })
