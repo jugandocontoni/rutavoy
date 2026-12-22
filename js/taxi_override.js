@@ -69,7 +69,7 @@
 
   const st = document.createElement("style");
   st.textContent = [
-    "#rt-tx-bar{position:fixed !important;bottom:54px !important;left:50% !important;transform:translateX(-50%) !important;z-index:2147483000 !important;display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(15,23,42,.96);border:1.5px solid #facc15;box-shadow:0 8px 26px rgba(0,0,0,.78);font:700 12px Segoe UI,sans-serif;color:#f8fafc;white-space:nowrap;}",
+    "#rt-tx-bar{position:fixed !important;bottom:0 !important;left:0 !important;right:0 !important;z-index:2147483000 !important;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 8px;border-radius:0;background:rgba(15,23,42,.96);border:1.5px solid #facc15;box-shadow:0 8px 26px rgba(0,0,0,.78);font:700 11.5px Segoe UI,sans-serif;color:#f8fafc;white-space:nowrap;overflow-x:auto;} #rv-hud-viaje{display:none !important;}",
     "#rt-tx-bar button{padding:4px 10px;border-radius:999px;border:1px solid #334155;background:#111c32;color:#f8fafc;font:800 11.5px Segoe UI,sans-serif;cursor:pointer;}",
     "#rt-tx-bar .go{background:#facc15;color:#0f172a;border-color:#facc15;}",
     "#rt-tx-bar .hud{border-color:#38bdf8;color:#38bdf8;}",
