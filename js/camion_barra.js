@@ -91,9 +91,20 @@
       '<span id="rt-cm-info">🚛 Sin ruta: busca trabajo o coge carga en ETS2</span>' +
       '<button type="button" class="go" id="rt-cm-buscar">🚛 Buscar trabajo</button>' +
       '<button type="button" class="taxi" id="rt-cm-taxi">🚕 Modo TAXI</button>' +
-      '<button type="button" id="rt-cm-hud">🖥️ HUD</button>';
+       '<button type="button" id="rt-cm-hud">🖥️ HUD</button>' +
+      '<button type="button" id="rt-cm-cancelar" style="border-color:#ef4444;color:#fca5a5">✕ Cancelar ruta</button>';
     document.body.appendChild(bar);
     bar.querySelector("#rt-cm-buscar").onclick = buscarTrabajo;
+    bar.querySelector("#rt-cm-cancelar").onclick = function () {
+      localStorage.removeItem("rt_contrato_activo");
+      localStorage.removeItem("rt_destino_fijo");
+      localStorage.removeItem("rt_origen_fijo");
+      if (typeof quitarDestinoManual === "function") quitarDestinoManual();
+      cerrarTarjetas();
+      var info = document.getElementById("rt-cm-info");
+      if (info) info.textContent = "🚛 Sin ruta: busca trabajo o coge carga en ETS2";
+      if (typeof toast === "function") toast("Ruta cancelada", "ok");
+    };
     bar.querySelector("#rt-cm-hud").onclick = function () {
       window.open("index.html?hud=1&modo=camion", "rutavoy-hud", "width=1200,height=360");
     };
