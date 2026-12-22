@@ -965,6 +965,7 @@ function cargarNodosZona() {
   if (!map || !capaNodos) return;
   const b = map.getBounds(), z = map.getZoom();
   const s = b.getSouth(), n = b.getNorth(), w = b.getWest(), e = b.getEast(), filtrados = [], _coordsVistasZona = [];
+  const _claveZona = [z, filtroMapa, nodosCache.length, window.__rvSoloParadaTaxi ? 1 : 0, s.toFixed(1), n.toFixed(1), w.toFixed(1), e.toFixed(1)].join('|'); if (window.__rvUltimaZona === _claveZona) return; window.__rvUltimaZona = _claveZona;
 
   for (let i = 0; i < nodosCache.length; i++) {
     const a = nodosCache[i];
