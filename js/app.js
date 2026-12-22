@@ -1594,7 +1594,7 @@ sb.from('rt_radar').upsert({
           ? calcularRutasAlternativas(oxFijo, oyFijo, posX, posY)
           : null;
         if (_tramoSalida && _tramoSalida[0] && Array.isArray(_tramoSalida[0].latLngs) && _tramoSalida[0].latLngs.length) {
-          lineaSalida = L.polyline(_tramoSalida[0].latLngs, { color: '#38bdf8', weight: 3.5, opacity: 0.92 }).addTo(map);
+          /* una sola ruta amarilla */
         }
         const nomOrigPin = (origenViaje && origenViaje.nombre) ? origenViaje.nombre : 'Salida';
         const origPinIcon = iconoPinRuta('🚩 ' + esc(nomOrigPin), 'ap-orig-pin');
@@ -1620,16 +1620,6 @@ sb.from('rt_radar').upsert({
         const rutaRoja = est.excesoPeso;
 
         if (rutasCalculadas.length > 0 && capaRutasGps) {
-          // Primero dibujar rutas alternativas (clicables)
-          rutasCalculadas.forEach(function(r, idx) {
-            if (idx === rutaElegidaIdx) return;
-            const pAlt = L.polyline([ll].concat(r.latLngs).concat([llDest]), {
-              color: idx === 1 ? '#38bdf8' : '#a855f7', weight: 3.5, opacity: 0.50, dashArray: '6, 6'
-            }).addTo(capaRutasGps);
-            pAlt.bindTooltip('🔀 Ruta ' + (idx + 1) + ': ' + r.km + ' km' + (r.ferries ? ' (⛴️)' : '') + ' — Clic para elegir');
-            pAlt.on('click', function() { seleccionarRutaGps(idx); });
-          });
-          // Después dibujar la ruta seleccionada encima bien visible
           const pSel = L.polyline([ll].concat(rutaAct.latLngs).concat([llDest]), {
             color: rutaRoja ? '#ef4444' : '#facc15', weight: 4.5, opacity: 0.95
           }).addTo(capaRutasGps);
@@ -1655,7 +1645,7 @@ sb.from('rt_radar').upsert({
         if (typeof calcularPagoViaje === 'function' && _kmPago > 0 && est && typeof est === 'object') {
           Object.assign(est, calcularPagoViaje(_kmPago, d, infoFlota, dest));
         }
-        const pinTexto = false ? '' : est.excesoPeso ? '⛔ ' + esc(dest.nombre) + ' (EXCESO PESO)' : est.sinCombustible ? '⛽⛔ ' + esc(dest.nombre) + ' (NO LLEGA)' : '🎯 ' + esc(dest.nombre) + ' (+' + est.totalPro.toLocaleString('es-ES') + ' ' + M() + ')';
+        if (!window._rvPagoFijo || window._rvPagoFijo.cod !== dest.codigo) window._rvPagoFijo = { cod: dest.codigo, total: est.totalPro }; est.totalPro = window._rvPagoFijo.total; const pinTexto = false ? '' : est.excesoPeso ? '⛔ ' + esc(dest.nombre) + ' (EXCESO PESO)' : est.sinCombustible ? '⛽⛔ ' + esc(dest.nombre) + ' (NO LLEGA)' : '🎯 ' + esc(dest.nombre) + ' (+' + est.totalPro.toLocaleString('es-ES') + ' ' + M() + ')';
         const destPinIcon = iconoPinRuta(pinTexto, rutaRoja ? 'ap-dest-err' : 'ap-dest-pin');
         if (!markerDestino) { markerDestino = L.marker(llDest, { icon: destPinIcon, zIndexOffset: 1000 }).addTo(map); markerDestino.on('click', function() { abrirFichaNodo(dest.codigo); }); }
         else { markerDestino.setLatLng(llDest); markerDestino.setIcon(destPinIcon); }
@@ -2807,7 +2797,7 @@ async function tomarAlquilerJugador(alqId) {
       if (prevGpsX !== null && prevGpsY !== null && typeof distKmEts === 'function') {
         const saltoKm = distKmEts(prevGpsX, prevGpsY, cx, cy);
         const hayRuta = Boolean((typeof destinoManualCod !== 'undefined' && destinoManualCod) || tel.viaje_activo);
-        if (saltoKm > 25 && hayRuta) {
+        const _dtTel = Date.now() - (window._rvPrevTelTs || 0); window._rvPrevTelTs = Date.now(); if (saltoKm > 25 && hayRuta && _dtTel > 0 && _dtTel < 6000 && !document.hidden) {
           const cercaPuerto = Array.isArray(nodosCache) && nodosCache.some(function(n) {
             return String(n.cat || '').toUpperCase() === 'PUERTO' && n.x != null &&
               (distKmEts(prevGpsX, prevGpsY, n.x, n.y) <= 14 || distKmEts(cx, cy, n.x, n.y) <= 14);
