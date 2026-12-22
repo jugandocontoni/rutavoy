@@ -709,7 +709,7 @@ async function cargarPerfil() {
   if (document.getElementById('ui-apodo')) document.getElementById('ui-apodo').textContent = perfil.apodo || '-';
   try { if (perfil && perfil.id) localStorage.setItem('rt_uid_taxi', perfil.id); } catch(_) {} document.getElementById('ui-saldo').textContent = Number(perfil.saldo || 0).toLocaleString('es-ES') + ' ' + M();
   document.getElementById('ui-ubic').textContent = perfil.ubicacion || 'MADRID';
-  document.getElementById('ui-camion').textContent = perfil.camion_actual || 'RENAULT_T';
+  if (!/taxi\.html$/i.test(location.pathname)) document.getElementById('ui-camion').textContent = perfil.camion_actual || 'RENAULT_T';
   const rachaActual = Number(perfil.racha_limpia || 0);
   const multRacha = 1 + Math.min(0.50, rachaActual * 0.05);
   if (document.getElementById('ui-racha')) document.getElementById('ui-racha').textContent = '0';
