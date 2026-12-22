@@ -1,0 +1,19 @@
+Cómo se juega a RUTAVOY CEO.
+
+Bienvenido, jefe. En el modo CEO no conduces tú: mandas tú. Es tu imperio de transporte en el mapa real, sin necesidad de abrir Euro Truck Simulator. Tu objetivo es sencillo de decir y divertido de conseguir: ganar dinero moviendo materiales entre empresas, contratar chóferes, comprar o fundar empresas y hacer crecer tu imperio poco a poco.
+
+Primero, tu dinero. Si entras con tu cuenta de RUTAVOY, tu capital de CEO es tu saldo de RUTAVOY, el mismo que usas en camión y en taxi. Lo que ganas aquí suma a ese saldo, y lo que gastas aquí sale de ese saldo. Por eso conviene empezar con rutas pequeñas y no gastar todo de golpe.
+
+Paso uno: contrata tu primer chófer. Pulsa el botón Contratar Chófer NPC. Comprar el camión y contratar al conductor cuesta treinta y ocho mil R dólares. A partir de ahí, ese chófer trabaja para ti: carga, conduce por carreteras reales, entrega y vuelve a por más.
+
+Paso dos: mándale a trabajar. Para probar, lo mejor es una ruta pequeña, de entre cincuenta y doscientos kilómetros. Toca la tarjeta de tu chófer y pulsa el botón Ruta pequeña. También puedes decirlo por voz: ruta pequeña. El juego buscará una empresa que produzca un material cerca y otra empresa que lo necesite. Tu chófer irá a cargar, llevará la mercancía y, al entregar, cobrarás según los kilómetros y el material. Al cargar se descuenta el coste del material, así que el beneficio es lo que cobras al entregar menos lo que te costó la carga.
+
+Paso tres: entiende las empresas, porque tienen vida propia. Cada empresa fabrica o almacena un material, necesita otros materiales para trabajar, paga gastos de personal, energía y mantenimiento, y gana dinero vendiendo lo que produce. Si pinchas una empresa, verás su ficha: cuánto stock tiene, qué necesita, cuánto consume, a qué precio compra y vende, sus gastos, sus ingresos y su balance por hora. Si una empresa se queda sin el material que necesita, su demanda sube y paga mejor por la entrega. A la izquierda tienes el panel Demanda ahora, que te dice quién necesita qué, desde dónde sale y cuánto podrías cobrar. Esa es la clave del juego: llevar cada material a quien más lo necesita.
+
+Paso cuatro: controla el tiempo. Arriba tienes las velocidades: uno, seis, veinte y cincuenta. A velocidad normal todo va tranquilo. A cincuenta, el reloj, los camiones, la producción y el consumo van cincuenta veces más rápido, ideal para probar en pocos minutos cómo una empresa se queda sin material y salta la demanda. Cuando quieras jugar en serio, vuelve a una velocidad baja.
+
+Paso cinco: crece. Con lo que ganes, contrata más chóferes y compra empresas, refinerías y gasolineras, o funda tu propia empresa con el botón Fundar Empresa y pincha una parcela en el mapa. Si una empresa es tuya, su balance va a tu saldo: si fabrica bien y tiene materiales, te da dinero; si se queda parada, te cuesta. Por eso lo ideal es tener la cadena completa: quien produce, quien transporta y quien consume.
+
+Y recuerda que puedes mandar por voz. Pulsa Hablar o di órdenes como: ruta pequeña, preparar camión o contratar chófer. También tienes el botón Tutorial para repasar los primeros pasos cuando quieras.
+
+En resumen: contrata un chófer, haz rutas pequeñas, mira la demanda, entrega donde más paguen y reinvierte en más chóferes y empresas. Tu imperio sigue trabajando aunque cierres, y al volver verás lo que ha pasado. Buena gestión, jefe, y a por el imperio.
