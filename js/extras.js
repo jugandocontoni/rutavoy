@@ -92,7 +92,7 @@ window._rtInitUI = function() {
     
     
   }
-  const btnSeguir = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('Seguir mi camión'));
+  const btnSeguir = Array.from(document.querySelectorAll('button')).find(b => (b.textContent || '').includes('Seguir mi'));
   const barra = btnSeguir ? btnSeguir.parentElement : null;
   if (barra && !document.getElementById('btn-toggle-voz')) {
     const bVoz = document.createElement('button'); bVoz.id = 'btn-toggle-voz'; bVoz.type = 'button';
@@ -362,7 +362,7 @@ window._rtInitUI = function() {
 /* ===== CABINA GPS: MENÚS ÍNDICE Y BARRA HUD INFERIOR ===== */
 (function() {
   function getBarraFiltros() {
-    const b = Array.from(document.querySelectorAll('button')).find(x => (x.textContent || '').includes('Seguir mi camión'));
+    const b = Array.from(document.querySelectorAll('button')).find(x => (x.textContent || '').includes('Seguir mi'));
     return b ? b.parentElement : null;
   }
 
@@ -712,7 +712,7 @@ setInterval(function() {
         if (a === 'indice' || a === 'cargas') { const sb = document.querySelector('aside.sidebar'); if (sb) sb.classList.toggle('rv-drawer-open'); }
         else if (a === 'indmapa') { const tb = document.querySelector('.map-toolbar'); if (tb) { tb.classList.toggle('rv-mob-filtros-on'); } else { pulsarBoton('ÍNDICE DEL MAPA'); } }
         else if (a === 'cargas') pulsarBoton('Cargas / Destino');
-        else if (a === 'seguir') pulsarBoton('Seguir mi camión');
+        else if (a === 'seguir') pulsarBoton('Seguir mi');
         else if (a === 'inst') pulsarBoton('INSTRUCCIONES');
         else if (a === 'voz') pulsarBoton('Voz:');
         else if (a === 'copi') pulsarBoton('Copiloto');

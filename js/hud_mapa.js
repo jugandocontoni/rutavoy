@@ -1,6 +1,6 @@
 /* ===== HUD MAPA (PARTE 1: MENÚS DESPLEGABLES) ===== */
 window._rtBarraFiltros = function() {
-  const b = Array.from(document.querySelectorAll('button')).find(x => (x.textContent || '').includes('Seguir mi camión'));
+  const b = Array.from(document.querySelectorAll('button')).find(x => (x.textContent || '').includes('Seguir mi'));
   return b ? b.parentElement : null;
 };
 
@@ -19,7 +19,7 @@ window._rtCrearMenusMapa = function() {
   topDiv.innerHTML =
     '<button type="button" id="btn-menu-indice" class="btn btn-cyan btn-sm" style="font-weight:800">📑 ÍNDICE ▾</button>' +
     '<button type="button" id="btn-menu-filtros" class="btn btn-gold btn-sm" style="font-weight:800">🗺️ ÍNDICE DEL MAPA ▾</button>' +
-    '<button type="button" id="btn-abrir-cargas" class="btn btn-dark btn-sm" style="font-weight:700;border:1px solid var(--gold)">📋 Cargas / Destino</button>';
+    '<button type="button" id="btn-abrir-cargas" class="btn btn-dark btn-sm" style="font-weight:700;border:1px solid var(--gold)">📋 ' + (/taxi\.html$/i.test(location.pathname) ? 'Carreras / Destino' : 'Cargas / Destino') + '</button>';
   document.body.appendChild(topDiv);
 
   const drop = document.createElement('div');
