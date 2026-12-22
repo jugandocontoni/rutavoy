@@ -22,7 +22,7 @@
       '</button>' +
       '</div></div>';
 
-    ov.querySelector("#rt-pick-camion").onclick = () => { localStorage.setItem("rt_modo_activo", "camion"); ov.remove(); };
+    ov.querySelector("#rt-pick-camion").onclick = () => { localStorage.setItem("rt_modo_activo", "camion"); if (/taxi\.html/.test(location.pathname)) { window.location.href = "index.html" + (new URLSearchParams(window.location.search).get("hud")==="1" ? "?hud=1&modo=camion" : "?modo=camion"); } else ov.remove(); };
     ov.querySelector("#rt-pick-taxi").onclick = () => { localStorage.setItem("rt_modo_activo", "taxi"); try { if (window.perfil && window.perfil.id) localStorage.setItem("rt_uid_taxi", window.perfil.id); } catch (_) {} window.location.href = "taxi.html" + (new URLSearchParams(window.location.search).get("hud")==="1" ? "?hud=1" : ""); };
     document.body.appendChild(ov);
   }
@@ -57,7 +57,7 @@
         localStorage.setItem("rt_modo_activo", "camion");
         return;
       }
-mostrarSelector();
+if (!/taxi\.html/.test(location.pathname) || new URLSearchParams(window.location.search).get("hud")==="1") mostrarSelector();
     }
   }, 500);
 })();
