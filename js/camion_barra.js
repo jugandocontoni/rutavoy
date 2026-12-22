@@ -85,7 +85,12 @@
         var desg = (typeof perfil !== "undefined" && perfil) ? Math.round(Number(perfil.desgaste_acum || 0) * 10) / 10 : 0;
         var comb = (typeof ultimaTelemetria !== "undefined" && ultimaTelemetria && ultimaTelemetria.comb_l != null) ? Math.round(Number(ultimaTelemetria.comb_l)) : null;
         var saldo = (typeof perfil !== "undefined" && perfil && perfil.saldo != null) ? Number(perfil.saldo).toLocaleString("es-ES") : "-";
-        info.textContent = "🔧 Desgaste " + desg + "% · ⛽ " + (comb == null ? "-" : comb + " L") + " · 💰 " + saldo + " R$" + ((c && c.destinoNom) ? " · Pago ruta +" + Number(c.pago || 0).toLocaleString("es-ES") + " R$" : " · Sin ruta");
+        var kmEts = (typeof ultimaTelemetria !== "undefined" && ultimaTelemetria && Number(ultimaTelemetria.ruta_gps_km || 0) > 0) ? Math.round(Number(ultimaTelemetria.ruta_gps_km)) : null;
+        if (kmEts !== null && kmEts <= 10 && c && c.destinoNom && localStorage.getItem("rt_aviso_10km") !== c.destinoCod) {
+          localStorage.setItem("rt_aviso_10km", c.destinoCod);
+          if (window.rtHablarAhora) window.rtHablarAhora("Quedan 10 kilómetros para llegar a " + c.destinoNom + ". Prepárate para entregar.", true);
+        }
+        info.innerHTML = (kmEts !== null ? '<span style="color:' + (kmEts <= 10 ? "#4ade80" : "#facc15") + ';font-weight:900">🧭 ' + kmEts + ' km a destino</span> · ' : "") + "🔧 Desgaste " + desg + "% · ⛽ " + (comb == null ? "-" : comb + " L") + " · 💰 " + saldo + " R$" + ((c && c.destinoNom) ? " · Pago ruta +" + Number(c.pago || 0).toLocaleString("es-ES") + " R$" : " · Sin ruta");
       }
       return;
     }
