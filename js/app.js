@@ -1647,7 +1647,7 @@ sb.from('rt_radar').upsert({
             const act = idx === rutaElegidaIdx;
             return '<button type="button" class="btn btn-sm ' + (act ? 'btn-gold' : 'btn-dark') + '" onclick="seleccionarRutaGps(' + idx + ')">' + (idx === 0 ? '⭐ Ruta 1' : '🔀 Ruta ' + (idx + 1)) + ': ' + r.km + ' km' + (r.ferries ? ' ⛴️' : '') + '</button>';
           }).join('') + '</div>' : '') +    
-(esManual ? '<div style="background:rgba(56,189,248,0.12);border:1px solid #38bdf8;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:11.5px;color:#bae6fd">💡 <b>Ruta GPS fijada:</b> coge una carga en ETS2 hacia este destino para cobrarla al entregar.</div>' : '') + '<div class="calc-box">' +
+(esManual && !/taxi\.html$/i.test(location.pathname) ? '<div style="background:rgba(56,189,248,0.12);border:1px solid #38bdf8;border-radius:8px;padding:6px 8px;margin:6px 0;font-size:11.5px;color:#bae6fd">💡 <b>Ruta GPS fijada:</b> coge una carga en ETS2 hacia este destino para cobrarla al entregar.</div>' : '') + (/taxi\.html$/i.test(location.pathname) ? '<div class="calc-box" style="display:none">' : '<div class="calc-box">') +
             '<div class="calc-row"><span>Tarifa base ×' + infoFlota.mult.toFixed(1) + '</span><b>' + est.pagoBase.toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
             (est.bonusRacha ? '<div class="calc-row"><span>🔥 Racha Limpia (' + Number(perfil.racha_limpia || 0) + ')</span><b>+' + est.bonusRacha.toLocaleString('es-ES') + ' ' + M() + '</b></div>' : '') +
             '<div class="calc-row"><span>🤝 Bonus propiedad de jugador (+' + Math.round((est.pctPiloto || 0.20) * 100) + '%)</span><b>+' + (est.bonusDueno + est.bonusCaliente).toLocaleString('es-ES') + ' ' + M() + '</b></div>' +
@@ -1656,7 +1656,7 @@ sb.from('rt_radar').upsert({
           '</div>';
       } else {
         if (markerDestino) { map.removeLayer(markerDestino); markerDestino = null; }
-        rutaEl.innerHTML = (enRuta && origenViaje) ? '🚛 Salida: <b>' + esc(origenViaje.nombre) + '</b>' : '<small style="color:var(--muted)">Coge una carga en ETS2 o fija un destino.</small>';
+        rutaEl.innerHTML = (enRuta && origenViaje) ? '🚛 Salida: <b>' + esc(origenViaje.nombre) + '</b>' : '<small style="color:var(--muted)">' + (/taxi\.html$/i.test(location.pathname) ? 'Pide una carrera para empezar.' : 'Coge una carga en ETS2 o fija un destino.') + '</small>';
       }
     }
 
