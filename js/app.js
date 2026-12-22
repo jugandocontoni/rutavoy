@@ -797,6 +797,14 @@ async function cargarCacheNodos(forzar) {
     }
   }
 
+  const _porPos = new Map();
+  nodosCache.forEach(function(a) {
+    const k = (a.cat || '') + '|' + Math.round(Number(a.x) * 10) + '|' + Math.round(Number(a.y) * 10);
+    const prev = _porPos.get(k);
+    const esReal = /_REAL_/.test(String(a.codigo || ''));
+    if (!prev || (esReal && !/_REAL_/.test(String(prev.codigo || '')))) _porPos.set(k, a);
+  });
+  nodosCache = Array.from(_porPos.values());
   nodosMap = {};
   nodosCache.forEach(function(a) { const k = String(a.codigo || '').toUpperCase().trim(); a.codigo = k; nodosMap[k] = a; });
   const estCache = await idbLeer(CACHE_ESTADOS_KEY);
