@@ -380,6 +380,7 @@ function esc(str) { return String(str ?? '').replace(/[&<>"']/g, function(c) { r
 function argEnc(str) { return 'decodeURIComponent(\'' + encodeURIComponent(String(str ?? '')) + '\')'; }
 function linkPiloto(apodo) { return '<button type="button" class="btn-link" onclick="abrirFichaPiloto(' + argEnc(apodo || '') + ')">' + esc(apodo || 'Conductor') + '</button>'; }
 
+function nombreNodo(cod) { if (!cod) return ''; if (typeof nodosMap !== 'undefined' && nodosMap[cod]) return nodosMap[cod].nombre || cod; const alt = String(cod).replace('_REAL_', '_'); if (typeof nodosMap !== 'undefined' && nodosMap[alt]) return nodosMap[alt].nombre || cod; const suf = '_' + String(cod).split('_').pop(); const n = (typeof nodosCache !== 'undefined' && Array.isArray(nodosCache)) ? nodosCache.find(function(x){ return x.codigo && x.codigo.endsWith(suf); }) : null; return n ? (n.nombre || cod) : cod; }
 function distKmEts(x1, y1, x2, y2) {
   return (Math.hypot(Number(x2) - Number(x1), Number(y2) - Number(y1)) * 19) / 1000;
 }
@@ -708,7 +709,7 @@ async function cargarPerfil() {
   perfil = data; perfil.camiones = Array.isArray(perfil.camiones) ? perfil.camiones : [];
   if (document.getElementById('ui-apodo')) document.getElementById('ui-apodo').textContent = perfil.apodo || '-';
   try { if (perfil && perfil.id) localStorage.setItem('rt_uid_taxi', perfil.id); } catch(_) {} document.getElementById('ui-saldo').textContent = Number(perfil.saldo || 0).toLocaleString('es-ES') + ' ' + M();
-  document.getElementById('ui-ubic').textContent = (typeof nodosMap !== 'undefined' && nodosMap[perfil.ubicacion] && nodosMap[perfil.ubicacion].nombre) || perfil.ubicacion || 'MADRID';
+  document.getElementById('ui-ubic').textContent = nombreNodo(perfil.ubicacion) || 'MADRID';
   if (!/taxi\.html$/i.test(location.pathname)) document.getElementById('ui-camion').textContent = perfil.camion_actual || 'RENAULT_T';
   const rachaActual = Number(perfil.racha_limpia || 0);
   const multRacha = 1 + Math.min(0.50, rachaActual * 0.05);
@@ -1494,7 +1495,7 @@ async function leerSimulador() {
     if (cercanoActual && cercanoActual.ap) {
       const apA = cercanoActual.ap;
       ubicLiveTxt = '📍 Cerca de: <button type="button" class="btn-link" onclick="abrirFichaNodo(' + argEnc(apA.codigo) + ')"><b>' + esc(apA.nombre) + '</b></button> <small style="color:var(--muted)">(' + esc(apA.cat) + ' • ' + Math.round(cercanoActual.km) + ' km)</small>';
-      let rutaActivaTop = null; try { rutaActivaTop = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch(_) {} document.getElementById('ui-ubic').textContent = (rutaActivaTop && rutaActivaTop.origenNom && !/taxi\.html$/i.test(location.pathname)) ? rutaActivaTop.origenNom : ((typeof nodosMap !== 'undefined' && nodosMap[perfil.ubicacion] && nodosMap[perfil.ubicacion].nombre) || perfil.ubicacion || apA.nombre);
+      let rutaActivaTop = null; try { rutaActivaTop = JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null'); } catch(_) {} document.getElementById('ui-ubic').textContent = (rutaActivaTop && rutaActivaTop.origenNom && !/taxi\.html$/i.test(location.pathname)) ? rutaActivaTop.origenNom : (nombreNodo(perfil.ubicacion) || apA.nombre);
     }
 
     if (infoFlota && infoFlota.nave && infoFlota.nave.id) { const elCam = document.getElementById('ui-camion'); if (elCam) elCam.textContent = infoFlota.nave.id; } const camActivo = (perfil.camion_actual || 'RENAULT_T').toUpperCase();
@@ -1669,6 +1670,7 @@ sb.from('rt_radar').upsert({
 
 async function procesarEntrega(v) {
   if (/taxi\.html$/i.test(location.pathname)) return;
+  try { if (JSON.parse(localStorage.getItem('rt_contrato_activo') || 'null')) return; } catch (_) {} /* con contrato cobra solo contrato_ruta.js */
   const idViaje = `${v.x_ini}_${v.z_ini}_${v.x_fin}_${v.z_fin}_${v.km}_${v.dano}`;
   if (ultimoViajeProcesadoId === idViaje) return;
   ultimoViajeProcesadoId = idViaje;
