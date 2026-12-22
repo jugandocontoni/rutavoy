@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>RUTAVOY - Imperio Logístico y Economía Real en España</title>
+    <meta name="robots" content="noindex,nofollow">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div id="map"></div>
+
+    <header id="hud-top">
+        <div class="brand">RUTAVOY <span class="badge">DIRECTOR CEO</span></div>
+        <div class="stats-bar">
+            <div class="stat">💶 Capital: <strong id="ui-money">300.000 R$</strong></div>
+            <div class="stat">🕒 Reloj: <strong id="ui-time">08:30</strong></div>
+            <div class="stat">🚛 Conductores NPC: <strong id="ui-fleet-stat">0 activos</strong></div>
+            <div class="stat">🏭 Propiedades: <strong id="ui-props-stat">0</strong></div>
+        </div>
+        <div class="map-controls">
+            <div class="voice-bar">
+                <input type="text" id="input-username" value="Toni" title="Tu nombre">
+                <select id="select-mic" title="Micrófono"><option value="">🎤 Micro</option></select>
+                <div id="mic-meter"><div id="mic-level"></div></div>
+                <button id="btn-voice-mic" class="btn-mic">🎙️ Hablar [Espacio]</button>
+                <input type="text" id="input-text-cmd" placeholder="Orden escrita + Enter...">
+                <button id="btn-voice-mute" class="btn-secondary">🔊</button><button id="btn-gemini-key" class="btn-secondary" title="Conectar cerebro Gemini IA">🧠 IA</button>
+            </div>
+            <div class="speed-sim">
+                <button class="speed-btn active" data-mult="1">1x</button>
+                <button class="speed-btn" data-mult="3">3x</button>
+                <button class="speed-btn" data-mult="6">6x</button>
+            </div>
+            <button id="btn-build-mode" class="btn-warning-nav">🏗️ Fundar Empresa</button>
+            <button id="btn-fleet-modal" class="btn-primary">👥 Contratar Chófer NPC (<span id="ui-fleet-count">0</span>)</button>
+            <button id="btn-layer" class="btn-secondary">🛰️ Satélite</button>
+            <button id="btn-reset-save" class="btn-secondary" title="Reiniciar partida">🔄 Reset</button>
+        </div>
+    </header>
+
+    <aside id="hud-left">
+        <h3>👥 Tu Plantilla de Conductores NPC</h3>
+        <div id="active-drivers-panel">
+            <p class="hint">Aún no has contratado conductores. Pulsa <b>Contratar Chófer NPC</b> o di <i>"Preparar camión"</i>.</p>
+        </div>
+
+        <h3 style="margin-top:12px;">⛽ Gasolineras y Áreas (España)</h3>
+        <div id="station-list"></div>
+
+        <h3 style="margin-top:12px;">🏭 Empresas y Refinerías</h3>
+        <div id="company-list"></div>
+    </aside>
+
+    <aside id="company-inspector" class="hidden">
+        <div class="inspector-header">
+            <h3 id="insp-name">Detalle</h3>
+            <button id="btn-close-insp">✖</button>
+        </div>
+        <div id="insp-body"></div>
+    </aside>
+
+    <!-- Modal: Fundar Empresa -->
+    <div id="modal-build" class="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); align-items:center; justify-content:center; z-index:99999;">
+        <div class="modal-box" style="background:#0f172a; border:1px solid #475569; border-radius:12px; padding:22px; width:410px; box-shadow:0 20px 40px rgba(0,0,0,0.85);">
+            <h3>🏗️ Fundar Nueva Empresa en Terreno</h3>
+            <p class="hint" id="build-coords-label">Parcela</p>
+            <label>Nombre de tu empresa:</label>
+            <input type="text" id="build-name" placeholder="Ej. Transportes y Logística Toni S.L.">
+            <label>Sector de actividad:</label>
+            <select id="build-type">
+                <option value="aserradero">🪵 Aserradero (Produce Madera - 25.000 R$)</option>
+                <option value="fabrica">🏭 Fábrica Industrial (Madera -> Muebles - 50.000 R$)</option>
+                <option value="tienda">🏬 Centro Comercial / Tienda (Compra Muebles - 35.000 R$)</option>
+                <option value="almazara">🫒 Almazara / Granja (Produce Aceite - 40.000 R$)</option>
+            </select>
+            <div class="modal-actions">
+                <button id="btn-cancel-build" class="btn-secondary">Cancelar</button>
+                <button id="btn-confirm-build" class="btn-success" style="margin-top:0;">Construir Ahora</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Contratación de Chóferes NPC -->
+    <div id="modal-fleet" class="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); align-items:center; justify-content:center; z-index:99999;">
+        <div class="modal-box" style="width:480px;">
+            <div class="inspector-header">
+                <h3>👥 Agencia de Conductores NPC</h3>
+                <button id="btn-close-fleet">✖</button>
+            </div>
+            <p class="hint">Cada conductor gestiona solo su combustible, comidas y descansos en áreas de servicio, y obedece tus órdenes por voz.</p>
+            <button id="btn-buy-truck" class="btn-success">➕ Comprar Camión + Contratar Chófer NPC (38.000 R$)</button>
+            <div id="fleet-list" style="margin-top:12px;max-height:300px;overflow-y:auto;"></div>
+        </div>
+    </div>
+
+    <div id="map-tooltip" class="hidden"></div><div id="toast" class="hidden"></div>
+    <script type="module" src="js/app.js?v=280"></script>
+<script>
+(function() {
+    let isBuilding = false;
+    const btn = document.getElementById('btn-build-mode');
+    const modal = document.getElementById('modal-build');
+    const mapBox = document.getElementById('map');
+    if (!btn || !modal || !mapBox) return;
+
+    const toggleBuild = (active) => {
+        isBuilding = active;
+        btn.classList.toggle('active', active);
+        btn.textContent = active ? '📍 Pincha una parcela...' : '🏗️ Fundar Empresa';
+        mapBox.style.cursor = active ? 'crosshair' : '';
+        const canvas = mapBox.querySelector('canvas');
+        if (canvas) canvas.style.cursor = active ? 'crosshair' : '';
+    };
+
+    btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        toggleBuild(!isBuilding);
+    }, true);
+
+    window.addEventListener('dblclick', (e) => { if (isBuilding) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); window.addEventListener('pointerdown', (ev) => {
+        if (!isBuilding || modal.style.display === "flex") return;
+        const rect = mapBox.getBoundingClientRect();
+        if (ev.clientY < rect.top) return; // Ignorar clic en la barra superior
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+
+        let coords = [-4.78, 37.88];
+        if (window.rutavoyMap) {
+            const ll = window.rutavoyMap.unproject([ev.clientX - rect.left, ev.clientY - rect.top]);
+            coords = [ll.lng, ll.lat];
+        }
+        window.pendingParcelCoords = coords;
+        document.getElementById('build-coords-label').textContent = 'Parcela GPS: ' + coords[1].toFixed(5) + ', ' + coords[0].toFixed(5);
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+        modal.style.zIndex = '99999';
+    }, true);
+
+    document.getElementById('btn-cancel-build').onclick = () => {
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+        toggleBuild(false);
+    };
+
+    document.getElementById('btn-confirm-build').addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation();
+        const coords = window.pendingParcelCoords || [-4.78, 37.88];
+        const name = document.getElementById('build-name').value.trim() || 'Empresa Rutavoy';
+        const type = document.getElementById('build-type').value;
+        const presets = {
+            aserradero: { cost: 25000, sector: 'Madera', produce: 'Tablones de Madera', passive: 210 },
+            fabrica: { cost: 50000, sector: 'Industria del Mueble', produce: 'Muebles Terminados', necesita: 'Tablones de Madera', passive: 450 },
+            tienda: { cost: 35000, sector: 'Tienda Muebles', necesita: 'Muebles Terminados', passive: 330 },
+            almazara: { cost: 40000, sector: 'Almazara / Aceite', produce: 'Aceite de Oliva Virgen', passive: 380 }
+        };
+        const cfg = presets[type] || presets.fabrica;
+        if (window.rutavoyState && window.rutavoyState.money < cfg.cost) return alert('Saldo insuficiente');
+        if (window.rutavoyState) window.rutavoyState.money -= cfg.cost;
+
+                        const emp = { id: 'emp_' + Date.now(), nombre: name, ciudad: 'Parcela Propia', sector: cfg.sector, coords, precioCompra: cfg.cost, comprada: true, produce: cfg.produce || null, necesita: cfg.necesita || null, stock: 50, stockMateria: 20, stockProducto: 10, beneficioPasivoHora: cfg.passive };
+        if (window.rutavoyEmpresas) window.rutavoyEmpresas.push(emp);
+        if (window.rutavoyCreateNode) {
+            window.rutavoyCreateNode(emp);
+        } else if (window.rutavoyMap && window.maplibregl) {
+            const badge = document.createElement('div');
+            badge.className = 'node-badge cat-FM owned';
+            badge.textContent = type === 'aserradero' ? 'AS' : type === 'tienda' ? 'TM' : type === 'almazara' ? 'AL' : 'FM';
+            badge.title = name;
+            new maplibregl.Marker({ element: badge }).setLngLat(coords).addTo(window.rutavoyMap);
+        }
+        if (window.rutavoyRenderLists) window.rutavoyRenderLists(); if (window.repaintAllNodeBadges) window.repaintAllNodeBadges(); if (window.rutavoySaveAll) window.rutavoySaveAll();
+
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+        document.getElementById('build-name').value = '';
+        toggleBuild(false);
+        if (window.rutavoySpeak) window.rutavoySpeak('Empresa ' + name + ' construida.'); }, true);
+})();
+</script>
+<script>
+(async function(){
+  try{
+    const sb = window.supabase.createClient("https://dbpfmdxmssiwlcacctec.supabase.co","sb_publishable_EvCwe5H5O0okTMO-eiyXxw_-E1vWdx5");
+    const { data } = await sb.auth.getSession();
+    const user = data && data.session && data.session.user;
+    if(!user) return;
+    const { data: perfil } = await sb.from("rt_pilotos").select("apodo,saldo").eq("id", user.id).maybeSingle();
+    if(perfil){
+      const el=document.getElementById("ui-money");
+      if(el) el.textContent = Number(perfil.saldo||0).toLocaleString("es-ES")+" R$ (saldo RUTAVOY)";
+      const inp=document.getElementById("input-username");
+      if(inp && perfil.apodo) inp.value=perfil.apodo;
+      window._ceoSaldoRutavoy = Number(perfil.saldo||0);
+    }
+  }catch(e){ console.warn("CEO saldo", e); }
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
