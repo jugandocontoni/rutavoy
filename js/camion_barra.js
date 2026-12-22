@@ -81,6 +81,7 @@
     if (existente) {
       var info = document.getElementById("rt-cm-info");
       var c = null; try { c = JSON.parse(localStorage.getItem("rt_contrato_activo") || "null"); } catch (_) {}
+      if (info && !(c && c.destinoNom)) info.textContent = "🚛 Sin ruta: busca trabajo o coge carga en ETS2";
       if (info && c && c.destinoNom) info.textContent = "🚛 " + (c.origenNom || "") + " ➔ " + c.destinoNom + " · " + c.km + " km · +" + Number(c.pago || 0).toLocaleString("es-ES") + " R$";
       return;
     }
