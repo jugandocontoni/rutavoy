@@ -231,7 +231,9 @@
     const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y), vel = Number(ultimaTelemetria.vel_kmh || 0);
     if (isNaN(px) || isNaN(pz) || dest.x == null) return;
 
-    if ((distKmEts(px, pz, dest.x, dest.y) <= 1.3 || ultimaTelemetria.viaje_listo || (!ultimaTelemetria.viaje_activo && distKmEts(px, pz, dest.x, dest.y) <= 6)) && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
+    const _soltoCarga = window._rvTeniaCarga && !ultimaTelemetria.carga && !ultimaTelemetria.viaje_activo;
+    if (ultimaTelemetria.carga || ultimaTelemetria.viaje_activo) window._rvTeniaCarga = true;
+    if ((_soltoCarga || distKmEts(px, pz, dest.x, dest.y) <= 1.3 || ultimaTelemetria.viaje_listo || (!ultimaTelemetria.viaje_activo && distKmEts(px, pz, dest.x, dest.y) <= 6)) && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
       cobrando = true;
       const dano = Number(ultimaTelemetria.dano_carga || 0), vmax = Math.round(Number(ultimaTelemetria.vel_max_viaje || 85));
       try {
