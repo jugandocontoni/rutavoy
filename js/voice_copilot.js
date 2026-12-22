@@ -234,7 +234,7 @@ export class VoiceCopilot {
             this.wakeWindowUntil = 0; this.muteListenUntil = 0; this.lastSpokenFull = '';
           } else if (Date.now() < this.wakeWindowUntil) {
             this.wakeWindowUntil = 0; this.muteListenUntil = 0; this.lastSpokenFull = '';
-          } else if (/(zoom|acerca|aleja|amplia|reduce|(?:sigue|seguir|centra|enfoca)\s*(?:al|el|mi|a)?\s*(?:cami|taxi|tasi|coche|skoda|veh[ií]culo)|suelta\s*(?:al|el|mi)?\s*(?:cami|taxi|tasi|coche|skoda)|pedir\s+carrera|cancelar\s+carrera|mapa\s+libre|saldo|gasoil|combustible|desgaste|velocidad|desfija|centra|pagan m|demanda alta|cargas calientes|dame rutas|que rutas|qué rutas|propon ruta|propón ruta|^(?:si|sí|acepto|vale|vamos|uno|dos|tres|1|2|3|opcion\s*[123]|opción\s*[123]|la\s*(?:uno|dos|tres|1|2|3))\b)/i.test(cmd)) {
+          } else if (/(zoom|acerca|aleja|amplia|reduce|(?:sigue|seguir|centra|enfoca)\s*(?:al|el|mi|a)?\s*(?:cami|taxi|tasi|coche|skoda|veh[ií]culo)|suelta\s*(?:al|el|mi)?\s*(?:cami|taxi|tasi|coche|skoda)|pedir\s+carrera|cancelar\s+carrera|mapa\s+libre|jugadores|quien.*jugando|sigue\s+a\s+\w+|saldo|gasoil|combustible|desgaste|velocidad|desfija|centra|pagan m|demanda alta|cargas calientes|dame rutas|que rutas|qué rutas|propon ruta|propón ruta|^(?:si|sí|acepto|vale|vamos|uno|dos|tres|1|2|3|opcion\s*[123]|opción\s*[123]|la\s*(?:uno|dos|tres|1|2|3))\b)/i.test(cmd)) {
             this.wakeWindowUntil = 0; this.muteListenUntil = 0; this.lastSpokenFull = '';
           } else {
             if (this.inputCmd) this.inputCmd.value = '';

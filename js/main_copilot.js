@@ -4,7 +4,7 @@ window.rtActivarSeguimientoMapa = function() {
   if (typeof window.rtFijarSeguimiento === 'function') window.rtFijarSeguimiento(true);
 };
 import { buscarEnBaseConocimiento } from './copilot_kb.js';
-import { VoiceCopilot } from './voice_copilot.js?v=20261222154200';
+import { VoiceCopilot } from './voice_copilot.js?v=20261222202500';
 import { GeminiBrain } from './gemini_brain.js?v=20261216154805';
 import { CopilotMemory } from './copilot_memory.js';
 const mem = new CopilotMemory();
@@ -577,6 +577,21 @@ function respaldoLocalRutavoy(texto, ctx) {
   if (/(sigue al camion|sigue al camión|sigue mi camion|sigue mi camión|seguir camion|seguir camión|activa seguimiento|activar seguimiento|no me pierdas)/.test(t)) {
     return { speech: 'Seguimiento activado, te sigo en el GPS.', actions: [{ type: 'SEGUIR_CAMION', activar: true }] };
   }
+  if (/(quien (esta|está) jugando|jugadores en ruta|ver jugadores|cuantos jugadores|cuántos jugadores|quien hay en el mapa|quién hay en el mapa)/.test(t)) {
+    const lista = Object.values(window._rvRadarJugadores || {});
+    const yo = window._rvYoEnRadar ? ' Tú también apareces en ruta.' : '';
+    if (!lista.length) return { speech: 'Ahora mismo no hay otros jugadores en ruta en el mapa.' + yo, actions: [] };
+    return { speech: 'Hay ' + lista.length + (lista.length === 1 ? ' jugador' : ' jugadores') + ' en ruta: ' + lista.map(function(j) { return (j.apodo || 'jugador') + (j.modo === 'taxi' ? ' en taxi' : ' en camión'); }).join(', ') + '.' + yo, actions: [] };
+  }
+  const mSeguir = t.match(/(?:sigue|seguir|centra en|enfoca a)\s+(?:a\s+)?([a-z0-9_.-]{2,30})$/);
+  if (mSeguir && !/(camion|taxi|coche|skoda|vehiculo)/.test(mSeguir[1])) {
+    const buscado = mSeguir[1].trim();
+    const lista = Object.values(window._rvRadarJugadores || {});
+    const j = lista.find(function(x) { return String(x.apodo || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') === buscado; }) ||
+              lista.find(function(x) { return String(x.apodo || '').toLowerCase().includes(buscado); });
+    if (j && typeof window.rtSeguirJugador === 'function') { window.rtSeguirJugador(j.piloto_id); return { speech: 'Siguiendo a ' + (j.apodo || 'ese jugador') + ' en el mapa.', actions: [] }; }
+    return { speech: 'No veo a ' + buscado + ' en ruta ahora mismo.', actions: [] };
+  }
   if (/(marca|marcame|márcame|filtra|solo|muestra|ensena|enseña|pon|ponme|ver|dame)\s+(?:solo\s+|las\s+|los\s+)?(gasolineras|empresas|talleres|mis propiedades|mis nodos|con dueno|con dueño|todos|todo)/.test(t)) {
     const mapF = { gasolineras: 'GASOLINERA', empresas: 'EMPRESA', talleres: 'TALLER', 'mis propiedades': 'MIOS', 'mis nodos': 'MIOS', 'con dueno': 'DUENO', 'con dueño': 'DUENO', todos: 'TODOS' };
     const clave = Object.keys(mapF).find(k => t.includes(k)) || 'TODOS'; if (clave === 'TODOS') return { speech: 'Mostrando todos los puntos en el mapa.', actions: [{ type: 'FILTRAR_MAPA', filtro: 'TODOS' }] };
@@ -598,7 +613,7 @@ function respaldoLocalRutavoy(texto, ctx) {
     return { speech: `Para llegar a ${contrato.destinoNom} te quedan unos ${h > 0 ? h + ' horas y ' + m + ' minutos' : m + ' minutos'}.`, actions: [] };
   }
   if (/(velocidad|combustible|gasoil|litros|autonomia|autonomía)/.test(t)) {
-    if (typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return { speech: 'El puente de telemetría no está conectado ahora mismo.', actions: [] };
+    if (typeof ultimaTelemetria === 'undefined' || !ultimaTelemetria) return { speech: window.rtEsMovilTablet ? 'En modo espectador no tengo tu velocidad hasta que aparezcas en ruta desde el PC.' : 'El puente de telemetría no está conectado ahora mismo.', actions: [] };
     return { speech: `Vas a ${Math.round(Number(ultimaTelemetria.vel_kmh || 0))} kilómetros por hora y te quedan ${Math.round(Number(ultimaTelemetria.comb_l || 0))} litros de gasoil.`, actions: [] };
   }
   if (/(mis propiedades|que tengo comprado|qué tengo comprado|cuantas propiedades|cuántas propiedades)/.test(t)) {
