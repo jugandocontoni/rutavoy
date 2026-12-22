@@ -77,7 +77,13 @@
       cerrarTarjetas();
       return;
     }
-    if (document.getElementById("rt-cm-bar")) return;
+    var existente = document.getElementById("rt-cm-bar");
+    if (existente) {
+      var info = document.getElementById("rt-cm-info");
+      var c = null; try { c = JSON.parse(localStorage.getItem("rt_contrato_activo") || "null"); } catch (_) {}
+      if (info && c && c.destinoNom) info.textContent = "🚛 " + (c.origenNom || "") + " ➔ " + c.destinoNom + " · " + c.km + " km · +" + Number(c.pago || 0).toLocaleString("es-ES") + " R$";
+      return;
+    }
     var bar = document.createElement("div");
     bar.id = "rt-cm-bar";
     bar.innerHTML =
