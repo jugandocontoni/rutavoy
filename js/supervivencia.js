@@ -71,14 +71,14 @@
     if (litros === 0) litrosYaCobrados = 0;
     const ptsRep = Number(ultimaTelemetria.puntos_reparados || 0);
     if (ptsRep === 0) puntosYaReparados = 0;
-    else if (ptsRep > 1 && ptsRep > puntosYaReparados && vel > 5) {
+    else if (ptsRep > 0 && ptsRep > puntosYaReparados) {
       const diffRep = Number((ptsRep - puntosYaReparados).toFixed(1));
       puntosYaReparados = ptsRep;
-      const { data: dRep, error: eRep } = window._rvPermitirReparacionAuto ? (window._rvPermitirReparacionAuto = false, await sb.rpc('rt_registrar_reparacion', { p_puntos: diffRep, p_x: ultimaTelemetria.x, p_y: ultimaTelemetria.z ?? ultimaTelemetria.y ?? 0 })) : { data: null, error: null };
+      const { data: dRep, error: eRep } = await sb.rpc('rt_reparar_taller', { p_nodo_codigo: null, p_pct_reparado: null });
       if (!eRep && dRep && dRep.ok) {
         localStorage.setItem('rt_ultima_rev_odo', String(ultimaTelemetria.odometro_km || 0)); avisoOdometroHecho = false;
-        toast('🔧 Taller (' + dRep.taller + '): -' + dRep.coste + ' ' + M(), 'warn');
-        window.rtHablarAhora('Reparación en taller registrada.', true);
+        toast('🔧 Camión reparado al máximo en RUTAVOY: -' + dRep.coste + ' ' + M(), 'warn');
+        window.rtHablarAhora('Camión reparado al máximo. Te he cobrado ' + dRep.coste + ' R$ según el desgaste.', true);
         if (typeof cargarPerfil === 'function') await cargarPerfil();
       }
     }
