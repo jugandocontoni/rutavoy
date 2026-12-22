@@ -20,6 +20,69 @@ window.getDistanceMeters = function([lon1, lat1], [lon2, lat2]) {
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 };
 
+
+// --- ECONOMÍA CEO RENTABLE + BASE DEL CHÓFER ---
+// Antes: pago 600+km*pagoKm NO cubria el coste de carga (Baena->Granada:
+// 78,8 km, pago 2.491 R$ contra 3.800 R$ de carga = perder en bucle).
+// Ahora el ingreso cubre carga + gastos (combustible, sueldo, comida,
+// ida cargado y vuelta vacio) + margen segun material y demanda.
+window.ceoBasePorDefecto = function() { return { nombre: 'Córdoba', coords: [-4.7945, 37.8565] }; };
+window.ceoBaseDe = function(driver) {
+    if (state.baseJugador) { if (driver) driver.base = state.baseJugador; return state.baseJugador; }
+    if (!driver.base || !Array.isArray(driver.base.coords)) driver.base = window.ceoBasePorDefecto();
+    return driver.base;
+};
+window.ceoNombreBase = function() { const b = state.baseJugador; return b ? (b.nombreBase || ('Base de ' + b.nombre)) + ' (' + b.nombre + ')' : 'Córdoba'; };
+window.ceoCreditoRestante = function() { return Math.min(state.creditoInicial || 300000, Math.max(0, state.money)); };
+window.ceoSaldoTransferible = function() { return Math.max(0, state.money - (state.creditoInicial || 300000)); };
+window.ceoCosteCarga = function(emp) {
+    if (!emp) return 4200;
+    if (emp.buyCost) return emp.buyCost;
+    const prod = emp.produce || '';
+    return prod.includes('Mueble') ? 5800 : prod.includes('Aceite') ? 5400 : 4200;
+};
+window.ceoGastosViaje = function(km) { return Math.round(180 + 9.2 * Math.max(0, km || 0)); };
+window.ceoEstimacionRuta = function(a, b) {
+    if (!a || !b) return null;
+    const km = window.getDistanceMeters(a.coords, b.coords) / 1000;
+    const costeCarga = window.ceoCosteCarga(a);
+    const pagoKm = a.pagoKm || 24;
+    const demanda = window.ceoDemandaMult ? window.ceoDemandaMult(a.produce) : 1;
+    const ingreso = Math.round(costeCarga + 350 + km * Math.max(10, pagoKm * 0.55) * demanda);
+    const gastos = window.ceoGastosViaje(km);
+    return { km, costeCarga, gastos, ingreso, beneficio: ingreso - costeCarga - gastos, demanda };
+};
+window.ceoPagoEntrega = function(cargo, kmRuta, destino) {
+    const costeCarga = (cargo && cargo.costeCarga) || 4200;
+    const pagoKm = (cargo && cargo.pagoKmBase) || (cargo && cargo.pagoKm) || 24;
+    const demanda = (window.ceoDemandaMult && cargo && cargo.material) ? window.ceoDemandaMult(cargo.material) : 1;
+    return Math.round(costeCarga + 350 + Math.max(0, kmRuta || 0) * Math.max(10, pagoKm * 0.55) * demanda);
+};
+window.ceoVolverABase = function(driver, motivo) {
+    const base = window.ceoBaseDe(driver);
+    driver.autoLoop = false;
+    driver.ceoMision = { fase: 'volver_base', motivo: motivo || 'fin_ruta' };
+    if (window.getDistanceMeters(driver.coords, base.coords) <= 650) {
+        driver.ceoMision = null;
+        driver.status = '⏸️ Esperando órdenes en su base (' + base.nombre + ')';
+        renderDriversPanel();
+        return;
+    }
+    dispatchDriver(driver, base.coords, 'su base (' + base.nombre + ')', null);
+};
+window.ceoAvisarNoRentable = function(driver, est, a, b) {
+    const clave = (a && a.id) + '>' + (b && b.id);
+    if (driver._avisoNoRentable === clave) return;
+    driver._avisoNoRentable = clave;
+    const txt = '⚠️ Ruta no rentable para ' + driver.name + ': ' + (a ? a.nombre : '?') + ' ➔ ' + (b ? b.nombre : '?') +
+        ' · ingreso ~' + est.ingreso.toLocaleString('es-ES') + ' R$ · carga ' + est.costeCarga.toLocaleString('es-ES') +
+        ' R$ · gastos ' + est.gastos.toLocaleString('es-ES') + ' R$ · beneficio ' + est.beneficio.toLocaleString('es-ES') + ' R$. Vuelve a su base.';
+    window.showToast(txt);
+    copilot.speak(copilot.userName + ', ruta no rentable para ' + driver.name + '. Ingreso estimado ' + est.ingreso.toLocaleString('es-ES') +
+        ' R dólares, carga ' + est.costeCarga.toLocaleString('es-ES') + ' y gastos ' + est.gastos.toLocaleString('es-ES') +
+        '. No repite: vuelve a su base de ' + window.ceoBaseDe(driver).nombre + '.', true, true);
+};
+
 document.addEventListener('click', (e) => { if (e.target && e.target.tagName === 'BUTTON') e.target.blur(); });
 
 const hCarto = ['https://a.basemaps', 'cartocdn', 'com/rastertiles/voyager/{z}/{x}/{y}@2x.png'].join('.');
@@ -35,7 +98,9 @@ const state = {
     pendingBuildCoords: null,
     followedDriverId: null,
     driverNames: ['Pepe', 'Carlos', 'Lucía', 'Javier', 'Marta', 'Antonio', 'Elena', 'Raúl'],
-    fleet: []
+    fleet: [],
+    baseJugador: null, // base gratuita elegida al empezar; nunca se puede vender
+    creditoInicial: 300000 // regalo CEO no transferible ni comercializable
 };
 
 window._ceoState = state;
@@ -114,7 +179,7 @@ function hireNpcDriver(savedDriver = null) {
     if (!savedDriver) state.money -= 38000;
     const idx = state.fleet.length;
     const name = savedDriver ? savedDriver.name : state.driverNames[idx % state.driverNames.length];
-    const coords = savedDriver ? savedDriver.coords : [-4.7945, 37.8565];
+    const coords = savedDriver ? savedDriver.coords : (state.baseJugador ? [...state.baseJugador.coords] : [-4.7945, 37.8565]);
     const el = createTruckElement('#16a34a');
     el.style.pointerEvents = 'auto';
     el.style.cursor = 'pointer';
@@ -131,7 +196,10 @@ function hireNpcDriver(savedDriver = null) {
         pauseTimer: 0,
         pendingAction: null,
         targetName: '',
-        savedMission: null
+        savedMission: null,
+        base: (savedDriver && savedDriver.base && Array.isArray(savedDriver.base.coords)) ? savedDriver.base : window.ceoBasePorDefecto(),
+        ultimoViaje: (savedDriver && savedDriver.ultimoViaje) || null,
+        ceoMision: (savedDriver && savedDriver.ceoMision) || null
     };
     el.onclick = (e) => { e.stopPropagation(); state.followedDriverId = driver.id; map.flyTo({ center: driver.coords, zoom: 13 }); renderDriversPanel(); };
     state.fleet.push(driver);
@@ -226,7 +294,7 @@ function openCompanyInspector(emp) {
         '<div class="insp-row"><span>🏷️ Sector:</span><strong>' + (emp.sector || 'Empresa') + '</strong></div>' +
         (emp.produce ? '<div class="insp-row"><span>📦 Produce:</span><strong>' + emp.produce + '</strong></div>' : '') +
         (emp.necesita ? '<div class="insp-row"><span>📥 Necesita:</span><strong>' + emp.necesita + '</strong></div>' : '') +
-        (emp.pagoKm ? '<div class="insp-row"><span>💶 Pago ruta:</span><strong>600 + ' + emp.pagoKm + ' R$/km</strong></div>' : '') +
+        (emp.pagoKm ? '<div class="insp-row"><span>💶 Pago ruta:</span><strong>carga + gastos + margen según km/material</strong></div>' : '') +
         '<div class="insp-row"><span>💼 Valor compra:</span><strong>' + emp.precioCompra.toLocaleString('es-ES') + ' R$</strong></div>' +
         '<div class="insp-row"><span>📈 Beneficio pasivo:</span><strong>+' + emp.beneficioPasivoHora + ' R$/h</strong></div>';
     if (!emp.comprada) html += '<button class="btn-success" id="act-buy">🏢 Comprar Empresa (' + emp.precioCompra.toLocaleString('es-ES') + ' R$)</button>';
@@ -355,6 +423,8 @@ function loop(now) {
 
     state.gameMinutes = (state.gameMinutes + dt * 0.33 * state.timeMult) % 1440;
     document.getElementById('ui-money').textContent = Math.round(state.money).toLocaleString('es-ES') + ' R$';
+    const chipCredito = document.getElementById('ceo-credito-chip');
+    if (chipCredito) chipCredito.textContent = '🎁 Crédito inicial 300.000 R$ · no transferible · te quedan ' + Math.round(window.ceoCreditoRestante()).toLocaleString('es-ES') + ' R$ de crédito · transferible ' + Math.round(window.ceoSaldoTransferible()).toLocaleString('es-ES') + ' R$' + (state.baseJugador ? ' · 🏠 ' + window.ceoNombreBase() : '');
     document.getElementById('ui-time').textContent = String(Math.floor(state.gameMinutes / 60)).padStart(2, '0') + ':' + String(Math.floor(state.gameMinutes % 60)).padStart(2, '0');
 }
 requestAnimationFrame(loop);
@@ -675,6 +745,8 @@ window.rutavoySaveAll = function() {
     try {
         const snapshot = {
             money: state.money,
+            baseJugador: state.baseJugador,
+            creditoInicial: state.creditoInicial,
             gameMinutes: state.gameMinutes,
             empresas: EMPRESAS_ANDALUCIA,
             refinerias: REFINERIAS_ESPANA.map(r => ({ id: r.id, comprada: r.comprada, stockGasoil: r.stockGasoil })),
@@ -694,6 +766,8 @@ window.rutavoySaveAll = function() {
         if (!raw) return;
         const data = JSON.parse(raw);
         if (typeof data.money === 'number') state.money = data.money;
+        if (data.baseJugador) state.baseJugador = data.baseJugador;
+        if (typeof data.creditoInicial === 'number') state.creditoInicial = data.creditoInicial;
         if (typeof data.gameMinutes === 'number') state.gameMinutes = data.gameMinutes;
 
         if (Array.isArray(data.empresas)) {
@@ -834,6 +908,8 @@ window.rutavoySaveAll = function() {
     try {
         const snapshot = {
             money: state.money,
+            baseJugador: state.baseJugador,
+            creditoInicial: state.creditoInicial,
             gameMinutes: state.gameMinutes,
             empresas: EMPRESAS_ANDALUCIA,
             refinerias: REFINERIAS_ESPANA.map(r => ({ id: r.id, comprada: r.comprada, stockGasoil: r.stockGasoil })),
@@ -913,8 +989,10 @@ setInterval(() => {
                 else if (d.pendingAction === 'UNLOAD_WOOD' && d.cargo) { state.money += 6900; offlineEarnings += 6900; d.cargo = null; deliveriesDone++; }
                 else if (d.cargo && destino && (destino.comprada || (destino.necesita && d.cargo.material === destino.necesita))) {
                     const kmRuta = d.cargo.origenCoords ? window.getDistanceMeters(d.cargo.origenCoords, destino.coords) / 1000 : 0;
-                    const payout = (d.cargo.pagoKm && kmRuta > 0) ? Math.round(600 + kmRuta * d.cargo.pagoKm) : 6900;
-                    state.money += payout; offlineEarnings += payout;
+                    const payout = window.ceoPagoEntrega(d.cargo, kmRuta, destino);
+                    const gastosOff = window.ceoGastosViaje(kmRuta);
+                    state.money += payout - gastosOff; offlineEarnings += payout - gastosOff;
+                    d.ultimoViaje = { origen: d.cargo.origenNombre || 'Origen', destino: destino.nombre, km: kmRuta, ingreso: payout, costeCarga: d.cargo.costeCarga || 4200, gastos: gastosOff, beneficio: payout - (d.cargo.costeCarga || 4200) - gastosOff };
                     destino.stockMateria = (destino.stockMateria || 0) + 24;
                     if (window.ceoRegistrarEntrega) window.ceoRegistrarEntrega(destino, payout);
                     d.cargo = null; deliveriesDone++;
@@ -925,7 +1003,7 @@ setInterval(() => {
                         state.money -= cost; offlineEarnings -= cost;
                         if (destino.necesita) destino.stockProducto -= 24;
                         else destino.stock = Math.max(0, (destino.stock || 50) - 24);
-                        d.cargo = { tipo: destino.produce + ' (24t)', material: destino.produce, pagoKm: destino.pagoKm || 24, origenCoords: [...destino.coords], origenNombre: destino.nombre };
+                        d.cargo = { tipo: destino.produce + ' (24t)', material: destino.produce, pagoKm: destino.pagoKm || 24, pagoKmBase: destino.pagoKm || 24, costeCarga: cost, origenCoords: [...destino.coords], origenNombre: destino.nombre };
                     }
                 }
                 d.pendingAction = null;
@@ -979,6 +1057,13 @@ window.openDriverInspector = function(driver) {
         '<div class="insp-row"><span>📦 Carga actual:</span><strong style="color:#4ade80">' + cargoLabel + '</strong></div>' +
         '<div class="insp-row"><span>⛽ Combustible:</span><strong>' + Math.round(driver.fuel) + '%</strong></div>' +
         '<div class="insp-row"><span>⚡ Energía / Hambre:</span><strong>' + Math.round(driver.energy) + '% / ' + Math.round(driver.hunger) + '%</strong></div>' +
+        '<div class="insp-row"><span>🏠 Base:</span><strong>' + window.ceoNombreBase() + ' · gratis, nunca se vende</strong></div>' +
+        (driver.ultimoViaje ? '<div class="card" style="margin-top:8px;border-left-color:' + (driver.ultimoViaje.beneficio >= 0 ? '#22c55e' : '#ef4444') + ';"><strong>🧾 Último viaje</strong>' +
+            '<div class="insp-row"><span>Ruta:</span><strong>' + driver.ultimoViaje.origen + ' ➔ ' + driver.ultimoViaje.destino + ' (' + Math.round(driver.ultimoViaje.km) + ' km)</strong></div>' +
+            '<div class="insp-row"><span>💰 Ingreso:</span><strong>+' + driver.ultimoViaje.ingreso.toLocaleString('es-ES') + ' R$</strong></div>' +
+            '<div class="insp-row"><span>📦 Coste carga:</span><strong>-' + driver.ultimoViaje.costeCarga.toLocaleString('es-ES') + ' R$</strong></div>' +
+            '<div class="insp-row"><span>⛽ Gastos (combustible, sueldo, comida):</span><strong>-' + driver.ultimoViaje.gastos.toLocaleString('es-ES') + ' R$</strong></div>' +
+            '<div class="insp-row"><span>⚖️ Beneficio:</span><strong style="color:' + (driver.ultimoViaje.beneficio >= 0 ? '#4ade80' : '#f87171') + '">' + (driver.ultimoViaje.beneficio >= 0 ? '+' : '') + driver.ultimoViaje.beneficio.toLocaleString('es-ES') + ' R$</strong></div></div>' : '') +
         '<button class="btn-primary" style="width:100%;margin-top:10px;" id="btn-follow-drv-insp">' + (state.followedDriverId === driver.id ? '🎯 Dejar de seguir cámara' : '🎯 Seguir con cámara') + '</button>';
 
     document.getElementById('btn-follow-drv-insp').onclick = () => {
@@ -1019,7 +1104,7 @@ setInterval(() => {
 }, 1000);
 
 // --- CONEXIÓN DE PRODUCCIÓN INDUSTRIAL Y NUEVAS CADENAS ---
-import { initProductionAndChains } from './produccion_cadenas.js';
+import { initProductionAndChains } from './produccion_cadenas.js?v=20261223004500';
 initProductionAndChains({
     state, map,
     empresas: EMPRESAS_ANDALUCIA,
@@ -1037,9 +1122,11 @@ window.ceoMejorRutaPequena = function(driver) {
         EMPRESAS_ANDALUCIA.filter(e => e.necesita === a.produce).forEach(b => {
             const km = window.getDistanceMeters(a.coords, b.coords) / 1000;
             if (km < 35 || km > 220) return;
+            const est = window.ceoEstimacionRuta(a, b);
+            if (!est || est.beneficio <= 0) return; // nunca mandar a perder dinero
             const llegada = window.getDistanceMeters(driver.coords, a.coords) / 1000;
-            const _dem = (window.ceoDemandaEmpresa ? window.ceoDemandaEmpresa(b) : 0); const _stock = (a.necesita ? (a.stockProducto||0) : (a.stock??50)); const score = llegada + km + (km < 50 || km > 200 ? 80 : 0) - _dem * 1.6 - Math.min(_stock,120) * 0.15;
-            if (!best || score < best.score) best = { a, b, km, score };
+            const _dem = (window.ceoDemandaEmpresa ? window.ceoDemandaEmpresa(b) : 0); const _stock = (a.necesita ? (a.stockProducto||0) : (a.stock??50)); const score = llegada + km + (km < 50 || km > 200 ? 80 : 0) - _dem * 1.6 - Math.min(_stock,120) * 0.15 - est.beneficio / 400;
+            if (!best || score < best.score) best = { a, b, km, score, est };
         });
     });
     return best;
@@ -1048,13 +1135,20 @@ window.ceoRutaPequena = function(driver) {
     driver = driver || state.fleet.find(d => !d.coordsList || d.coordsList.length === 0) || state.fleet[0];
     if (!driver) { window.showToast('👥 Contrata primero un chófer NPC'); copilot.speak(copilot.userName + ', contrata primero un chófer y luego te busco una ruta pequeña.', true); return; }
     const r = window.ceoMejorRutaPequena(driver);
-    if (!r) { window.showToast('❌ No hay ruta pequeña compatible cerca'); return; }
-    driver.autoLoop = true; driver.loopA = r.a.id; driver.loopB = r.b.id;
-    const pago = Math.round(600 + r.km * (r.a.pagoKm || 24) * (window.ceoDemandaMult ? window.ceoDemandaMult(r.a.produce) : 1));
+    if (!r) {
+        window.showToast('⚠️ No hay ruta pequeña rentable cerca para ' + driver.name + '. Vuelve a su base (' + window.ceoBaseDe(driver).nombre + ').');
+        copilot.speak(copilot.userName + ', no hay ruta pequeña rentable cerca para ' + driver.name + '. Vuelve a su base de ' + window.ceoBaseDe(driver).nombre + ' y espera órdenes.', true, true);
+        if (!driver.cargo) window.ceoVolverABase(driver, 'sin_ruta_rentable');
+        return;
+    }
+    driver._avisoNoRentable = null;
+    driver.autoLoop = false; driver.loopContinuo = false; driver.loopA = r.a.id; driver.loopB = r.b.id;
+    driver.ceoMision = { aId: r.a.id, bId: r.b.id, fase: driver.cargo ? 'ir_entregar' : 'ir_cargar', est: r.est };
+    const pago = r.est.ingreso;
     const first = driver.cargo ? r.b : r.a;
     dispatchDriver(driver, first.coords, first.nombre, null);
-    window.showToast('⚡ Ruta pequeña: ' + r.a.nombre + ' ➔ ' + r.b.nombre + ' · ' + Math.round(r.km) + ' km · ~' + pago.toLocaleString('es-ES') + ' R$');
-    copilot.speak(copilot.userName + ', ruta pequeña para ' + driver.name + ': cargar ' + r.a.produce + ' en ' + r.a.nombre + ' y entregar en ' + r.b.nombre + ', unos ' + Math.round(r.km) + ' kilómetros y ' + pago.toLocaleString('es-ES') + ' R dólares al entregar.', true);
+    window.showToast('⚡ Ruta pequeña: ' + r.a.nombre + ' ➔ ' + r.b.nombre + ' · ' + Math.round(r.km) + ' km · ingreso ~' + pago.toLocaleString('es-ES') + ' R$ · beneficio ~+' + r.est.beneficio.toLocaleString('es-ES') + ' R$ · al terminar vuelve a ' + window.ceoBaseDe(driver).nombre);
+    copilot.speak(copilot.userName + ', ruta pequeña para ' + driver.name + ': cargar ' + r.a.produce + ' en ' + r.a.nombre + ' y entregar en ' + r.b.nombre + ', unos ' + Math.round(r.km) + ' kilómetros, beneficio estimado ' + r.est.beneficio.toLocaleString('es-ES') + ' R dólares. Al terminar vuelve a su base de ' + window.ceoBaseDe(driver).nombre + '.', true);
     if (window.rutavoySaveAll) window.rutavoySaveAll();
 };
 
@@ -1076,6 +1170,13 @@ window.openDriverInspector = function(driver) {
         '<strong>⚡ Ruta pequeña para probar</strong>' +
         '<div style="font-size:0.75rem;color:#94a3b8;margin:4px 0;">Busca carga y cliente compatibles a 50-200 km y sale solo. Pago según distancia y material.</div>' +
         '<button id="btn-ruta-pequena" class="btn-success" style="width:100%;margin-bottom:12px;">⚡ Ruta pequeña (50-200 km)</button>' +
+        '<label style="font-size:0.75rem;display:block;">🏠 Base gratuita (todos salen y vuelven aquí; nunca se puede vender):</label>' +
+        '<select id="drv-base" style="width:100%;padding:5px;background:#0f172a;color:white;border:1px solid #475569;border-radius:5px;margin-bottom:12px;">' +
+        [['Córdoba',-4.7945,37.8565],['Sevilla',-5.9845,37.3891],['Málaga',-4.4214,36.7213],['Granada',-3.5986,37.1773],['Jaén',-3.7845,37.7796],['Huelva',-6.9447,37.2614],['Cádiz',-6.2929,36.5271],['Almería',-2.4637,36.8340],['Madrid',-3.7038,40.4168]].map(c => '<option value="' + c[0] + '|' + c[1] + '|' + c[2] + '"' + (window.ceoBaseDe(driver).nombre === c[0] ? ' selected' : '') + '>' + c[0] + '</option>').join('') +
+        '</select>' +
+        '<label style="font-size:0.75rem;display:block;">✏️ Nombre de tu base:</label>' +
+        '<div style="display:flex;gap:6px;margin-bottom:12px;"><input id="drv-base-nombre" type="text" value="' + ((state.baseJugador && state.baseJugador.nombreBase) || ('Base de ' + ((document.getElementById('input-username') || {}).value || 'Toni'))) + '" style="flex:1;padding:5px;background:#0f172a;color:white;border:1px solid #475569;border-radius:5px;">' +
+        '<button id="btn-base-nombre" class="btn-success">Guardar</button></div>' +
         '<strong>🔁 Ruta Automática Continua</strong>' +
         '<div style="font-size:0.75rem;color:#94a3b8;margin:4px 0;">El conductor hará ida y vuelta cargando y descargando solo.</div>' +
         '<label style="font-size:0.75rem;display:block;margin-top:6px;">Punto A (Carga):</label>' +
@@ -1093,10 +1194,45 @@ window.openDriverInspector = function(driver) {
     if (_peq && !driver.loopA) document.getElementById('drv-loop-a').value = _peq.a.id;
     if (_peq && !driver.loopB) document.getElementById('drv-loop-b').value = _peq.b.id;
     document.getElementById('btn-ruta-pequena').onclick = () => { if (window.ceoRutaPequena) window.ceoRutaPequena(driver); };
+    document.getElementById('btn-base-nombre').onclick = () => {
+        const nombreBase = document.getElementById('drv-base-nombre').value.trim();
+        if (!nombreBase) return;
+        if (!state.baseJugador) state.baseJugador = { nombre: 'Córdoba', coords: [-4.7945, 37.8565], gratis: true, vendible: false };
+        state.baseJugador.nombreBase = nombreBase;
+        if (window.ceoPintarBase) window.ceoPintarBase();
+        if (window.rutavoySaveAll) window.rutavoySaveAll();
+        window.showToast('🏠 Tu base ahora se llama: ' + nombreBase);
+        window.openDriverInspector(driver);
+    };
+    document.getElementById('drv-base').onchange = (e) => {
+        const parts = e.target.value.split('|');
+        state.baseJugador = { nombre: parts[0], coords: [Number(parts[1]), Number(parts[2])], gratis: true, vendible: false };
+        state.fleet.forEach(d => d.base = state.baseJugador);
+        if (window.ceoPintarBase) window.ceoPintarBase();
+        window.showToast('🏠 Base gratuita: ' + parts[0] + ' (nunca se puede vender)');
+        if (window.rutavoySaveAll) window.rutavoySaveAll();
+        window.openDriverInspector(driver);
+    };
 
     document.getElementById('btn-toggle-loop').onclick = () => {
+        if (!driver.autoLoop) {
+            const nodeA0 = allDestinos.find(x => x.id === document.getElementById('drv-loop-a').value);
+            const nodeB0 = allDestinos.find(x => x.id === document.getElementById('drv-loop-b').value);
+            if (nodeA0 && nodeB0 && nodeA0.produce && nodeB0.necesita === nodeA0.produce) {
+                const est0 = window.ceoEstimacionRuta(nodeA0, nodeB0);
+                if (est0 && est0.beneficio <= 0) {
+                    window.ceoAvisarNoRentable(driver, est0, nodeA0, nodeB0);
+                    const alt = window.ceoMejorRutaPequena(driver);
+                    if (alt) window.showToast('💡 Alternativa rentable: ' + alt.a.nombre + ' ➔ ' + alt.b.nombre + ' (+' + alt.est.beneficio.toLocaleString('es-ES') + ' R$). Pulsa ⚡ Ruta pequeña.');
+                    if (!driver.cargo) window.ceoVolverABase(driver, 'ruta_no_rentable');
+                    return;
+                }
+            }
+        }
         driver.autoLoop = !driver.autoLoop;
+        driver.loopContinuo = driver.autoLoop; // solo repite si Toni lo pide a mano aqui
         if (driver.autoLoop) {
+            driver.ceoMision = null;
             driver.loopA = document.getElementById('drv-loop-a').value;
             driver.loopB = document.getElementById('drv-loop-b').value;
             const nodeA = allDestinos.find(x => x.id === driver.loopA);
@@ -1111,19 +1247,67 @@ window.openDriverInspector = function(driver) {
     };
 };
 
-// Vigilar cada 2 segundos si algún conductor en modo autoLoop terminó su carga/descarga para lanzarlo al otro extremo
+// Vigilar misiones CEO y bucles: al terminar vuelve a base; nunca repetir perdiendo
 setInterval(() => {
     const allDestinos = [...EMPRESAS_ANDALUCIA, ...REFINERIAS_ESPANA, ...AREAS_SERVICIO];
     state.fleet.forEach(d => {
+        if (d.coordsList && d.coordsList.length > 0) return;
+        if (d.pauseTimer && d.pauseTimer > 0) return;
+        // Misión ruta pequeña / vuelta a base
+        if (d.ceoMision) {
+            const m = d.ceoMision;
+            if (m.fase === 'volver_base' || m.fase === 'volviendo') {
+                const base = window.ceoBaseDe(d);
+                if (window.getDistanceMeters(d.coords, base.coords) > 650) {
+                    if (m.fase !== 'volviendo') { m.fase = 'volviendo'; dispatchDriver(d, base.coords, 'su base (' + base.nombre + ')', null); }
+                } else if ((d.status || '').startsWith('En destino') || m.fase === 'volver_base') {
+                    d.ceoMision = null; d.autoLoop = false;
+                    d.status = '⏸️ Esperando órdenes en su base (' + base.nombre + ')';
+                    window.showToast('🏠 ' + d.name + ' ha vuelto a su base (' + base.nombre + ') y espera órdenes.');
+                    renderDriversPanel();
+                    if (window.rutavoySaveAll) window.rutavoySaveAll();
+                }
+                return;
+            }
+            const nodeA = allDestinos.find(x => x.id === m.aId);
+            const nodeB = allDestinos.find(x => x.id === m.bId);
+            if (!nodeA || !nodeB) { window.ceoVolverABase(d, 'mision_invalida'); return; }
+            if (d.cargo) {
+                m.fase = 'ir_entregar';
+                if (window.getDistanceMeters(d.coords, nodeB.coords) > 650) dispatchDriver(d, nodeB.coords, nodeB.nombre, null);
+            } else if (m.fase === 'ir_entregar') {
+                // Ya entregó: no repetir, volver a base
+                window.ceoVolverABase(d, 'fin_ruta');
+            } else if (window.getDistanceMeters(d.coords, nodeA.coords) > 650) {
+                dispatchDriver(d, nodeA.coords, nodeA.nombre, null);
+            }
+            return;
+        }
         if (!d.autoLoop) return;
-        if (d.coordsList && d.coordsList.length > 0) return; // Ya está conduciendo
-        if (d.pauseTimer && d.pauseTimer > 0) return; // Está repostando/comiendo
-
         const nodeA = allDestinos.find(x => x.id === d.loopA);
         const nodeB = allDestinos.find(x => x.id === d.loopB);
         if (!nodeA || !nodeB) return;
-
-        // Si lleva carga va hacia B; si está vacío va hacia A
+        if (!d.cargo && !d.loopContinuo && (window.getDistanceMeters(d.coords, nodeB.coords) <= 650 || (d.status || '').startsWith('Descargado'))) {
+            window.ceoVolverABase(d, 'fin_ruta'); // Pepe: entrega hecha, a su base de Cordoba, sin repetir
+            return;
+        }
+        // Antes de repetir el bucle vacío hacia A, comprobar beneficio
+        if (!d.cargo && nodeA.produce && nodeB.necesita === nodeA.produce &&
+            window.getDistanceMeters(d.coords, nodeA.coords) > 650) {
+            const est = window.ceoEstimacionRuta(nodeA, nodeB);
+            if (est && est.beneficio <= 0) {
+                d.autoLoop = false;
+                window.ceoAvisarNoRentable(d, est, nodeA, nodeB);
+                const alt = window.ceoMejorRutaPequena(d);
+                if (alt) {
+                    window.showToast('💡 Alternativa rentable para ' + d.name + ': ' + alt.a.nombre + ' ➔ ' + alt.b.nombre + ' (+' + alt.est.beneficio.toLocaleString('es-ES') + ' R$). La hace y luego vuelve a base.');
+                    window.ceoRutaPequena(d);
+                } else {
+                    window.ceoVolverABase(d, 'ruta_no_rentable');
+                }
+                return;
+            }
+        }
         const nextNode = d.cargo ? nodeB : nodeA;
         if (window.getDistanceMeters(d.coords, nextNode.coords) > 650) {
             dispatchDriver(d, nextNode.coords, nextNode.nombre, null);
@@ -1136,6 +1320,8 @@ window.rutavoySaveAll = function() {
     try {
         const snapshot = {
             money: state.money,
+            baseJugador: state.baseJugador,
+            creditoInicial: state.creditoInicial,
             gameMinutes: state.gameMinutes,
             empresas: EMPRESAS_ANDALUCIA,
             refinerias: REFINERIAS_ESPANA.map(r => ({ id: r.id, comprada: r.comprada, stockGasoil: r.stockGasoil })),
@@ -1144,7 +1330,7 @@ window.rutavoySaveAll = function() {
                 cargo: d.cargo, fuel: d.fuel, energy: d.energy, hunger: d.hunger,
                 coordsList: d.coordsList, routeIdx: d.routeIdx,
                 pendingAction: d.pendingAction, targetName: d.targetName,
-                autoLoop: Boolean(d.autoLoop), loopA: d.loopA || null, loopB: d.loopB || null
+                autoLoop: Boolean(d.autoLoop), loopA: d.loopA || null, loopB: d.loopB || null, base: window.ceoBaseDe(d), ultimoViaje: d.ultimoViaje || null, ceoMision: d.ceoMision || null, loopContinuo: Boolean(d.loopContinuo)
             }))
         };
         localStorage.setItem('rutavoy_ceo_empire_v1', JSON.stringify(snapshot));
@@ -1356,6 +1542,8 @@ window.rutavoySaveAll = function() {
         const snapshot = {
             savedAt: Date.now(),
             money: state.money,
+            baseJugador: state.baseJugador,
+            creditoInicial: state.creditoInicial,
             gameMinutes: state.gameMinutes,
             empresas: EMPRESAS_ANDALUCIA,
             refinerias: REFINERIAS_ESPANA.map(r => ({ id: r.id, comprada: r.comprada, stockGasoil: r.stockGasoil })),
@@ -1364,7 +1552,7 @@ window.rutavoySaveAll = function() {
                 cargo: d.cargo, fuel: d.fuel, energy: d.energy, hunger: d.hunger,
                 coordsList: d.coordsList, routeIdx: d.routeIdx,
                 pendingAction: d.pendingAction, targetName: d.targetName,
-                autoLoop: Boolean(d.autoLoop), loopA: d.loopA || null, loopB: d.loopB || null
+                autoLoop: Boolean(d.autoLoop), loopA: d.loopA || null, loopB: d.loopB || null, base: window.ceoBaseDe(d), ultimoViaje: d.ultimoViaje || null, ceoMision: d.ceoMision || null, loopContinuo: Boolean(d.loopContinuo)
             }))
         };
         localStorage.setItem('rutavoy_ceo_empire_v1', JSON.stringify(snapshot));
@@ -1384,6 +1572,8 @@ window.rutavoySaveAll = function() {
 
     if (data) {
         if (typeof data.money === 'number') state.money = data.money;
+        if (data.baseJugador) state.baseJugador = data.baseJugador;
+        if (typeof data.creditoInicial === 'number') state.creditoInicial = data.creditoInicial;
         if (typeof data.gameMinutes === 'number') state.gameMinutes = data.gameMinutes;
 
         if (Array.isArray(data.empresas)) {
@@ -1415,6 +1605,10 @@ window.rutavoySaveAll = function() {
                     lastDrv.autoLoop = Boolean(sd.autoLoop);
                     lastDrv.loopA = sd.loopA || null;
                     lastDrv.loopB = sd.loopB || null;
+                    if (sd.base) lastDrv.base = sd.base;
+                    lastDrv.ultimoViaje = sd.ultimoViaje || null;
+                    lastDrv.ceoMision = sd.ceoMision || null;
+                    lastDrv.loopContinuo = Boolean(sd.loopContinuo);
                 }
             });
         }
@@ -1742,7 +1936,7 @@ setTimeout(() => { window.repaintAllNodeBadges(); }, 900);
                 const prod = EMPRESAS_ANDALUCIA.filter(p => p.produce === e.necesita)
                     .sort((a, b) => window.getDistanceMeters(a.coords, e.coords) - window.getDistanceMeters(b.coords, e.coords))[0];
                 const km = prod ? Math.round(window.getDistanceMeters(prod.coords, e.coords) / 1000) : 0;
-                const pago = prod ? Math.round(600 + km * (prod.pagoKm || 24) * window.ceoDemandaMult(e.necesita)) : 0;
+                const pago = prod ? window.ceoEstimacionRuta(prod, e).ingreso : 0;
                 return '<div class="comp-item" style="border-left-color:#ef4444" data-dem="' + e.id + '"><strong>⚠️ ' + e.nombre + ' necesita ' + e.necesita + '</strong>' +
                     '<div style="font-size:0.74rem;color:#fca5a5;">Stock ' + Math.floor(e.stockMateria || 0) + 't · demanda ' + demandaDe(e) + '%' +
                     (prod ? ' · desde ' + prod.nombre + ' (' + km + ' km) · ~' + pago.toLocaleString('es-ES') + ' R$' : '') + '</div></div>';
@@ -1781,7 +1975,7 @@ setTimeout(() => { window.repaintAllNodeBadges(); }, 900);
                 .sort((a, b) => window.getDistanceMeters(a.coords, emp.coords) - window.getDistanceMeters(b.coords, emp.coords))[0];
             if (prod) {
                 const km = Math.round(window.getDistanceMeters(prod.coords, emp.coords) / 1000);
-                const pago = Math.round(600 + km * (prod.pagoKm || 24) * window.ceoDemandaMult(emp.necesita));
+                const pago = window.ceoEstimacionRuta(prod, emp).ingreso;
                 h += '<p class="hint">🔥 Oportunidad: trae ' + emp.necesita + ' desde ' + prod.nombre + ' (' + km + ' km) y cobra ~' + pago.toLocaleString('es-ES') + ' R$.</p>';
             }
         }
@@ -1855,4 +2049,68 @@ setTimeout(() => { window.repaintAllNodeBadges(); }, 900);
             if (box && panel && !panel.classList.contains('hidden')) box.innerHTML = htmlEco(empAbierta);
         }
     }, 1000);
+})();
+
+
+// --- BASE GRATUITA DEL JUGADOR + CRÉDITO INICIAL NO TRANSFERIBLE ---
+(function baseYCredito() {
+    const stats = document.querySelector('.stats-bar');
+    if (stats && !document.getElementById('ceo-credito-chip')) {
+        const chip = document.createElement('div');
+        chip.className = 'stat'; chip.id = 'ceo-credito-chip';
+        chip.textContent = '🎁 Crédito inicial 300.000 R$ · no transferible';
+        stats.appendChild(chip);
+    }
+    let marcadorBase = null;
+    window.ceoPintarBase = function() {
+        if (!state.baseJugador) return;
+        if (marcadorBase) marcadorBase.remove();
+        const el = document.createElement('div');
+        el.className = 'node-badge owned';
+        el.textContent = '🏠';
+        el.title = window.ceoNombreBase() + ' (gratis, nunca se puede vender)';
+        el.onclick = (e) => { e.stopPropagation(); window.showToast('🏠 ' + window.ceoNombreBase() + ': gratuita y nunca se puede vender. Tus chóferes salen y vuelven aquí.'); };
+        marcadorBase = new maplibregl.Marker({ element: el }).setLngLat(state.baseJugador.coords).addTo(map);
+    };
+    function fijarBase(nombre, coords, nombreBase) {
+        state.baseJugador = { nombre, nombreBase: nombreBase || ('Base de ' + nombre), coords: [...coords], gratis: true, vendible: false };
+        state.fleet.forEach(d => d.base = state.baseJugador);
+        window.ceoPintarBase();
+        if (window.rutavoySaveAll) window.rutavoySaveAll();
+        window.showToast('🏠 ' + state.baseJugador.nombreBase + ' fijada en ' + nombre + '. Gratis y nunca se puede vender.');
+        copilot.speak(copilot.userName + ', tu base gratuita queda en ' + nombre + '. Tus chóferes saldrán y volverán ahí. Y recuerda: tu crédito inicial de trescientos mil R dólares es de regalo para jugar, no se puede transferir a nadie.', true, true);
+    }
+    setTimeout(() => {
+        if (state.baseJugador) { window.ceoPintarBase(); return; }
+        const locs = (window.CEO_LOCALIDADES || [{ nombre: 'Córdoba', coords: [-4.779, 37.888], provincia: 'Córdoba', tipo: 'Ciudad' }])
+            .slice().sort((a, b) => (b.poblacion || 0) - (a.poblacion || 0));
+        const teniaPartida = state.fleet.length > 0 || !!localStorage.getItem('rutavoy_ceo_empire_v1');
+        const caja = document.createElement('div');
+        caja.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:999999;width:min(520px,94vw);background:rgba(15,23,42,.98);color:#f8fafc;border:2px solid #22c55e;border-radius:16px;padding:20px;font:15px/1.55 Segoe UI,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.85)';
+        caja.innerHTML = '<div style="font-weight:900;color:#4ade80;font-size:1.1rem;margin-bottom:8px">🏠 Elige tu base gratuita</div>' +
+            '<p style="margin:0 0 10px">Al empezar eliges tu base en una localidad. Es <b>gratis</b> y <b>nunca se puede vender</b>. Tus chóferes salen y vuelven a esa base.</p>' +
+            '<p style="margin:0 0 12px">🎁 Empiezas con <b>Crédito inicial 300.000 R$ · no transferible</b>: capital de juego CEO, no se puede enviar a otros jugadores.</p>' +
+            (teniaPartida ? '<p style="margin:0 0 12px;color:#fde68a">Ya tienes partida' + (state.fleet.length ? ' con ' + state.fleet.map(d => d.name).join(', ') : '') + ': puedes fijar <b>Córdoba</b> como base gratis sin borrar nada.</p>' : '') +
+            '<label style="display:block;margin-bottom:6px">Localidad de tu base (cualquiera del mapa: ciudad, pueblo o aldea):</label>' +
+            '<input id="ceo-base-buscar" type="text" placeholder="🔎 Buscar localidad... (ej. Zuheros, Baena, Madrid)" style="width:100%;padding:9px;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px;margin-bottom:8px;box-sizing:border-box">' +
+            '<select id="ceo-base-select" style="width:100%;padding:9px;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px;margin-bottom:14px">' +
+            locs.map(l => '<option value="' + l.nombre + '|' + l.coords[0] + '|' + l.coords[1] + '"' + (l.nombre === 'Córdoba' ? ' selected' : '') + '>' + l.nombre + ' (' + (l.provincia || '') + ' · ' + (l.tipo || '') + ')</option>').join('') +
+            '</select>' +
+            '<label style="display:block;margin-bottom:6px">Nombre de tu base:</label>' +
+            '<input id="ceo-base-nombre" type="text" value="Base de ' + ((document.getElementById('input-username') || {}).value || 'Toni') + '" style="width:100%;padding:9px;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px;margin-bottom:14px;box-sizing:border-box">' +
+            '<button id="ceo-base-ok" style="padding:10px 20px;border-radius:999px;border:0;background:#22c55e;color:#052e16;font-weight:900;cursor:pointer">Fijar mi base gratis</button>';
+        document.body.appendChild(caja);
+        const selBase = caja.querySelector('#ceo-base-select');
+        caja.querySelector('#ceo-base-buscar').oninput = (e) => {
+            const q = e.target.value.trim().toLowerCase();
+            const filtradas = q ? locs.filter(l => (l.nombre + ' ' + (l.provincia || '')).toLowerCase().includes(q)) : locs;
+            selBase.innerHTML = filtradas.map(l => '<option value="' + l.nombre + '|' + l.coords[0] + '|' + l.coords[1] + '">' + l.nombre + ' (' + (l.provincia || '') + ' · ' + (l.tipo || '') + ')</option>').join('');
+        };
+        caja.querySelector('#ceo-base-ok').onclick = () => {
+            const parts = caja.querySelector('#ceo-base-select').value.split('|');
+            const nombreBase = caja.querySelector('#ceo-base-nombre').value.trim() || ('Base de ' + parts[0]);
+            caja.remove();
+            fijarBase(parts[0], [Number(parts[1]), Number(parts[2])], nombreBase);
+        };
+    }, 2600);
 })();

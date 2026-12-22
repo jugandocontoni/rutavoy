@@ -68,6 +68,7 @@ export function initProductionAndChains(ctx) {
         state.fleet.forEach(d => {
             if (d.coordsList && d.coordsList.length > 0) return; // Sigue en ruta
             if (!d.status || !d.status.startsWith('En destino')) return;
+            if (d.ceoMision && (d.ceoMision.fase === 'volver_base' || d.ceoMision.fase === 'volviendo')) return; // en base no carga solo
             if (d.lastAutoHandledCoords && d.lastAutoHandledCoords[0] === d.coords[0] && d.lastAutoHandledCoords[1] === d.coords[1]) return;
 
             d.lastAutoHandledCoords = [...d.coords];
@@ -85,12 +86,16 @@ export function initProductionAndChains(ctx) {
 
                 if (isMatch) {
                     const kmRuta = (d.cargo.origenCoords) ? window.getDistanceMeters(d.cargo.origenCoords, nearEmp.coords) / 1000 : 0;
-                    const payout = (d.cargo.pagoKm && kmRuta > 0) ? Math.round(600 + kmRuta * d.cargo.pagoKm) : (cType.includes('mueble') ? 11500 : cType.includes('aceite') ? 10800 : cType.includes('cemento') ? 8600 : 6900);
-                    state.money += payout;
+                    const payout = window.ceoPagoEntrega ? window.ceoPagoEntrega(d.cargo, kmRuta, nearEmp) : 6900;
+                    const gastos = window.ceoGastosViaje ? window.ceoGastosViaje(kmRuta) : 0;
+                    const costeCarga = d.cargo.costeCarga || 4200;
+                    state.money += payout - gastos;
+                    d.ultimoViaje = { origen: d.cargo.origenNombre || 'Origen', destino: nearEmp.nombre, km: kmRuta, ingreso: payout, costeCarga, gastos, beneficio: payout - costeCarga - gastos };
+                    if (d.ceoMision && d.ceoMision.fase === 'ir_entregar') d.ceoMision.fase = 'volver_base';
                     nearEmp.stockMateria = (nearEmp.stockMateria || 0) + 24; if (window.ceoRegistrarEntrega) window.ceoRegistrarEntrega(nearEmp, payout);
                     d.cargo = null;
                     d.status = 'Descargado en ' + nearEmp.nombre;
-                    copilot.speak(copilot.userName + ', soy ' + d.name + '. He descargado la mercancía en ' + nearEmp.nombre + ' y hemos ingresado ' + payout.toLocaleString('es-ES') + ' R dólares.', true);
+                    copilot.speak(copilot.userName + ', soy ' + d.name + '. He descargado en ' + nearEmp.nombre + ': ingreso ' + payout.toLocaleString('es-ES') + ', gastos ' + gastos.toLocaleString('es-ES') + ', beneficio ' + d.ultimoViaje.beneficio.toLocaleString('es-ES') + ' R dólares.' + (d.ceoMision ? ' Vuelvo a mi base de ' + window.ceoBaseDe(d).nombre + '.' : ''), true);
                     renderDriversPanel();
                     return;
                 }
@@ -116,7 +121,7 @@ export function initProductionAndChains(ctx) {
                         state.money -= cost;
                         if (nearEmp.necesita) nearEmp.stockProducto -= 24;
                         else nearEmp.stock = Math.max(0, (nearEmp.stock || 50) - 24);
-                        d.cargo = { tipo: prod + ' (24t)', material: prod, pagoKm: Math.round((nearEmp.pagoKm || 24) * (window.ceoDemandaMult ? window.ceoDemandaMult(prod) : 1)), origenCoords: [...nearEmp.coords], origenNombre: nearEmp.nombre };
+                        d.cargo = { tipo: prod + ' (24t)', material: prod, pagoKm: nearEmp.pagoKm || 24, pagoKmBase: nearEmp.pagoKm || 24, costeCarga: cost, origenCoords: [...nearEmp.coords], origenNombre: nearEmp.nombre };
                         d.status = 'Cargado de ' + prod + ' en ' + nearEmp.nombre;
                         copilot.speak(copilot.userName + ', soy ' + d.name + '. He cargado 24 toneladas de ' + prod + ' en ' + nearEmp.nombre + '. Dime dónde lo llevo.', true);
                         renderDriversPanel();
