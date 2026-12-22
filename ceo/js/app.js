@@ -1,11 +1,13 @@
-﻿import { EMPRESAS_ANDALUCIA } from './empresas_andalucia.js';
+import { EMPRESAS_ANDALUCIA } from './empresas_andalucia.js';
 import { AREAS_SERVICIO } from './areas_servicio.js';
 import { REFINERIAS_ESPANA } from './refinerias_espana.js';
 import { EMPRESAS_NACIONAL, AREAS_NACIONAL } from './expansion_espana.js';
 import { VoiceCopilot } from './voice_copilot.js?v=8';
+import { EMPRESAS_CORTAS } from './empresas_cortas.js?v=1';
 
 EMPRESAS_NACIONAL.forEach(e => { if (!EMPRESAS_ANDALUCIA.find(x => x.id === e.id)) EMPRESAS_ANDALUCIA.push(e); });
 AREAS_NACIONAL.forEach(a => { if (!AREAS_SERVICIO.find(x => x.id === a.id)) AREAS_SERVICIO.push(a); });
+EMPRESAS_CORTAS.forEach(e => { if (!EMPRESAS_ANDALUCIA.find(x => x.id === e.id)) EMPRESAS_ANDALUCIA.push(e); });
 
 window.showToast = function(msg) {
     const t = document.getElementById('toast');
@@ -135,7 +137,7 @@ function hireNpcDriver(savedDriver = null) {
     state.fleet.push(driver);
     renderDriversPanel();
     if (!savedDriver) {
-        copilot.speak(copilot.userName + ', hemos contratado a ' + name + '. Ya está en cabina esperando tus órdenes por voz.', true);
+        copilot.speak(copilot.userName + ', hemos contratado a ' + name + '. Pincha su tarjeta y pulsa Ruta pequeña para probar una ruta corta, o dime por voz: ruta pequeña.', true);
     }
 }
 
@@ -221,6 +223,10 @@ function openCompanyInspector(emp) {
     panel.classList.remove('hidden');
     document.getElementById('insp-name').innerHTML = emp.nombre + (emp.comprada ? ' <span class="owned-badge">TUYA</span>' : '');
     let html = '<div class="insp-row"><span>📍 Ciudad:</span><strong>' + emp.ciudad + '</strong></div>' +
+        '<div class="insp-row"><span>🏷️ Sector:</span><strong>' + (emp.sector || 'Empresa') + '</strong></div>' +
+        (emp.produce ? '<div class="insp-row"><span>📦 Produce:</span><strong>' + emp.produce + '</strong></div>' : '') +
+        (emp.necesita ? '<div class="insp-row"><span>📥 Necesita:</span><strong>' + emp.necesita + '</strong></div>' : '') +
+        (emp.pagoKm ? '<div class="insp-row"><span>💶 Pago ruta:</span><strong>600 + ' + emp.pagoKm + ' R$/km</strong></div>' : '') +
         '<div class="insp-row"><span>💼 Valor compra:</span><strong>' + emp.precioCompra.toLocaleString('es-ES') + ' R$</strong></div>' +
         '<div class="insp-row"><span>📈 Beneficio pasivo:</span><strong>+' + emp.beneficioPasivoHora + ' R$/h</strong></div>';
     if (!emp.comprada) html += '<button class="btn-success" id="act-buy">🏢 Comprar Empresa (' + emp.precioCompra.toLocaleString('es-ES') + ' R$)</button>';
@@ -537,6 +543,10 @@ copilot.onCommand = (txt) => window.handleVoiceCommand(txt);
 const smartLocalHandler = handleVoiceCommand;
 handleVoiceCommand = async function(cmd) {
     const u = copilot.userName;
+    if (cmd.includes('ruta pequeña') || cmd.includes('ruta pequena') || cmd.includes('ruta corta')) {
+        if (window.ceoRutaPequena) window.ceoRutaPequena();
+        return;
+    }
     if (!gemini.isEnabled() && (cmd.includes('hola') || cmd.includes('inteligencia') || cmd.includes('quién eres') || cmd.includes('quien eres'))) {
         copilot.speak('Hola ' + u + ', soy tu Director Adjunto de Rutavoy. Ahora mismo estoy en modo local. Si pulsas el botón I A arriba y pegas una clave AIza de Google AI Studio, activaremos mi cerebro completo. Mientras tanto dime qué quieres hacer con tus empresas o conductores.', true);
         return;
@@ -999,6 +1009,35 @@ initProductionAndChains({
 });
 
 
+// --- RUTA PEQUEÑA: carga + cliente compatibles a 50-200 km, pago por distancia/material ---
+window.ceoMejorRutaPequena = function(driver) {
+    let best = null;
+    EMPRESAS_ANDALUCIA.filter(e => e.produce).forEach(a => {
+        if (driver.cargo && driver.cargo.material && a.produce !== driver.cargo.material) return;
+        EMPRESAS_ANDALUCIA.filter(e => e.necesita === a.produce).forEach(b => {
+            const km = window.getDistanceMeters(a.coords, b.coords) / 1000;
+            if (km < 35 || km > 220) return;
+            const llegada = window.getDistanceMeters(driver.coords, a.coords) / 1000;
+            const score = llegada + km + (km < 50 || km > 200 ? 80 : 0);
+            if (!best || score < best.score) best = { a, b, km, score };
+        });
+    });
+    return best;
+};
+window.ceoRutaPequena = function(driver) {
+    driver = driver || state.fleet.find(d => !d.coordsList || d.coordsList.length === 0) || state.fleet[0];
+    if (!driver) { window.showToast('👥 Contrata primero un chófer NPC'); copilot.speak(copilot.userName + ', contrata primero un chófer y luego te busco una ruta pequeña.', true); return; }
+    const r = window.ceoMejorRutaPequena(driver);
+    if (!r) { window.showToast('❌ No hay ruta pequeña compatible cerca'); return; }
+    driver.autoLoop = true; driver.loopA = r.a.id; driver.loopB = r.b.id;
+    const pago = Math.round(600 + r.km * (r.a.pagoKm || 24));
+    const first = driver.cargo ? r.b : r.a;
+    dispatchDriver(driver, first.coords, first.nombre, null);
+    window.showToast('⚡ Ruta pequeña: ' + r.a.nombre + ' ➔ ' + r.b.nombre + ' · ' + Math.round(r.km) + ' km · ~' + pago.toLocaleString('es-ES') + ' R$');
+    copilot.speak(copilot.userName + ', ruta pequeña para ' + driver.name + ': cargar ' + r.a.produce + ' en ' + r.a.nombre + ' y entregar en ' + r.b.nombre + ', unos ' + Math.round(r.km) + ' kilómetros y ' + pago.toLocaleString('es-ES') + ' R dólares al entregar.', true);
+    if (window.rutavoySaveAll) window.rutavoySaveAll();
+};
+
 // --- RUTA AUTOMÁTICA EN BUCLE DESDE LA FICHA DEL CAMIÓN ---
 const prevDriverInspector = window.openDriverInspector;
 window.openDriverInspector = function(driver) {
@@ -1006,13 +1045,17 @@ window.openDriverInspector = function(driver) {
     const body = document.getElementById('insp-body');
     if (!body) return;
 
-    const allDestinos = [...EMPRESAS_ANDALUCIA, ...REFINERIAS_ESPANA, ...AREAS_SERVICIO];
-    const optionsHtml = allDestinos.map(d => '<option value="' + d.id + '">' + d.nombre + '</option>').join('');
+    const allDestinos = [...EMPRESAS_ANDALUCIA, ...REFINERIAS_ESPANA, ...AREAS_SERVICIO]
+        .slice().sort((a, b) => window.getDistanceMeters(driver.coords, a.coords) - window.getDistanceMeters(driver.coords, b.coords));
+    const optionsHtml = allDestinos.map(d => '<option value="' + d.id + '">' + d.nombre + ' · ' + Math.round(window.getDistanceMeters(driver.coords, d.coords) / 1000) + ' km' + (d.produce ? ' · 📦 ' + d.produce : (d.necesita ? ' · 📥 ' + d.necesita : '')) + '</option>').join('');
 
     const loopBox = document.createElement('div');
     loopBox.className = 'card';
     loopBox.style.cssText = 'margin-top:12px; border-left-color:#fbbf24;';
     loopBox.innerHTML =
+        '<strong>⚡ Ruta pequeña para probar</strong>' +
+        '<div style="font-size:0.75rem;color:#94a3b8;margin:4px 0;">Busca carga y cliente compatibles a 50-200 km y sale solo. Pago según distancia y material.</div>' +
+        '<button id="btn-ruta-pequena" class="btn-success" style="width:100%;margin-bottom:12px;">⚡ Ruta pequeña (50-200 km)</button>' +
         '<strong>🔁 Ruta Automática Continua</strong>' +
         '<div style="font-size:0.75rem;color:#94a3b8;margin:4px 0;">El conductor hará ida y vuelta cargando y descargando solo.</div>' +
         '<label style="font-size:0.75rem;display:block;margin-top:6px;">Punto A (Carga):</label>' +
@@ -1026,6 +1069,10 @@ window.openDriverInspector = function(driver) {
 
     if (driver.loopA) document.getElementById('drv-loop-a').value = driver.loopA;
     if (driver.loopB) document.getElementById('drv-loop-b').value = driver.loopB;
+    const _peq = window.ceoMejorRutaPequena ? window.ceoMejorRutaPequena(driver) : null;
+    if (_peq && !driver.loopA) document.getElementById('drv-loop-a').value = _peq.a.id;
+    if (_peq && !driver.loopB) document.getElementById('drv-loop-b').value = _peq.b.id;
+    document.getElementById('btn-ruta-pequena').onclick = () => { if (window.ceoRutaPequena) window.ceoRutaPequena(driver); };
 
     document.getElementById('btn-toggle-loop').onclick = () => {
         driver.autoLoop = !driver.autoLoop;
