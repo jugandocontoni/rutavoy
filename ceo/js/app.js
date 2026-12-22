@@ -32,6 +32,7 @@ window.ceoBaseDe = function(driver) {
     if (!driver.base || !Array.isArray(driver.base.coords)) driver.base = window.ceoBasePorDefecto();
     return driver.base;
 };
+window.ceoNombreBase = function() { const b = state.baseJugador; return b ? (b.nombreBase || ('Base de ' + b.nombre)) + ' (' + b.nombre + ')' : 'Córdoba'; };
 window.ceoCreditoRestante = function() { return Math.min(state.creditoInicial || 300000, Math.max(0, state.money)); };
 window.ceoSaldoTransferible = function() { return Math.max(0, state.money - (state.creditoInicial || 300000)); };
 window.ceoCosteCarga = function(emp) {
@@ -423,7 +424,7 @@ function loop(now) {
     state.gameMinutes = (state.gameMinutes + dt * 0.33 * state.timeMult) % 1440;
     document.getElementById('ui-money').textContent = Math.round(state.money).toLocaleString('es-ES') + ' R$';
     const chipCredito = document.getElementById('ceo-credito-chip');
-    if (chipCredito) chipCredito.textContent = '🎁 Crédito inicial 300.000 R$ · no transferible · te quedan ' + Math.round(window.ceoCreditoRestante()).toLocaleString('es-ES') + ' R$ de crédito · transferible ' + Math.round(window.ceoSaldoTransferible()).toLocaleString('es-ES') + ' R$' + (state.baseJugador ? ' · 🏠 Base: ' + state.baseJugador.nombre : '');
+    if (chipCredito) chipCredito.textContent = '🎁 Crédito inicial 300.000 R$ · no transferible · te quedan ' + Math.round(window.ceoCreditoRestante()).toLocaleString('es-ES') + ' R$ de crédito · transferible ' + Math.round(window.ceoSaldoTransferible()).toLocaleString('es-ES') + ' R$' + (state.baseJugador ? ' · 🏠 ' + window.ceoNombreBase() : '');
     document.getElementById('ui-time').textContent = String(Math.floor(state.gameMinutes / 60)).padStart(2, '0') + ':' + String(Math.floor(state.gameMinutes % 60)).padStart(2, '0');
 }
 requestAnimationFrame(loop);
@@ -1056,7 +1057,7 @@ window.openDriverInspector = function(driver) {
         '<div class="insp-row"><span>📦 Carga actual:</span><strong style="color:#4ade80">' + cargoLabel + '</strong></div>' +
         '<div class="insp-row"><span>⛽ Combustible:</span><strong>' + Math.round(driver.fuel) + '%</strong></div>' +
         '<div class="insp-row"><span>⚡ Energía / Hambre:</span><strong>' + Math.round(driver.energy) + '% / ' + Math.round(driver.hunger) + '%</strong></div>' +
-        '<div class="insp-row"><span>🏠 Base:</span><strong>' + window.ceoBaseDe(driver).nombre + '</strong></div>' +
+        '<div class="insp-row"><span>🏠 Base:</span><strong>' + window.ceoNombreBase() + ' · gratis, nunca se vende</strong></div>' +
         (driver.ultimoViaje ? '<div class="card" style="margin-top:8px;border-left-color:' + (driver.ultimoViaje.beneficio >= 0 ? '#22c55e' : '#ef4444') + ';"><strong>🧾 Último viaje</strong>' +
             '<div class="insp-row"><span>Ruta:</span><strong>' + driver.ultimoViaje.origen + ' ➔ ' + driver.ultimoViaje.destino + ' (' + Math.round(driver.ultimoViaje.km) + ' km)</strong></div>' +
             '<div class="insp-row"><span>💰 Ingreso:</span><strong>+' + driver.ultimoViaje.ingreso.toLocaleString('es-ES') + ' R$</strong></div>' +
@@ -1173,6 +1174,9 @@ window.openDriverInspector = function(driver) {
         '<select id="drv-base" style="width:100%;padding:5px;background:#0f172a;color:white;border:1px solid #475569;border-radius:5px;margin-bottom:12px;">' +
         [['Córdoba',-4.7945,37.8565],['Sevilla',-5.9845,37.3891],['Málaga',-4.4214,36.7213],['Granada',-3.5986,37.1773],['Jaén',-3.7845,37.7796],['Huelva',-6.9447,37.2614],['Cádiz',-6.2929,36.5271],['Almería',-2.4637,36.8340],['Madrid',-3.7038,40.4168]].map(c => '<option value="' + c[0] + '|' + c[1] + '|' + c[2] + '"' + (window.ceoBaseDe(driver).nombre === c[0] ? ' selected' : '') + '>' + c[0] + '</option>').join('') +
         '</select>' +
+        '<label style="font-size:0.75rem;display:block;">✏️ Nombre de tu base:</label>' +
+        '<div style="display:flex;gap:6px;margin-bottom:12px;"><input id="drv-base-nombre" type="text" value="' + ((state.baseJugador && state.baseJugador.nombreBase) || ('Base de ' + ((document.getElementById('input-username') || {}).value || 'Toni'))) + '" style="flex:1;padding:5px;background:#0f172a;color:white;border:1px solid #475569;border-radius:5px;">' +
+        '<button id="btn-base-nombre" class="btn-success">Guardar</button></div>' +
         '<strong>🔁 Ruta Automática Continua</strong>' +
         '<div style="font-size:0.75rem;color:#94a3b8;margin:4px 0;">El conductor hará ida y vuelta cargando y descargando solo.</div>' +
         '<label style="font-size:0.75rem;display:block;margin-top:6px;">Punto A (Carga):</label>' +
@@ -1190,6 +1194,16 @@ window.openDriverInspector = function(driver) {
     if (_peq && !driver.loopA) document.getElementById('drv-loop-a').value = _peq.a.id;
     if (_peq && !driver.loopB) document.getElementById('drv-loop-b').value = _peq.b.id;
     document.getElementById('btn-ruta-pequena').onclick = () => { if (window.ceoRutaPequena) window.ceoRutaPequena(driver); };
+    document.getElementById('btn-base-nombre').onclick = () => {
+        const nombreBase = document.getElementById('drv-base-nombre').value.trim();
+        if (!nombreBase) return;
+        if (!state.baseJugador) state.baseJugador = { nombre: 'Córdoba', coords: [-4.7945, 37.8565], gratis: true, vendible: false };
+        state.baseJugador.nombreBase = nombreBase;
+        if (window.ceoPintarBase) window.ceoPintarBase();
+        if (window.rutavoySaveAll) window.rutavoySaveAll();
+        window.showToast('🏠 Tu base ahora se llama: ' + nombreBase);
+        window.openDriverInspector(driver);
+    };
     document.getElementById('drv-base').onchange = (e) => {
         const parts = e.target.value.split('|');
         state.baseJugador = { nombre: parts[0], coords: [Number(parts[1]), Number(parts[2])], gratis: true, vendible: false };
@@ -2054,16 +2068,16 @@ setTimeout(() => { window.repaintAllNodeBadges(); }, 900);
         const el = document.createElement('div');
         el.className = 'node-badge owned';
         el.textContent = '🏠';
-        el.title = 'Tu base en ' + state.baseJugador.nombre + ' (gratis, nunca se puede vender)';
-        el.onclick = (e) => { e.stopPropagation(); window.showToast('🏠 Tu base en ' + state.baseJugador.nombre + ': gratuita y nunca se puede vender. Tus chóferes salen y vuelven aquí.'); };
+        el.title = window.ceoNombreBase() + ' (gratis, nunca se puede vender)';
+        el.onclick = (e) => { e.stopPropagation(); window.showToast('🏠 ' + window.ceoNombreBase() + ': gratuita y nunca se puede vender. Tus chóferes salen y vuelven aquí.'); };
         marcadorBase = new maplibregl.Marker({ element: el }).setLngLat(state.baseJugador.coords).addTo(map);
     };
-    function fijarBase(nombre, coords) {
-        state.baseJugador = { nombre, coords: [...coords], gratis: true, vendible: false };
+    function fijarBase(nombre, coords, nombreBase) {
+        state.baseJugador = { nombre, nombreBase: nombreBase || ('Base de ' + nombre), coords: [...coords], gratis: true, vendible: false };
         state.fleet.forEach(d => d.base = state.baseJugador);
         window.ceoPintarBase();
         if (window.rutavoySaveAll) window.rutavoySaveAll();
-        window.showToast('🏠 Base gratuita fijada en ' + nombre + '. Nunca se puede vender.');
+        window.showToast('🏠 ' + state.baseJugador.nombreBase + ' fijada en ' + nombre + '. Gratis y nunca se puede vender.');
         copilot.speak(copilot.userName + ', tu base gratuita queda en ' + nombre + '. Tus chóferes saldrán y volverán ahí. Y recuerda: tu crédito inicial de trescientos mil R dólares es de regalo para jugar, no se puede transferir a nadie.', true, true);
     }
     setTimeout(() => {
@@ -2082,6 +2096,8 @@ setTimeout(() => { window.repaintAllNodeBadges(); }, 900);
             '<select id="ceo-base-select" style="width:100%;padding:9px;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px;margin-bottom:14px">' +
             locs.map(l => '<option value="' + l.nombre + '|' + l.coords[0] + '|' + l.coords[1] + '"' + (l.nombre === 'Córdoba' ? ' selected' : '') + '>' + l.nombre + ' (' + (l.provincia || '') + ' · ' + (l.tipo || '') + ')</option>').join('') +
             '</select>' +
+            '<label style="display:block;margin-bottom:6px">Nombre de tu base:</label>' +
+            '<input id="ceo-base-nombre" type="text" value="Base de ' + ((document.getElementById('input-username') || {}).value || 'Toni') + '" style="width:100%;padding:9px;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px;margin-bottom:14px;box-sizing:border-box">' +
             '<button id="ceo-base-ok" style="padding:10px 20px;border-radius:999px;border:0;background:#22c55e;color:#052e16;font-weight:900;cursor:pointer">Fijar mi base gratis</button>';
         document.body.appendChild(caja);
         const selBase = caja.querySelector('#ceo-base-select');
@@ -2092,8 +2108,9 @@ setTimeout(() => { window.repaintAllNodeBadges(); }, 900);
         };
         caja.querySelector('#ceo-base-ok').onclick = () => {
             const parts = caja.querySelector('#ceo-base-select').value.split('|');
+            const nombreBase = caja.querySelector('#ceo-base-nombre').value.trim() || ('Base de ' + parts[0]);
             caja.remove();
-            fijarBase(parts[0], [Number(parts[1]), Number(parts[2])]);
+            fijarBase(parts[0], [Number(parts[1]), Number(parts[2])], nombreBase);
         };
     }, 2600);
 })();
