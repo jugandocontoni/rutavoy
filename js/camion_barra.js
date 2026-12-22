@@ -90,9 +90,13 @@
     bar.innerHTML =
       '<span id="rt-cm-info">🚛 Sin ruta: busca trabajo o coge carga en ETS2</span>' +
       '<button type="button" class="go" id="rt-cm-buscar">🚛 Buscar trabajo</button>' +
-      '<button type="button" class="taxi" id="rt-cm-taxi">🚕 Modo TAXI</button>';
+      '<button type="button" class="taxi" id="rt-cm-taxi">🚕 Modo TAXI</button>' +
+      '<button type="button" id="rt-cm-hud">🖥️ HUD</button>';
     document.body.appendChild(bar);
     bar.querySelector("#rt-cm-buscar").onclick = buscarTrabajo;
+    bar.querySelector("#rt-cm-hud").onclick = function () {
+      window.open("index.html?hud=1&modo=camion", "rutavoy-hud", "width=1200,height=360");
+    };
     bar.querySelector("#rt-cm-taxi").onclick = function () {
       localStorage.setItem("rt_modo_activo", "taxi");
       window.location.href = "taxi.html";
