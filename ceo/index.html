@@ -39,6 +39,7 @@
             <button id="btn-fleet-modal" class="btn-primary">👥 Contratar Chófer NPC (<span id="ui-fleet-count">0</span>)</button>
             <button id="btn-layer" class="btn-secondary">🛰️ Satélite</button>
             <button id="btn-ceo-tutorial" class="btn-primary">▶ Tutorial</button>
+            <button id="btn-ceo-audio" class="btn-primary">🎧 Cómo se juega</button>
             <button id="btn-reset-save" class="btn-secondary" title="Reiniciar partida">🔄 Reset</button>
         </div>
     </header>
@@ -201,6 +202,59 @@
 })();
 </script>
 <script src="js/ceo_extra.js?v=20261223001200"></script>
+<div id="ceo-audio-panel" style="display:none;position:fixed;right:16px;bottom:16px;z-index:999998;width:min(380px,92vw);background:rgba(15,23,42,.97);color:#f8fafc;border:2px solid #facc15;border-radius:16px;padding:14px 16px;font:14px/1.4 Segoe UI,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.8)">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <strong style="color:#fde047">🎧 Cómo se juega al CEO</strong>
+    <button id="ceo-audio-close" title="Cerrar" style="border:0;background:transparent;color:#cbd5e1;font-size:18px;cursor:pointer">✖</button>
+  </div>
+  <audio id="ceo-audio-el" preload="metadata"></audio>
+  <input id="ceo-audio-seek" type="range" min="0" max="1000" value="0" style="width:100%;accent-color:#facc15" title="Mover atrás o adelante">
+  <div style="display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap">
+    <button id="ceo-audio-back" class="btn-secondary" title="Atrás 10 segundos">⏪ 10s</button>
+    <button id="ceo-audio-play" class="btn-primary" style="min-width:92px">▶ Escuchar</button>
+    <button id="ceo-audio-fwd" class="btn-secondary" title="Adelante 10 segundos">10s ⏩</button>
+    <select id="ceo-audio-speed" title="Velocidad" style="background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:8px;padding:5px">
+      <option value="0.75">0,75x</option><option value="1" selected>1x</option><option value="1.25">1,25x</option><option value="1.5">1,5x</option><option value="2">2x</option>
+    </select>
+    <span id="ceo-audio-time" style="color:#cbd5e1;font-variant-numeric:tabular-nums">0:00 / 0:00</span>
+  </div>
+  <p style="margin:8px 0 0;color:#94a3b8;font-size:12px">Puedes pausar, mover la barra y saltar atrás o adelante cuando quieras.</p>
+</div>
+<script>
+(function(){
+  var panel=document.getElementById('ceo-audio-panel'), btn=document.getElementById('btn-ceo-audio');
+  var audio=document.getElementById('ceo-audio-el'), play=document.getElementById('ceo-audio-play');
+  var seek=document.getElementById('ceo-audio-seek'), time=document.getElementById('ceo-audio-time');
+  if(!panel||!btn||!audio) return;
+  function fmt(s){ if(!isFinite(s)) return '0:00'; s=Math.max(0,Math.floor(s)); return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
+  function pintar(){ time.textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);
+    if(audio.duration && document.activeElement!==seek) seek.value=Math.round(audio.currentTime/audio.duration*1000);
+    play.textContent=audio.paused?'▶ Escuchar':'⏸ Pausar'; }
+  var cargando=false;
+  function asegurarAudio(cb){
+    if(audio.src){ cb(); return; }
+    if(cargando) return; cargando=true; play.textContent='⏳ Cargando…';
+    var sc=document.createElement('script'); sc.src='audio/como-se-juega-ceo.b64.js';
+    sc.onload=function(){ try{
+      var bin=atob(window._ceoAudioB64), bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      audio.src=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'})); window._ceoAudioB64=null;
+    }catch(e){} cargando=false; pintar(); cb(); };
+    sc.onerror=function(){ cargando=false; pintar(); };
+    document.head.appendChild(sc);
+  }
+  btn.onclick=function(){ var abrir=panel.style.display==='none'; panel.style.display=abrir?'block':'none';
+    if(abrir){ try{speechSynthesis.cancel()}catch(e){} asegurarAudio(function(){ audio.play().catch(function(){}); }); } else audio.pause(); pintar(); };
+  document.getElementById('ceo-audio-close').onclick=function(){ audio.pause(); panel.style.display='none'; pintar(); };
+  play.onclick=function(){ if(audio.paused){ try{speechSynthesis.cancel()}catch(e){} asegurarAudio(function(){ audio.play().catch(function(){}); }); } else audio.pause(); };
+  document.getElementById('ceo-audio-back').onclick=function(){ audio.currentTime=Math.max(0,audio.currentTime-10); pintar(); };
+  document.getElementById('ceo-audio-fwd').onclick=function(){ audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10); pintar(); };
+  seek.addEventListener('input',function(){ if(audio.duration) audio.currentTime=seek.value/1000*audio.duration; pintar(); });
+  document.getElementById('ceo-audio-speed').onchange=function(e){ audio.playbackRate=parseFloat(e.target.value)||1; };
+  ['timeupdate','loadedmetadata','play','pause','ended'].forEach(function(ev){ audio.addEventListener(ev,pintar); });
+  pintar();
+})();
+</script>
 </body>
 </html>
 
