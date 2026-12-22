@@ -61,18 +61,7 @@ export function initProductionAndChains(ctx) {
     });
     if (renderLists) renderLists();
 
-    // 3. Producción industrial continua en tiempo real (Materia Prima -> Producto Terminado)
-    setInterval(() => {
-        const mult = state.timeMult || 1;
-        empresas.forEach(emp => {
-            if (emp.produce && !emp.necesita) emp.stock = Math.min(160, (emp.stock ?? 100) + 0.25 * mult);
-            if (emp.necesita && emp.produce && (emp.stockMateria || 0) > 0) {
-                const batch = Math.min(emp.stockMateria, 0.4 * mult);
-                emp.stockMateria -= batch;
-                emp.stockProducto = (emp.stockProducto || 0) + batch * 0.85;
-            }
-        });
-    }, 1000);
+    // 3. Producción/consumo: ver economia viva en app.js (stocks, gastos, ingresos, demanda)
 
     // 4. Auto-carga y Auto-descarga inteligente al llegar cualquier conductor a un nodo
     setInterval(() => {
@@ -98,7 +87,7 @@ export function initProductionAndChains(ctx) {
                     const kmRuta = (d.cargo.origenCoords) ? window.getDistanceMeters(d.cargo.origenCoords, nearEmp.coords) / 1000 : 0;
                     const payout = (d.cargo.pagoKm && kmRuta > 0) ? Math.round(600 + kmRuta * d.cargo.pagoKm) : (cType.includes('mueble') ? 11500 : cType.includes('aceite') ? 10800 : cType.includes('cemento') ? 8600 : 6900);
                     state.money += payout;
-                    nearEmp.stockMateria = (nearEmp.stockMateria || 0) + 24;
+                    nearEmp.stockMateria = (nearEmp.stockMateria || 0) + 24; if (window.ceoRegistrarEntrega) window.ceoRegistrarEntrega(nearEmp, payout);
                     d.cargo = null;
                     d.status = 'Descargado en ' + nearEmp.nombre;
                     copilot.speak(copilot.userName + ', soy ' + d.name + '. He descargado la mercancía en ' + nearEmp.nombre + ' y hemos ingresado ' + payout.toLocaleString('es-ES') + ' R dólares.', true);
@@ -127,7 +116,7 @@ export function initProductionAndChains(ctx) {
                         state.money -= cost;
                         if (nearEmp.necesita) nearEmp.stockProducto -= 24;
                         else nearEmp.stock = Math.max(0, (nearEmp.stock || 50) - 24);
-                        d.cargo = { tipo: prod + ' (24t)', material: prod, pagoKm: nearEmp.pagoKm || 24, origenCoords: [...nearEmp.coords], origenNombre: nearEmp.nombre };
+                        d.cargo = { tipo: prod + ' (24t)', material: prod, pagoKm: Math.round((nearEmp.pagoKm || 24) * (window.ceoDemandaMult ? window.ceoDemandaMult(prod) : 1)), origenCoords: [...nearEmp.coords], origenNombre: nearEmp.nombre };
                         d.status = 'Cargado de ' + prod + ' en ' + nearEmp.nombre;
                         copilot.speak(copilot.userName + ', soy ' + d.name + '. He cargado 24 toneladas de ' + prod + ' en ' + nearEmp.nombre + '. Dime dónde lo llevo.', true);
                         renderDriversPanel();

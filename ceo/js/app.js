@@ -818,7 +818,7 @@ renderLedger();
 let trackedMoney = state.money;
 setInterval(() => {
     const diff = state.money - trackedMoney;
-    if (Math.abs(diff) >= 5) {
+    if (Math.abs(diff) >= 250) {
         const timeStr = document.getElementById('ui-time')?.textContent || '';
         ledgerHistory.unshift({ diff, time: timeStr });
         if (ledgerHistory.length > 25) ledgerHistory.pop();
@@ -915,7 +915,7 @@ setInterval(() => {
     const gameHoursPassed = (simSec * 0.33) / 60;
     let hourlyPassive = 0;
     [...EMPRESAS_ANDALUCIA, ...REFINERIAS_ESPANA].forEach(c => { if (c.comprada) hourlyPassive += (c.beneficioPasivoHora || 0); });
-    const passiveGain = Math.round(hourlyPassive * gameHoursPassed);
+    const passiveGain = 0; // economia viva aplica balance al volver
     state.money += passiveGain;
     offlineEarnings += passiveGain;
 
@@ -1018,7 +1018,7 @@ window.ceoMejorRutaPequena = function(driver) {
             const km = window.getDistanceMeters(a.coords, b.coords) / 1000;
             if (km < 35 || km > 220) return;
             const llegada = window.getDistanceMeters(driver.coords, a.coords) / 1000;
-            const score = llegada + km + (km < 50 || km > 200 ? 80 : 0);
+            const _dem = (window.ceoDemandaEmpresa ? window.ceoDemandaEmpresa(b) : 0); const _stock = (a.necesita ? (a.stockProducto||0) : (a.stock??50)); const score = llegada + km + (km < 50 || km > 200 ? 80 : 0) - _dem * 1.6 - Math.min(_stock,120) * 0.15;
             if (!best || score < best.score) best = { a, b, km, score };
         });
     });
@@ -1030,7 +1030,7 @@ window.ceoRutaPequena = function(driver) {
     const r = window.ceoMejorRutaPequena(driver);
     if (!r) { window.showToast('❌ No hay ruta pequeña compatible cerca'); return; }
     driver.autoLoop = true; driver.loopA = r.a.id; driver.loopB = r.b.id;
-    const pago = Math.round(600 + r.km * (r.a.pagoKm || 24));
+    const pago = Math.round(600 + r.km * (r.a.pagoKm || 24) * (window.ceoDemandaMult ? window.ceoDemandaMult(r.a.produce) : 1));
     const first = driver.cargo ? r.b : r.a;
     dispatchDriver(driver, first.coords, first.nombre, null);
     window.showToast('⚡ Ruta pequeña: ' + r.a.nombre + ' ➔ ' + r.b.nombre + ' · ' + Math.round(r.km) + ' km · ~' + pago.toLocaleString('es-ES') + ' R$');
@@ -1596,3 +1596,197 @@ window.repaintAllNodeBadges = function() {
 
 // Repintar al terminar de cargar desde disco
 setTimeout(() => { window.repaintAllNodeBadges(); }, 900);
+
+// --- ECONOMÍA VIVA CEO: empresas que fabrican, consumen, gastan e ingresan ---
+(function economiaViva() {
+    const CAP_STOCK = 240, CAP_MATERIA = 240;
+    function hash(str) { let h = 0; for (let i = 0; i < String(str).length; i++) h = (h * 31 + String(str).charCodeAt(i)) >>> 0; return h; }
+    function initEco(emp) {
+        if (emp.stock === undefined) emp.stock = emp.produce ? 90 : 0;
+        if (emp.stockMateria === undefined) emp.stockMateria = emp.necesita ? 35 : 0;
+        if (emp.stockProducto === undefined) emp.stockProducto = emp.produce ? (emp.stock || 40) : 0;
+        if (!emp.eco || typeof emp.eco !== 'object') {
+            const semilla = 0.8 + (hash(emp.id || emp.nombre) % 50) / 100; // 0.8-1.29, estable por empresa
+            const base = emp.beneficioPasivoHora || 300;
+            emp.eco = {
+                prodHora: emp.produce ? Math.round(11 * semilla * 10) / 10 : 0,          // t/hora de juego
+                consumoHora: emp.necesita ? Math.round(9 * semilla * 10) / 10 : 0,       // t/hora de juego
+                precioVentaT: Math.round((emp.sellPrice ? emp.sellPrice / 24 : 260) * semilla),
+                precioCompraT: Math.round((emp.buyCost ? emp.buyCost / 24 : 180) * semilla),
+                gastoPersonalHora: Math.round(base * 0.55),
+                gastoEnergiaHora: Math.round(base * 0.30),
+                gastoMantenimientoHora: Math.round(base * 0.20),
+                ingresosAcum: 0, gastosAcum: 0, balanceHora: 0, demanda: 0, estado: 'En marcha'
+            };
+        }
+        return emp.eco;
+    }
+    function stockSalida(emp) { return emp.necesita && emp.produce ? (emp.stockProducto || 0) : (emp.stock || 0); }
+    function demandaDe(emp) {
+        if (!emp || !emp.necesita) return 0;
+        const falta = Math.max(0, 90 - (emp.stockMateria || 0));
+        return Math.min(100, Math.round(falta / 90 * 100));
+    }
+    window.ceoDemandaEmpresa = demandaDe;
+    window.ceoDemandaMult = function (material) {
+        let max = 0;
+        EMPRESAS_ANDALUCIA.forEach(e => { if (e.necesita === material) max = Math.max(max, demandaDe(e)); });
+        return 1 + max / 100 * 0.8; // hasta +80% de pago si un cliente está sin material
+    };
+    window.ceoRegistrarEntrega = function (emp, payout) {
+        const eco = initEco(emp);
+        eco.gastosAcum += payout || 0; // el cliente paga la entrega
+        eco.demanda = demandaDe(emp);
+    };
+
+    function simular(horas, acreditarPropias) {
+        if (!(horas > 0)) return 0;
+        let netoPropias = 0;
+        EMPRESAS_ANDALUCIA.forEach(emp => {
+            const eco = initEco(emp);
+            let ingresos = 0, gastos = (eco.gastoPersonalHora + eco.gastoEnergiaHora + eco.gastoMantenimientoHora) * horas;
+            // Consumo de insumo -> fabricación o venta al público
+            if (emp.necesita && eco.consumoHora > 0) {
+                const usa = Math.min(emp.stockMateria || 0, eco.consumoHora * horas);
+                emp.stockMateria = Math.max(0, (emp.stockMateria || 0) - usa);
+                if (emp.produce) {
+                    emp.stockProducto = Math.min(CAP_STOCK, (emp.stockProducto || 0) + usa * 0.85);
+                } else {
+                }
+                eco.estado = usa <= 0.001 ? '⚠️ Parada: sin ' + emp.necesita : ((emp.stockMateria || 0) < 25 ? '⚠️ Poco ' + emp.necesita : 'En marcha');
+            }
+            // Producción propia (sin insumo: cantera, huerta, aserradero...)
+            if (emp.produce && !emp.necesita && eco.prodHora > 0) {
+                const fabrica = Math.min(Math.max(0, CAP_STOCK - (emp.stock || 0)), eco.prodHora * horas);
+                emp.stock = (emp.stock || 0) + fabrica;
+                emp.stockProducto = emp.stock;
+                eco.estado = (emp.stock || 0) >= CAP_STOCK - 1 ? '📦 Almacén lleno' : 'Fabricando';
+            }
+            // Venta local de una parte del stock (el resto espera a tus camiones)
+            if (emp.produce) {
+                const disponible = stockSalida(emp);
+                const vende = Math.min(disponible * 0.35, eco.prodHora * 0.45 * horas + disponible * 0.01 * horas);
+                if (vende > 0) {
+                    if (emp.necesita) emp.stockProducto = Math.max(0, (emp.stockProducto || 0) - vende);
+                    else { emp.stock = Math.max(0, (emp.stock || 0) - vende); emp.stockProducto = emp.stock; }
+                }
+            }
+            const actividad = (eco.estado || '').startsWith('⚠️ Parada') ? 0 : (eco.estado || '').startsWith('⚠️') ? 0.45 : (eco.estado || '').startsWith('📦') ? 0.7 : 1;
+            ingresos = gastos + (emp.beneficioPasivoHora || 300) * actividad * horas;
+            eco.ingresosAcum += ingresos;
+            eco.gastosAcum += gastos;
+            eco.balanceHora = horas > 0 ? Math.round((ingresos - gastos) / horas) : 0;
+            eco.demanda = demandaDe(emp);
+            if (emp.comprada && acreditarPropias) netoPropias += (ingresos - gastos);
+        });
+        if (acreditarPropias && netoPropias) state.money += netoPropias;
+        return netoPropias;
+    }
+    window.ceoSimularEconomia = simular;
+
+    // Panel de demanda en la columna izquierda
+    const hud = document.getElementById('hud-left');
+    let panelDemanda = null;
+    if (hud) {
+        panelDemanda = document.createElement('div');
+        panelDemanda.innerHTML = '<h3 style="margin-top:12px;">🔥 Demanda ahora</h3><div id="ceo-demanda-list"><p class="hint">Sin urgencias.</p></div>';
+        hud.appendChild(panelDemanda);
+    }
+    const avisadas = {};
+    function pintarDemanda(avisar) {
+        const urgentes = EMPRESAS_ANDALUCIA.filter(e => e.necesita && demandaDe(e) >= 45)
+            .sort((a, b) => demandaDe(b) - demandaDe(a)).slice(0, 5);
+        const el = document.getElementById('ceo-demanda-list');
+        if (el) {
+            el.innerHTML = urgentes.length ? urgentes.map(e => {
+                const prod = EMPRESAS_ANDALUCIA.filter(p => p.produce === e.necesita)
+                    .sort((a, b) => window.getDistanceMeters(a.coords, e.coords) - window.getDistanceMeters(b.coords, e.coords))[0];
+                const km = prod ? Math.round(window.getDistanceMeters(prod.coords, e.coords) / 1000) : 0;
+                const pago = prod ? Math.round(600 + km * (prod.pagoKm || 24) * window.ceoDemandaMult(e.necesita)) : 0;
+                return '<div class="comp-item" style="border-left-color:#ef4444" data-dem="' + e.id + '"><strong>⚠️ ' + e.nombre + ' necesita ' + e.necesita + '</strong>' +
+                    '<div style="font-size:0.74rem;color:#fca5a5;">Stock ' + Math.floor(e.stockMateria || 0) + 't · demanda ' + demandaDe(e) + '%' +
+                    (prod ? ' · desde ' + prod.nombre + ' (' + km + ' km) · ~' + pago.toLocaleString('es-ES') + ' R$' : '') + '</div></div>';
+            }).join('') : '<p class="hint">Sin urgencias. Las empresas tienen material.</p>';
+            el.querySelectorAll('[data-dem]').forEach(n => n.onclick = () => {
+                const e = EMPRESAS_ANDALUCIA.find(x => x.id === n.dataset.dem);
+                if (e) { map.flyTo({ center: e.coords, zoom: 11 }); openCompanyInspector(e); }
+            });
+        }
+        if (avisar && urgentes.length) {
+            const top = urgentes[0];
+            const ahora = Date.now();
+            if (!avisadas[top.id] || ahora - avisadas[top.id] > 180000) {
+                avisadas[top.id] = ahora;
+                window.showToast('🔥 ' + top.nombre + ' necesita ' + top.necesita + ' (demanda ' + demandaDe(top) + '%)');
+                copilot.speak(copilot.userName + ', oportunidad: ' + top.nombre + ' necesita ' + top.necesita + '. Demanda al ' + demandaDe(top) + ' por ciento, paga mejor. Di ruta pequeña y mando un chófer.', true);
+            }
+        }
+    }
+
+    // Ficha de empresa con economía viva
+    let empAbierta = null;
+    function htmlEco(emp) {
+        const eco = initEco(emp);
+        const fila = (k, v) => '<div class="insp-row"><span>' + k + '</span><strong>' + v + '</strong></div>';
+        let h = '<div class="card" style="margin-top:10px;border-left-color:#22c55e;"><strong>🏭 Economía viva</strong>';
+        h += fila('Estado:', eco.estado || 'En marcha');
+        if (emp.produce) h += fila('📦 Produce ' + emp.produce + ':', Math.floor(stockSalida(emp)) + 't en almacén · ' + eco.prodHora + 't/h');
+        if (emp.necesita) h += fila('📥 Necesita ' + emp.necesita + ':', Math.floor(emp.stockMateria || 0) + 't · consume ' + eco.consumoHora + 't/h · demanda ' + demandaDe(emp) + '%');
+        h += fila('💶 Precio venta / compra:', eco.precioVentaT.toLocaleString('es-ES') + ' / ' + eco.precioCompraT.toLocaleString('es-ES') + ' R$/t');
+        h += fila('🧾 Gastos/h (personal+energía+mant.):', (eco.gastoPersonalHora + eco.gastoEnergiaHora + eco.gastoMantenimientoHora).toLocaleString('es-ES') + ' R$');
+        h += fila('📈 Ingresos acum. / gastos acum.:', Math.round(eco.ingresosAcum).toLocaleString('es-ES') + ' / ' + Math.round(eco.gastosAcum).toLocaleString('es-ES') + ' R$');
+        h += fila('⚖️ Balance:', (eco.balanceHora >= 0 ? '+' : '') + eco.balanceHora.toLocaleString('es-ES') + ' R$/h' + (emp.comprada ? ' (va a tu saldo)' : ''));
+        if (emp.necesita && demandaDe(emp) >= 45) {
+            const prod = EMPRESAS_ANDALUCIA.filter(p => p.produce === emp.necesita)
+                .sort((a, b) => window.getDistanceMeters(a.coords, emp.coords) - window.getDistanceMeters(b.coords, emp.coords))[0];
+            if (prod) {
+                const km = Math.round(window.getDistanceMeters(prod.coords, emp.coords) / 1000);
+                const pago = Math.round(600 + km * (prod.pagoKm || 24) * window.ceoDemandaMult(emp.necesita));
+                h += '<p class="hint">🔥 Oportunidad: trae ' + emp.necesita + ' desde ' + prod.nombre + ' (' + km + ' km) y cobra ~' + pago.toLocaleString('es-ES') + ' R$.</p>';
+            }
+        }
+        return h + '</div>';
+    }
+    const prevInspEco = openCompanyInspector;
+    openCompanyInspector = function (emp) {
+        prevInspEco(emp);
+        empAbierta = emp;
+        const body = document.getElementById('insp-body');
+        if (!body) return;
+        const box = document.createElement('div');
+        box.id = 'ceo-eco-box';
+        box.innerHTML = htmlEco(emp);
+        body.appendChild(box);
+    };
+
+    EMPRESAS_ANDALUCIA.forEach(initEco);
+    pintarDemanda(false);
+
+    // Al volver: avanzar según tiempo pasado (tope 8 h reales -> 48 h de juego)
+    setTimeout(() => {
+        try {
+            const last = Number(localStorage.getItem('rutavoy_last_timestamp') || 0);
+            if (last) {
+                const horasReales = Math.min(8, Math.max(0, (Date.now() - last) / 3600000));
+                if (horasReales > 0.02) {
+                    const neto = simular(Math.min(48, horasReales * 6), true);
+                    if (Math.abs(neto) >= 100) window.showToast('🏭 Tus empresas: ' + (neto >= 0 ? '+' : '') + Math.round(neto).toLocaleString('es-ES') + ' R$ mientras no estabas');
+                }
+            }
+        } catch (e) {}
+        pintarDemanda(true);
+    }, 1800);
+
+    // Tick: 1 s real = 0,02 h de juego a 1x (a 50x, 1 h de juego por segundo)
+    let tick = 0;
+    setInterval(() => {
+        simular(0.02 * (state.timeMult || 1), true);
+        tick++;
+        if (tick % 5 === 0) pintarDemanda(true);
+        if (empAbierta) {
+            const box = document.getElementById('ceo-eco-box');
+            const panel = document.getElementById('company-inspector');
+            if (box && panel && !panel.classList.contains('hidden')) box.innerHTML = htmlEco(empAbierta);
+        }
+    }, 1000);
+})();
