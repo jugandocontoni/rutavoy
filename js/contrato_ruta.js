@@ -63,11 +63,21 @@
     }) || lista.find(function(n) {
       const nom = limpiar(n.nombre);
       return palabras.length >= 2 && palabras.every(function(w) { return nom.includes(w); });
-    }) || lista.find(function(n) {
-      const nom = limpiar(n.nombre);
-      const cod = limpiar(n.codigo);
-      return nom.includes(limpio) || cod.includes(limpio);
-    }) || null;
+    }) || (function() {
+      let mejor = null, mejorPts = 0;
+      lista.forEach(function(n) {
+        const nom = limpiar(n.nombre);
+        let pts = 0;
+        palabras.forEach(function(w) {
+          const raiz = w.replace(/S$/, '');
+          if (nom.includes(w)) pts += 2;
+          else if (raiz.length >= 4 && nom.includes(raiz)) pts += 1;
+        });
+        if (String(n.cat || '').toUpperCase() === 'EMPRESA') pts += 0.5;
+        if (pts > mejorPts) { mejorPts = pts; mejor = n; }
+      });
+      return mejorPts >= 3 ? mejor : null;
+    })();
   }
 
       function buscarNodoPorDistanciaGps(orig, kmObjetivo) {
@@ -221,7 +231,7 @@
     const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y), vel = Number(ultimaTelemetria.vel_kmh || 0);
     if (isNaN(px) || isNaN(pz) || dest.x == null) return;
 
-    if ((distKmEts(px, pz, dest.x, dest.y) <= 1.3 || ((ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo) && distKmEts(px, pz, dest.x, dest.y) <= 6)) && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
+    if ((distKmEts(px, pz, dest.x, dest.y) <= 1.3 || ultimaTelemetria.viaje_listo || (!ultimaTelemetria.viaje_activo && distKmEts(px, pz, dest.x, dest.y) <= 6)) && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
       cobrando = true;
       const dano = Number(ultimaTelemetria.dano_carga || 0), vmax = Math.round(Number(ultimaTelemetria.vel_max_viaje || 85));
       try {
