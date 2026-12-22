@@ -6,7 +6,7 @@ export class VoiceCopilot {
     this.muted = false;
     this.listening = false;
     this.speaking = false;
-    this.handsFree = localStorage.getItem(this.storageHandsFreeKey) === '1';
+    this.handsFree = localStorage.getItem(this.storageHandsFreeKey) !== '0'; /* manos libres activo por defecto */
     this.wakeWindowUntil = 0; this.muteListenUntil = 0; this.lastSpokenFull = '';
     this.onCommand = typeof options.onCommand === 'function' ? options.onCommand : () => {};
 
