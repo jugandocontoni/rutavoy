@@ -6,11 +6,11 @@
 
   var css = document.createElement("style");
   css.textContent = [
-    "#rt-cm-bar{position:fixed !important;bottom:54px !important;left:50% !important;transform:translateX(-50%) !important;z-index:2147483000 !important;display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(15,23,42,.96);border:1.5px solid #38bdf8;box-shadow:0 8px 26px rgba(0,0,0,.78);font:700 12px Segoe UI,sans-serif;color:#f8fafc;white-space:nowrap;}",
+    "#rt-cm-bar{position:fixed !important;bottom:0 !important;left:0 !important;right:0 !important;z-index:2147483000 !important;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 8px;border-radius:0;background:rgba(15,23,42,.96);border:1.5px solid #38bdf8;box-shadow:0 8px 26px rgba(0,0,0,.78);font:700 11.5px Segoe UI,sans-serif;color:#f8fafc;white-space:nowrap;overflow-x:auto;} #rv-hud-viaje{display:none !important;}",
     "#rt-cm-bar button{padding:4px 10px;border-radius:999px;border:1px solid #334155;background:#111c32;color:#f8fafc;font:800 11.5px Segoe UI,sans-serif;cursor:pointer;}",
     "#rt-cm-bar .go{background:#38bdf8;color:#0f172a;border-color:#38bdf8;}",
     "#rt-cm-bar .taxi{border-color:#facc15;color:#fde047;}",
-    "#rt-cm-cards{position:fixed !important;bottom:104px !important;left:50% !important;transform:translateX(-50%) !important;z-index:2147483000 !important;display:flex;gap:10px;font:700 12px Segoe UI,sans-serif;}",
+    "#rt-cm-cards{position:fixed !important;bottom:46px !important;left:50% !important;transform:translateX(-50%) !important;z-index:2147483000 !important;display:flex;gap:10px;font:700 12px Segoe UI,sans-serif;}",
     ".rt-cm-card{width:210px;padding:12px;border-radius:14px;background:rgba(15,23,42,.97);border:1.5px solid #334155;color:#f8fafc;box-shadow:0 8px 26px rgba(0,0,0,.78);text-align:center;}",
     ".rt-cm-card.oro{border-color:#facc15;}",
     ".rt-cm-card .tipo{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#94a3b8;}",
