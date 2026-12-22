@@ -1232,7 +1232,7 @@ function subirFotoNodo(inp, codigo) {
 function iconoCamion(hdg, color) {
   const esTaxi = /taxi\.html$/i.test(location.pathname);
   const rot = Number(hdg || 0);
-  const svgTaxi = '<svg viewBox="0 0 40 64" width="34" height="54" style="transform:rotate(' + rot + 'deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))">'
+  const svgTaxi = '<svg viewBox="0 0 40 64" width="20" height="32" style="transition:transform .35s linear;transform:rotate(' + rot + 'deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))">'
     + '<rect x="6" y="4" width="28" height="56" rx="10" fill="#facc15" stroke="#854d0e" stroke-width="2"/>'
     + '<rect x="10" y="14" width="20" height="12" rx="4" fill="#0f172a"/>'
     + '<rect x="10" y="38" width="20" height="10" rx="4" fill="#1e293b"/>'
@@ -1240,7 +1240,7 @@ function iconoCamion(hdg, color) {
     + '<text x="20" y="33.5" text-anchor="middle" font-size="6.5" font-weight="900" fill="#854d0e">TAXI</text>'
     + '<circle cx="11" cy="8" r="2.4" fill="#fef9c3"/><circle cx="29" cy="8" r="2.4" fill="#fef9c3"/>'
     + '<path d="M20 0 L25 7 L15 7 Z" fill="#fde047"/></svg>';
-  const svgCamion = '<svg viewBox="0 0 40 84" width="36" height="76" style="transform:rotate(' + rot + 'deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))">'
+  const svgCamion = '<svg viewBox="0 0 40 84" width="21" height="44" style="transition:transform .35s linear;transform:rotate(' + rot + 'deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))">'
     + '<rect x="7" y="30" width="26" height="50" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>'
     + '<rect x="11" y="36" width="18" height="38" rx="2" fill="none" stroke="#94a3b8" stroke-width="1.5"/>'
     + '<text x="20" y="58" text-anchor="middle" font-size="7" font-weight="900" fill="#0369a1" transform="rotate(90 20 55)">RUTAVOY</text>'
@@ -1252,7 +1252,7 @@ function iconoCamion(hdg, color) {
     + '<path d="M20 0 L26 6 L14 6 Z" fill="#fde047"/></svg>';
   return L.divIcon({
     html: esTaxi ? svgTaxi : svgCamion,
-    className: '', iconSize: esTaxi ? [34, 54] : [36, 76], iconAnchor: esTaxi ? [17, 27] : [18, 38]
+    className: '', iconSize: esTaxi ? [20, 32] : [21, 44], iconAnchor: esTaxi ? [10, 16] : [10, 22]
   });
 }
 
