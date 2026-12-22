@@ -39,6 +39,21 @@ let FLOTA_ALL = FLOTA.slice();
 
 let sb = null, perfil = null, fotosFlota = {}, leafletListo = false;
 let map = null, capaNodos = null, capaRadar = null;
+window.rtEsMovilTablet = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent || '') || ((navigator.maxTouchPoints || 0) > 0 && Math.min(screen.width || 9999, screen.height || 9999) <= 1180);
+window._rvRadarJugadores = {}; window._rvYoEnRadar = false; window._rvSiguiendoJugador = null;
+window.rtSeguirJugador = function(id) {
+  if (!id || window._rvSiguiendoJugador === id) { window._rvSiguiendoJugador = null; if (typeof toast === 'function') toast('Mapa libre', 'info'); return; }
+  window._rvSiguiendoJugador = id;
+  if (typeof window.rtFijarSeguimiento === 'function') window.rtFijarSeguimiento(false);
+  const j = window._rvRadarJugadores[id];
+  if (j && map) map.setView(etsToLatLng(j.x, j.y), Math.max(map.getZoom(), 5), { animate: true });
+  if (typeof toast === 'function') toast('🎯 Siguiendo a ' + ((j && j.apodo) || 'jugador'), 'ok');
+};
+window.rtSeguirMiCamion = function() {
+  window._rvSiguiendoJugador = null;
+  if (miMarker && map) { if (typeof window.rtFijarSeguimiento === 'function') window.rtFijarSeguimiento(true); else { seguirCamion = true; map.setView(miMarker.getLatLng(), Math.max(map.getZoom(), 5)); } if (typeof toast === 'function') toast('🎯 Siguiendo tu camión', 'ok'); }
+  else if (typeof toast === 'function') toast('👁️ Aún no apareces en ruta: entra a conducir en el PC y te sigo desde aquí', 'info');
+};
 let miMarker = null, lineaSalida = null, lineaDestino = null, markerOrigen = null, markerDestino = null;
 let capaRutasGps = null, grafoRutas = null, grafoAdj = null, grafoValido = null;
 let rutasCalculadas = [], rutaElegidaIdx = 0, rutaCalcClave = '';
@@ -672,7 +687,7 @@ cargarGrafoRutas();
     cargarMisNodos(); generarDespacho(false); suscribirSoporteRealtime(); contarSoportePendiente(); suscribirChatRealtime(); suscribirRadarPropioRealtime();
     if (perfil.es_admin) { llenarFormsAdminConfig(); poblarSelectFlotaAdmin(); }
     if (!simInterval) simInterval = setInterval(leerSimulador, 2000);
-    if (!radarInterval) radarInterval = setInterval(function() { if (!document.hidden) cargarRadarGlobal(); }, 30000);
+    if (!radarInterval) radarInterval = setInterval(function() { if (!document.hidden) cargarRadarGlobal(); }, window.rtEsMovilTablet ? 10000 : 30000);
   } catch (e) {
     document.getElementById('auth-overlay').classList.remove('hidden');
     mostrarAuthMsg('Error al iniciar sesión: ' + (e.message || e), 'err');
@@ -1229,8 +1244,8 @@ function subirFotoNodo(inp, codigo) {
     else { if (nodosMap[codigo]) nodosMap[codigo].foto = url; toast('✅ Foto WebP guardada', 'ok'); abrirFichaNodo(codigo); }
   });
 }
-function iconoCamion(hdg, color) {
-  const esTaxi = /taxi\.html$/i.test(location.pathname);
+function iconoCamion(hdg, color, modoForzado) {
+  const esTaxi = modoForzado ? modoForzado === 'taxi' : /taxi\.html$/i.test(location.pathname);
   const rot = Number(hdg || 0);
   const svgTaxi = '<svg viewBox="0 0 40 64" width="20" height="32" style="transition:transform .35s linear;transform:rotate(' + rot + 'deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))">'
     + '<rect x="6" y="4" width="28" height="56" rx="10" fill="#facc15" stroke="#854d0e" stroke-width="2"/>'
@@ -1467,6 +1482,7 @@ async function leerSimulador() {
   try {
     let d = null;
     try {
+      if (window.rtEsMovilTablet && new URLSearchParams(location.search).get('hud') !== '1') throw new Error('espectador_movil');
       if (!window._rvForzarPuente && window._rvPuenteOffTs) {
         throw new Error('puente_en_pausa');
       }
@@ -1477,12 +1493,12 @@ async function leerSimulador() {
 } catch (_) {
       if (!window._rvPuenteOffTs) window._rvPuenteOffTs = Date.now();
       let rad = ultimoRadMovil;
-      if (!document.hidden && (!rad || Date.now() - ultimoPollMovilTs >= 25000)) {
+      if (!document.hidden && (!rad || Date.now() - ultimoPollMovilTs >= (window.rtEsMovilTablet ? 8000 : 25000))) {
         ultimoPollMovilTs = Date.now();
         const resRad = await sb.from('rt_radar').select('x,y,vel,hdg,camion,destino_codigo,ruta_idx,actualizado_at').eq('piloto_id', perfil.id).maybeSingle();
         if (resRad && resRad.data) { rad = resRad.data; ultimoRadMovil = rad; }
       }
-      const _radFresco = rad && rad.actualizado_at && (Date.now() - new Date(rad.actualizado_at).getTime() < 25000); if (rad && _radFresco) {
+      const _radFresco = rad && rad.actualizado_at && (Date.now() - new Date(rad.actualizado_at).getTime() < (window.rtEsMovilTablet ? 90000 : 25000)); window._rvYoEnRadar = !!_radFresco; if (rad && _radFresco) {
         d = { conectado: true, en_ruta: Number(rad.vel || 0) > 2 || !!rad.destino_codigo, camion: rad.camion || perfil.camion_actual, x: rad.x, z: rad.y, vel: rad.vel || 0, hdg: rad.hdg || 0, _remoto: true, _remotoTs: rad.actualizado_at || rad.created_at || null };
         if (Date.now() - ultimoSyncCambioTs > 3000) {
           const rDest = rad.destino_codigo ? String(rad.destino_codigo).toUpperCase().trim() : '';
@@ -1498,7 +1514,9 @@ async function leerSimulador() {
       }
     }
     if (!d || !d.conectado) {
-      st.innerHTML = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+      st.innerHTML = window.rtEsMovilTablet
+        ? '👁️ Modo espectador: jugadores en vivo, sin puente'
+        : (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
         ? '🟡 Puente activo — Esperando a ETS2...'
         : '📱 Modo Espectador / Móvil (Radar remoto activo)';
       return;
@@ -1673,7 +1691,7 @@ sb.from('rt_radar').upsert({
 
     if (d.viaje_listo && !cobrando) procesarEntrega(d.viaje_listo);
   } catch (_) {
-    st.innerHTML = '🔴 Puente desconectado. Ejecuta <code>puente_rutavoy.py</code> en tu PC.';
+    st.innerHTML = window.rtEsMovilTablet ? '👁️ Modo espectador: jugadores en vivo, sin puente' : '🔴 Puente desconectado. Ejecuta <code>puente_rutavoy.py</code> en tu PC.';
   }
 }
 
@@ -1766,13 +1784,17 @@ async function cargarRadarGlobal() {
   if (!capaRadar || !perfil || document.hidden) return;
   const { data } = await sb.from('rt_radar').select('*').gt('actualizado_at', new Date(Date.now() - 60000).toISOString());
   const filas = data || [];
+  window._rvYoEnRadar = filas.some(function(r) { return r.piloto_id === perfil.id; });
+  window._rvRadarJugadores = {};
+  filas.forEach(function(r) { if (r.piloto_id !== perfil.id) window._rvRadarJugadores[r.piloto_id] = r; });
   const yo = filas.find(function(r) { return r.piloto_id === perfil.id; }) || window.ultimaTelemetria || null;
   if (!window._rvRadarAvisos) window._rvRadarAvisos = {};
   capaRadar.clearLayers();
   filas.forEach(function(p) {
     if (p.piloto_id === perfil.id) return;
-    const m = L.marker(etsToLatLng(p.x, p.y), { icon: iconoCamion(p.hdg || 0, '#22d3ee'), pane: 'paneCamiones', zIndexOffset: 500 });
-    m.bindPopup(htmlPopupCamion(p.apodo, p.camion, p.vel, p.hdg));
+    const m = L.marker(etsToLatLng(p.x, p.y), { icon: iconoCamion(p.hdg || 0, '#22d3ee', p.modo || 'camion'), pane: 'paneCamiones', zIndexOffset: 500 });
+    m.bindPopup(htmlPopupCamion(p.apodo, p.camion, p.vel, p.hdg) + '<div style="margin-top:6px"><button type="button" onclick="window.rtSeguirJugador(\'' + p.piloto_id + '\')" style="padding:5px 10px;border-radius:999px;border:1px solid #22c55e;background:#052e16;color:#86efac;font-weight:800;cursor:pointer">🎯 Seguir a ' + esc(p.apodo || 'jugador') + '</button></div>');
+    if (window._rvSiguiendoJugador === p.piloto_id && map) map.panTo(etsToLatLng(p.x, p.y), { animate: true });
     m.addTo(capaRadar);
     if (yo && Number.isFinite(Number(yo.x)) && Number.isFinite(Number(yo.y)) && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y))) {
       const km = Math.round(Math.hypot(Number(p.x) - Number(yo.x), Number(p.y) - Number(yo.y)) / 1000);
@@ -2782,7 +2804,7 @@ async function tomarAlquilerJugador(alqId) {
     const tel = (typeof ultimaTelemetria !== 'undefined' && ultimaTelemetria) ? ultimaTelemetria : null;
 
     // 1. Aviso de voz si lleva > 18s en cabina sin abrir puente_rutavoy.exe
-    if ((!tel || !tel.conectado) && !avisoPuenteHecho && (Date.now() - tsInicioCabina) > 18000) {
+    if (!window.rtEsMovilTablet && (!tel || !tel.conectado) && !avisoPuenteHecho && (Date.now() - tsInicioCabina) > 18000) {
       avisoPuenteHecho = true;
       if (typeof window.rtHablarAhora === 'function') {
         window.rtHablarAhora('Conductor, el puente de telemetría no está abierto. Ejecuta puente rutavoy en tu PC para registrar la ruta y las ganancias.', true);
@@ -2888,7 +2910,7 @@ window.rvConectarPuenteAhora = async function() {
 };
 
 setInterval(function() {
-  const esMovil = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || false;
+  const esMovil = !!window.rtEsMovilTablet;
   const existente = document.getElementById('rv-aviso-puente-pc');
   if (esMovil || typeof perfil === 'undefined' || !perfil) {
     if (existente) existente.remove();
