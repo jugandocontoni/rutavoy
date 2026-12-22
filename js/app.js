@@ -333,7 +333,7 @@ async function sincronizarRutaRemota(destCod, rIdx) {
         y: py,
         vel: 0,
         hdg: 0,
-        destino_codigo: cod,
+        destino_codigo: cod, modo: /taxi\.html$/i.test(location.pathname) ? 'taxi' : 'camion',
         ruta_idx: idx,
         actualizado_at: new Date().toISOString()
       });
@@ -1450,11 +1450,11 @@ async function leerSimulador() {
       let rad = ultimoRadMovil;
       if (!document.hidden && (!rad || Date.now() - ultimoPollMovilTs >= 25000)) {
         ultimoPollMovilTs = Date.now();
-        const resRad = await sb.from('rt_radar').select('x,y,vel,hdg,camion,destino_codigo,updated_at').eq('piloto_id', perfil.id).maybeSingle();
+        const resRad = await sb.from('rt_radar').select('x,y,vel,hdg,camion,destino_codigo,ruta_idx,actualizado_at').eq('piloto_id', perfil.id).maybeSingle();
         if (resRad && resRad.data) { rad = resRad.data; ultimoRadMovil = rad; }
       }
-      const _radFresco = rad && rad.updated_at && (Date.now() - new Date(rad.updated_at).getTime() < 25000); if (rad && _radFresco) {
-        d = { conectado: true, en_ruta: Number(rad.vel || 0) > 2 || !!rad.destino_codigo, camion: rad.camion || perfil.camion_actual, x: rad.x, z: rad.y, vel: rad.vel || 0, hdg: rad.hdg || 0, _remoto: true, _remotoTs: rad.updated_at || rad.created_at || null };
+      const _radFresco = rad && rad.actualizado_at && (Date.now() - new Date(rad.actualizado_at).getTime() < 25000); if (rad && _radFresco) {
+        d = { conectado: true, en_ruta: Number(rad.vel || 0) > 2 || !!rad.destino_codigo, camion: rad.camion || perfil.camion_actual, x: rad.x, z: rad.y, vel: rad.vel || 0, hdg: rad.hdg || 0, _remoto: true, _remotoTs: rad.actualizado_at || rad.created_at || null };
         if (Date.now() - ultimoSyncCambioTs > 3000) {
           const rDest = rad.destino_codigo ? String(rad.destino_codigo).toUpperCase().trim() : '';
           const rIdx = Number(rad.ruta_idx || 0);
@@ -1546,7 +1546,7 @@ const _movRad = (typeof ultimoRadarX !== 'number') || Math.hypot(posX - ultimoRa
 sb.from('rt_radar').upsert({
           piloto_id: perfil.id, apodo: perfil.apodo, camion: d.camion || perfil.camion_actual,
           x: posX, y: posY, vel: d.vel || 0, hdg: d.hdg || 0,
-          destino_codigo: dest ? dest.codigo : null, ruta_idx: rutaElegidaIdx,
+          destino_codigo: dest ? dest.codigo : null, ruta_idx: rutaElegidaIdx, modo: /taxi\.html$/i.test(location.pathname) ? 'taxi' : 'camion',
           actualizado_at: new Date().toISOString()
         }).then(function(r) {
           if (r && r.error) console.warn('Error enviando radar:', r.error.message);
