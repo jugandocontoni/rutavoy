@@ -2,7 +2,7 @@ import { EMPRESAS_ANDALUCIA } from './empresas_andalucia.js';
 import { AREAS_SERVICIO } from './areas_servicio.js';
 import { REFINERIAS_ESPANA } from './refinerias_espana.js';
 import { EMPRESAS_NACIONAL, AREAS_NACIONAL } from './expansion_espana.js';
-import { VoiceCopilot } from './voice_copilot.js?v=8';
+import { VoiceCopilot } from './voice_copilot.js?v=20261223003400';
 import { EMPRESAS_CORTAS } from './empresas_cortas.js?v=1';
 
 EMPRESAS_NACIONAL.forEach(e => { if (!EMPRESAS_ANDALUCIA.find(x => x.id === e.id)) EMPRESAS_ANDALUCIA.push(e); });
@@ -875,9 +875,11 @@ setInterval(() => {
     if (elapsedSec < 10) return; // Ignorar recargas rápidas normales
 
     const mult = state.timeMult || 1;
-    const simSec = elapsedSec * mult;
+    const simSec = elapsedSec * mult; // sin tope: todo el tiempo pasado
     let offlineEarnings = 0;
     let deliveriesDone = 0;
+    const esperando = [];
+    state.gameMinutes = (state.gameMinutes + elapsedSec * 0.33 * mult) % 1440;
 
     // 1. Adelantar el viaje de cada camión en ruta según los kilómetros reales recorridos mientras estabas fuera
     state.fleet.forEach(d => {
@@ -898,15 +900,38 @@ setInterval(() => {
             }
             d.marker.setLngLat(d.coords);
 
-            // Si completó el viaje mientras el PC estaba apagado, cobrar y actualizar estado
+            // Si llego mientras no estabas: entrega/carga UNA vez y se para esperando
+            // ordenes. Nada de seguir en bucle infinito offline.
             if (d.routeIdx >= d.coordsList.length - 1) {
                 d.coordsList = [];
-                d.status = 'En destino (' + (d.targetName || 'Destino') + ')';
-                if (d.pendingAction === 'LOAD_FUEL') { state.money -= 22080; offlineEarnings -= 22080; d.cargo = { tipo: 'Gasóleo A (24.000L)' }; }
+                d.routeIdx = 0;
+                d.autoLoop = false;
+                const destino = EMPRESAS_ANDALUCIA.find(e => window.getDistanceMeters(d.coords, e.coords) < 650);
+                if (d.pendingAction === 'LOAD_FUEL') { if (state.money >= 22080) { state.money -= 22080; offlineEarnings -= 22080; d.cargo = { tipo: 'Gasóleo A (24.000L)' }; } }
                 else if (d.pendingAction === 'UNLOAD_FUEL' && d.cargo) { state.money += 26880; offlineEarnings += 26880; d.cargo = null; deliveriesDone++; }
-                else if (d.pendingAction === 'LOAD_WOOD') { state.money -= 4800; offlineEarnings -= 4800; d.cargo = { tipo: 'Madera (24t)' }; }
+                else if (d.pendingAction === 'LOAD_WOOD') { if (state.money >= 4800) { state.money -= 4800; offlineEarnings -= 4800; d.cargo = { tipo: 'Madera (24t)' }; } }
                 else if (d.pendingAction === 'UNLOAD_WOOD' && d.cargo) { state.money += 6900; offlineEarnings += 6900; d.cargo = null; deliveriesDone++; }
+                else if (d.cargo && destino && (destino.comprada || (destino.necesita && d.cargo.material === destino.necesita))) {
+                    const kmRuta = d.cargo.origenCoords ? window.getDistanceMeters(d.cargo.origenCoords, destino.coords) / 1000 : 0;
+                    const payout = (d.cargo.pagoKm && kmRuta > 0) ? Math.round(600 + kmRuta * d.cargo.pagoKm) : 6900;
+                    state.money += payout; offlineEarnings += payout;
+                    destino.stockMateria = (destino.stockMateria || 0) + 24;
+                    if (window.ceoRegistrarEntrega) window.ceoRegistrarEntrega(destino, payout);
+                    d.cargo = null; deliveriesDone++;
+                } else if (!d.cargo && destino && destino.produce) {
+                    const avail = destino.necesita ? (destino.stockProducto || 0) : (destino.stock ?? 50);
+                    const cost = destino.buyCost || 4200;
+                    if (avail >= 15 && state.money >= cost) {
+                        state.money -= cost; offlineEarnings -= cost;
+                        if (destino.necesita) destino.stockProducto -= 24;
+                        else destino.stock = Math.max(0, (destino.stock || 50) - 24);
+                        d.cargo = { tipo: destino.produce + ' (24t)', material: destino.produce, pagoKm: destino.pagoKm || 24, origenCoords: [...destino.coords], origenNombre: destino.nombre };
+                    }
+                }
                 d.pendingAction = null;
+                d.fuel = Math.max(d.fuel || 0, 40); d.energy = 100; d.hunger = 0;
+                d.status = '⏸️ Esperando órdenes en ' + (d.targetName || (destino && destino.nombre) || 'destino');
+                esperando.push(d.name);
             }
         }
     });
@@ -921,13 +946,8 @@ setInterval(() => {
 
     renderDriversPanel();
     if (window.rutavoySaveAll) window.rutavoySaveAll();
-
-    const minsAway = Math.max(1, Math.round(elapsedSec / 60));
-    setTimeout(() => {
-        copilot.speak('Bienvenido de nuevo ' + copilot.userName + '. Han pasado ' + minsAway + ' minutos reales mientras estabas fuera. ' +
-            (deliveriesDone > 0 ? 'Se han completado ' + deliveriesDone + ' entregas. ' : '') +
-            'El balance neto durante tu ausencia ha sido de ' + Math.round(offlineEarnings).toLocaleString('es-ES') + ' R dólares.', true);
-    }, 1500);
+    // El resumen completo (camiones + empresas) lo muestra la economia viva al volver.
+    window.ceoVueltaCamiones = { entregas: deliveriesDone, neto: offlineEarnings, esperando };
 })();
 
 // --- INSPECTOR DE CAMIÓN AL PINCHAR + REMOLQUES VISUALES + AUTO-CARGA/DESCARGA ---
@@ -1642,12 +1662,23 @@ setTimeout(() => { window.repaintAllNodeBadges(); }, 900);
     function simular(horas, acreditarPropias) {
         if (!(horas > 0)) return 0;
         let netoPropias = 0;
+        const resumen = { paradas: 0, llenas: 0, activas: 0 };
         EMPRESAS_ANDALUCIA.forEach(emp => {
             const eco = initEco(emp);
-            let ingresos = 0, gastos = (eco.gastoPersonalHora + eco.gastoEnergiaHora + eco.gastoMantenimientoHora) * horas;
+            // Parada natural: solo trabaja hasta quedarse sin insumo o llenar el almacen.
+            let horasActivas = horas;
+            if (emp.necesita && eco.consumoHora > 0) horasActivas = Math.min(horasActivas, (emp.stockMateria || 0) / eco.consumoHora);
+            if (emp.produce && emp.necesita && eco.consumoHora > 0) horasActivas = Math.min(horasActivas, Math.max(0, CAP_STOCK - (emp.stockProducto || 0)) / (eco.consumoHora * 0.85));
+            if (emp.produce && !emp.necesita && eco.prodHora > 0) horasActivas = Math.min(horasActivas, Math.max(0, CAP_STOCK - (emp.stock || 0)) / eco.prodHora);
+            if (!emp.produce && !emp.necesita) horasActivas = Math.min(horasActivas, 24);
+            horasActivas = Math.max(0, horasActivas);
+            // Gastos completos solo mientras trabaja; parada, solo mantenimiento y maximo 24 h (sin deuda infinita).
+            const horasParada = Math.min(Math.max(0, horas - horasActivas), 24);
+            let ingresos = 0, gastos = (eco.gastoPersonalHora + eco.gastoEnergiaHora + eco.gastoMantenimientoHora) * horasActivas
+                + eco.gastoMantenimientoHora * horasParada;
             // Consumo de insumo -> fabricación o venta al público
             if (emp.necesita && eco.consumoHora > 0) {
-                const usa = Math.min(emp.stockMateria || 0, eco.consumoHora * horas);
+                const usa = Math.min(emp.stockMateria || 0, eco.consumoHora * horasActivas);
                 emp.stockMateria = Math.max(0, (emp.stockMateria || 0) - usa);
                 if (emp.produce) {
                     emp.stockProducto = Math.min(CAP_STOCK, (emp.stockProducto || 0) + usa * 0.85);
@@ -1657,7 +1688,7 @@ setTimeout(() => { window.repaintAllNodeBadges(); }, 900);
             }
             // Producción propia (sin insumo: cantera, huerta, aserradero...)
             if (emp.produce && !emp.necesita && eco.prodHora > 0) {
-                const fabrica = Math.min(Math.max(0, CAP_STOCK - (emp.stock || 0)), eco.prodHora * horas);
+                const fabrica = Math.min(Math.max(0, CAP_STOCK - (emp.stock || 0)), eco.prodHora * horasActivas);
                 emp.stock = (emp.stock || 0) + fabrica;
                 emp.stockProducto = emp.stock;
                 eco.estado = (emp.stock || 0) >= CAP_STOCK - 1 ? '📦 Almacén lleno' : 'Fabricando';
@@ -1665,21 +1696,30 @@ setTimeout(() => { window.repaintAllNodeBadges(); }, 900);
             // Venta local de una parte del stock (el resto espera a tus camiones)
             if (emp.produce) {
                 const disponible = stockSalida(emp);
-                const vende = Math.min(disponible * 0.35, eco.prodHora * 0.45 * horas + disponible * 0.01 * horas);
+                const vende = Math.min(disponible * 0.35, eco.prodHora * 0.45 * horasActivas + disponible * 0.01 * horasActivas);
                 if (vende > 0) {
                     if (emp.necesita) emp.stockProducto = Math.max(0, (emp.stockProducto || 0) - vende);
                     else { emp.stock = Math.max(0, (emp.stock || 0) - vende); emp.stockProducto = emp.stock; }
                 }
             }
-            const actividad = (eco.estado || '').startsWith('⚠️ Parada') ? 0 : (eco.estado || '').startsWith('⚠️') ? 0.45 : (eco.estado || '').startsWith('📦') ? 0.7 : 1;
-            ingresos = gastos + (emp.beneficioPasivoHora || 300) * actividad * horas;
+            if (emp.produce && emp.necesita && (emp.stockProducto || 0) >= CAP_STOCK - 1 && (emp.stockMateria || 0) > 0) eco.estado = '📦 Almacén lleno';
+            const actividad = horasActivas <= 0.001 ? 0 : (eco.estado || '').startsWith('⚠️') ? 0.45 : 1;
+            ingresos = (eco.gastoPersonalHora + eco.gastoEnergiaHora + eco.gastoMantenimientoHora) * horasActivas
+                + (emp.beneficioPasivoHora || 300) * actividad * horasActivas;
             eco.ingresosAcum += ingresos;
             eco.gastosAcum += gastos;
-            eco.balanceHora = horas > 0 ? Math.round((ingresos - gastos) / horas) : 0;
+            eco.balanceHora = horasActivas > 0.001 ? Math.round((ingresos - gastos) / horasActivas) : -eco.gastoMantenimientoHora;
             eco.demanda = demandaDe(emp);
+            if ((eco.estado || '').startsWith('⚠️ Parada')) resumen.paradas++;
+            else if ((eco.estado || '').startsWith('📦')) resumen.llenas++;
+            else resumen.activas++;
             if (emp.comprada && acreditarPropias) netoPropias += (ingresos - gastos);
         });
+        // Sin deuda infinita: el saldo nunca baja de cero por la simulacion offline.
+        if (acreditarPropias && netoPropias < 0) netoPropias = Math.max(netoPropias, -Math.max(0, state.money));
         if (acreditarPropias && netoPropias) state.money += netoPropias;
+        resumen.neto = netoPropias;
+        window.ceoUltimoResumenEco = resumen;
         return netoPropias;
     }
     window.ceoSimularEconomia = simular;
@@ -1762,15 +1802,41 @@ setTimeout(() => { window.repaintAllNodeBadges(); }, 900);
     EMPRESAS_ANDALUCIA.forEach(initEco);
     pintarDemanda(false);
 
-    // Al volver: avanzar según tiempo pasado (tope 8 h reales -> 48 h de juego)
+    // Al volver: avanza TODO el tiempo pasado, sin tope. Las paradas naturales
+    // (almacen lleno, sin insumo, camion en destino esperando ordenes) lo limitan.
     setTimeout(() => {
         try {
             const last = Number(localStorage.getItem('rutavoy_last_timestamp') || 0);
             if (last) {
-                const horasReales = Math.min(8, Math.max(0, (Date.now() - last) / 3600000));
-                if (horasReales > 0.02) {
-                    const neto = simular(Math.min(48, horasReales * 6), true);
-                    if (Math.abs(neto) >= 100) window.showToast('🏭 Tus empresas: ' + (neto >= 0 ? '+' : '') + Math.round(neto).toLocaleString('es-ES') + ' R$ mientras no estabas');
+                const horasReales = Math.max(0, (Date.now() - last) / 3600000);
+                if (horasReales > 0.003) {
+                    const neto = simular(horasReales * 6, true);
+                    const eco = window.ceoUltimoResumenEco || {};
+                    const cam = window.ceoVueltaCamiones || { entregas: 0, neto: 0, esperando: [] };
+                    if (horasReales * 3600 >= 120) {
+                        const tiempoFuera = horasReales >= 48 ? Math.round(horasReales / 24) + ' días'
+                            : horasReales >= 1 ? (Math.round(horasReales * 10) / 10) + ' horas'
+                            : Math.round(horasReales * 60) + ' minutos';
+                        const netoTotal = neto + (cam.neto || 0);
+                        const lineas = [
+                            '⏱️ Fuera: ' + tiempoFuera + ' (sin tope, con paradas naturales)',
+                            '🚛 Entregas completadas: ' + (cam.entregas || 0) +
+                                (cam.esperando && cam.esperando.length ? ' · esperando órdenes: ' + cam.esperando.join(', ') : ''),
+                            '🏭 Empresas: ' + (eco.activas || 0) + ' en marcha · ' + (eco.llenas || 0) + ' con almacén lleno · ' + (eco.paradas || 0) + ' paradas sin material',
+                            '💶 Balance de tu ausencia: ' + (netoTotal >= 0 ? '+' : '') + Math.round(netoTotal).toLocaleString('es-ES') + ' R$'
+                        ];
+                        const caja = document.createElement('div');
+                        caja.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:999999;width:min(560px,92vw);background:rgba(15,23,42,.97);color:#f8fafc;border:2px solid #38bdf8;border-radius:16px;padding:18px;font:14px/1.55 Segoe UI,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.8)';
+                        caja.innerHTML = '<div style="font-weight:900;color:#7dd3fc;margin-bottom:6px">👋 Bienvenido de nuevo, jefe. Esto ha pasado mientras no estabas:</div>' +
+                            lineas.map(l => '<div>' + l + '</div>').join('') +
+                            '<button style="margin-top:12px;padding:9px 18px;border-radius:999px;border:0;background:#38bdf8;color:#082f49;font-weight:900;cursor:pointer">A trabajar</button>';
+                        caja.querySelector('button').onclick = () => caja.remove();
+                        document.body.appendChild(caja);
+                        copilot.speak(copilot.userName + ', bienvenido de nuevo. Has estado fuera ' + tiempoFuera + '. ' +
+                            ((cam.entregas || 0) > 0 ? 'Se han completado ' + cam.entregas + ' entregas y tus camiones esperan órdenes. ' : '') +
+                            'Balance de tu ausencia: ' + Math.round(netoTotal).toLocaleString('es-ES') + ' R dólares.', true);
+                    }
+                    if (window.rutavoySaveAll) window.rutavoySaveAll();
                 }
             }
         } catch (e) {}

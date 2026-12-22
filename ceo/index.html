@@ -27,6 +27,11 @@
                 <div id="mic-meter"><div id="mic-level"></div></div>
                 <button id="btn-voice-mic" class="btn-mic">🎙️ Hablar [Espacio]</button>
                 <input type="text" id="input-text-cmd" placeholder="Orden escrita + Enter...">
+                <select id="select-voz-modo" title="Cuánto habla el copiloto" style="background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:6px;padding:5px;font-size:.78rem">
+                    <option value="importante" selected>🔊 Solo importante</option>
+                    <option value="todo">🔊 Todo</option>
+                    <option value="silencio">🔇 Silencio</option>
+                </select>
                 <button id="btn-voice-mute" class="btn-secondary">🔊</button><button id="btn-gemini-key" class="btn-secondary" title="Conectar cerebro Gemini IA">🧠 IA</button>
             </div>
             <div class="speed-sim">
@@ -100,7 +105,7 @@
     </div>
 
     <div id="map-tooltip" class="hidden"></div><div id="toast" class="hidden"></div>
-    <script type="module" src="js/app.js?v=282"></script>
+    <script type="module" src="js/app.js?v=20261223003200"></script>
 <script>
 (function() {
     let isBuilding = false;
