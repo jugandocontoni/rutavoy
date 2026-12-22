@@ -11,7 +11,7 @@
   ].join("\n");
   document.head.appendChild(css);
   function aplicar() {
-    document.body.classList.toggle("rt-hud-compacto", window.innerWidth < 1400);
+    document.body.classList.toggle("rt-hud-compacto", (window.innerWidth < 1400 || window.innerHeight < 420));
     if (typeof map !== "undefined" && map && map.invalidateSize) setTimeout(function () { map.invalidateSize(); }, 300);
   }
   window.addEventListener("resize", aplicar);
