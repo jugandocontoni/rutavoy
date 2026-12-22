@@ -81,8 +81,12 @@
     if (existente) {
       var info = document.getElementById("rt-cm-info");
       var c = null; try { c = JSON.parse(localStorage.getItem("rt_contrato_activo") || "null"); } catch (_) {}
-      if (info && !(c && c.destinoNom)) info.textContent = "🚛 Sin ruta: busca trabajo o coge carga en ETS2";
-      if (info && c && c.destinoNom) info.textContent = "🚛 " + (c.origenNom || "") + " ➔ " + c.destinoNom + " · " + c.km + " km · +" + Number(c.pago || 0).toLocaleString("es-ES") + " R$";
+      if (info) {
+        var desg = (typeof perfil !== "undefined" && perfil) ? Math.round(Number(perfil.desgaste_acum || 0) * 10) / 10 : 0;
+        var comb = (typeof ultimaTelemetria !== "undefined" && ultimaTelemetria && ultimaTelemetria.comb_l != null) ? Math.round(Number(ultimaTelemetria.comb_l)) : null;
+        var saldo = (typeof perfil !== "undefined" && perfil && perfil.saldo != null) ? Number(perfil.saldo).toLocaleString("es-ES") : "-";
+        info.textContent = "🔧 Desgaste " + desg + "% · ⛽ " + (comb == null ? "-" : comb + " L") + " · 💰 " + saldo + " R$" + ((c && c.destinoNom) ? " · Pago ruta +" + Number(c.pago || 0).toLocaleString("es-ES") + " R$" : " · Sin ruta");
+      }
       return;
     }
     var bar = document.createElement("div");

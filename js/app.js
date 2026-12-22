@@ -1232,7 +1232,7 @@ function subirFotoNodo(inp, codigo) {
 function iconoCamion(hdg, color) {
   const esTaxi = /taxi\.html$/i.test(location.pathname);
   const rot = Number(hdg || 0);
-  const svgTaxi = '<svg viewBox="0 0 40 64" width="34" height="54" style="transform:rotate(' + rot + 'deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))">'
+  const svgTaxi = '<svg viewBox="0 0 40 64" width="20" height="32" style="transition:transform .35s linear;transform:rotate(' + rot + 'deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))">'
     + '<rect x="6" y="4" width="28" height="56" rx="10" fill="#facc15" stroke="#854d0e" stroke-width="2"/>'
     + '<rect x="10" y="14" width="20" height="12" rx="4" fill="#0f172a"/>'
     + '<rect x="10" y="38" width="20" height="10" rx="4" fill="#1e293b"/>'
@@ -1240,7 +1240,7 @@ function iconoCamion(hdg, color) {
     + '<text x="20" y="33.5" text-anchor="middle" font-size="6.5" font-weight="900" fill="#854d0e">TAXI</text>'
     + '<circle cx="11" cy="8" r="2.4" fill="#fef9c3"/><circle cx="29" cy="8" r="2.4" fill="#fef9c3"/>'
     + '<path d="M20 0 L25 7 L15 7 Z" fill="#fde047"/></svg>';
-  const svgCamion = '<svg viewBox="0 0 40 84" width="36" height="76" style="transform:rotate(' + rot + 'deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))">'
+  const svgCamion = '<svg viewBox="0 0 40 84" width="21" height="44" style="transition:transform .35s linear;transform:rotate(' + rot + 'deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))">'
     + '<rect x="7" y="30" width="26" height="50" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>'
     + '<rect x="11" y="36" width="18" height="38" rx="2" fill="none" stroke="#94a3b8" stroke-width="1.5"/>'
     + '<text x="20" y="58" text-anchor="middle" font-size="7" font-weight="900" fill="#0369a1" transform="rotate(90 20 55)">RUTAVOY</text>'
@@ -1252,7 +1252,7 @@ function iconoCamion(hdg, color) {
     + '<path d="M20 0 L26 6 L14 6 Z" fill="#fde047"/></svg>';
   return L.divIcon({
     html: esTaxi ? svgTaxi : svgCamion,
-    className: '', iconSize: esTaxi ? [34, 54] : [36, 76], iconAnchor: esTaxi ? [17, 27] : [18, 38]
+    className: '', iconSize: esTaxi ? [20, 32] : [21, 44], iconAnchor: esTaxi ? [10, 16] : [10, 22]
   });
 }
 
@@ -1594,7 +1594,7 @@ sb.from('rt_radar').upsert({
           ? calcularRutasAlternativas(oxFijo, oyFijo, posX, posY)
           : null;
         if (_tramoSalida && _tramoSalida[0] && Array.isArray(_tramoSalida[0].latLngs) && _tramoSalida[0].latLngs.length) {
-          lineaSalida = L.polyline(_tramoSalida[0].latLngs, { color: '#38bdf8', weight: 3.5, opacity: 0.92 }).addTo(map);
+          /* una sola ruta amarilla */
         }
         const nomOrigPin = (origenViaje && origenViaje.nombre) ? origenViaje.nombre : 'Salida';
         const origPinIcon = iconoPinRuta('🚩 ' + esc(nomOrigPin), 'ap-orig-pin');
@@ -1620,16 +1620,6 @@ sb.from('rt_radar').upsert({
         const rutaRoja = est.excesoPeso;
 
         if (rutasCalculadas.length > 0 && capaRutasGps) {
-          // Primero dibujar rutas alternativas (clicables)
-          rutasCalculadas.forEach(function(r, idx) {
-            if (idx === rutaElegidaIdx) return;
-            const pAlt = L.polyline([ll].concat(r.latLngs).concat([llDest]), {
-              color: idx === 1 ? '#38bdf8' : '#a855f7', weight: 3.5, opacity: 0.50, dashArray: '6, 6'
-            }).addTo(capaRutasGps);
-            pAlt.bindTooltip('🔀 Ruta ' + (idx + 1) + ': ' + r.km + ' km' + (r.ferries ? ' (⛴️)' : '') + ' — Clic para elegir');
-            pAlt.on('click', function() { seleccionarRutaGps(idx); });
-          });
-          // Después dibujar la ruta seleccionada encima bien visible
           const pSel = L.polyline([ll].concat(rutaAct.latLngs).concat([llDest]), {
             color: rutaRoja ? '#ef4444' : '#facc15', weight: 4.5, opacity: 0.95
           }).addTo(capaRutasGps);
@@ -1655,7 +1645,7 @@ sb.from('rt_radar').upsert({
         if (typeof calcularPagoViaje === 'function' && _kmPago > 0 && est && typeof est === 'object') {
           Object.assign(est, calcularPagoViaje(_kmPago, d, infoFlota, dest));
         }
-        const pinTexto = false ? '' : est.excesoPeso ? '⛔ ' + esc(dest.nombre) + ' (EXCESO PESO)' : est.sinCombustible ? '⛽⛔ ' + esc(dest.nombre) + ' (NO LLEGA)' : '🎯 ' + esc(dest.nombre) + ' (+' + est.totalPro.toLocaleString('es-ES') + ' ' + M() + ')';
+        if (!window._rvPagoFijo || window._rvPagoFijo.cod !== dest.codigo) window._rvPagoFijo = { cod: dest.codigo, total: est.totalPro }; est.totalPro = window._rvPagoFijo.total; const pinTexto = false ? '' : est.excesoPeso ? '⛔ ' + esc(dest.nombre) + ' (EXCESO PESO)' : est.sinCombustible ? '⛽⛔ ' + esc(dest.nombre) + ' (NO LLEGA)' : '🎯 ' + esc(dest.nombre) + ' (+' + est.totalPro.toLocaleString('es-ES') + ' ' + M() + ')';
         const destPinIcon = iconoPinRuta(pinTexto, rutaRoja ? 'ap-dest-err' : 'ap-dest-pin');
         if (!markerDestino) { markerDestino = L.marker(llDest, { icon: destPinIcon, zIndexOffset: 1000 }).addTo(map); markerDestino.on('click', function() { abrirFichaNodo(dest.codigo); }); }
         else { markerDestino.setLatLng(llDest); markerDestino.setIcon(destPinIcon); }
@@ -2807,7 +2797,7 @@ async function tomarAlquilerJugador(alqId) {
       if (prevGpsX !== null && prevGpsY !== null && typeof distKmEts === 'function') {
         const saltoKm = distKmEts(prevGpsX, prevGpsY, cx, cy);
         const hayRuta = Boolean((typeof destinoManualCod !== 'undefined' && destinoManualCod) || tel.viaje_activo);
-        if (saltoKm > 25 && hayRuta) {
+        const _dtTel = Date.now() - (window._rvPrevTelTs || 0); window._rvPrevTelTs = Date.now(); if (saltoKm > 25 && hayRuta && _dtTel > 0 && _dtTel < 6000 && !document.hidden) {
           const cercaPuerto = Array.isArray(nodosCache) && nodosCache.some(function(n) {
             return String(n.cat || '').toUpperCase() === 'PUERTO' && n.x != null &&
               (distKmEts(prevGpsX, prevGpsY, n.x, n.y) <= 14 || distKmEts(cx, cy, n.x, n.y) <= 14);
