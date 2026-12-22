@@ -2114,3 +2114,79 @@ setTimeout(() => { window.repaintAllNodeBadges(); }, 900);
         };
     }, 2600);
 })();
+
+// --- PERSISTENCIA CEO CANÓNICA (arreglo reseteo al cerrar/abrir) ---
+// Causa del bug: las empresas llevan _marker (marcador MapLibre, objeto
+// circular) y JSON.stringify(snapshot) lanzaba error en silencio dentro del
+// try/catch, así que localStorage nunca se escribía y cada apertura empezaba
+// de cero. Este guardado único sanea los objetos antes de serializar.
+(function persistenciaCeo() {
+    const KEY = 'rutavoy_ceo_empire_v1';
+    // ¿Había partida local ANTES de que esta sesión guardara nada? Lo usa
+    // ceo_extra.js para no pisar una partida buena de Supabase con el estado
+    // por defecto recién creado.
+    try { window._ceoPartidaLocalAlAbrir = !!localStorage.getItem(KEY); } catch (e) { window._ceoPartidaLocalAlAbrir = false; }
+    function saneado(obj) {
+        return JSON.parse(JSON.stringify(obj, (k, v) => (k === '_marker' || k === 'marker' || k === 'el' ? undefined : v)));
+    }
+    window.rutavoySaveAll = function() {
+        if (window._ceoResetting) return;
+        try {
+            const snapshot = {
+                version: 2,
+                savedAt: Date.now(),
+                money: state.money,
+                baseJugador: state.baseJugador,
+                creditoInicial: state.creditoInicial,
+                gameMinutes: state.gameMinutes,
+                timeMult: state.timeMult || 1,
+                vozModo: (copilot && copilot.modoVoz) || localStorage.getItem('rt_ceo_voz_modo') || 'importante',
+                empresas: saneado(EMPRESAS_ANDALUCIA),
+                refinerias: saneado(REFINERIAS_ESPANA),
+                areas: saneado(AREAS_SERVICIO),
+                fleet: state.fleet.map(d => ({
+                    name: d.name, coords: d.coords, status: d.status,
+                    cargo: d.cargo, fuel: d.fuel, energy: d.energy, hunger: d.hunger,
+                    coordsList: d.coordsList, routeIdx: d.routeIdx,
+                    pendingAction: d.pendingAction, targetName: d.targetName,
+                    autoLoop: Boolean(d.autoLoop), loopA: d.loopA || null, loopB: d.loopB || null,
+                    base: window.ceoBaseDe(d), ultimoViaje: d.ultimoViaje || null,
+                    ceoMision: d.ceoMision || null, loopContinuo: Boolean(d.loopContinuo)
+                }))
+            };
+            localStorage.setItem(KEY, JSON.stringify(snapshot));
+            localStorage.setItem('rutavoy_last_timestamp', String(Date.now()));
+            window._ceoUltimoGuardado = snapshot.savedAt;
+        } catch (e) { console.warn('CEO: no se pudo guardar la partida', e); }
+    };
+    // Restaurar velocidad y modo de voz guardados (el resto ya lo restaura
+    // restoreEmpire/loadFromDisk al arrancar, antes de inicializar por defecto).
+    try {
+        const data = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (data) {
+            if (data.timeMult) {
+                state.timeMult = data.timeMult;
+                document.querySelectorAll('.speed-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.mult) === Number(data.timeMult)));
+            }
+            if (Array.isArray(data.areas)) data.areas.forEach(sa => { const a = AREAS_SERVICIO.find(x => x.id === sa.id); if (a) Object.assign(a, sa); });
+            if (Array.isArray(data.refinerias)) data.refinerias.forEach(sr => { const r = REFINERIAS_ESPANA.find(x => x.id === sr.id); if (r) Object.assign(r, sr); });
+            if (data.vozModo && copilot) {
+                copilot.modoVoz = data.vozModo;
+                localStorage.setItem('rt_ceo_voz_modo', data.vozModo);
+                const sel = document.getElementById('ceo-voz-modo');
+                if (sel) sel.value = data.vozModo;
+            }
+        }
+    } catch (e) {}
+    // Guardar al cerrar/ocultar y periódicamente, no solo cada 3 s.
+    window.addEventListener('beforeunload', () => window.rutavoySaveAll());
+    window.addEventListener('pagehide', () => window.rutavoySaveAll());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) window.rutavoySaveAll(); });
+    setInterval(() => window.rutavoySaveAll(), 5000);
+    // El botón Reset no debe resucitar la partida al recargar.
+    const btnReset = document.getElementById('btn-reset-save');
+    if (btnReset) btnReset.addEventListener('click', () => { window._ceoResetting = true; }, true);
+    // Primer guardado ya saneado (sin pisar: el estado en memoria ya viene
+    // restaurado de localStorage si había partida).
+    window.rutavoySaveAll();
+})();

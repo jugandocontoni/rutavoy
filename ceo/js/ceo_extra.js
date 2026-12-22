@@ -31,8 +31,25 @@
       ultimoTransferible=window._ceoState?Math.max(0,Math.round(window._ceoState.money)-300000):0;
       var el=document.getElementById("ui-money"); if(el&&window._ceoState) el.textContent=Math.round(window._ceoState.money).toLocaleString("es-ES")+" R$ (saldo RUTAVOY)";
       // partida en Supabase si la tabla existe (sql/rt_ceo.sql)
-      try{ var p=await sb.from("rt_ceo_partida").select("datos").eq("piloto_id",userId).maybeSingle();
-        if(p.data&&p.data.datos&&!localStorage.getItem('rutavoy_ceo_empire_v1')) localStorage.setItem('rutavoy_ceo_empire_v1',JSON.stringify(p.data.datos));
+      // Reconciliar local vs Supabase: gana el mas reciente (savedAt). Si al
+      // abrir NO habia partida local (bug de guardado) y Supabase tiene una
+      // con progreso, se recupera esa aunque el estado por defecto de esta
+      // sesion ya se haya guardado en local con marca nueva.
+      try{ var p=await sb.from("rt_ceo_partida").select("datos,actualizado_at").eq("piloto_id",userId).maybeSingle();
+        var remoto=p.data&&p.data.datos;
+        if(remoto){
+          var local=null; try{ local=JSON.parse(localStorage.getItem('rutavoy_ceo_empire_v1')||'null'); }catch(e){}
+          var progreso=function(d){ return d?((d.fleet||[]).length*10+(d.baseJugador?5:0)+(d.empresas||[]).filter(function(e){return e.comprada}).length):0; };
+          var tsRemoto=Number(remoto.savedAt||Date.parse(p.data.actualizado_at||'')||0);
+          var tsLocal=Number((local&&local.savedAt)||0);
+          var aplicarRemoto=(!window._ceoPartidaLocalAlAbrir&&progreso(remoto)>progreso(local))||(tsRemoto>tsLocal&&progreso(remoto)>=progreso(local));
+          if(aplicarRemoto&&!sessionStorage.getItem('rt_ceo_remoto_aplicado')){
+            sessionStorage.setItem('rt_ceo_remoto_aplicado','1');
+            if(local) localStorage.setItem('rutavoy_ceo_empire_backup',JSON.stringify(local));
+            localStorage.setItem('rutavoy_ceo_empire_v1',JSON.stringify(remoto));
+            location.reload(); return;
+          }
+        }
       }catch(e){}
       setInterval(async function(){
         if(!window._ceoState) return;
@@ -41,7 +58,7 @@
           var delta=m-ultimoTransferible; ultimoTransferible=m;
           try{ var rpc=await sb.rpc('rt_ceo_mover_saldo',{p_delta:delta,p_motivo:'CEO'}); syncOk=!(rpc&&rpc.error); }catch(e){ syncOk=false; }
         }
-        try{ var snap=localStorage.getItem('rutavoy_ceo_empire_v1'); if(snap) await sb.from("rt_ceo_partida").upsert({piloto_id:userId,datos:JSON.parse(snap),actualizado_at:new Date().toISOString()}); }catch(e){}
+        try{ if(window.rutavoySaveAll)window.rutavoySaveAll(); var snap=localStorage.getItem('rutavoy_ceo_empire_v1'); if(snap) await sb.from("rt_ceo_partida").upsert({piloto_id:userId,datos:JSON.parse(snap),actualizado_at:new Date().toISOString()}); }catch(e){}
       },15000);
     }catch(e){ console.warn('CEO extra',e); }
   }
