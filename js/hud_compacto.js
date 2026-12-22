@@ -19,7 +19,20 @@
     document.body.classList.toggle("rt-hud-compacto", (window.innerWidth < 1400 || window.innerHeight < 420));
     if (typeof map !== "undefined" && map && map.invalidateSize) setTimeout(function () { map.invalidateSize(); }, 300);
   }
-  window.addEventListener("resize", aplicar);
+  var guardarT = null;
+  function guardarTamano() {
+    clearTimeout(guardarT);
+    guardarT = setTimeout(function () {
+      try { localStorage.setItem("rt_hud_tamano", JSON.stringify({ w: window.outerWidth, h: window.outerHeight, x: window.screenX, y: window.screenY })); } catch (_) {}
+    }, 600);
+  }
+  window.addEventListener("resize", function () { aplicar(); guardarTamano(); });
+  setTimeout(function () {
+    try {
+      var t = JSON.parse(localStorage.getItem("rt_hud_tamano") || "null");
+      if (t && t.w > 300 && t.h > 120) { window.resizeTo(t.w, t.h); if (typeof t.x === "number") window.moveTo(t.x, t.y); }
+    } catch (_) {}
+  }, 900);
   setInterval(aplicar, 2000);
   aplicar();
 })();
