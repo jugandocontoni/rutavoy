@@ -2077,12 +2077,19 @@ setTimeout(() => { window.repaintAllNodeBadges(); }, 900);
             '<p style="margin:0 0 10px">Al empezar eliges tu base en una localidad. Es <b>gratis</b> y <b>nunca se puede vender</b>. Tus chóferes salen y vuelven a esa base.</p>' +
             '<p style="margin:0 0 12px">🎁 Empiezas con <b>Crédito inicial 300.000 R$ · no transferible</b>: capital de juego CEO, no se puede enviar a otros jugadores.</p>' +
             (teniaPartida ? '<p style="margin:0 0 12px;color:#fde68a">Ya tienes partida' + (state.fleet.length ? ' con ' + state.fleet.map(d => d.name).join(', ') : '') + ': puedes fijar <b>Córdoba</b> como base gratis sin borrar nada.</p>' : '') +
-            '<label style="display:block;margin-bottom:6px">Localidad de tu base:</label>' +
+            '<label style="display:block;margin-bottom:6px">Localidad de tu base (cualquiera del mapa: ciudad, pueblo o aldea):</label>' +
+            '<input id="ceo-base-buscar" type="text" placeholder="🔎 Buscar localidad... (ej. Zuheros, Baena, Madrid)" style="width:100%;padding:9px;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px;margin-bottom:8px;box-sizing:border-box">' +
             '<select id="ceo-base-select" style="width:100%;padding:9px;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px;margin-bottom:14px">' +
             locs.map(l => '<option value="' + l.nombre + '|' + l.coords[0] + '|' + l.coords[1] + '"' + (l.nombre === 'Córdoba' ? ' selected' : '') + '>' + l.nombre + ' (' + (l.provincia || '') + ' · ' + (l.tipo || '') + ')</option>').join('') +
             '</select>' +
             '<button id="ceo-base-ok" style="padding:10px 20px;border-radius:999px;border:0;background:#22c55e;color:#052e16;font-weight:900;cursor:pointer">Fijar mi base gratis</button>';
         document.body.appendChild(caja);
+        const selBase = caja.querySelector('#ceo-base-select');
+        caja.querySelector('#ceo-base-buscar').oninput = (e) => {
+            const q = e.target.value.trim().toLowerCase();
+            const filtradas = q ? locs.filter(l => (l.nombre + ' ' + (l.provincia || '')).toLowerCase().includes(q)) : locs;
+            selBase.innerHTML = filtradas.map(l => '<option value="' + l.nombre + '|' + l.coords[0] + '|' + l.coords[1] + '">' + l.nombre + ' (' + (l.provincia || '') + ' · ' + (l.tipo || '') + ')</option>').join('');
+        };
         caja.querySelector('#ceo-base-ok').onclick = () => {
             const parts = caja.querySelector('#ceo-base-select').value.split('|');
             caja.remove();
