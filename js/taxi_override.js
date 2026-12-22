@@ -212,14 +212,14 @@
     const lista = (typeof nodosCache !== "undefined" && Array.isArray(nodosCache)) ? nodosCache.filter((n) => n && n.x != null && n.y != null && String(n.cat || "").toUpperCase() !== "BASE") : new Array();
     if (lista.length < 2) { if (typeof toast === "function") toast("Cargando paradas del mapa..."); return; }
 
-    let recogidas = lista.filter((n) => { const k = kmEntre(pos.x, pos.y, n.x, n.y); return k >= 0.3 && k <= 10; }).sort((a, b) => kmEntre(pos.x, pos.y, a.x, a.y) - kmEntre(pos.x, pos.y, b.x, b.y)).slice(0, 4);
-    if (!recogidas.length) recogidas = lista.sort((a, b) => kmEntre(pos.x, pos.y, a.x, a.y) - kmEntre(pos.x, pos.y, b.x, b.y)).slice(0, 2);
+    let recogidas = lista.filter((n) => String(n.cat || "").toUpperCase() === "PARADA_TAXI" && kmEntre(pos.x, pos.y, n.x, n.y) <= 15).sort((a, b) => kmEntre(pos.x, pos.y, a.x, a.y) - kmEntre(pos.x, pos.y, b.x, b.y)).slice(0, 4); if (!recogidas.length) recogidas = lista.filter((n) => { const k = kmEntre(pos.x, pos.y, n.x, n.y); return k >= 0.3 && k <= 10; }).sort((a, b) => kmEntre(pos.x, pos.y, a.x, a.y) - kmEntre(pos.x, pos.y, b.x, b.y)).slice(0, 4);
+    if (!recogidas.length) recogidas = lista.filter((n) => kmEntre(pos.x, pos.y, n.x, n.y) <= 25).sort((a, b) => kmEntre(pos.x, pos.y, a.x, a.y) - kmEntre(pos.x, pos.y, b.x, b.y)).slice(0, 2);
     if (!recogidas.length) { if (typeof toast === "function") toast("No hay puntos de recogida cercanos en este tramo.", "err"); return; }
     const recogida = recogidas.at(Math.floor(Math.random() * recogidas.length));
 
     let destinos = lista.filter((n) => n.codigo !== recogida.codigo && kmEntre(recogida.x, recogida.y, n.x, n.y) >= 70 && kmEntre(recogida.x, recogida.y, n.x, n.y) <= 150);
     if (!destinos.length) destinos = lista.filter((n) => n.codigo !== recogida.codigo && kmEntre(recogida.x, recogida.y, n.x, n.y) >= 40 && kmEntre(recogida.x, recogida.y, n.x, n.y) <= 220);
-    const destino = destinos.at(Math.floor(Math.random() * destinos.length));
+    if (!destinos.length) { if (typeof toast === "function") toast("No hay destinos de carrera en esta zona. Avanza un poco y vuelve a pedir.", "err"); return; } const destino = destinos.at(Math.floor(Math.random() * destinos.length));
     const distRec = kmEntre(pos.x, pos.y, recogida.x, recogida.y);
     const distViaje = kmEntre(recogida.x, recogida.y, destino.x, destino.y);
     const pago = Math.max(180, Math.round((distRec + distViaje) * 11));
@@ -364,10 +364,10 @@
       if (bm) bm.textContent = esRecogida ? "🧍 Subir pasajero" : "💰 Entregar pasajero";
 
       if (esRecogida) {
-        if (infoEl) infoEl.innerHTML = '🧍 Recoger en: <b style="color:#fde047">' + objetivo.nombre + '</b> · 🧭 Faltan: <b style="color:#38bdf8">' + fmtKm(restKm) + ' km</b> · Destino: <b>' + carrera.d.nombre + '</b>';
+        if (infoEl) infoEl.innerHTML = '🧍 Recoger en: <b style="color:#fde047">' + objetivo.nombre + '</b> · 🧭 Faltan: <b style="color:#38bdf8">' + fmtKm(restKm) + ' km en línea recta</b> · Destino: <b>' + carrera.d.nombre + '</b>';
         if (pos && restKm <= 0.85 && pos.vel < 30 && (Date.now() - carrera.t) > 3000) await avanzarPasoTaxi();
       } else {
-        if (infoEl) infoEl.innerHTML = '🏁 Llevar a: <b>' + carrera.d.nombre + '</b> · 🧭 Faltan: <b style="color:#38bdf8">' + fmtKm(restKm) + ' km</b> · 💰 <b style="color:#4ade80">+' + carrera.pago + ' R$</b>';
+        if (infoEl) infoEl.innerHTML = '🏁 Llevar a: <b>' + carrera.d.nombre + '</b> · 🧭 Faltan: <b style="color:#38bdf8">' + fmtKm(restKm) + ' km en línea recta</b> · 💰 <b style="color:#4ade80">+' + carrera.pago + ' R$</b>';
         if (pos && restKm <= 0.85 && pos.vel < 30 && (Date.now() - carrera.t) > 5000) await avanzarPasoTaxi();
       }
     } else {
