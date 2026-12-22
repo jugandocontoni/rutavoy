@@ -161,7 +161,7 @@
     const kmGpsAct = Number(ultimaTelemetria.ruta_gps_km || 0); const destRealEts = String(ultimaTelemetria.destino_juego || ultimaTelemetria.destino || '').trim(); const empDestEts = String(ultimaTelemetria.empresa_destino || '').trim(); const hayTrabajoEts = Boolean(destRealEts && (ultimaTelemetria.viaje_activo || ultimaTelemetria.carga));
     if (hayTrabajoEts && contrato) {
       const _dn = String(contrato.destinoNom || '').toLowerCase();
-      const _coincide = _dn.includes(destRealEts.toLowerCase()) || (empDestEts && _dn.includes(empDestEts.toLowerCase().split(' ')[0]));
+      const _coincide = _dn.includes(destRealEts.toLowerCase());
       if (!_coincide) { localStorage.removeItem('rt_contrato_activo'); localStorage.removeItem('rt_destino_fijo'); localStorage.removeItem('rt_auto_anunciado'); if (typeof destinoManualCod !== 'undefined') destinoManualCod = ''; contrato = null; }
     } if (hayTrabajoEts && !contrato && Array.isArray(nodosCache) && nodosCache.length > 0) {
       const px = ultimaTelemetria.x, pz = ultimaTelemetria.z ?? ultimaTelemetria.y;
