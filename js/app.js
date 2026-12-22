@@ -1652,8 +1652,10 @@ sb.from('rt_radar').upsert({
         const rutaRoja = est.excesoPeso;
 
         if (rutasCalculadas.length > 0 && capaRutasGps) {
-          const pSel = L.polyline([ll].concat(rutaAct.latLngs).concat([llDest]), {
-            color: rutaRoja ? '#ef4444' : '#facc15', weight: 4.5, opacity: 0.95
+          const _ptsRuta = [ll].concat(rutaAct.latLngs).concat([llDest]);
+          const _suave = (function(pts){ let a=pts; for(let k=0;k<2;k++){ const b=[a[0]]; for(let i=0;i<a.length-1;i++){ const p=a[i],q=a[i+1]; b.push([p[0]*0.75+q[0]*0.25,p[1]*0.75+q[1]*0.25]); b.push([p[0]*0.25+q[0]*0.75,p[1]*0.25+q[1]*0.75]); } b.push(a[a.length-1]); a=b; } return a; })(_ptsRuta);
+          const pSel = L.polyline(_suave, {
+            color: rutaRoja ? '#ef4444' : '#facc15', weight: 4, opacity: 0.95, smoothFactor: 1, lineJoin: 'round', lineCap: 'round'
           }).addTo(capaRutasGps);
           pSel.bindTooltip('⭐ Ruta ' + (rutaElegidaIdx + 1) + ': ' + rutaAct.km + ' km');
         } else {
