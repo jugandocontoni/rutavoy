@@ -2,7 +2,7 @@ import { EMPRESAS_ANDALUCIA } from './empresas_andalucia.js';
 import { AREAS_SERVICIO } from './areas_servicio.js';
 import { REFINERIAS_ESPANA } from './refinerias_espana.js';
 import { EMPRESAS_NACIONAL, AREAS_NACIONAL } from './expansion_espana.js';
-import { VoiceCopilot } from './voice_copilot.js?v=8';
+import { VoiceCopilot } from './voice_copilot.js?v=20261223003400';
 import { EMPRESAS_CORTAS } from './empresas_cortas.js?v=1';
 
 EMPRESAS_NACIONAL.forEach(e => { if (!EMPRESAS_ANDALUCIA.find(x => x.id === e.id)) EMPRESAS_ANDALUCIA.push(e); });
