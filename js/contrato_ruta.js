@@ -47,14 +47,15 @@
     const limpio = limpiar(nombreCiudad);
     if (!limpio) return null;
     const palabras = limpio.split(' ').filter(function(w) { return w.length >= 3; });
-    return nodosCache.find(function(n) {
+    const lista = nodosCache.slice().sort(function(a,b){ return (String(b.cat||'').toUpperCase()==='EMPRESA'?1:0) - (String(a.cat||'').toUpperCase()==='EMPRESA'?1:0); });
+    return lista.find(function(n) {
       const nom = limpiar(n.nombre);
       const cod = limpiar(n.codigo);
       return nom === limpio || cod.endsWith(' ' + limpio);
-    }) || nodosCache.find(function(n) {
+    }) || lista.find(function(n) {
       const nom = limpiar(n.nombre);
       return palabras.length >= 2 && palabras.every(function(w) { return nom.includes(w); });
-    }) || nodosCache.find(function(n) {
+    }) || lista.find(function(n) {
       const nom = limpiar(n.nombre);
       const cod = limpiar(n.codigo);
       return nom.includes(limpio) || cod.includes(limpio);
@@ -151,7 +152,7 @@
         const inp = document.getElementById('inp-dest-manual');
         if (inp) inp.value = dest.codigo; if (typeof sincronizarRutaRemota === "function") sincronizarRutaRemota(dest.codigo, 0); if (typeof leerSimulador === "function") leerSimulador();
         const _ultCob = Number(localStorage.getItem('rt_ultimo_cobro_ts') || 0); const _ultDestCob = localStorage.getItem('rt_ultimo_cobro_dest') || ''; if ((Date.now() - _ultCob < 45000 && _ultDestCob === dest.codigo) || (dest.x != null && distKmEts(px, pz, dest.x, dest.y) <= 2.5)) { return; } contrato = guardarContrato(orig, dest, ultimaTelemetria.km_contrato || kmGpsAct);
-        if (contrato) {
+        if (contrato && localStorage.getItem('rt_auto_anunciado') !== contrato.destinoCod) { localStorage.setItem('rt_auto_anunciado', contrato.destinoCod);
           toast('🎯 Destino auto-fijado: ' + contrato.destinoNom + ' (' + contrato.pago + ' ' + M() + ')', 'ok');
           if (window.rtEsperarMaximoPro) window.rtEsperarMaximoPro(function(_mp) { if (_mp > 0) window.rtHablarAhora('He programado automáticamente tu ruta de ' + contrato.origenNom + ' a ' + contrato.destinoNom + ' por un total máximo pro de ' + _mp + ' R$.', true); });
         }
@@ -207,7 +208,7 @@
     const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y), vel = Number(ultimaTelemetria.vel_kmh || 0);
     if (isNaN(px) || isNaN(pz) || dest.x == null) return;
 
-    if (distKmEts(px, pz, dest.x, dest.y) <= 0.3 && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
+    if ((distKmEts(px, pz, dest.x, dest.y) <= 1.3 || (ultimaTelemetria.viaje_listo && distKmEts(px, pz, dest.x, dest.y) <= 6)) && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
       cobrando = true;
       const dano = Number(ultimaTelemetria.dano_carga || 0), vmax = Math.round(Number(ultimaTelemetria.vel_max_viaje || 85));
       try {
