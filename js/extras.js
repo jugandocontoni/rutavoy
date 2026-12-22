@@ -186,7 +186,7 @@ window._rtInitUI = function() {
       
 
       const px = Number(ultimaTelemetria.x), pz = Number(ultimaTelemetria.z ?? ultimaTelemetria.y), vel = Number(ultimaTelemetria.vel_kmh || 0);
-      if (!cobrando && !isNaN(px) && !isNaN(pz) && distKmEts(px, pz, dest.x, dest.y) <= ((String(dest.cat || '').toUpperCase() === 'PUERTO' || String(dest.cat || '').toUpperCase() === 'BASE') ? 3.5 : 1.3) && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
+      if (false && !cobrando && !isNaN(px) /* cobro unico: contrato_ruta.js */ && !isNaN(pz) && distKmEts(px, pz, dest.x, dest.y) <= ((String(dest.cat || '').toUpperCase() === 'PUERTO' || String(dest.cat || '').toUpperCase() === 'BASE') ? 3.5 : 1.3) && (vel < 5 || ultimaTelemetria.viaje_listo || !ultimaTelemetria.viaje_activo)) {
         cobrando = true;
         try {
           const { data, error } = await sb.rpc('rt_registrar_viaje', {
