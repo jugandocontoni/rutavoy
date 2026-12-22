@@ -1,6 +1,6 @@
 /* CEO oculto: saldo unico RUTAVOY (lectura + RPC segura si existe) y tutorial por voz */
 (function(){
-  var sb=null, userId=null, ultimoMoney=null, syncOk=false;
+  var sb=null, userId=null, ultimoTransferible=null, syncOk=false;
   function hablar(t){ try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang='es-ES'; u.rate=.95; var v=speechSynthesis.getVoices().find(function(x){return /es/i.test(x.lang)}); if(v)u.voice=v; speechSynthesis.speak(u);}catch(e){} }
   var pasos=[
     'Bienvenido a RUTAVOY CEO. Eres el jefe de tu imperio de transporte, sin necesidad de ETS2. Tu capital es tu saldo de RUTAVOY.',
@@ -26,8 +26,9 @@
       var ses=await sb.auth.getSession(); var user=ses.data&&ses.data.session&&ses.data.session.user; if(!user) return; userId=user.id;
       var r=await sb.from("rt_pilotos").select("apodo,saldo").eq("id",userId).maybeSingle(); if(!r.data) return;
       var saldo=Number(r.data.saldo||0);
-      if(window._ceoState && !localStorage.getItem('rutavoy_ceo_empire_v1')){ window._ceoState.money=saldo; }
-      ultimoMoney=window._ceoState?window._ceoState.money:saldo;
+      // Credito inicial CEO (300.000 R$) es regalo no transferible: NO se mezcla
+      // con el saldo RUTAVOY. Solo se sincroniza lo que supere ese credito.
+      ultimoTransferible=window._ceoState?Math.max(0,Math.round(window._ceoState.money)-300000):0;
       var el=document.getElementById("ui-money"); if(el&&window._ceoState) el.textContent=Math.round(window._ceoState.money).toLocaleString("es-ES")+" R$ (saldo RUTAVOY)";
       // partida en Supabase si la tabla existe (sql/rt_ceo.sql)
       try{ var p=await sb.from("rt_ceo_partida").select("datos").eq("piloto_id",userId).maybeSingle();
@@ -35,9 +36,9 @@
       }catch(e){}
       setInterval(async function(){
         if(!window._ceoState) return;
-        var m=Math.round(window._ceoState.money);
-        if(ultimoMoney!==null && m!==ultimoMoney){
-          var delta=m-ultimoMoney; ultimoMoney=m;
+        var m=Math.max(0,Math.round(window._ceoState.money)-300000); // solo parte transferible
+        if(ultimoTransferible!==null && m!==ultimoTransferible){
+          var delta=m-ultimoTransferible; ultimoTransferible=m;
           try{ var rpc=await sb.rpc('rt_ceo_mover_saldo',{p_delta:delta,p_motivo:'CEO'}); syncOk=!(rpc&&rpc.error); }catch(e){ syncOk=false; }
         }
         try{ var snap=localStorage.getItem('rutavoy_ceo_empire_v1'); if(snap) await sb.from("rt_ceo_partida").upsert({piloto_id:userId,datos:JSON.parse(snap),actualizado_at:new Date().toISOString()}); }catch(e){}

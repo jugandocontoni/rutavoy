@@ -28,9 +28,12 @@ window.getDistanceMeters = function([lon1, lat1], [lon2, lat2]) {
 // ida cargado y vuelta vacio) + margen segun material y demanda.
 window.ceoBasePorDefecto = function() { return { nombre: 'Córdoba', coords: [-4.7945, 37.8565] }; };
 window.ceoBaseDe = function(driver) {
+    if (state.baseJugador) { if (driver) driver.base = state.baseJugador; return state.baseJugador; }
     if (!driver.base || !Array.isArray(driver.base.coords)) driver.base = window.ceoBasePorDefecto();
     return driver.base;
 };
+window.ceoCreditoRestante = function() { return Math.min(state.creditoInicial || 300000, Math.max(0, state.money)); };
+window.ceoSaldoTransferible = function() { return Math.max(0, state.money - (state.creditoInicial || 300000)); };
 window.ceoCosteCarga = function(emp) {
     if (!emp) return 4200;
     if (emp.buyCost) return emp.buyCost;
@@ -94,7 +97,9 @@ const state = {
     pendingBuildCoords: null,
     followedDriverId: null,
     driverNames: ['Pepe', 'Carlos', 'Lucía', 'Javier', 'Marta', 'Antonio', 'Elena', 'Raúl'],
-    fleet: []
+    fleet: [],
+    baseJugador: null, // base gratuita elegida al empezar; nunca se puede vender
+    creditoInicial: 300000 // regalo CEO no transferible ni comercializable
 };
 
 window._ceoState = state;
@@ -173,7 +178,7 @@ function hireNpcDriver(savedDriver = null) {
     if (!savedDriver) state.money -= 38000;
     const idx = state.fleet.length;
     const name = savedDriver ? savedDriver.name : state.driverNames[idx % state.driverNames.length];
-    const coords = savedDriver ? savedDriver.coords : [-4.7945, 37.8565];
+    const coords = savedDriver ? savedDriver.coords : (state.baseJugador ? [...state.baseJugador.coords] : [-4.7945, 37.8565]);
     const el = createTruckElement('#16a34a');
     el.style.pointerEvents = 'auto';
     el.style.cursor = 'pointer';
@@ -417,6 +422,8 @@ function loop(now) {
 
     state.gameMinutes = (state.gameMinutes + dt * 0.33 * state.timeMult) % 1440;
     document.getElementById('ui-money').textContent = Math.round(state.money).toLocaleString('es-ES') + ' R$';
+    const chipCredito = document.getElementById('ceo-credito-chip');
+    if (chipCredito) chipCredito.textContent = '🎁 Crédito inicial 300.000 R$ · no transferible · te quedan ' + Math.round(window.ceoCreditoRestante()).toLocaleString('es-ES') + ' R$ de crédito · transferible ' + Math.round(window.ceoSaldoTransferible()).toLocaleString('es-ES') + ' R$' + (state.baseJugador ? ' · 🏠 Base: ' + state.baseJugador.nombre : '');
     document.getElementById('ui-time').textContent = String(Math.floor(state.gameMinutes / 60)).padStart(2, '0') + ':' + String(Math.floor(state.gameMinutes % 60)).padStart(2, '0');
 }
 requestAnimationFrame(loop);
@@ -737,6 +744,8 @@ window.rutavoySaveAll = function() {
     try {
         const snapshot = {
             money: state.money,
+            baseJugador: state.baseJugador,
+            creditoInicial: state.creditoInicial,
             gameMinutes: state.gameMinutes,
             empresas: EMPRESAS_ANDALUCIA,
             refinerias: REFINERIAS_ESPANA.map(r => ({ id: r.id, comprada: r.comprada, stockGasoil: r.stockGasoil })),
@@ -756,6 +765,8 @@ window.rutavoySaveAll = function() {
         if (!raw) return;
         const data = JSON.parse(raw);
         if (typeof data.money === 'number') state.money = data.money;
+        if (data.baseJugador) state.baseJugador = data.baseJugador;
+        if (typeof data.creditoInicial === 'number') state.creditoInicial = data.creditoInicial;
         if (typeof data.gameMinutes === 'number') state.gameMinutes = data.gameMinutes;
 
         if (Array.isArray(data.empresas)) {
@@ -896,6 +907,8 @@ window.rutavoySaveAll = function() {
     try {
         const snapshot = {
             money: state.money,
+            baseJugador: state.baseJugador,
+            creditoInicial: state.creditoInicial,
             gameMinutes: state.gameMinutes,
             empresas: EMPRESAS_ANDALUCIA,
             refinerias: REFINERIAS_ESPANA.map(r => ({ id: r.id, comprada: r.comprada, stockGasoil: r.stockGasoil })),
@@ -1156,7 +1169,7 @@ window.openDriverInspector = function(driver) {
         '<strong>⚡ Ruta pequeña para probar</strong>' +
         '<div style="font-size:0.75rem;color:#94a3b8;margin:4px 0;">Busca carga y cliente compatibles a 50-200 km y sale solo. Pago según distancia y material.</div>' +
         '<button id="btn-ruta-pequena" class="btn-success" style="width:100%;margin-bottom:12px;">⚡ Ruta pequeña (50-200 km)</button>' +
-        '<label style="font-size:0.75rem;display:block;">🏠 Base del chófer (vuelve aquí al terminar):</label>' +
+        '<label style="font-size:0.75rem;display:block;">🏠 Base gratuita (todos salen y vuelven aquí; nunca se puede vender):</label>' +
         '<select id="drv-base" style="width:100%;padding:5px;background:#0f172a;color:white;border:1px solid #475569;border-radius:5px;margin-bottom:12px;">' +
         [['Córdoba',-4.7945,37.8565],['Sevilla',-5.9845,37.3891],['Málaga',-4.4214,36.7213],['Granada',-3.5986,37.1773],['Jaén',-3.7845,37.7796],['Huelva',-6.9447,37.2614],['Cádiz',-6.2929,36.5271],['Almería',-2.4637,36.8340],['Madrid',-3.7038,40.4168]].map(c => '<option value="' + c[0] + '|' + c[1] + '|' + c[2] + '"' + (window.ceoBaseDe(driver).nombre === c[0] ? ' selected' : '') + '>' + c[0] + '</option>').join('') +
         '</select>' +
@@ -1179,8 +1192,10 @@ window.openDriverInspector = function(driver) {
     document.getElementById('btn-ruta-pequena').onclick = () => { if (window.ceoRutaPequena) window.ceoRutaPequena(driver); };
     document.getElementById('drv-base').onchange = (e) => {
         const parts = e.target.value.split('|');
-        driver.base = { nombre: parts[0], coords: [Number(parts[1]), Number(parts[2])] };
-        window.showToast('🏠 Base de ' + driver.name + ': ' + parts[0]);
+        state.baseJugador = { nombre: parts[0], coords: [Number(parts[1]), Number(parts[2])], gratis: true, vendible: false };
+        state.fleet.forEach(d => d.base = state.baseJugador);
+        if (window.ceoPintarBase) window.ceoPintarBase();
+        window.showToast('🏠 Base gratuita: ' + parts[0] + ' (nunca se puede vender)');
         if (window.rutavoySaveAll) window.rutavoySaveAll();
         window.openDriverInspector(driver);
     };
@@ -1291,6 +1306,8 @@ window.rutavoySaveAll = function() {
     try {
         const snapshot = {
             money: state.money,
+            baseJugador: state.baseJugador,
+            creditoInicial: state.creditoInicial,
             gameMinutes: state.gameMinutes,
             empresas: EMPRESAS_ANDALUCIA,
             refinerias: REFINERIAS_ESPANA.map(r => ({ id: r.id, comprada: r.comprada, stockGasoil: r.stockGasoil })),
@@ -1511,6 +1528,8 @@ window.rutavoySaveAll = function() {
         const snapshot = {
             savedAt: Date.now(),
             money: state.money,
+            baseJugador: state.baseJugador,
+            creditoInicial: state.creditoInicial,
             gameMinutes: state.gameMinutes,
             empresas: EMPRESAS_ANDALUCIA,
             refinerias: REFINERIAS_ESPANA.map(r => ({ id: r.id, comprada: r.comprada, stockGasoil: r.stockGasoil })),
@@ -1539,6 +1558,8 @@ window.rutavoySaveAll = function() {
 
     if (data) {
         if (typeof data.money === 'number') state.money = data.money;
+        if (data.baseJugador) state.baseJugador = data.baseJugador;
+        if (typeof data.creditoInicial === 'number') state.creditoInicial = data.creditoInicial;
         if (typeof data.gameMinutes === 'number') state.gameMinutes = data.gameMinutes;
 
         if (Array.isArray(data.empresas)) {
@@ -2014,4 +2035,58 @@ setTimeout(() => { window.repaintAllNodeBadges(); }, 900);
             if (box && panel && !panel.classList.contains('hidden')) box.innerHTML = htmlEco(empAbierta);
         }
     }, 1000);
+})();
+
+
+// --- BASE GRATUITA DEL JUGADOR + CRÉDITO INICIAL NO TRANSFERIBLE ---
+(function baseYCredito() {
+    const stats = document.querySelector('.stats-bar');
+    if (stats && !document.getElementById('ceo-credito-chip')) {
+        const chip = document.createElement('div');
+        chip.className = 'stat'; chip.id = 'ceo-credito-chip';
+        chip.textContent = '🎁 Crédito inicial 300.000 R$ · no transferible';
+        stats.appendChild(chip);
+    }
+    let marcadorBase = null;
+    window.ceoPintarBase = function() {
+        if (!state.baseJugador) return;
+        if (marcadorBase) marcadorBase.remove();
+        const el = document.createElement('div');
+        el.className = 'node-badge owned';
+        el.textContent = '🏠';
+        el.title = 'Tu base en ' + state.baseJugador.nombre + ' (gratis, nunca se puede vender)';
+        el.onclick = (e) => { e.stopPropagation(); window.showToast('🏠 Tu base en ' + state.baseJugador.nombre + ': gratuita y nunca se puede vender. Tus chóferes salen y vuelven aquí.'); };
+        marcadorBase = new maplibregl.Marker({ element: el }).setLngLat(state.baseJugador.coords).addTo(map);
+    };
+    function fijarBase(nombre, coords) {
+        state.baseJugador = { nombre, coords: [...coords], gratis: true, vendible: false };
+        state.fleet.forEach(d => d.base = state.baseJugador);
+        window.ceoPintarBase();
+        if (window.rutavoySaveAll) window.rutavoySaveAll();
+        window.showToast('🏠 Base gratuita fijada en ' + nombre + '. Nunca se puede vender.');
+        copilot.speak(copilot.userName + ', tu base gratuita queda en ' + nombre + '. Tus chóferes saldrán y volverán ahí. Y recuerda: tu crédito inicial de trescientos mil R dólares es de regalo para jugar, no se puede transferir a nadie.', true, true);
+    }
+    setTimeout(() => {
+        if (state.baseJugador) { window.ceoPintarBase(); return; }
+        const locs = (window.CEO_LOCALIDADES || [{ nombre: 'Córdoba', coords: [-4.779, 37.888], provincia: 'Córdoba', tipo: 'Ciudad' }])
+            .slice().sort((a, b) => (b.poblacion || 0) - (a.poblacion || 0));
+        const teniaPartida = state.fleet.length > 0 || !!localStorage.getItem('rutavoy_ceo_empire_v1');
+        const caja = document.createElement('div');
+        caja.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:999999;width:min(520px,94vw);background:rgba(15,23,42,.98);color:#f8fafc;border:2px solid #22c55e;border-radius:16px;padding:20px;font:15px/1.55 Segoe UI,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.85)';
+        caja.innerHTML = '<div style="font-weight:900;color:#4ade80;font-size:1.1rem;margin-bottom:8px">🏠 Elige tu base gratuita</div>' +
+            '<p style="margin:0 0 10px">Al empezar eliges tu base en una localidad. Es <b>gratis</b> y <b>nunca se puede vender</b>. Tus chóferes salen y vuelven a esa base.</p>' +
+            '<p style="margin:0 0 12px">🎁 Empiezas con <b>Crédito inicial 300.000 R$ · no transferible</b>: capital de juego CEO, no se puede enviar a otros jugadores.</p>' +
+            (teniaPartida ? '<p style="margin:0 0 12px;color:#fde68a">Ya tienes partida' + (state.fleet.length ? ' con ' + state.fleet.map(d => d.name).join(', ') : '') + ': puedes fijar <b>Córdoba</b> como base gratis sin borrar nada.</p>' : '') +
+            '<label style="display:block;margin-bottom:6px">Localidad de tu base:</label>' +
+            '<select id="ceo-base-select" style="width:100%;padding:9px;background:#0f172a;color:white;border:1px solid #475569;border-radius:8px;margin-bottom:14px">' +
+            locs.map(l => '<option value="' + l.nombre + '|' + l.coords[0] + '|' + l.coords[1] + '"' + (l.nombre === 'Córdoba' ? ' selected' : '') + '>' + l.nombre + ' (' + (l.provincia || '') + ' · ' + (l.tipo || '') + ')</option>').join('') +
+            '</select>' +
+            '<button id="ceo-base-ok" style="padding:10px 20px;border-radius:999px;border:0;background:#22c55e;color:#052e16;font-weight:900;cursor:pointer">Fijar mi base gratis</button>';
+        document.body.appendChild(caja);
+        caja.querySelector('#ceo-base-ok').onclick = () => {
+            const parts = caja.querySelector('#ceo-base-select').value.split('|');
+            caja.remove();
+            fijarBase(parts[0], [Number(parts[1]), Number(parts[2])]);
+        };
+    }, 2600);
 })();
