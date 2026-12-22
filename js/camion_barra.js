@@ -106,7 +106,7 @@
       if (typeof toast === "function") toast("Ruta cancelada", "ok");
     };
     bar.querySelector("#rt-cm-hud").onclick = function () {
-      window.open("index.html?hud=1&modo=camion", "rutavoy-hud", "width=1200,height=360");
+      try { window.location.href = "rutavoy-hud://abrir"; } catch (_) {}
     };
     bar.querySelector("#rt-cm-taxi").onclick = function () {
       localStorage.setItem("rt_modo_activo", "taxi");
