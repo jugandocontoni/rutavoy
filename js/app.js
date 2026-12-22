@@ -1230,10 +1230,29 @@ function subirFotoNodo(inp, codigo) {
   });
 }
 function iconoCamion(hdg, color) {
-  const path = 'M7 3h10c1.1 0 2 .9 2 2v11c0 .8-.5 1.5-1.2 1.8V20c0 .6-.4 1-1 1h-1c-.6 0-1-.4-1-1v-1H9v1c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1v-2.2C5.3 17.5 5 16.8 5 16V5c0-1.1.9-2 2-2zm1 3v5h8V6H8zm0 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm8 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z';
+  const esTaxi = /taxi\.html$/i.test(location.pathname);
+  const rot = Number(hdg || 0);
+  const svgTaxi = '<svg viewBox="0 0 40 64" width="34" height="54" style="transform:rotate(' + rot + 'deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))">'
+    + '<rect x="6" y="4" width="28" height="56" rx="10" fill="#facc15" stroke="#854d0e" stroke-width="2"/>'
+    + '<rect x="10" y="14" width="20" height="12" rx="4" fill="#0f172a"/>'
+    + '<rect x="10" y="38" width="20" height="10" rx="4" fill="#1e293b"/>'
+    + '<rect x="13" y="27" width="14" height="8" rx="2" fill="#fff7cc" stroke="#854d0e"/>'
+    + '<text x="20" y="33.5" text-anchor="middle" font-size="6.5" font-weight="900" fill="#854d0e">TAXI</text>'
+    + '<circle cx="11" cy="8" r="2.4" fill="#fef9c3"/><circle cx="29" cy="8" r="2.4" fill="#fef9c3"/>'
+    + '<path d="M20 0 L25 7 L15 7 Z" fill="#fde047"/></svg>';
+  const svgCamion = '<svg viewBox="0 0 40 84" width="36" height="76" style="transform:rotate(' + rot + 'deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))">'
+    + '<rect x="7" y="30" width="26" height="50" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>'
+    + '<rect x="11" y="36" width="18" height="38" rx="2" fill="none" stroke="#94a3b8" stroke-width="1.5"/>'
+    + '<text x="20" y="58" text-anchor="middle" font-size="7" font-weight="900" fill="#0369a1" transform="rotate(90 20 55)">RUTAVOY</text>'
+    + '<rect x="6" y="6" width="28" height="22" rx="7" fill="' + color + '" stroke="#0c4a6e" stroke-width="2"/>'
+    + '<rect x="10" y="10" width="20" height="9" rx="3" fill="#0f172a"/>'
+    + '<circle cx="11" cy="8" r="2.4" fill="#fef9c3"/><circle cx="29" cy="8" r="2.4" fill="#fef9c3"/>'
+    + '<rect x="3" y="20" width="4" height="9" rx="2" fill="#111827"/><rect x="33" y="20" width="4" height="9" rx="2" fill="#111827"/>'
+    + '<rect x="3" y="68" width="4" height="10" rx="2" fill="#111827"/><rect x="33" y="68" width="4" height="10" rx="2" fill="#111827"/>'
+    + '<path d="M20 0 L26 6 L14 6 Z" fill="#fde047"/></svg>';
   return L.divIcon({
-    html: '<svg viewBox="0 0 24 24" width="34" height="34" style="transform:rotate(' + Number(hdg || 0) + 'deg);filter:drop-shadow(0 1px 3px rgba(0,0,0,.95))"><path fill="' + color + '" d="' + path + '"/></svg>',
-    className: '', iconSize: [24, 24], iconAnchor: [12, 12]
+    html: esTaxi ? svgTaxi : svgCamion,
+    className: '', iconSize: esTaxi ? [34, 54] : [36, 76], iconAnchor: esTaxi ? [17, 27] : [18, 38]
   });
 }
 
