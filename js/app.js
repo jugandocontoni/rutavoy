@@ -1184,13 +1184,13 @@ window.rtProponerRutaPorVoz = function(retrasoMs) {
       return pick;
     }
 
-    const corta = elegir(50, 450);
-    const media = elegir(451, 1100);
-    const larga = elegir(1101, 99999);
+    const corta = elegir(250, 400);
+    const media = elegir(450, 700);
+    const larga = elegir(800, 1200);
     const tarifaKm = (typeof CFG !== 'undefined' && CFG && Number(CFG.pago_km || CFG.tarifa_km)) ? Number(CFG.pago_km || CFG.tarifa_km) : 12;
     function calcPremio(km, esOtroJugador) {
       const mult = esOtroJugador ? 1.2 : 1.0;
-      return Math.max(500, Math.round(km * tarifaKm * mult));
+      return Math.max(500, Math.round((350 + km * tarifaKm) * mult));
     }
 
     const opciones = [
