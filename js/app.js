@@ -1246,8 +1246,8 @@ function subirFotoNodo(inp, codigo) {
 }
 function iconoCamion(hdg, color, modoForzado) {
   const esTaxi = modoForzado ? modoForzado === 'taxi' : /taxi\.html$/i.test(location.pathname);
-  let _h = Number(hdg || 0); if (_h >= 0 && _h <= 1) _h = _h * 360; const rot = ((360 - _h) % 360);
-  const svgTaxi = '<svg viewBox="0 0 40 64" width="20" height="32" style="transition:transform .35s linear;transform:rotate(' + rot + 'deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))">'
+  const rot = Number(hdg || 0);
+  const svgTaxi = '<svg viewBox="0 0 40 64" width="11" height="18" style="transition:transform .35s linear;transform:rotate(' + rot + 'deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))">'
     + '<rect x="6" y="4" width="28" height="56" rx="10" fill="#facc15" stroke="#854d0e" stroke-width="2"/>'
     + '<rect x="10" y="14" width="20" height="12" rx="4" fill="#0f172a"/>'
     + '<rect x="10" y="38" width="20" height="10" rx="4" fill="#1e293b"/>'
@@ -1255,7 +1255,7 @@ function iconoCamion(hdg, color, modoForzado) {
     + '<text x="20" y="33.5" text-anchor="middle" font-size="6.5" font-weight="900" fill="#854d0e">TAXI</text>'
     + '<circle cx="11" cy="8" r="2.4" fill="#fef9c3"/><circle cx="29" cy="8" r="2.4" fill="#fef9c3"/>'
     + '<path d="M20 0 L25 7 L15 7 Z" fill="#fde047"/></svg>';
-  const svgCamion = '<svg viewBox="0 0 40 84" width="21" height="44" style="transition:transform .35s linear;transform:rotate(' + rot + 'deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))">'
+  const svgCamion = '<svg viewBox="0 0 40 84" width="11" height="23" style="transition:transform .35s linear;transform:rotate(' + rot + 'deg);filter:drop-shadow(0 3px 5px rgba(0,0,0,.9))">'
     + '<rect x="7" y="30" width="26" height="50" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>'
     + '<rect x="11" y="36" width="18" height="38" rx="2" fill="none" stroke="#94a3b8" stroke-width="1.5"/>'
     + '<text x="20" y="58" text-anchor="middle" font-size="7" font-weight="900" fill="#0369a1" transform="rotate(90 20 55)">RUTAVOY</text>'
@@ -1267,7 +1267,7 @@ function iconoCamion(hdg, color, modoForzado) {
     + '<path d="M20 0 L26 6 L14 6 Z" fill="#fde047"/></svg>';
   return L.divIcon({
     html: esTaxi ? svgTaxi : svgCamion,
-    className: '', iconSize: esTaxi ? [20, 32] : [21, 44], iconAnchor: esTaxi ? [10, 16] : [10, 22]
+    className: '', iconSize: esTaxi ? [11, 18] : [11, 23], iconAnchor: esTaxi ? [5, 9] : [5, 11]
   });
 }
 
@@ -1571,6 +1571,20 @@ async function leerSimulador() {
 
     if (map) {
       const ll = etsToLatLng(posX, posY);
+      // Rumbo real desde el movimiento en carretera (la telemetria no lo da fiable)
+      if (window._rvUltPos) {
+        const _dx = posX - window._rvUltPos.x, _dy = posY - window._rvUltPos.y;
+        if (Math.hypot(_dx, _dy) > 8) {
+          d.hdg = (Math.atan2(_dx, -_dy) * 180 / Math.PI + 360) % 360;
+          window._rvRumbo = d.hdg;
+          try { localStorage.setItem('rt_ultimo_rumbo', String(d.hdg)); } catch (_) {}
+          window._rvUltPos = { x: posX, y: posY };
+        } else if (window._rvRumbo != null) d.hdg = window._rvRumbo;
+      } else {
+        window._rvUltPos = { x: posX, y: posY };
+        const _rg = Number(localStorage.getItem('rt_ultimo_rumbo') || NaN);
+        if (!isNaN(_rg)) { window._rvRumbo = _rg; d.hdg = _rg; }
+      }
       const popupHtml = htmlPopupCamion(perfil.apodo, d.camion, d.vel, d.hdg);
       if (!miMarker) { miMarker = L.marker(ll, { icon: iconoCamion(d.hdg, '#38bdf8'), pane: 'paneCamiones', zIndexOffset: 1000 }).addTo(map); miMarker.bindPopup(popupHtml); }
       else { miMarker.setLatLng(ll); miMarker.setIcon(iconoCamion(d.hdg, '#38bdf8')); if (miMarker.isPopupOpen()) miMarker.setPopupContent(popupHtml); else miMarker.bindPopup(popupHtml); }
