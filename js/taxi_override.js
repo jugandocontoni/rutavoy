@@ -39,7 +39,7 @@
 
   if ("speechSynthesis" in window && typeof window.speechSynthesis.speak === "function" && !window.speechSynthesis.speak.__rtTaxiProto) {
     const _origSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
-    window.speechSynthesis.speak = function (utt) { if (!window.__rvPermitirVozTaxi) return; window.speechSynthesis.cancel(); if (utt && typeof utt.text === "string") utt.text = aTaxi(utt.text);
+    window.speechSynthesis.speak = function (utt) { if (!window.__rvPermitirVozTaxi) return; if (utt && typeof utt.text === "string") utt.text = aTaxi(utt.text);
       
       return _origSpeak(utt);
     };
@@ -145,7 +145,7 @@
     window.rvIniciarRecogidaCercana = function () {};
   window.rtProponerRutaPorVoz = function () {};
   let _ultimoAvisoTaxiStr = "", _ultimoAvisoTaxiTs = 0;
-  function hablarTaxi(msg) { window.__rvPermitirVozTaxi = true; setTimeout(() => { window.__rvPermitirVozTaxi = false; }, 1200); if (window.voiceCopilot) window.voiceCopilot.muteListenUntil = Date.now() + 8000; const now = Date.now(); if (msg === _ultimoAvisoTaxiStr && (now - _ultimoAvisoTaxiTs) < 25000) return; _ultimoAvisoTaxiStr = msg; _ultimoAvisoTaxiTs = now;
+  function hablarTaxi(msg) { window.__rvPermitirVozTaxi = true; setTimeout(() => { window.__rvPermitirVozTaxi = false; }, 20000); if (window.voiceCopilot) window.voiceCopilot.muteListenUntil = Date.now() + 8000; const now = Date.now(); if (msg === _ultimoAvisoTaxiStr && (now - _ultimoAvisoTaxiTs) < 25000) return; _ultimoAvisoTaxiStr = msg; _ultimoAvisoTaxiTs = now;
     const limpio = aTaxi(msg);
     if (window.voiceCopilot && typeof window.voiceCopilot.speak === "function") {
       window.voiceCopilot.speak(limpio, true);
