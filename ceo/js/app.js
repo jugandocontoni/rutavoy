@@ -36,6 +36,7 @@ const state = {
     fleet: []
 };
 
+window._ceoState = state;
 const copilot = new VoiceCopilot(handleVoiceCommand);
 document.getElementById('input-username').value = copilot.userName;
 document.getElementById('input-username').onchange = (e) => copilot.setUserName(e.target.value);
