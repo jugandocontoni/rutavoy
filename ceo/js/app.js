@@ -1444,12 +1444,9 @@ function findNodeAtLngLat(lngLat) {
 const prevInspHook = window.openDriverInspector;
 window.openDriverInspector = function(driver) {
     prevInspHook(driver);
-    if (selectedDriverForRoute && selectedDriverForRoute.id === driver.id) {
-        window.visualDispatchState = { driver: driver, originNode: null };
-        window.showToast('🎯 ' + driver.name + ' listo: pincha en el mapa el icono de CARGA');
-    } else {
-        window.visualDispatchState = { driver: null, originNode: null };
-    }
+    // Tocar el camion solo abre su ficha: nunca arma un cambio de ruta.
+    // La ruta solo cambia con botones/ordenes expresas, no pinchando al lado.
+    window.visualDispatchState = { driver: null, originNode: null };
 };
 
 // Capturar los clics en iconos del mapa cuando hay un camión seleccionado
