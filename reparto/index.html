@@ -22,7 +22,7 @@ pintarSaldo();
 // Copiloto por voz RUTAVOY: di "Rutavoy" y luego tu orden
 (function(){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- var btn=document.createElement('button');btn.textContent='🎙️ Activar voz: di «Rutavoy»';btn.style.cssText='margin-top:8px;background:#7c3aed';
+ var btn=document.createElement('button');btn.textContent='🎙️ Micro siempre encendido: OFF';btn.style.cssText='margin-top:8px;background:#7c3aed';
  document.querySelector('.panel').appendChild(btn);
  function hablar(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.speak(u);}catch(e){}}
  btn.onclick=function(){
@@ -37,7 +37,7 @@ pintarSaldo();
    else hablar('Te escucho, Toni. Pídeme el saldo o tu encargo.');
   };
   rec.onend=function(){try{rec.start();}catch(e){}};
-  rec.start();btn.textContent='🎙️ Escuchando… di «Rutavoy»';
+  rec.start();btn.textContent='🎙️ Micro siempre encendido: ON · di «Rutavoy»';btn.style.background='#16a34a';
   hablar('Hola Toni, soy Rutavoy. Te escucho.');
  };
 })();
