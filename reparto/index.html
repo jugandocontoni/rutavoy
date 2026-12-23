@@ -23,8 +23,8 @@ pintarSaldo();
 // Copiloto por voz RUTAVOY: di "Rutavoy" y luego tu orden
 (function(){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- var btn=document.createElement('button');btn.textContent='🎙️ Micro siempre encendido: OFF';btn.style.cssText='margin-top:8px;background:#7c3aed';
- document.querySelector('.panel').appendChild(btn);
+ var btn=document.createElement('button');btn.textContent='Micro';btn.style.cssText='margin-top:8px;background:#dc2626;width:24%;padding:10px;font-size:14px';
+ document.querySelector('.panel').appendChild(btn);var fr=document.createElement('button');fr.textContent='FR';fr.title='Fijar ruta';fr.style.cssText='margin-top:8px;margin-left:8px;background:#334155;width:18%;padding:10px;font-size:14px';fr.onclick=function(){if(window.fijarRuta)window.fijarRuta();fr.style.background='#16a34a';hablar('Ruta fijada, Toni.');};document.querySelector('.panel').appendChild(fr);
  function hablar(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.speak(u);}catch(e){}}
  btn.onclick=function(){
   if(!SR){hablar('Tu navegador no permite escuchar por voz.');return;}
@@ -38,7 +38,7 @@ pintarSaldo();
    else if(txt.indexOf('fijar ruta')>=0||txt.indexOf('fija la ruta')>=0){if(window.fijarRuta)window.fijarRuta();hablar('Ruta fijada, Toni. Ya no se mueve por error.');}else if(txt.indexOf('desfijar')>=0||txt.indexOf('cambiar ruta')>=0){if(window.desfijarRuta)window.desfijarRuta();hablar('Ruta libre, puedes cambiarla a golpe de dedo.');}else hablar('Te escucho, Toni. Pídeme el saldo o tu encargo.');
   };
   rec.onend=function(){try{rec.start();}catch(e){}};
-  rec.start();btn.textContent='🎙️ Micro siempre encendido: ON · di «Rutavoy»';btn.style.background='#16a34a';
+  rec.start();btn.textContent='Micro';btn.style.background='#16a34a';
   hablar('Hola Toni, soy Rutavoy. Te escucho.');
  };
 })();
