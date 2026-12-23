@@ -382,7 +382,15 @@ function loop(now) {
         }
         if (d.coordsList.length < 2 || d.routeIdx >= d.coordsList.length - 1) return;
 
-        if (d.fuel < 18 || d.energy < 15 || d.hunger > 85) {
+        if (d.fuel < 18 || d.energy < 15 || d.hunger > 85 || (d.desgaste || 0) > 80) {
+            if ((d.desgaste || 0) > 80) {
+                const costeTaller = Math.round(120 + d.desgaste * 2);
+                state.money -= costeTaller;
+                const taller = (typeof EMPRESAS_ANDALUCIA !== 'undefined' ? EMPRESAS_ANDALUCIA : []).find(e => e.comprada && /taller/i.test((e.nombre||'')+(e.sector||'')));
+                if (taller) { taller.ingresos = (taller.ingresos || 0) + costeTaller; }
+                d.desgaste = 0;
+                copilot.speak(copilot.userName + ', soy ' + d.name + ', paso por el taller a reparar el desgaste. Coste ' + costeTaller + ' R dólares' + (taller ? ', que cobra tu taller ' + taller.nombre : '') + '.');
+            }
             d.pauseTimer = 6;
             state.money -= Math.round((100 - d.fuel) / 100 * 400 * 0.30 * 1.45); // solo gasoleo consumido
             d.status = '⛽ Parada autónoma (Repostando / Comiendo)';
@@ -397,6 +405,7 @@ function loop(now) {
         d.angle = updateSmoothRotation(d.el, d.angle, d.coords, target);
         const km = Math.min(step, dist) / 1000;
         d.fuel = Math.max(0, d.fuel - km * 0.07);
+        d.desgaste = Math.min(100, (d.desgaste || 0) + km * 0.01);
         d.energy = Math.max(0, d.energy - km * 0.08);
         d.hunger = Math.min(100, d.hunger + km * 0.10);
 
