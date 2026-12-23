@@ -17,4 +17,29 @@ document.getElementById('btn').onclick=function(){
  if(fase===2){if(dist(yo,mision.entrega)>80){document.getElementById('txt').textContent='Aún estás a '+Math.round(dist(yo,mision.entrega))+' m de la entrega. Acércate a la E naranja.';return;}saldo+=mision.pago;localStorage.setItem('rt_reparto_saldo',saldo);pintarSaldo();document.getElementById('txt').textContent='🎉 Entregado. Has cobrado '+mision.pago+' R$.';nuevaMision();}
 };
 pintarSaldo();
-</script></body></html>
+</script>
+<script>
+// Copiloto por voz RUTAVOY: di "Rutavoy" y luego tu orden
+(function(){
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ var btn=document.createElement('button');btn.textContent='🎙️ Activar voz: di «Rutavoy»';btn.style.cssText='margin-top:8px;background:#7c3aed';
+ document.querySelector('.panel').appendChild(btn);
+ function hablar(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.speak(u);}catch(e){}}
+ btn.onclick=function(){
+  if(!SR){hablar('Tu navegador no permite escuchar por voz.');return;}
+  var rec=new SR();rec.lang='es-ES';rec.continuous=true;rec.interimResults=false;
+  rec.onresult=function(e){
+   var txt=e.results[e.results.length-1][0].transcript.toLowerCase();
+   if(txt.indexOf('rutavoy')<0 && txt.indexOf('ruta voy')<0)return;
+   if(txt.indexOf('saldo')>=0)hablar('Tienes '+document.getElementById('saldo').textContent);
+   else if(txt.indexOf('encargo')>=0||txt.indexOf('reparto')>=0)hablar(document.getElementById('txt').textContent);
+   else if(txt.indexOf('hola')>=0)hablar('Hola Toni, soy Rutavoy. Dime: saldo, o encargo.');
+   else hablar('Te escucho, Toni. Pídeme el saldo o tu encargo.');
+  };
+  rec.onend=function(){try{rec.start();}catch(e){}};
+  rec.start();btn.textContent='🎙️ Escuchando… di «Rutavoy»';
+  hablar('Hola Toni, soy Rutavoy. Te escucho.');
+ };
+})();
+</script>
+</body></html>
