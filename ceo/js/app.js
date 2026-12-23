@@ -41,7 +41,7 @@ window.ceoCosteCarga = function(emp) {
     const prod = emp.produce || '';
     return prod.includes('Mueble') ? 5800 : prod.includes('Aceite') ? 5400 : 4200;
 };
-window.ceoGastosViaje = function(km) { return Math.round(180 + 9.2 * Math.max(0, km || 0)); };
+window.ceoGastosViaje = function(km) { return Math.round(25 + 0.8 * Math.max(0, km || 0)); }; // real: ~30L/100km x1,45R$ + sueldo/desgaste
 window.ceoEstimacionRuta = function(a, b) {
     if (!a || !b) return null;
     const km = window.getDistanceMeters(a.coords, b.coords) / 1000;
@@ -384,7 +384,7 @@ function loop(now) {
 
         if (d.fuel < 18 || d.energy < 15 || d.hunger > 85) {
             d.pauseTimer = 6;
-            state.money -= 60;
+            state.money -= Math.round((100 - d.fuel) / 100 * 400 * 0.30 * 1.45); // solo gasoleo consumido
             d.status = '⛽ Parada autónoma (Repostando / Comiendo)';
             copilot.speak(copilot.userName + ', soy ' + d.name + ', hago parada en área de servicio para repostar y comer.');
             renderDriversPanel();
