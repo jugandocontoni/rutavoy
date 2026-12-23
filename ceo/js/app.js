@@ -85,7 +85,7 @@ window.ceoAvisarNoRentable = function(driver, est, a, b) {
 
 document.addEventListener('click', (e) => { if (e.target && e.target.tagName === 'BUTTON') e.target.blur(); });
 
-const hCarto = ['https://a.basemaps', 'cartocdn', 'com/rastertiles/voyager/{z}/{x}/{y}@2x.png'].join('.');
+const hCarto = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const hPnoa = ['https://www.ign', 'es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}'].join('.');
 const hOsrm = ['https://router.project-osrm', 'org/route/v1/driving/'].join('.');
 
