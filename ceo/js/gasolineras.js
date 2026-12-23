@@ -18,7 +18,7 @@
    el.onclick=function(e){e.stopPropagation();if(window.showToast)window.showToast('⛽ '+g.nombre+' · junto a la carretera');};
    new maplibregl.Marker({element:el}).setLngLat(g.coords).addTo(window.rutavoyMap);marcadores.push(el);
   });
-  function zoom(){var z=window.rutavoyMap.getZoom();marcadores.forEach(function(el){el.style.display=z>=8.5?'flex':'none';});}
+  function zoom(){var z=window.rutavoyMap.getZoom();marcadores.forEach(function(el){el.style.display=z>=11?'flex':'none';});}
   window.rutavoyMap.on('zoom',zoom);zoom();
  }
  pintar();
