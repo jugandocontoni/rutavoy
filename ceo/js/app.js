@@ -48,7 +48,7 @@ window.ceoEstimacionRuta = function(a, b) {
     const costeCarga = window.ceoCosteCarga(a);
     const pagoKm = a.pagoKm || 24;
     const demanda = window.ceoDemandaMult ? window.ceoDemandaMult(a.produce) : 1;
-    const ingreso = Math.round(costeCarga + 350 + km * Math.max(10, pagoKm * 0.55) * demanda);
+    const ingreso = Math.round(costeCarga + 900 + km * Math.max(16, pagoKm * 0.8) * demanda);
     const gastos = window.ceoGastosViaje(km);
     return { km, costeCarga, gastos, ingreso, beneficio: ingreso - costeCarga - gastos, demanda };
 };
@@ -56,7 +56,7 @@ window.ceoPagoEntrega = function(cargo, kmRuta, destino) {
     const costeCarga = (cargo && cargo.costeCarga) || 4200;
     const pagoKm = (cargo && cargo.pagoKmBase) || (cargo && cargo.pagoKm) || 24;
     const demanda = (window.ceoDemandaMult && cargo && cargo.material) ? window.ceoDemandaMult(cargo.material) : 1;
-    return Math.round(costeCarga + 350 + Math.max(0, kmRuta || 0) * Math.max(10, pagoKm * 0.55) * demanda);
+    return Math.round(costeCarga + 900 + Math.max(0, kmRuta || 0) * Math.max(16, pagoKm * 0.8) * demanda);
 };
 window.ceoVolverABase = function(driver, motivo) {
     const base = window.ceoBaseDe(driver);
@@ -384,7 +384,7 @@ function loop(now) {
 
         if (d.fuel < 18 || d.energy < 15 || d.hunger > 85) {
             d.pauseTimer = 6;
-            state.money -= 165;
+            state.money -= 60;
             d.status = '⛽ Parada autónoma (Repostando / Comiendo)';
             copilot.speak(copilot.userName + ', soy ' + d.name + ', hago parada en área de servicio para repostar y comer.');
             renderDriversPanel();
@@ -396,9 +396,9 @@ function loop(now) {
         const dist = window.getDistanceMeters(d.coords, target);
         d.angle = updateSmoothRotation(d.el, d.angle, d.coords, target);
         const km = Math.min(step, dist) / 1000;
-        d.fuel = Math.max(0, d.fuel - km * 0.15);
-        d.energy = Math.max(0, d.energy - dt * 0.04 * state.timeMult);
-        d.hunger = Math.min(100, d.hunger + dt * 0.05 * state.timeMult);
+        d.fuel = Math.max(0, d.fuel - km * 0.07);
+        d.energy = Math.max(0, d.energy - km * 0.08);
+        d.hunger = Math.min(100, d.hunger + km * 0.10);
 
         if (dist <= step) {
             d.coords = [...target];
