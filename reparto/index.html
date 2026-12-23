@@ -77,4 +77,18 @@ pintarSaldo();
  },600);
 })();
 </script>
+
+<script>
+(function(){
+ var ficha=document.createElement('div');
+ ficha.style.cssText='display:none;position:fixed;left:10px;right:10px;top:70px;background:rgba(15,23,42,.96);border-radius:18px;padding:16px;z-index:9;line-height:1.7';
+ ficha.innerHTML='<b style="font-size:20px">🧑 Ficha de Toni</b><br>💶 Saldo: <span id="f-saldo"></span><br>⭐ Nivel: 1 · Repartidor<br>🚶 Vehículo: Caminando<br>🎒 Mochila: paquetes para entregar<br>📦 Entregas hoy: <span id="f-entregas">0</span><br><button id="f-cerrar" style="margin-top:10px">Cerrar</button>';
+ document.body.appendChild(ficha);
+ ficha.querySelector('#f-cerrar').onclick=function(){ficha.style.display='none';};
+ setInterval(function(){
+  var yo=document.querySelector('.yo');
+  if(yo&&!yo._ficha){yo._ficha=true;yo.style.cursor='pointer';yo.onclick=function(){ficha.querySelector('#f-saldo').textContent=document.getElementById('saldo').textContent;ficha.style.display='block';};}
+ },800);
+})();
+</script>
 </body></html>
