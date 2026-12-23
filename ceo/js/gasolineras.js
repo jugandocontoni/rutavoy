@@ -13,8 +13,8 @@
   if(!window.rutavoyMap||!window.maplibregl||!window.CEO_LOCALIDADES){setTimeout(pintar,800);return;}
   generar();var marcadores=[];
   window.CEO_GASOLINERAS.forEach(function(g){
-   var el=document.createElement('div');el.className='node-badge';el.textContent='G';el.title=g.nombre;
-   el.style.cssText='background:rgba(217,119,6,.92);width:26px;height:26px;font-size:15px;font-weight:900;color:#fff;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center';
+   var el=document.createElement('div');el.className='';el.textContent='G';el.title=g.nombre;
+   el.style.cssText='background:#d97706;width:26px;height:26px;border-radius:50%;font:900 14px Arial;color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;cursor:pointer';
    el.onclick=function(e){e.stopPropagation();if(window.showToast)window.showToast('⛽ '+g.nombre+' · junto a la carretera');};
    new maplibregl.Marker({element:el}).setLngLat(g.coords).addTo(window.rutavoyMap);marcadores.push(el);
   });
