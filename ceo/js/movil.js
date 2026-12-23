@@ -7,8 +7,8 @@
        b.dataset.cierre='1';
        var caja=b.parentElement;
        if(localStorage.getItem('rt_ceo_base_cerrada')==='1'){caja.remove();return;}
-       var x=document.createElement('button');x.textContent='✖ Cerrar por ahora';
-       x.style.cssText='margin-left:8px;padding:10px 16px;border-radius:999px;border:1px solid #475569;background:transparent;color:#cbd5e1;font-weight:700;cursor:pointer';
+       var x=document.createElement('button');x.textContent='✖';x.title='Cerrar por ahora';caja.style.maxHeight='88dvh';caja.style.overflowY='auto';
+       x.style.cssText='position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1px solid #475569;background:#1e293b;color:#fff;font-size:20px;font-weight:900;cursor:pointer;z-index:2';caja.style.position='fixed';
        x.onclick=function(){localStorage.setItem('rt_ceo_base_cerrada','1');caja.remove();if(window.rutavoySaveAll)window.rutavoySaveAll();};
        b.after(x);
      }
