@@ -20,6 +20,14 @@
  window.addEventListener('pagehide',guardar);
  document.addEventListener('visibilitychange',function(){if(document.hidden)guardar();});
  setInterval(guardar,5000);
+
+ // Mapa de primeras: sin paneles tapando y forzando su carga al abrir
+ [0,300,1000,2500].forEach(function(ms){setTimeout(function(){
+   document.body.classList.remove('ceo-tab-equipo','ceo-tab-controles');
+   var i=document.getElementById('company-inspector');if(i)i.classList.add('hidden');
+   window.dispatchEvent(new Event('resize'));
+   if(window.rutavoyMap&&window.rutavoyMap.resize)window.rutavoyMap.resize();
+ },ms);});
  if(window.innerWidth>820)return;
  var bar=document.createElement('nav');bar.id='ceo-mobile-tabs';
  bar.innerHTML='<button data-tab="mapa" class="active">🗺️<br>Mapa</button><button data-tab="equipo">👥<br>Equipo</button><button data-tab="controles">🎛️<br>Controles</button><button data-tab="cerrar">✖<br>Cerrar</button>';
