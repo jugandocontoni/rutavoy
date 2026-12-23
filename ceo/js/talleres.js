@@ -5,7 +5,7 @@ window.CEO_TALLERES=[{"id": "taller_córdoba_1", "nombre": "Taller Córdoba 1", 
   if(!window.rutavoyMap||!window.maplibregl){setTimeout(pintar,800);return;}
   window.CEO_TALLERES.forEach(function(t){
    if(t._pintado)return;t._pintado=true;
-   var el=document.createElement('div');el.className='node-badge';el.textContent='🔧';el.title=t.nombre+' · '+t.zona;
+   var el=document.createElement('div');el.className='node-badge';el.textContent='T';el.title=t.nombre+' · '+t.zona;
    el.style.cssText='background:rgba(234,88,12,.92);width:34px;height:34px;font-size:18px';
    el.onclick=function(e){e.stopPropagation();if(window.showToast)window.showToast('🔧 '+t.nombre+' · '+t.zona+' ('+t.ciudad+') · junto a la carretera para parar y reparar');};
    new maplibregl.Marker({element:el}).setLngLat(t.coords).addTo(window.rutavoyMap);
