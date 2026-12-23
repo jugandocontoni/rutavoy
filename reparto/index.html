@@ -33,7 +33,7 @@ pintarSaldo();
    if(txt.indexOf('rutavoy')<0 && txt.indexOf('ruta voy')<0)return;
    if(txt.indexOf('saldo')>=0)hablar('Tienes '+document.getElementById('saldo').textContent);
    else if(txt.indexOf('encargo')>=0||txt.indexOf('reparto')>=0)hablar(document.getElementById('txt').textContent);
-   else if(txt.indexOf('hola')>=0)hablar('Hola Toni, soy Rutavoy. Dime: saldo, o encargo.');
+   else if(txt.indexOf('amplia')>=0||txt.indexOf('acerca')>=0){map.zoomIn();hablar('Ampliando el mapa.');}else if(txt.indexOf('reduce')>=0||txt.indexOf('aleja')>=0){map.zoomOut();hablar('Reduciendo el mapa.');}else if(txt.indexOf('sigue')>=0||txt.indexOf('sígueme')>=0||txt.indexOf('sigueme')>=0){if(yo)map.flyTo({center:yo,zoom:17});hablar('Te sigo, Toni.');}else if(txt.indexOf('hola')>=0)hablar('Hola Toni, soy Rutavoy. Dime: saldo, o encargo.');
    else hablar('Te escucho, Toni. Pídeme el saldo o tu encargo.');
   };
   rec.onend=function(){try{rec.start();}catch(e){}};
