@@ -41,4 +41,32 @@
    setTimeout(function(){window.dispatchEvent(new Event('resize'))},60);
  }
  bar.addEventListener('click',function(e){var b=e.target.closest('button');if(b)set(b.dataset.tab)});
+
+ // Boton de capas: vial -> oscuro -> relieve -> satelite
+ (function(){
+   var modos=[
+     {nombre:'🗺️ Vial',tiles:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',filtro:''},
+     {nombre:'🌙 Oscuro',tiles:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',filtro:'invert(90%) hue-rotate(180deg) brightness(.85) contrast(1.05)'},
+     {nombre:'⛰️ Relieve',tiles:'https://tile.opentopomap.org/{z}/{x}/{y}.png',filtro:''},
+     {nombre:'🛰️ Satélite',tiles:'https://www.ign.es/wmts/pnoa-ma?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=OI.OrthoimageCoverage&STYLE=default&FORMAT=image/jpeg&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}',filtro:''}
+   ];
+   var idx=0;
+   function aplicar(){
+     var m=modos[idx],btn=document.getElementById('btn-layer');
+     if(btn)btn.textContent=m.nombre;
+     var canvas=document.querySelector('#map canvas');if(canvas)canvas.style.filter=m.filtro;
+     if(window.rutavoyMap&&window.rutavoyMap.setStyle){
+       window.rutavoyMap.setStyle({version:8,sources:{base:{type:'raster',tiles:[m.tiles],tileSize:256}},layers:[{id:'base',type:'raster',source:'base'}]});
+       setTimeout(function(){var c=document.querySelector('#map canvas');if(c)c.style.filter=m.filtro;},300);
+     }
+     try{localStorage.setItem('rt_ceo_mapa_modo',String(idx));}catch(e){}
+   }
+   setTimeout(function(){
+     var btn=document.getElementById('btn-layer');if(!btn)return;
+     idx=Number(localStorage.getItem('rt_ceo_mapa_modo')||0)||0;
+     if(idx)aplicar();else btn.textContent=modos[0].nombre;
+     btn.onclick=function(e){e.preventDefault();e.stopImmediatePropagation();idx=(idx+1)%modos.length;aplicar();};
+   },800);
+ })();
+
 })();
