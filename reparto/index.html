@@ -129,4 +129,21 @@ window.dibujarRutaGPS=async function(desde,hasta){
  };
 })();
 </script>
+
+<script>
+// Botones conmutan: pinchar otra vez vuelve a su posicion inicial
+(function(){
+ setTimeout(function(){
+  document.querySelectorAll('.panel button').forEach(function(b){
+   if(b._toggle)return;b._toggle=true;
+   var fondo=b.style.background;
+   b.addEventListener('click',function(){
+    b._on=!b._on;
+    if(b.textContent.trim()==='FR'){if(window.desfijarRuta&&!b._on)window.desfijarRuta();b.style.background=b._on?'#16a34a':'#334155';}
+    if(b.textContent.trim()==='SF'){window._seguirCamara=b._on?false:true;b.style.background=b._on?'#dc2626':'#334155';}
+   });
+  });
+ },900);
+})();
+</script>
 </body></html>
