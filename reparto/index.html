@@ -17,7 +17,7 @@ document.getElementById('btn').onclick=function(){
  if(fase===1){if(dist(yo,mision.recogida)>80){document.getElementById('txt').textContent='Aún estás a '+Math.round(dist(yo,mision.recogida))+' m de la recogida. Acércate a la R verde.';return;}fase=2;objetivo(mision.entrega,'E','#ea580c');document.getElementById('txt').textContent='✅ Paquete recogido. Llévalo a la E naranja. Cobras '+mision.pago+' R$ al entregar.';document.getElementById('btn').textContent='🏁 He llegado a entregar';return;}
  if(fase===2){if(dist(yo,mision.entrega)>120){document.getElementById('txt').textContent='Aún estás a '+Math.round(dist(yo,mision.entrega))+' m de la entrega. Acércate a la E naranja.';return;}saldo+=mision.pago;localStorage.setItem('rt_reparto_saldo',saldo);pintarSaldo();document.getElementById('txt').textContent='🎉 Entregado. Has cobrado '+mision.pago+' R$.';nuevaMision();}
 };
-pintarSaldo();
+if(location.search.indexOf('simulador')>=0){saldo=100000;}pintarSaldo();
 </script>
 <script>
 // Copiloto por voz RUTAVOY: di "Rutavoy" y luego tu orden
@@ -159,7 +159,7 @@ window.dibujarRutaGPS=async function(desde,hasta){
   document.getElementById('txt').textContent='Simulador: pulsa Empezar y camina con flechas o WASD.';
   document.addEventListener('keydown',function(e){
    var paso=0.00005;
-   if(!yo)yo=[-4.77,37.88];
+   if(!yo){yo=[-4.77,37.88];var el=document.createElement('div');el.className='yo';el.innerHTML='<div style="font-size:22px;text-align:center">⬆️</div><div class="cabeza"></div><div class="cuerpo">🎒</div>';markerYo=new maplibregl.Marker({element:el}).setLngLat(yo).addTo(map);nuevaMision();}
    if(e.key==='ArrowUp'||e.key==='w')yo[1]+=paso;
    if(e.key==='ArrowDown'||e.key==='s')yo[1]-=paso;
    if(e.key==='ArrowLeft'||e.key==='a')yo[0]-=paso;
