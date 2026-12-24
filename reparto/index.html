@@ -114,4 +114,19 @@ window.dibujarRutaGPS=async function(desde,hasta){
  }catch(e){return null;}
 };
 </script>
+
+<script>
+(function(){
+ var panel=document.querySelector('.panel');
+ var asa=document.createElement('div');asa.textContent='— — —';
+ asa.style.cssText='text-align:center;cursor:pointer;padding:2px;color:#94a3b8;font-weight:900';
+ panel.insertBefore(asa,panel.firstChild);
+ var abierto=true;
+ asa.onclick=function(){
+  abierto=!abierto;
+  Array.prototype.forEach.call(panel.children,function(el){if(el!==asa)el.style.display=abierto?'':'none';});
+  asa.textContent=abierto?'— — —':'▲ Menú';
+ };
+})();
+</script>
 </body></html>
