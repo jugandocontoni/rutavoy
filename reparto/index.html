@@ -195,4 +195,15 @@ window.dibujarRutaGPS=async function(desde,hasta){
  };
 })();
 </script>
+
+<script>
+// Cambiar mapa relieve vial satelite
+(function(){
+ var modos=[['⛰️ Relieve','https://tile.opentopomap.org/{z}/{x}/{y}.png'],['🗺️ Vial','https://tile.openstreetmap.org/{z}/{x}/{y}.png'],['🛰️ Satélite','https://www.ign.es/wmts/pnoa-ma?layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix={z}&TileCol={x}&TileRow={y}']];
+ var i=0,btn=document.createElement('button');btn.textContent=modos[0][0];
+ btn.style.cssText='position:fixed;top:10px;left:10px;z-index:8;width:auto;background:#0f172a;padding:10px 14px';
+ document.body.appendChild(btn);
+ btn.onclick=function(){i=(i+1)%modos.length;btn.textContent=modos[i][0];try{map.getSource('base').setTiles([modos[i][1]]);}catch(e){}};
+})();
+</script>
 </body></html>
