@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="robots" content="noindex,nofollow"><title>RUTAVOY Repartidor</title>
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"><script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<style>body{margin:0;font-family:Arial;background:#0f172a;color:#fff}#map{position:fixed;inset:0}.panel{position:fixed;left:8px;right:8px;bottom:8px;background:rgba(15,23,42,.88);border-radius:14px;padding:8px 10px;z-index:5;font-size:13px}.panel p{margin:4px 0}button{background:#0284c7;color:#fff;border:0;border-radius:10px;padding:9px 12px;font-size:15px;font-weight:700;width:100%}#saldo{font-size:15px;font-weight:800}.yo{width:44px;height:54px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45));transition:transform .4s}.yo .cuerpo{width:26px;height:30px;margin:auto;background:linear-gradient(#38bdf8,#0369a1);border-radius:14px 14px 8px 8px;position:relative}.yo .cabeza{width:20px;height:20px;margin:auto;background:#fbbf24;border:2px solid #fff;border-radius:50%}.yo .pierna{width:8px;height:18px;background:#1e3a8a;border-radius:6px;position:absolute;bottom:-16px;transform-origin:top}.yo .p1{left:4px;animation:paso .45s infinite alternate}.yo .p2{right:4px;animation:paso .45s infinite alternate-reverse}@keyframes paso{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}.pin{width:34px;height:34px;border-radius:50%;background:#16a34a;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}</style></head>
+<style>body{margin:0;font-family:Arial;background:#0f172a;color:#fff}#map{position:fixed;inset:0}.panel{position:fixed;left:8px;right:8px;bottom:8px;background:rgba(15,23,42,.88);border-radius:14px;padding:8px 10px;z-index:5;font-size:17px}.panel p{margin:6px 0}button{background:#0284c7;color:#fff;border:0;border-radius:10px;padding:9px 12px;font-size:15px;font-weight:700;width:100%}#saldo{font-size:19px;font-weight:800}.yo{width:44px;height:54px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45));transition:transform .4s}.yo .cuerpo{width:26px;height:30px;margin:auto;background:linear-gradient(#38bdf8,#0369a1);border-radius:14px 14px 8px 8px;position:relative}.yo .cabeza{width:20px;height:20px;margin:auto;background:#fbbf24;border:2px solid #fff;border-radius:50%}.yo .pierna{width:8px;height:18px;background:#1e3a8a;border-radius:6px;position:absolute;bottom:-16px;transform-origin:top}.yo .p1{left:4px;animation:paso .45s infinite alternate}.yo .p2{right:4px;animation:paso .45s infinite alternate-reverse}@keyframes paso{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}.pin{width:34px;height:34px;border-radius:50%;background:#16a34a;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}</style></head>
 <body><div id="map"></div><div class="panel"><div id="saldo">💶 0 R$ · Repartidor nivel 1 · 🚶 Caminando</div><p id="txt">Pulsa empezar y permite tu ubicación. El mapa te seguirá como un GPS.</p><button id="btn">▶ Empezar a repartir</button></div>
 <script>
 var saldo=Number(localStorage.getItem('rt_reparto_saldo')||0),yo=null,map,markerYo,markerObj,mision=null,fase=0;
@@ -118,14 +118,14 @@ window.dibujarRutaGPS=async function(desde,hasta){
 <script>
 (function(){
  var panel=document.querySelector('.panel');
- var asa=document.createElement('div');asa.textContent='— — —';
- asa.style.cssText='text-align:center;cursor:pointer;padding:2px;color:#94a3b8;font-weight:900';
+ var asa=document.createElement('div');asa.textContent='CERRAR';
+ asa.style.cssText='text-align:center;cursor:pointer;padding:12px;background:#dc2626;color:#fff;font-weight:900;font-size:18px;border-radius:10px;margin-bottom:8px';
  panel.insertBefore(asa,panel.firstChild);
  var abierto=true;
  asa.onclick=function(){
   abierto=!abierto;
   Array.prototype.forEach.call(panel.children,function(el){if(el!==asa)el.style.display=abierto?'':'none';});
-  asa.textContent=abierto?'— — —':'▲ Menú';
+  asa.textContent=abierto?'CERRAR':'ABRIR';asa.style.background=abierto?'#dc2626':'#16a34a';
  };
 })();
 </script>
