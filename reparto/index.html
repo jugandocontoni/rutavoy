@@ -91,4 +91,13 @@ pintarSaldo();
  },800);
 })();
 </script>
+
+<script>
+(function(){
+ var b=document.createElement('button');b.textContent='✖ Otro destino';
+ b.style.cssText='margin-top:8px;margin-left:8px;background:#334155;width:34%;padding:10px;font-size:14px';
+ b.onclick=function(){if(typeof nuevaMision==='function')nuevaMision();};
+ setTimeout(function(){document.querySelector('.panel').appendChild(b);},700);
+})();
+</script>
 </body></html>
