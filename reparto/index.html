@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="robots" content="noindex,nofollow"><title>RUTAVOY Repartidor</title>
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"><script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<style>body{margin:0;font-family:Arial;background:#0f172a;color:#fff}#map{position:fixed;inset:0}.panel{position:fixed;left:10px;right:10px;bottom:10px;background:rgba(15,23,42,.94);border-radius:18px;padding:14px;z-index:5}button{background:#0284c7;color:#fff;border:0;border-radius:12px;padding:14px 18px;font-size:17px;font-weight:700;width:100%}#saldo{font-size:20px;font-weight:800}.yo{width:44px;height:54px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45));transition:transform .4s}.yo .cuerpo{width:26px;height:30px;margin:auto;background:linear-gradient(#38bdf8,#0369a1);border-radius:14px 14px 8px 8px;position:relative}.yo .cabeza{width:20px;height:20px;margin:auto;background:#fbbf24;border:2px solid #fff;border-radius:50%}.yo .pierna{width:8px;height:18px;background:#1e3a8a;border-radius:6px;position:absolute;bottom:-16px;transform-origin:top}.yo .p1{left:4px;animation:paso .45s infinite alternate}.yo .p2{right:4px;animation:paso .45s infinite alternate-reverse}@keyframes paso{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}.pin{width:34px;height:34px;border-radius:50%;background:#16a34a;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}</style></head>
+<style>body{margin:0;font-family:Arial;background:#0f172a;color:#fff}#map{position:fixed;inset:0}.panel{position:fixed;left:8px;right:8px;bottom:8px;background:rgba(15,23,42,.88);border-radius:14px;padding:8px 10px;z-index:5;font-size:17px}.panel p{margin:6px 0}button{background:#0284c7;color:#fff;border:0;border-radius:10px;padding:9px 12px;font-size:15px;font-weight:700;width:100%}#saldo{font-size:19px;font-weight:800}.yo{width:44px;height:54px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45));transition:transform .4s}.yo .cuerpo{width:26px;height:30px;margin:auto;background:linear-gradient(#38bdf8,#0369a1);border-radius:14px 14px 8px 8px;position:relative}.yo .cabeza{width:20px;height:20px;margin:auto;background:#fbbf24;border:2px solid #fff;border-radius:50%}.yo .pierna{width:8px;height:18px;background:#1e3a8a;border-radius:6px;position:absolute;bottom:-16px;transform-origin:top}.yo .p1{left:4px;animation:paso .45s infinite alternate}.yo .p2{right:4px;animation:paso .45s infinite alternate-reverse}@keyframes paso{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}.pin{width:34px;height:34px;border-radius:50%;background:#16a34a;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}</style></head>
 <body><div id="map"></div><div class="panel"><div id="saldo">💶 0 R$ · Repartidor nivel 1 · 🚶 Caminando</div><p id="txt">Pulsa empezar y permite tu ubicación. El mapa te seguirá como un GPS.</p><button id="btn">▶ Empezar a repartir</button></div>
 <script>
 var saldo=Number(localStorage.getItem('rt_reparto_saldo')||0),yo=null,map,markerYo,markerObj,mision=null,fase=0;
@@ -11,13 +11,13 @@ function cerca(c,m){var a=Math.random()*6.28;return [c[0]+Math.cos(a)*m/85000,c[
 function pintarSaldo(){document.getElementById('saldo').textContent='💶 '+saldo.toLocaleString('es-ES')+' R$ · Repartidor nivel 1 · 🚶 Caminando';}
 function objetivo(coords,letra,color){if(markerObj)markerObj.remove();var el=document.createElement('div');el.className='pin';el.textContent=letra;el.style.background=color;markerObj=new maplibregl.Marker({element:el}).setLngLat(coords).addTo(map);}
 async function aCalle(c){try{var r=await fetch('https://router.project-osrm.org/nearest/v1/driving/'+c[0]+','+c[1]);var j=await r.json();if(j.waypoints&&j.waypoints[0])return j.waypoints[0].location;}catch(e){}return c;}
-async function nuevaMision(){var recogida=await aCalle(cerca(yo,250+Math.random()*350)),entrega=await aCalle(cerca(recogida,400+Math.random()*700));var km=dist(recogida,entrega)/1000;var pago=Math.round(80+km*220);mision={recogida:recogida,entrega:entrega,pago:pago};fase=2;objetivo(entrega,'E','#ea580c');document.getElementById('txt').textContent='🎒 Mochila cargada: lleva el paquete a la E naranja. Cobras '+pago+' R$ al entregar.';document.getElementById('btn').textContent='🏁 He llegado a entregar';}
+async function nuevaMision(){var recogida=yo;var ruta=(window._rutaPropia&&window._rutaPropia.puntos)||[];var entrega=location.search.indexOf('prueba')>=0?cerca(yo,10):ruta.length?await aCalle(cerca(ruta[Math.floor(Math.random()*ruta.length)],80+Math.random()*180)):await aCalle(cerca(yo,400+Math.random()*700));var km=dist(recogida,entrega)/1000;var pago=Math.round(80+km*220);mision={recogida:recogida,entrega:entrega,pago:pago};fase=2;window._aviso50=false;window._autoEntrega=false;objetivo(entrega,'E','#ea580c');document.getElementById('txt').textContent='🎒 Mochila cargada: lleva el paquete a la E naranja. Cobras '+pago+' R$ al entregar, propina sorpresa aparte.';if(window.dibujarRutaGPS)dibujarRutaGPS(yo,entrega).then(function(m){if(m)document.getElementById('txt').textContent+=' Distancia real: '+(m/1000).toFixed(2)+' km.';});document.getElementById('btn').textContent='🏁 He llegado a entregar';}
 document.getElementById('btn').onclick=function(){
- if(!yo){navigator.geolocation.watchPosition(function(p){yo=[p.coords.longitude,p.coords.latitude];if(window._seguirCamara!==false)map.flyTo({center:yo,zoom:16});if(!markerYo){var el=document.createElement('div');el.className='yo';el.innerHTML='<div class="cabeza"></div><div class="cuerpo"><div class="pierna p1"></div><div class="pierna p2"></div></div>';markerYo=new maplibregl.Marker({element:el}).setLngLat(yo).addTo(map);nuevaMision();}else{markerYo.setLngLat(yo);if(p.coords.heading!=null&&!isNaN(p.coords.heading))markerYo.getElement().style.transform='rotate('+p.coords.heading+'deg)';}},function(){document.getElementById('txt').textContent='Necesito tu ubicación para seguirte en el mapa. Permítela y vuelve a pulsar.';},{enableHighAccuracy:true});return;}
+ if(!yo){navigator.geolocation.watchPosition(function(p){if(p.coords.accuracy>35&&yo)return;var nuevo=[p.coords.longitude,p.coords.latitude];if(yo&&dist(yo,nuevo)>25)return;yo=yo?[(yo[0]+nuevo[0])/2,(yo[1]+nuevo[1])/2]:nuevo;if(window._seguirCamara!==false)map.easeTo({center:yo,duration:500,essential:true});if(!markerYo){var el=document.createElement('div');el.className='yo';el.innerHTML='<div style="font-size:22px;text-align:center;line-height:1">⬆️</div><div class="cabeza"></div><div class="cuerpo" style="position:relative">🎒<div class="pierna p1"></div><div class="pierna p2"></div></div>';markerYo=new maplibregl.Marker({element:el}).setLngLat(yo).addTo(map);nuevaMision();}else{markerYo.setLngLat(yo);if(location.search.indexOf('prueba')<0&&mision&&fase===2&&dist(yo,mision.entrega)<=50&&!window._aviso50){window._aviso50=true;try{var u=new SpeechSynthesisUtterance('Toni, entrega a 50 metros.');u.lang='es-ES';speechSynthesis.speak(u);}catch(e){}document.getElementById('txt').textContent='📍 Entrega a 50 m. Ya casi.';}if(mision&&fase===2&&dist(yo,mision.entrega)<=(location.search.indexOf('prueba')>=0?5:35)&&!window._autoEntrega){window._autoEntrega=true;var pagoAuto=mision.pago;saldo+=pagoAuto;localStorage.setItem('rt_reparto_saldo',saldo);pintarSaldo();document.getElementById('txt').textContent='🎉 Entregado. Has cobrado '+pagoAuto+' R$. Nueva entrega en camino.';try{var u2=new SpeechSynthesisUtterance('Entregado, Toni. Has cobrado '+pagoAuto+' euros. Te marco otra entrega.');u2.lang='es-ES';speechSynthesis.speak(u2);}catch(e){}nuevaMision();}var rumbo=(p.coords.heading!=null&&!isNaN(p.coords.heading))?p.coords.heading:(window._ultYo?Math.atan2(yo[0]-window._ultYo[0],yo[1]-window._ultYo[1])*180/Math.PI:0);markerYo.getElement().style.transform='rotate('+rumbo+'deg)';window._ultYo=yo;window._rumbo=rumbo;}},function(){document.getElementById('txt').textContent='Necesito tu ubicación para seguirte en el mapa. Permítela y vuelve a pulsar.';},{enableHighAccuracy:true,maximumAge:0,timeout:15000});return;}
  if(fase===1){if(dist(yo,mision.recogida)>80){document.getElementById('txt').textContent='Aún estás a '+Math.round(dist(yo,mision.recogida))+' m de la recogida. Acércate a la R verde.';return;}fase=2;objetivo(mision.entrega,'E','#ea580c');document.getElementById('txt').textContent='✅ Paquete recogido. Llévalo a la E naranja. Cobras '+mision.pago+' R$ al entregar.';document.getElementById('btn').textContent='🏁 He llegado a entregar';return;}
- if(fase===2){if(dist(yo,mision.entrega)>80){document.getElementById('txt').textContent='Aún estás a '+Math.round(dist(yo,mision.entrega))+' m de la entrega. Acércate a la E naranja.';return;}saldo+=mision.pago;localStorage.setItem('rt_reparto_saldo',saldo);pintarSaldo();document.getElementById('txt').textContent='🎉 Entregado. Has cobrado '+mision.pago+' R$.';nuevaMision();}
+ if(fase===2){if(dist(yo,mision.entrega)>120){document.getElementById('txt').textContent='Aún estás a '+Math.round(dist(yo,mision.entrega))+' m de la entrega. Acércate a la E naranja.';return;}saldo+=mision.pago;localStorage.setItem('rt_reparto_saldo',saldo);pintarSaldo();document.getElementById('txt').textContent='🎉 Entregado. Has cobrado '+mision.pago+' R$.';nuevaMision();}
 };
-pintarSaldo();
+if(location.search.indexOf('simulador')>=0&&!localStorage.getItem('rt_reparto_saldo')){saldo=100000;localStorage.setItem('rt_reparto_saldo',saldo);}pintarSaldo();
 </script>
 <script>
 // Copiloto por voz RUTAVOY: di "Rutavoy" y luego tu orden
@@ -26,9 +26,12 @@ pintarSaldo();
  var btn=document.createElement('button');btn.textContent='Micro';btn.style.cssText='margin-top:8px;background:#dc2626;width:24%;padding:10px;font-size:14px';
  document.querySelector('.panel').appendChild(btn);var fr=document.createElement('button');fr.textContent='FR';fr.title='Fijar ruta';fr.style.cssText='margin-top:8px;margin-left:8px;background:#334155;width:18%;padding:10px;font-size:14px';fr.onclick=function(){if(window.fijarRuta)window.fijarRuta();fr.style.background='#16a34a';hablar('Ruta fijada, Toni.');};document.querySelector('.panel').appendChild(fr);var sf=document.createElement('button');sf.textContent='SF';sf.title='Dejar de seguirme';sf.style.cssText='margin-top:8px;margin-left:8px;background:#334155;width:18%;padding:10px;font-size:14px';sf.onclick=function(){window._seguirCamara=false;sf.style.background='#dc2626';hablar('Dejo de seguirte con la cámara, Toni.');};document.querySelector('.panel').appendChild(sf);
  function hablar(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.speak(u);}catch(e){}}
+ var rec=null,microOn=false;
  btn.onclick=function(){
+  if(microOn){microOn=false;btn.style.background='#dc2626';if(rec)try{rec.onend=null;rec.stop();}catch(e){}hablar('Micro cerrado, Toni.');return;}
   if(!SR){hablar('Tu navegador no permite escuchar por voz.');return;}
-  var rec=new SR();rec.lang='es-ES';rec.continuous=true;rec.interimResults=false;
+  microOn=true;btn.style.background='#16a34a';
+  rec=new SR();rec.lang='es-ES';rec.continuous=true;rec.interimResults=false;
   rec.onresult=function(e){
    var txt=e.results[e.results.length-1][0].transcript.toLowerCase();
    if(txt.indexOf('rutavoy')<0 && txt.indexOf('ruta voy')<0)return;
@@ -37,7 +40,7 @@ pintarSaldo();
    else if(txt.indexOf('amplia')>=0||txt.indexOf('acerca')>=0){map.zoomIn();hablar('Ampliando el mapa.');}else if(txt.indexOf('reduce')>=0||txt.indexOf('aleja')>=0){map.zoomOut();hablar('Reduciendo el mapa.');}else if(txt.indexOf('sigue')>=0||txt.indexOf('sígueme')>=0||txt.indexOf('sigueme')>=0){if(yo)map.flyTo({center:yo,zoom:17});hablar('Te sigo, Toni.');}else if(txt.indexOf('hola')>=0)hablar('Hola Toni, soy Rutavoy. Dime: saldo, o encargo.');
    else if(txt.indexOf('fijar ruta')>=0||txt.indexOf('fija la ruta')>=0){if(window.fijarRuta)window.fijarRuta();hablar('Ruta fijada, Toni. Ya no se mueve por error.');}else if(txt.indexOf('desfijar')>=0||txt.indexOf('cambiar ruta')>=0){if(window.desfijarRuta)window.desfijarRuta();hablar('Ruta libre, puedes cambiarla a golpe de dedo.');}else hablar('Te escucho, Toni. Pídeme el saldo o tu encargo.');
   };
-  rec.onend=function(){try{rec.start();}catch(e){}};
+  rec.onend=function(){if(microOn)try{rec.start();}catch(e){}};
   rec.start();btn.textContent='Micro';btn.style.background='#16a34a';
   hablar('Hola Toni, soy Rutavoy. Te escucho.');
  };
@@ -89,6 +92,137 @@ pintarSaldo();
   var yo=document.querySelector('.yo');
   if(yo&&!yo._ficha){yo._ficha=true;yo.style.cursor='pointer';yo.onclick=function(){ficha.querySelector('#f-saldo').textContent=document.getElementById('saldo').textContent;ficha.style.display='block';};}
  },800);
+})();
+</script>
+
+<script>
+(function(){
+ var b=document.createElement('button');b.textContent='✖ Otro destino';
+ b.style.cssText='margin-top:8px;margin-left:8px;background:#334155;width:34%;padding:10px;font-size:14px';
+ b.onclick=function(){if(typeof nuevaMision==='function')nuevaMision();};
+ setTimeout(function(){document.querySelector('.panel').appendChild(b);},700);
+})();
+</script>
+
+<script>
+window.dibujarRutaGPS=async function(desde,hasta){
+ try{
+  var r=await fetch('https://router.project-osrm.org/route/v1/foot/'+desde[0]+','+desde[1]+';'+hasta[0]+','+hasta[1]+'?overview=full&geometries=geojson');
+  var j=await r.json();if(!j.routes||!j.routes[0])return null;
+  var ruta=j.routes[0];
+  var data={type:'Feature',geometry:ruta.geometry};
+  if(map.getSource('gps'))map.getSource('gps').setData(data);
+  else{map.addSource('gps',{type:'geojson',data:data});map.addLayer({id:'gps',type:'line',source:'gps',paint:{'line-color':'#0284c7','line-width':5}});}
+  return ruta.distance;
+ }catch(e){return null;}
+};
+</script>
+
+<script>
+(function(){
+ var panel=document.querySelector('.panel');
+ var asa=document.createElement('div');asa.textContent='CERRAR';
+ asa.style.cssText='text-align:center;cursor:pointer;padding:12px;background:#dc2626;color:#fff;font-weight:900;font-size:18px;border-radius:10px;margin-bottom:8px';
+ panel.insertBefore(asa,panel.firstChild);
+ var abierto=true;
+ asa.onclick=function(){
+  abierto=!abierto;
+  Array.prototype.forEach.call(panel.children,function(el){if(el!==asa)el.style.display=abierto?'':'none';});
+  asa.textContent=abierto?'CERRAR':'ABRIR';asa.style.background=abierto?'#dc2626':'#16a34a';
+ };
+})();
+</script>
+
+<script>
+// Botones conmutan: pinchar otra vez vuelve a su posicion inicial
+(function(){
+ setTimeout(function(){
+  document.querySelectorAll('.panel button').forEach(function(b){
+   if(b._toggle)return;b._toggle=true;
+   var fondo=b.style.background;
+   b.addEventListener('click',function(){
+    b._on=!b._on;
+    if(b.textContent.trim()==='FR'){if(window.desfijarRuta&&!b._on)window.desfijarRuta();b.style.background=b._on?'#16a34a':'#334155';}
+    if(b.textContent.trim()==='SF'){window._seguirCamara=b._on?false:true;b.style.background=b._on?'#dc2626':'#334155';}
+   });
+  });
+ },900);
+})();
+</script>
+
+<script>
+// Simulador caminar en PC: flechas o WASD
+(function(){
+ if(location.search.indexOf('simulador')<0)return;
+ setTimeout(function(){
+  if(!window.yo&&typeof yo!=='undefined'){}
+  document.getElementById('txt').textContent='Simulador: pulsa Empezar y camina con flechas o WASD.';
+  document.addEventListener('keydown',function(e){
+   var paso=0.00005;
+   if(!yo){yo=[-4.77,37.88];var el=document.createElement('div');el.className='yo';el.innerHTML='<div style="font-size:22px;text-align:center">⬆️</div><div class="cabeza"></div><div class="cuerpo">🎒</div>';markerYo=new maplibregl.Marker({element:el}).setLngLat(yo).addTo(map);nuevaMision();}
+   if(e.key==='ArrowUp'||e.key==='w')yo[1]+=paso;
+   if(e.key==='ArrowDown'||e.key==='s')yo[1]-=paso;
+   if(e.key==='ArrowLeft'||e.key==='a')yo[0]-=paso;
+   if(e.key==='ArrowRight'||e.key==='d')yo[0]+=paso;
+   if(markerYo)markerYo.setLngLat(yo);
+   if(map)map.easeTo({center:yo,duration:300});
+  });
+ },800);
+})();
+</script>
+
+<script>
+// Fundar empresa RUTAVOY + nombre al azar
+(function(){
+ var nombres=['LENTEJAS','ELEFANTE','TIGRE','AGUILA','LOBO','TORO','CABALLO','LEON','OSO','ZORRO','DELFIN','HALCON','PUMA','JAGUAR','BUFALO','RINOCERONTE','PANTERA','COBRA','GORILA','CANGURO'];
+ var btn=document.createElement('button');btn.textContent='🏢 Fundar empresa (35.000 R$)';
+ btn.style.cssText='margin-top:8px;background:#7c3aed;width:100%;padding:10px;font-size:15px';
+ setTimeout(function(){document.querySelector('.panel').appendChild(btn);},600);
+ btn.onclick=function(){
+  if(saldo<35000){alert('Necesitas 35.000 R$ para fundar tu empresa. Tienes '+saldo+' R$.');return;}
+  var nombre='RUTAVOY '+nombres[Math.floor(Math.random()*nombres.length)];
+  var ficha=document.createElement('div');
+  ficha.style.cssText='position:fixed;left:10px;right:10px;top:80px;background:#0f172a;color:#fff;border-radius:16px;padding:16px;z-index:9;text-align:center';
+  ficha.innerHTML='<h2 style="margin:4px">🏢 <span id="nomEmp">'+nombre+'</span></h2><p>Coste: 35.000 R$ · Comisión 20% de repartos cercanos</p><button id="otroNom" style="background:#334155;width:48%">🎲 Otro nombre</button> <button id="fijarEmp" style="background:#16a34a;width:48%">✅ Fijar empresa</button>';
+  document.body.appendChild(ficha);
+  document.getElementById('otroNom').onclick=function(){document.getElementById('nomEmp').textContent='RUTAVOY '+nombres[Math.floor(Math.random()*nombres.length)];};
+  document.getElementById('fijarEmp').onclick=function(){
+   saldo-=35000;localStorage.setItem('rt_reparto_saldo',saldo);pintarSaldo();
+   var nom=document.getElementById('nomEmp').textContent;
+   localStorage.setItem('rt_reparto_empresa',JSON.stringify({nombre:nom,pos:yo,fecha:Date.now()}));
+   var elE=document.createElement('div');elE.textContent='🏢';elE.style.fontSize='34px';new maplibregl.Marker({element:elE}).setLngLat(yo).addTo(map);ficha.innerHTML='<h2>🎉 '+nom+'</h2><p>Empresa fundada donde estás ahora, marcada con 🏢 en el mapa. Recibirás 20% de comisión de los repartos cercanos.</p><button onclick="this.parentNode.remove()" style="background:#0284c7;width:100%">Cerrar</button>';
+  };
+ };
+})();
+</script>
+
+<script>
+// Cambiar mapa relieve vial satelite
+(function(){
+ var modos=[['⛰️ Relieve','https://tile.opentopomap.org/{z}/{x}/{y}.png'],['🗺️ Vial','https://tile.openstreetmap.org/{z}/{x}/{y}.png'],['🛰️ Satélite','https://www.ign.es/wmts/pnoa-ma?layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix={z}&TileCol={x}&TileRow={y}']];
+ var i=0,btn=document.createElement('button');btn.textContent=modos[0][0];
+ btn.style.cssText='position:fixed;top:10px;left:10px;z-index:8;width:auto;background:#0f172a;padding:10px 14px';
+ document.body.appendChild(btn);
+ btn.onclick=function(){i=(i+1)%modos.length;btn.textContent=modos[i][0];try{map.getSource('base').setTiles([modos[i][1]]);}catch(e){}};
+})();
+</script>
+
+<script>
+(function(){var b=document.createElement('button');b.textContent='Cerrar sesión';
+b.style.cssText='position:fixed;top:10px;right:10px;z-index:8;width:auto;background:#dc2626;padding:8px 12px;font-size:13px';
+b.onclick=function(){localStorage.removeItem('rt_reparto_usuario');location.href='inicio.html';};
+document.body.appendChild(b);})();
+</script>
+
+<script>
+(function(){
+ var b=document.createElement('button');b.textContent='📋 Mi ficha';
+ b.style.cssText='position:fixed;top:56px;right:10px;z-index:8;width:auto;background:#7c3aed;padding:8px 12px;font-size:13px';
+ b.onclick=function(){
+  var emp=localStorage.getItem('rt_reparto_empresa')||'Sin empresa guardada aún';
+  alert('🎒 Repartidor\nSaldo: '+saldo+' R$\nNivel: 1 · Caminando\n\n🏢 Mis empresas\n'+emp);
+ };
+ document.body.appendChild(b);
 })();
 </script>
 </body></html>
