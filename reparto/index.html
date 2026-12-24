@@ -149,4 +149,25 @@ window.dibujarRutaGPS=async function(desde,hasta){
  },900);
 })();
 </script>
+
+<script>
+// Simulador caminar en PC: flechas o WASD
+(function(){
+ if(location.search.indexOf('simulador')<0)return;
+ setTimeout(function(){
+  if(!window.yo&&typeof yo!=='undefined'){}
+  document.getElementById('txt').textContent='Simulador: pulsa Empezar y camina con flechas o WASD.';
+  document.addEventListener('keydown',function(e){
+   var paso=0.00005;
+   if(!yo)yo=[-4.77,37.88];
+   if(e.key==='ArrowUp'||e.key==='w')yo[1]+=paso;
+   if(e.key==='ArrowDown'||e.key==='s')yo[1]-=paso;
+   if(e.key==='ArrowLeft'||e.key==='a')yo[0]-=paso;
+   if(e.key==='ArrowRight'||e.key==='d')yo[0]+=paso;
+   if(markerYo)markerYo.setLngLat(yo);
+   if(map)map.easeTo({center:yo,duration:300});
+  });
+ },800);
+})();
+</script>
 </body></html>
