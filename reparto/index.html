@@ -3,7 +3,7 @@
 <style>body{margin:0;font-family:Arial;background:#0f172a;color:#fff}#map{position:fixed;inset:0}.panel{position:fixed;left:8px;right:8px;bottom:8px;background:rgba(15,23,42,.88);border-radius:14px;padding:8px 10px;z-index:5;font-size:17px}.panel p{margin:6px 0}button{background:#0284c7;color:#fff;border:0;border-radius:10px;padding:9px 12px;font-size:15px;font-weight:700;width:100%}#saldo{font-size:19px;font-weight:800}.yo{width:44px;height:54px;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45));transition:transform .4s}.yo .cuerpo{width:26px;height:30px;margin:auto;background:linear-gradient(#38bdf8,#0369a1);border-radius:14px 14px 8px 8px;position:relative}.yo .cabeza{width:20px;height:20px;margin:auto;background:#fbbf24;border:2px solid #fff;border-radius:50%}.yo .pierna{width:8px;height:18px;background:#1e3a8a;border-radius:6px;position:absolute;bottom:-16px;transform-origin:top}.yo .p1{left:4px;animation:paso .45s infinite alternate}.yo .p2{right:4px;animation:paso .45s infinite alternate-reverse}@keyframes paso{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}.pin{width:34px;height:34px;border-radius:50%;background:#16a34a;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}</style></head>
 <body><div id="map"></div><div class="panel"><div id="saldo">💶 0 R$ · Repartidor nivel 1 · 🚶 Caminando</div><p id="txt">Pulsa empezar y permite tu ubicación. El mapa te seguirá como un GPS.</p><button id="btn">▶ Empezar a repartir</button></div>
 <script>
-var saldo=location.search.indexOf('simulador')>=0?100000:Number(localStorage.getItem('rt_reparto_saldo')||0),yo=null,map,markerYo,markerObj,mision=null,fase=0;
+var saldo=Number(localStorage.getItem('rt_reparto_saldo')||0),yo=null,map,markerYo,markerObj,mision=null,fase=0;
 var map=new maplibregl.Map({container:'map',style:{version:8,sources:{base:{type:'raster',tiles:['https://tile.opentopomap.org/{z}/{x}/{y}.png'],tileSize:256}},layers:[{id:'base',type:'raster',source:'base'}]},center:[-4.779,37.888],zoom:15});
 map.addControl(new maplibregl.NavigationControl(),'top-right');
 function dist(a,b){var R=6371000,dLa=(b[1]-a[1])*Math.PI/180,dLo=(b[0]-a[0])*Math.PI/180,x=Math.sin(dLa/2)**2+Math.cos(a[1]*Math.PI/180)*Math.cos(b[1]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
@@ -17,7 +17,7 @@ document.getElementById('btn').onclick=function(){
  if(fase===1){if(dist(yo,mision.recogida)>80){document.getElementById('txt').textContent='Aún estás a '+Math.round(dist(yo,mision.recogida))+' m de la recogida. Acércate a la R verde.';return;}fase=2;objetivo(mision.entrega,'E','#ea580c');document.getElementById('txt').textContent='✅ Paquete recogido. Llévalo a la E naranja. Cobras '+mision.pago+' R$ al entregar.';document.getElementById('btn').textContent='🏁 He llegado a entregar';return;}
  if(fase===2){if(dist(yo,mision.entrega)>120){document.getElementById('txt').textContent='Aún estás a '+Math.round(dist(yo,mision.entrega))+' m de la entrega. Acércate a la E naranja.';return;}saldo+=mision.pago;localStorage.setItem('rt_reparto_saldo',saldo);pintarSaldo();document.getElementById('txt').textContent='🎉 Entregado. Has cobrado '+mision.pago+' R$.';nuevaMision();}
 };
-if(location.search.indexOf('simulador')>=0){saldo=100000;}pintarSaldo();
+if(location.search.indexOf('simulador')>=0&&!localStorage.getItem('rt_reparto_saldo')){saldo=100000;localStorage.setItem('rt_reparto_saldo',saldo);}pintarSaldo();
 </script>
 <script>
 // Copiloto por voz RUTAVOY: di "Rutavoy" y luego tu orden
