@@ -170,4 +170,29 @@ window.dibujarRutaGPS=async function(desde,hasta){
  },800);
 })();
 </script>
+
+<script>
+// Fundar empresa RUTAVOY + nombre al azar
+(function(){
+ var nombres=['LENTEJAS','ELEFANTE','TIGRE','AGUILA','LOBO','TORO','CABALLO','LEON','OSO','ZORRO','DELFIN','HALCON','PUMA','JAGUAR','BUFALO','RINOCERONTE','PANTERA','COBRA','GORILA','CANGURO'];
+ var btn=document.createElement('button');btn.textContent='🏢 Fundar empresa (35.000 R$)';
+ btn.style.cssText='margin-top:8px;background:#7c3aed;width:100%;padding:10px;font-size:15px';
+ setTimeout(function(){document.querySelector('.panel').appendChild(btn);},600);
+ btn.onclick=function(){
+  if(saldo<35000){alert('Necesitas 35.000 R$ para fundar tu empresa. Tienes '+saldo+' R$.');return;}
+  var nombre='RUTAVOY '+nombres[Math.floor(Math.random()*nombres.length)];
+  var ficha=document.createElement('div');
+  ficha.style.cssText='position:fixed;left:10px;right:10px;top:80px;background:#0f172a;color:#fff;border-radius:16px;padding:16px;z-index:9;text-align:center';
+  ficha.innerHTML='<h2 style="margin:4px">🏢 <span id="nomEmp">'+nombre+'</span></h2><p>Coste: 35.000 R$ · Comisión 20% de repartos cercanos</p><button id="otroNom" style="background:#334155;width:48%">🎲 Otro nombre</button> <button id="fijarEmp" style="background:#16a34a;width:48%">✅ Fijar empresa</button>';
+  document.body.appendChild(ficha);
+  document.getElementById('otroNom').onclick=function(){document.getElementById('nomEmp').textContent='RUTAVOY '+nombres[Math.floor(Math.random()*nombres.length)];};
+  document.getElementById('fijarEmp').onclick=function(){
+   saldo-=35000;localStorage.setItem('rt_reparto_saldo',saldo);pintarSaldo();
+   var nom=document.getElementById('nomEmp').textContent;
+   localStorage.setItem('rt_reparto_empresa',JSON.stringify({nombre:nom,pos:yo,fecha:Date.now()}));
+   ficha.innerHTML='<h2>🎉 '+nom+'</h2><p>Empresa fundada. Recibirás 20% de comisión de los repartos cercanos.</p><button onclick="this.parentNode.remove()" style="background:#0284c7;width:100%">Cerrar</button>';
+  };
+ };
+})();
+</script>
 </body></html>
