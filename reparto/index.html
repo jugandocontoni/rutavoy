@@ -383,12 +383,12 @@ document.body.appendChild(b);})();
    +'<rect x="28" y="72" width="54" height="46" rx="16" fill="'+ropa+'"/>'
    +'<rect x="42" y="112" width="10" height="16" rx="5" fill="#1e3a8a"/><rect x="58" y="112" width="10" height="16" rx="5" fill="#1e3a8a"/>'
    +'<circle cx="55" cy="42" r="28" fill="'+piel+'"/>'
-   +'<path d="M27 42a28 28 0 0 1 56 0l0-8a28 20 0 0 0-56 0z" fill="'+pelo+'"/>'
+   +(c.genero?'<rect x="24" y="18" width="62" height="62" rx="28" fill="'+pelo+'"/>':'')+'<path d="M27 42a28 28 0 0 1 56 0l0-8a28 20 0 0 0-56 0z" fill="'+pelo+'"/>'
    +(c.gorra?'<path d="M25 34a30 18 0 0 1 60 0z" fill="#dc2626"/><rect x="20" y="32" width="70" height="7" rx="4" fill="#991b1b"/>':'')
    +'<circle cx="45" cy="44" r="3" fill="#111"/><circle cx="65" cy="44" r="3" fill="#111"/>'
    +(c.gafas?'<g fill="none" stroke="#111" stroke-width="3"><circle cx="45" cy="44" r="9"/><circle cx="65" cy="44" r="9"/><path d="M54 44h2"/></g>':'')
    +'<path d="M45 58q10 8 20 0" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>'
-   +'<rect x="72" y="78" width="22" height="28" rx="7" fill="#f59e0b"/></svg>';
+   +(c.genero?'<path d="M45 54q3 3 6 0M59 54q3 3 6 0" stroke="#e11d48" fill="none" stroke-width="2"/>':'')+'<rect x="72" y="78" width="22" height="28" rx="7" fill="#f59e0b"/></svg>';
  }
  window.rtAvatarSVG=svg;
  window.rtFichaUsuario=async function(ap){
@@ -403,6 +403,7 @@ document.body.appendChild(b);})();
   f.innerHTML='<div id="rtAvatar">'+svg(c)+'</div><h2 style="margin:2px;color:#fff">'+ap+'</h2>'
    +'<div style="color:#c4b5fd;font-size:14px">'+(u.data.es_admin?'administrador':'repartidor')+'</div>'
    +(esYo?'<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0">'
+     +'<button data-k="genero" style="width:auto;background:#7c3aed;padding:8px 10px">Masculino/Femenino</button>'
      +'<button data-k="piel" style="width:auto;background:#334155;padding:8px 10px">Piel</button>'
      +'<button data-k="pelo" style="width:auto;background:#334155;padding:8px 10px">Pelo</button>'
      +'<button data-k="ropa" style="width:auto;background:#334155;padding:8px 10px">Ropa</button>'
@@ -416,7 +417,7 @@ document.body.appendChild(b);})();
   f.querySelectorAll('button[data-k]').forEach(function(b){
    b.onclick=async function(){
     var k=b.dataset.k;
-    if(k==='gorra'||k==='gafas')c[k]=c[k]?0:1;
+    if(k==='gorra'||k==='gafas'||k==='genero')c[k]=c[k]?0:1;
     else c[k]=((c[k]||0)+1)%(k==='piel'?pieles.length:k==='pelo'?pelos.length:ropas.length);
     document.getElementById('rtAvatar').innerHTML=svg(c);
     localStorage.setItem('rt_avatar_'+ap,JSON.stringify(c));
