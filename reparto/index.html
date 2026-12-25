@@ -228,8 +228,8 @@ document.body.appendChild(b);})();
    if(e.data&&e.data.length)emps=e.data.map(function(x){return '<p>🏢 <b>'+x.nombre+'</b><br>'+Number(x.coste).toLocaleString('es-ES')+' R$ · comisión '+x.comision_pct+'%</p>';}).join('');
   }catch(err){}
   var f=document.createElement('div');
-  f.style.cssText='position:fixed;left:12px;right:12px;top:70px;background:#0f172a;color:#f8fafc;border:2px solid #7c3aed;border-radius:18px;padding:18px;z-index:11;text-align:center;font-size:17px;box-shadow:0 10px 30px rgba(0,0,0,.5)';
-  f.innerHTML='<h2 style="margin:4px;color:#fff">🎒 '+ap+admin+'</h2>'
+  f.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:64px;width:min(340px,92vw);background:linear-gradient(160deg,#1e293b,#0f172a);color:#f8fafc;border:1px solid #7c3aed;border-radius:20px;padding:18px;z-index:11;text-align:center;font-size:16px;box-shadow:0 14px 36px rgba(0,0,0,.55)';
+  f.innerHTML='<div style="font-size:40px">🎒</div><h2 style="margin:2px;color:#fff">'+ap+'</h2><div style="color:#c4b5fd;font-size:14px">'+(admin?'administrador':'repartidor')+'</div>'
    +'<p>Saldo: <b>'+Number(saldo).toLocaleString('es-ES')+' R$</b></p>'
    +'<p>Nivel 1 · Caminando</p><hr style="border-color:#334155">'
    +'<h3 style="color:#fff">Mis empresas</h3>'+emps
