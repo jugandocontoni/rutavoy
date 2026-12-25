@@ -451,4 +451,37 @@ document.body.appendChild(b);})();
  document.body.appendChild(btn);
 })();
 </script>
+
+<script>
+(function(){
+ var tesoros=[];
+ function dist(a,b){var R=6371000,dLa=(b[1]-a[1])*Math.PI/180,dLo=(b[0]-a[0])*Math.PI/180,x=Math.sin(dLa/2)**2+Math.cos(a[1]*Math.PI/180)*Math.cos(b[1]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+ function poner(icono,valor,nombre){
+  if(!window.yo||!window.map)return;
+  var ang=Math.random()*Math.PI*2,d=100+Math.random()*250;
+  var lng=yo[0]+(d*Math.cos(ang))/(111320*Math.cos(yo[1]*Math.PI/180));
+  var lat=yo[1]+(d*Math.sin(ang))/110540;
+  var el=document.createElement('div');el.textContent=icono;
+  el.style.cssText='font-size:26px;width:46px;height:46px;border-radius:50%;background:#713f12;border:3px solid #facc15;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px #facc15';
+  var mk=new maplibregl.Marker({element:el}).setLngLat([lng,lat]).addTo(map);
+  tesoros.push({mk:mk,pos:[lng,lat],valor:valor,nombre:nombre});
+  if(typeof hablar==='function')hablar('Toni, hay algo brillante cerca de tu camino.');
+ }
+ setInterval(function(){
+  if(!window.yo)return;
+  var r=Math.random();
+  if(r<0.00001)poner('💎',100000,'¡TESORO INCREÍBLE!');
+  else if(r<0.00011)poner('🪙',30000,'¡MONEDA DE ORO!');
+  else if(r<0.01)poner('👛',50+Math.floor(Math.random()*200),'Cartera perdida');
+  for(var i=tesoros.length-1;i>=0;i--){
+   if(dist(yo,tesoros[i].pos)<=15){
+    var t=tesoros[i];t.mk.remove();tesoros.splice(i,1);
+    if(typeof saldo!=='undefined'){saldo+=t.valor;localStorage.setItem('rt_reparto_saldo',String(saldo));if(typeof pintarSaldo==='function')pintarSaldo();}
+    alert(t.nombre+'\nHas encontrado '+t.valor.toLocaleString('es-ES')+' R$');
+    if(typeof hablar==='function')hablar(t.nombre+' Has encontrado '+t.valor+' créditos, Toni.');
+   }
+  }
+ },30000);
+})();
+</script>
 </body></html>
