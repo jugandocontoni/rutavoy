@@ -270,4 +270,47 @@ document.body.appendChild(b);})();
  },8000);
 })();
 </script>
+
+<script>
+// Empresas en Supabase: marcador fijo y ficha con stats al pulsar
+(function(){
+ function fichaEmp(e,dueno){
+  var f=document.createElement('div');
+  f.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:64px;width:min(340px,92vw);background:linear-gradient(160deg,#1e293b,#0f172a);color:#fff;border:1px solid #7c3aed;border-radius:20px;padding:18px;z-index:10;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.55)';
+  var fecha=e.creada_at?new Date(e.creada_at).toLocaleDateString('es-ES'):'hoy';
+  f.innerHTML='<div style="font-size:40px">🏢</div><h2 style="margin:2px;color:#fff">'+e.nombre+'</h2>'
+   +'<p>Dueño: <b>'+(dueno||'—')+'</b></p>'
+   +'<p>Coste: '+Number(e.coste||35000).toLocaleString('es-ES')+' R$ · Comisión: '+(e.comision_pct||20)+'%</p>'
+   +'<p>Fundada: '+fecha+'</p>'
+   +'<p>Repartos cercanos: '+(e.repartos||0)+' · Comisiones cobradas: '+Number(e.comisiones||0).toLocaleString('es-ES')+' R$</p>'
+   +'<button onclick="this.parentNode.remove()" style="background:#16a34a;color:#fff;width:100%;padding:12px;border-radius:12px">Cerrar</button>';
+  document.body.appendChild(f);
+ }
+ function marcador(e,dueno){
+  if(e.lng==null||e.lat==null||typeof map==='undefined')return;
+  var el=document.createElement('div');el.textContent='🏢';el.style.cssText='font-size:34px;cursor:pointer';
+  el.onclick=function(ev){ev.stopPropagation();fichaEmp(e,dueno);};
+  new maplibregl.Marker({element:el}).setLngLat([e.lng,e.lat]).addTo(map);
+ }
+ window.rtGuardarEmpresa=async function(nom,pos){
+  marcador({nombre:nom,lng:pos[0],lat:pos[1],coste:35000,comision_pct:20},localStorage.getItem('rt_reparto_usuario'));
+  if(!window.rtSb)return;
+  var ap=localStorage.getItem('rt_reparto_usuario');
+  var u=await window.rtSb.from('rt_reparto_usuarios').select('id').eq('apodo',ap).single();
+  if(!u.data){alert('No encontré tu usuario para guardar la empresa.');return;}
+  var r=await window.rtSb.from('rt_reparto_empresas').insert({nombre:nom,dueno_id:u.data.id,lng:pos[0],lat:pos[1],coste:35000,comision_pct:20}).select().single();
+  if(r.error)alert('La empresa se ve en el mapa, pero no se guardó en Supabase: '+r.error.message);
+ };
+ function cargar(){
+  if(!window.rtSb){setTimeout(cargar,1000);return;}
+  window.rtSb.from('rt_reparto_empresas').select('*').then(async function(r){
+   if(!r.data)return;
+   var us=await window.rtSb.from('rt_reparto_usuarios').select('id,apodo');
+   var mapa={};(us.data||[]).forEach(function(u){mapa[u.id]=u.apodo;});
+   r.data.forEach(function(e){marcador(e,mapa[e.dueno_id]);});
+  });
+ }
+ setTimeout(cargar,1500);
+})();
+</script>
 </body></html>
