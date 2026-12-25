@@ -225,4 +225,27 @@ document.body.appendChild(b);})();
  document.body.appendChild(b);
 })();
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ var ap=localStorage.getItem('rt_reparto_usuario');if(!ap)return;
+ var sb=window.supabase.createClient('https://dbpfmdxmssiwlcacctec.supabase.co','sb_publishable_EvCwe5H5O0okTMO-eiyXxw_-E1vWdx5');
+ window.rtSb=sb;var ultSaldo=null,otros={};
+ sb.from('rt_reparto_usuarios').select('saldo').eq('apodo',ap).single().then(function(r){
+  if(r.data){saldo=Number(r.data.saldo);ultSaldo=saldo;localStorage.setItem('rt_reparto_saldo',saldo);if(window.pintarSaldo)pintarSaldo();}
+ });
+ setInterval(function(){
+  if(ultSaldo!==null&&saldo!==ultSaldo){ultSaldo=saldo;sb.from('rt_reparto_usuarios').update({saldo:saldo,ultimo_juego:new Date().toISOString()}).eq('apodo',ap).then(function(){});}
+  if(window.yo||typeof yo!=='undefined'&&yo){sb.from('rt_reparto_usuarios').update({lng:yo[0],lat:yo[1],rumbo:window._rumbo||0,ultimo_juego:new Date().toISOString()}).eq('apodo',ap).then(function(){});}
+  sb.from('rt_reparto_usuarios').select('apodo,lng,lat').neq('apodo',ap).then(function(r){
+   if(!r.data||typeof map==='undefined')return;
+   r.data.forEach(function(u){if(u.lng==null||u.lat==null)return;
+    if(!otros[u.apodo]){var el=document.createElement('div');el.style.cssText='background:#16a34a;color:#fff;font-weight:bold;padding:4px 8px;border-radius:12px;font-size:14px';el.textContent='🚶 '+u.apodo;otros[u.apodo]=new maplibregl.Marker({element:el}).setLngLat([u.lng,u.lat]).addTo(map);}
+    else otros[u.apodo].setLngLat([u.lng,u.lat]);
+   });
+  });
+ },8000);
+})();
+</script>
 </body></html>
