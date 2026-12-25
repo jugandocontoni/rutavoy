@@ -232,8 +232,8 @@ document.body.appendChild(b);})();
   try{
    var u=await window.rtSb.from('rt_reparto_usuarios').select('id,es_admin').eq('apodo',ap).single();
    if(u.data&&u.data.es_admin)admin=' · administrador';
-   var e=await window.rtSb.from('rt_reparto_empresas').select('nombre,coste,comision_pct').eq('dueno_id',u.data.id);
-   if(e.data&&e.data.length)emps=e.data.map(function(x){return '<p>🏢 <b>'+x.nombre+'</b><br>'+Number(x.coste).toLocaleString('es-ES')+' R$ · comisión '+x.comision_pct+'%</p>';}).join('');
+   var e=await window.rtSb.from('rt_reparto_empresas').select('id,nombre,coste,comision_pct').eq('dueno_id',u.data.id);
+   if(e.data&&e.data.length)emps=e.data.map(function(x){return '<p>🏢 <a href="#" onclick="event.preventDefault();this.closest(\'div\').remove();rtFichaEmpresa(\''+x.id+'\')" style="color:#38bdf8;font-weight:bold">'+x.nombre+'</a><br>'+Number(x.coste).toLocaleString('es-ES')+' R$ · comisión '+x.comision_pct+'%</p>';}).join('');
   }catch(err){}
   var f=document.createElement('div');
   f.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:64px;width:min(340px,92vw);background:linear-gradient(160deg,#1e293b,#0f172a);color:#f8fafc;border:1px solid #7c3aed;border-radius:20px;padding:18px;z-index:11;text-align:center;font-size:16px;box-shadow:0 14px 36px rgba(0,0,0,.55)';
@@ -279,7 +279,7 @@ document.body.appendChild(b);})();
   f.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:64px;width:min(340px,92vw);background:linear-gradient(160deg,#1e293b,#0f172a);color:#fff;border:1px solid #7c3aed;border-radius:20px;padding:18px;z-index:10;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.55)';
   var fecha=e.creada_at?new Date(e.creada_at).toLocaleDateString('es-ES'):'hoy';
   f.innerHTML='<div style="font-size:40px">🏢</div><h2 style="margin:2px;color:#fff">'+e.nombre+'</h2>'
-   +'<p>Dueño: <b>'+(dueno||'—')+'</b></p>'
+   +'<p>Dueño: <a href="#" onclick="event.preventDefault();this.closest(\'div\').remove();rtFichaUsuario(\''+(dueno||'')+'\')" style="color:#38bdf8;font-weight:bold">'+(dueno||'—')+'</a></p>'
    +'<p>Coste: '+Number(e.coste||35000).toLocaleString('es-ES')+' R$ · Comisión: '+(e.comision_pct||5)+'%</p>'
    +'<p>Fundada: '+fecha+'</p>'
    +'<p>Repartos cercanos: '+(e.repartos||0)+' · Comisiones cobradas: '+Number(e.comisiones||0).toLocaleString('es-ES')+' R$</p>'
@@ -331,6 +331,39 @@ document.body.appendChild(b);})();
   if(dueno.data&&dueno.data.apodo===ap){saldo+=com;localStorage.setItem('rt_reparto_saldo',saldo);pintarSaldo();}
   else if(dueno.data){await window.rtSb.from('rt_reparto_usuarios').update({saldo:Number(dueno.data.saldo)+com}).eq('id',mejor.dueno_id);}
   document.getElementById('txt').textContent+=' 🏢 '+mejor.nombre+' cobra '+com+' R$ de comisión.';
+ };
+})();
+</script>
+
+<script>
+// Enlaces entre ficha de usuario y ficha de empresa
+(function(){
+ function ventana(html){
+  var f=document.createElement('div');
+  f.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:64px;width:min(340px,92vw);background:linear-gradient(160deg,#1e293b,#0f172a);color:#fff;border:1px solid #7c3aed;border-radius:20px;padding:18px;z-index:12;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.55)';
+  f.innerHTML=html+'<button onclick="this.parentNode.remove()" style="background:#16a34a;color:#fff;width:100%;padding:12px;border-radius:12px">Cerrar</button>';
+  document.body.appendChild(f);return f;
+ }
+ window.rtFichaUsuario=async function(ap){
+  if(!ap||!window.rtSb)return;
+  var u=await window.rtSb.from('rt_reparto_usuarios').select('*').eq('apodo',ap).single();
+  if(!u.data)return;
+  var e=await window.rtSb.from('rt_reparto_empresas').select('id,nombre,coste,comision_pct').eq('dueno_id',u.data.id);
+  var emps=(e.data&&e.data.length)?e.data.map(function(x){return '<p>🏢 <a href="#" onclick="event.preventDefault();this.closest(\'div\').remove();rtFichaEmpresa(\''+x.id+'\')" style="color:#38bdf8;font-weight:bold">'+x.nombre+'</a><br>'+Number(x.coste).toLocaleString('es-ES')+' R$ · comisión '+x.comision_pct+'%</p>';}).join(''):'<p>Sin empresas</p>';
+  ventana('<div style="font-size:40px">🎒</div><h2 style="margin:2px;color:#fff">'+ap+'</h2><div style="color:#c4b5fd;font-size:14px">'+(u.data.es_admin?'administrador':'repartidor')+'</div>'
+   +'<p>Saldo: <b>'+Number(u.data.saldo).toLocaleString('es-ES')+' R$</b></p><p>Nivel '+(u.data.nivel||1)+' · '+(u.data.vehiculo||'caminando')+'</p><hr style="border-color:#334155"><h3 style="color:#fff">Sus empresas</h3>'+emps);
+ };
+ window.rtFichaEmpresa=async function(id){
+  if(!window.rtSb)return;
+  var r=await window.rtSb.from('rt_reparto_empresas').select('*').eq('id',id).single();
+  if(!r.data)return;var e=r.data;
+  var u=await window.rtSb.from('rt_reparto_usuarios').select('apodo').eq('id',e.dueno_id).single();
+  var dueno=u.data?u.data.apodo:'—';
+  var fecha=e.creada_at?new Date(e.creada_at).toLocaleDateString('es-ES'):'hoy';
+  ventana('<div style="font-size:40px">🏢</div><h2 style="margin:2px;color:#fff">'+e.nombre+'</h2>'
+   +'<p>Dueño: <a href="#" onclick="event.preventDefault();this.closest(\'div\').remove();rtFichaUsuario(\''+dueno+'\')" style="color:#38bdf8;font-weight:bold">'+dueno+'</a></p>'
+   +'<p>Coste: '+Number(e.coste||35000).toLocaleString('es-ES')+' R$ · Comisión: '+(e.comision_pct||5)+'%</p>'
+   +'<p>Fundada: '+fecha+'</p><p>Repartos cercanos: '+(e.repartos||0)+' · Comisiones cobradas: '+Number(e.comisiones||0).toLocaleString('es-ES')+' R$</p>');
  };
 })();
 </script>
