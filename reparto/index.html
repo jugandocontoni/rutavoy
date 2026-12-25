@@ -491,7 +491,7 @@ document.body.appendChild(b);})();
  btn.style.cssText='position:fixed;top:132px;left:10px;z-index:20;width:auto;background:#0369a1;color:#fff;border:0;border-radius:999px;padding:8px 12px;font-weight:700';
  btn.onclick=function(){
   if(window._modoCasa){window._modoCasa=false;if(window._mkCasa){window._mkCasa.remove();window._mkCasa=null;}btn.textContent='🏠 Modo casa';btn.style.background='#0369a1';if(typeof hablar==='function')hablar('Modo casa apagado, Toni.');return;}
-  var ultCasa=parseInt(localStorage.getItem('rt_casa_ultimo')||'0',10);if(Date.now()-ultCasa<300000&&localStorage.getItem('rt_reparto_usuario')!=='toni'){alert('En modo casa solo puedes cambiar de sitio cada 5 minutos, Toni.');return;}alert('Modo casa: pincha en el mapa el sitio del mundo donde quieres jugar. Cobrarás 10 veces menos que de verdad.');
+  alert('Modo casa: pincha en el mapa el sitio del mundo donde quieres jugar. Cobrarás 10 veces menos que de verdad.');
   if(window.map)map.once('click',function(e){
    window.yo=[e.lngLat.lng,e.lngLat.lat];
    window._modoCasa=true;if(!window._mkCasa){var _el=document.createElement('div');_el.textContent='🚶';_el.style.cssText='font-size:30px;width:52px;height:52px;border-radius:50%;background:#1e3a8a;border:3px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.6)';window._mkCasa=new maplibregl.Marker({element:_el}).setLngLat(yo).addTo(map);}else window._mkCasa.setLngLat(yo);localStorage.setItem('rt_casa_ultimo',String(Date.now()));btn.textContent='🏠 En casa · salir';btn.style.background='#b91c1c';
@@ -503,7 +503,7 @@ window._seguirCamara=true;if(window.map)map.flyTo({center:yo,zoom:17});if(typeof
  };
  document.body.appendChild(btn);
  setInterval(function(){
-  if(!window._modoCasa||!window.yo||typeof destino==='undefined'||!destino)return;
+  if(!window._modoCasa||!window.yo||typeof mision==='undefined'||!mision||!mision.entrega)return;var destino=mision.entrega;
   var dx=(destino[0]-yo[0])*111320*Math.cos(yo[1]*Math.PI/180);
   var dy=(destino[1]-yo[1])*110540;
   var d=Math.hypot(dx,dy);if(d<2)return;
