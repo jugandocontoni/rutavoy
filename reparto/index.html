@@ -491,7 +491,7 @@ document.body.appendChild(b);})();
  btn.style.cssText='position:fixed;top:132px;left:10px;z-index:20;width:auto;background:#0369a1;color:#fff;border:0;border-radius:999px;padding:8px 12px;font-weight:700';
  btn.onclick=function(){
   if(window._modoCasa){window._modoCasa=false;btn.textContent='🏠 Modo casa';btn.style.background='#0369a1';if(typeof hablar==='function')hablar('Modo casa apagado, Toni.');return;}
-  var ultCasa=parseInt(localStorage.getItem('rt_casa_ultimo')||'0',10);if(Date.now()-ultCasa<3600000){alert('En modo casa solo puedes cambiar de sitio una vez por hora, Toni.');return;}alert('Modo casa: pincha en el mapa el sitio del mundo donde quieres jugar. Cobrarás 10 veces menos que de verdad.');
+  var ultCasa=parseInt(localStorage.getItem('rt_casa_ultimo')||'0',10);if(Date.now()-ultCasa<300000){alert('En modo casa solo puedes cambiar de sitio cada 5 minutos, Toni.');return;}alert('Modo casa: pincha en el mapa el sitio del mundo donde quieres jugar. Cobrarás 10 veces menos que de verdad.');
   if(window.map)map.once('click',function(e){
    window._modoCasa=true;localStorage.setItem('rt_casa_ultimo',String(Date.now()));btn.textContent='🏠 En casa · salir';btn.style.background='#b91c1c';
    window.yo=[e.lngLat.lng,e.lngLat.lat];window._seguirCamara=true;if(window.map)map.flyTo({center:yo,zoom:17});if(typeof markerYo!=='undefined'&&markerYo)markerYo.setLngLat(yo);
