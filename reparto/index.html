@@ -457,7 +457,7 @@ document.body.appendChild(b);})();
  var tesoros=[];
  function dist(a,b){var R=6371000,dLa=(b[1]-a[1])*Math.PI/180,dLo=(b[0]-a[0])*Math.PI/180,x=Math.sin(dLa/2)**2+Math.cos(a[1]*Math.PI/180)*Math.cos(b[1]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
  function poner(icono,valor,nombre){
-  if(!window.yo||!window.map)return;
+  if(!window.yo||!window.map)return;if(window._modoCasa&&valor>1000)return;if(window._modoCasa)valor=Math.max(1,Math.round(valor/10));
   var ang=Math.random()*Math.PI*2,d=100+Math.random()*250;
   var lng=yo[0]+(d*Math.cos(ang))/(111320*Math.cos(yo[1]*Math.PI/180));
   var lat=yo[1]+(d*Math.sin(ang))/110540;
@@ -491,9 +491,9 @@ document.body.appendChild(b);})();
  btn.style.cssText='position:fixed;top:132px;left:10px;z-index:20;width:auto;background:#0369a1;color:#fff;border:0;border-radius:999px;padding:8px 12px;font-weight:700';
  btn.onclick=function(){
   if(window._modoCasa){window._modoCasa=false;btn.textContent='🏠 Modo casa';btn.style.background='#0369a1';if(typeof hablar==='function')hablar('Modo casa apagado, Toni.');return;}
-  alert('Modo casa: pincha en el mapa el sitio del mundo donde quieres jugar. Cobrarás 10 veces menos que de verdad.');
+  var ultCasa=parseInt(localStorage.getItem('rt_casa_ultimo')||'0',10);if(Date.now()-ultCasa<3600000){alert('En modo casa solo puedes cambiar de sitio una vez por hora, Toni.');return;}alert('Modo casa: pincha en el mapa el sitio del mundo donde quieres jugar. Cobrarás 10 veces menos que de verdad.');
   if(window.map)map.once('click',function(e){
-   window._modoCasa=true;btn.textContent='🏠 En casa · salir';btn.style.background='#b91c1c';
+   window._modoCasa=true;localStorage.setItem('rt_casa_ultimo',String(Date.now()));btn.textContent='🏠 En casa · salir';btn.style.background='#b91c1c';
    window.yo=[e.lngLat.lng,e.lngLat.lat];
    if(typeof nuevaMision==='function')nuevaMision();
    if(typeof actualizarPosicion==='function')actualizarPosicion(yo);
