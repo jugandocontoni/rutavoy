@@ -271,7 +271,7 @@ document.body.appendChild(b);})();
  }
  function marcador(e,dueno){
   if(e.lng==null||e.lat==null||typeof map==='undefined')return;
-  var el=document.createElement('div');el.textContent='🏢';el.style.cssText='font-size:34px;cursor:pointer';
+  var el=document.createElement('div');el.textContent='🏢';el.style.cssText='font-size:26px;cursor:pointer;width:46px;height:46px;border-radius:50%;background:#1e1b4b;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center';
   el.onclick=function(ev){ev.stopPropagation();fichaEmp(e,dueno);};
   new maplibregl.Marker({element:el}).setLngLat([e.lng,e.lat]).addTo(map);
  }
