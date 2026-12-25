@@ -91,7 +91,7 @@ if(location.search.indexOf('simulador')>=0&&!localStorage.getItem('rt_reparto_sa
  ficha.querySelector('#f-cerrar').onclick=function(){ficha.style.display='none';};
  setInterval(function(){
   var yo=document.querySelector('.yo');
-  if(yo&&!yo._ficha){yo._ficha=true;yo.style.cursor='pointer';yo.onclick=function(){ficha.querySelector('#f-saldo').textContent=document.getElementById('saldo').textContent;ficha.style.display='block';};}
+  if(yo&&!yo._ficha){yo._ficha=true;yo.style.cursor='pointer';yo.onclick=function(){if(window.rtFichaUsuario)rtFichaUsuario(localStorage.getItem('rt_reparto_usuario'));};}
  },800);
 })();
 </script>
@@ -350,8 +350,8 @@ document.body.appendChild(b);})();
   if(!u.data)return;
   var e=await window.rtSb.from('rt_reparto_empresas').select('id,nombre,coste,comision_pct').eq('dueno_id',u.data.id);
   var emps=(e.data&&e.data.length)?e.data.map(function(x){return '<p>🏢 <a href="#" onclick="event.preventDefault();this.closest(\'div\').remove();rtFichaEmpresa(\''+x.id+'\')" style="color:#38bdf8;font-weight:bold">'+x.nombre+'</a><br>'+Number(x.coste).toLocaleString('es-ES')+' R$ · comisión '+x.comision_pct+'%</p>';}).join(''):'<p>Sin empresas</p>';
-  ventana('<div style="font-size:40px">🎒</div><h2 style="margin:2px;color:#fff">'+ap+'</h2><div style="color:#c4b5fd;font-size:14px">'+(u.data.es_admin?'administrador':'repartidor')+'</div>'
-   +'<p>Saldo: <b>'+Number(u.data.saldo).toLocaleString('es-ES')+' R$</b></p><p>Nivel '+(u.data.nivel||1)+' · '+(u.data.vehiculo||'caminando')+'</p><hr style="border-color:#334155"><h3 style="color:#fff">Sus empresas</h3>'+emps);
+  var animales=['🦅','🦁','🐺','🐯','🦊','🐻','🐼','🦉','🐴','🦄','🐬','🦈','🐙','🦋','🐢','🦩'];var animal=u.data.animal||localStorage.getItem('rt_reparto_animal_'+ap)||animales[ap.length%animales.length];var esYo=ap===localStorage.getItem('rt_reparto_usuario');ventana('<div id="rtAnimal" style="font-size:64px;line-height:1">'+animal+'</div>'+(esYo?'<button id="rtCambiarAnimal" style="background:#334155;color:#fff;width:auto;padding:8px 14px;border-radius:10px;margin:8px">🎲 Cambiar animal</button>':'')+'<h2 style="margin:2px;color:#fff">'+ap+'</h2><div style="color:#c4b5fd;font-size:14px">'+(u.data.es_admin?'administrador':'repartidor')+'</div>'
+   +'<p>Saldo: <b>'+Number(u.data.saldo).toLocaleString('es-ES')+' R$</b></p><p>Nivel '+(u.data.nivel||1)+' · '+(u.data.vehiculo||'caminando')+'</p><hr style="border-color:#334155"><h3 style="color:#fff">Sus empresas</h3>'+emps);var ba=document.getElementById('rtCambiarAnimal');if(ba)ba.onclick=async function(){var na=animales[Math.floor(Math.random()*animales.length)];document.getElementById('rtAnimal').textContent=na;localStorage.setItem('rt_reparto_animal_'+ap,na);await window.rtSb.from('rt_reparto_usuarios').update({animal:na}).eq('apodo',ap);};
  };
  window.rtFichaEmpresa=async function(id){
   if(!window.rtSb)return;
