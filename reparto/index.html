@@ -411,4 +411,44 @@ document.body.appendChild(b);})();
  };
 })();
 </script>
+
+<script>
+(function(){
+ window._energia=parseInt(localStorage.getItem('rt_energia')||'100',10);
+ var bar=document.createElement('div');
+ bar.style.cssText='position:fixed;top:52px;left:10px;z-index:20;background:rgba(15,23,42,.9);color:#fff;border-radius:999px;padding:6px 12px;font-size:15px;font-weight:700';
+ document.body.appendChild(bar);
+ function pintar(){bar.textContent='🍎 Energía '+Math.round(window._energia)+'%'+(window._energia>70?' · bonus propina':'');localStorage.setItem('rt_energia',String(Math.round(window._energia)));}
+ pintar();
+ var ult=null,comidas=[];
+ function dist(a,b){var R=6371000,dLa=(b[1]-a[1])*Math.PI/180,dLo=(b[0]-a[0])*Math.PI/180,x=Math.sin(dLa/2)**2+Math.cos(a[1]*Math.PI/180)*Math.cos(b[1]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+ function ponerComida(){
+  if(!window.yo||!window.map||comidas.length>=3)return;
+  var ang=Math.random()*Math.PI*2,d=120+Math.random()*220;
+  var lng=yo[0]+(d*Math.cos(ang))/(111320*Math.cos(yo[1]*Math.PI/180));
+  var lat=yo[1]+(d*Math.sin(ang))/110540;
+  var el=document.createElement('div');el.textContent=['🍎','🥪','🍔','🍌'][Math.floor(Math.random()*4)];
+  el.style.cssText='font-size:24px;width:42px;height:42px;border-radius:50%;background:#14532d;border:3px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.5)';
+  var mk=new maplibregl.Marker({element:el}).setLngLat([lng,lat]).addTo(map);
+  comidas.push({mk:mk,pos:[lng,lat]});
+ }
+ setInterval(function(){
+  if(window.yo){
+   if(ult){var dd=dist(ult,yo);if(dd>3&&dd<200){window._energia=Math.max(0,window._energia-dd/50);pintar();}}
+   ult=yo.slice();ponerComida();
+   for(var i=comidas.length-1;i>=0;i--){if(dist(yo,comidas[i].pos)<=15){comidas[i].mk.remove();comidas.splice(i,1);window._energia=Math.min(100,window._energia+30);pintar();if(typeof hablar==='function')hablar('Comida recogida, Toni. Energía al '+Math.round(window._energia)+' por ciento.');}}
+  }
+ },3000);
+ var btn=document.createElement('button');btn.textContent='🍔 Comprar comida · 20 R$';
+ btn.style.cssText='position:fixed;top:92px;left:10px;z-index:20;width:auto;background:#ea580c;color:#fff;border:0;border-radius:999px;padding:8px 12px;font-weight:700';
+ btn.onclick=function(){
+  if(typeof saldo!=='undefined'&&saldo<20){alert('No tienes créditos suficientes.');return;}
+  if(typeof saldo!=='undefined'){saldo-=20;localStorage.setItem('rt_reparto_saldo',String(saldo));if(typeof pintarSaldo==='function')pintarSaldo();}
+  window._energia=100;pintar();
+  if(window.rtComision&&window.yo)rtComision(yo,20);
+  if(typeof hablar==='function')hablar('Comida comprada, Toni. Energía al cien por cien.');
+ };
+ document.body.appendChild(btn);
+})();
+</script>
 </body></html>
