@@ -25,7 +25,7 @@ if(location.search.indexOf('simulador')>=0&&!localStorage.getItem('rt_reparto_sa
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  var btn=document.createElement('button');btn.textContent='Micro';btn.style.cssText='margin-top:8px;background:#dc2626;width:24%;padding:10px;font-size:14px';
  document.querySelector('.panel').appendChild(btn);var fr=document.createElement('button');fr.textContent='FR';fr.title='Fijar ruta';fr.style.cssText='margin-top:8px;margin-left:8px;background:#334155;width:18%;padding:10px;font-size:14px';fr.onclick=function(){if(window.fijarRuta)window.fijarRuta();fr.style.background='#16a34a';hablar('Ruta fijada, Toni.');};document.querySelector('.panel').appendChild(fr);var sf=document.createElement('button');sf.textContent='SF';sf.title='Dejar de seguirme';sf.style.cssText='margin-top:8px;margin-left:8px;background:#334155;width:18%;padding:10px;font-size:14px';sf.onclick=function(){window._seguirCamara=false;sf.style.background='#dc2626';hablar('Dejo de seguirte con la cámara, Toni.');};document.querySelector('.panel').appendChild(sf);
- function hablar(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.speak(u);}catch(e){}}
+ function hablar(t){try{t=String(t).replace(/R\$/g,'R dólares');var u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.speak(u);}catch(e){}}
  var rec=null,microOn=false;
  btn.onclick=function(){
   if(microOn){microOn=false;btn.style.background='#dc2626';if(rec)try{rec.onend=null;rec.stop();}catch(e){}hablar('Micro cerrado, Toni.');return;}
