@@ -507,10 +507,10 @@ window._seguirCamara=true;if(window.map)map.flyTo({center:yo,zoom:17});if(typeof
   var dx=(destino[0]-yo[0])*111320*Math.cos(yo[1]*Math.PI/180);
   var dy=(destino[1]-yo[1])*110540;
   var d=Math.hypot(dx,dy);if(d<2)return;
-  var paso=Math.min(1.4,d);
+  var paso=Math.min(0.7,d);
   yo=[yo[0]+(dx/d*paso)/(111320*Math.cos(yo[1]*Math.PI/180)),yo[1]+(dy/d*paso)/110540];
-  if(window._mkCasa)window._mkCasa.setLngLat(yo);if(typeof actualizarPosicion==='function')actualizarPosicion(yo);
- },1000);
+  if(window._mkCasa){window._mkCasa.setLngLat(yo);var _e2=window._mkCasa.getElement();if(_e2&&_e2.firstChild)_e2.firstChild.style.transform='rotate('+(Math.atan2(dx,dy)*180/Math.PI)+'deg)';}if(typeof actualizarPosicion==='function')actualizarPosicion(yo);
+ },500);
 })();
 </script>
 </body></html>
