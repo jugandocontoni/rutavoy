@@ -218,9 +218,17 @@ document.body.appendChild(b);})();
 (function(){
  var b=document.createElement('button');b.textContent='📋 Mi ficha';
  b.style.cssText='position:fixed;top:56px;right:10px;z-index:8;width:auto;background:#7c3aed;padding:8px 12px;font-size:13px';
- b.onclick=function(){
-  var emp=localStorage.getItem('rt_reparto_empresa')||'Sin empresa guardada aún';
-  alert('🎒 Repartidor\nSaldo: '+saldo+' R$\nNivel: 1 · Caminando\n\n🏢 Mis empresas\n'+emp);
+ b.onclick=async function(){
+  var ap=localStorage.getItem('rt_reparto_usuario')||'sin usuario';
+  var lineas=['🎒 Repartidor: '+ap,'Saldo: '+Number(saldo).toLocaleString('es-ES')+' R$','Nivel: 1 · Caminando','','🏢 Mis empresas'];
+  try{
+   var u=await window.rtSb.from('rt_reparto_usuarios').select('id,es_admin').eq('apodo',ap).single();
+   if(u.data&&u.data.es_admin)lineas[0]+=' · administrador';
+   var e=await window.rtSb.from('rt_reparto_empresas').select('nombre,coste,comision_pct').eq('dueno_id',u.data.id);
+   if(e.data&&e.data.length)e.data.forEach(function(x){lineas.push('• '+x.nombre+' · '+Number(x.coste).toLocaleString('es-ES')+' R$ · comisión '+x.comision_pct+'%');});
+   else lineas.push('Sin empresa guardada en Supabase aún');
+  }catch(err){lineas.push('Sin empresa guardada aún');}
+  alert(lineas.join('\n'));
  };
  document.body.appendChild(b);
 })();
