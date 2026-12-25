@@ -494,7 +494,21 @@ document.body.appendChild(b);})();
   alert('Modo casa: pincha en el mapa el sitio del mundo donde quieres jugar. Cobrarás 10 veces menos que de verdad.');
   if(window.map)map.once('click',function(e){
    window.yo=[e.lngLat.lng,e.lngLat.lat];
-   window._modoCasa=true;if(!window._mkCasa){var _el=document.createElement('div');var _cfg={};try{_cfg=JSON.parse(localStorage.getItem('rt_avatar_'+(localStorage.getItem('rt_reparto_usuario')||'toni'))||'{}');}catch(e){}_el.innerHTML=window.rtAvatarSVG?rtAvatarSVG(_cfg):'🚶';_el.style.cssText='width:56px;height:72px;border-radius:18px;background:rgba(30,58,138,.92);border:3px solid #fff;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.6)';_el.style.animation='rtCamina .45s ease-in-out infinite alternate';if(!document.getElementById('rtCaminaCss')){var _st=document.createElement('style');_st.id='rtCaminaCss';_st.textContent='@keyframes rtCamina{from{margin-top:0}to{margin-top:-6px}}';document.head.appendChild(_st);}var _sv=_el.querySelector('svg');if(_sv){_sv.setAttribute('width','50');_sv.setAttribute('height','66');}window._mkCasa=new maplibregl.Marker({element:_el}).setLngLat(yo).addTo(map);}else window._mkCasa.setLngLat(yo);localStorage.setItem('rt_casa_ultimo',String(Date.now()));btn.textContent='🏠 En casa · salir';btn.style.background='#b91c1c';
+   window._modoCasa=true;if(!window._mkCasa){var _el=document.createElement('div');var _cfg={};try{_cfg=JSON.parse(localStorage.getItem('rt_avatar_'+(localStorage.getItem('rt_reparto_usuario')||'toni'))||'{}');}catch(e){}
+var _piel=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'][_cfg.piel||0];
+var _pelo=['#2b2118','#5b3a1e','#b07d2b','#d9d9d9','#111111','#7a2e1d'][_cfg.pelo||0];
+var _ropa=['#2563eb','#dc2626','#16a34a','#9333ea','#ea580c','#0f766e'][_cfg.ropa||0];
+_el.innerHTML='<div style="position:relative;width:44px;height:70px">'
++'<div style="position:absolute;left:13px;top:0;width:18px;height:18px;border-radius:50%;background:'+_piel+';border-top:7px solid '+_pelo+'"></div>'
++'<div style="position:absolute;left:14px;top:19px;width:16px;height:24px;border-radius:6px;background:'+_ropa+'"></div>'
++'<div class="rtBrazoI" style="position:absolute;left:7px;top:21px;width:6px;height:20px;border-radius:3px;background:'+_ropa+';transform-origin:top center"></div>'
++'<div class="rtBrazoD" style="position:absolute;right:7px;top:21px;width:6px;height:20px;border-radius:3px;background:'+_ropa+';transform-origin:top center"></div>'
++'<div class="rtPiernaI" style="position:absolute;left:15px;top:42px;width:6px;height:24px;border-radius:3px;background:#1e293b;transform-origin:top center"></div>'
++'<div class="rtPiernaD" style="position:absolute;right:15px;top:42px;width:6px;height:24px;border-radius:3px;background:#1e293b;transform-origin:top center"></div>'
++'</div>';
+_el.style.cssText='width:52px;height:76px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 6px rgba(0,0,0,.55))';
+if(!document.getElementById('rtCaminaCss')){var _st=document.createElement('style');_st.id='rtCaminaCss';_st.textContent='@keyframes rtPierna{from{transform:rotate(28deg)}to{transform:rotate(-28deg)}}@keyframes rtBrazo{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}.rtPiernaI{animation:rtPierna .38s ease-in-out infinite alternate}.rtPiernaD{animation:rtPierna .38s ease-in-out infinite alternate-reverse}.rtBrazoI{animation:rtBrazo .38s ease-in-out infinite alternate-reverse}.rtBrazoD{animation:rtBrazo .38s ease-in-out infinite alternate}';document.head.appendChild(_st);}
+window._mkCasa=new maplibregl.Marker({element:_el}).setLngLat(yo).addTo(map);}else window._mkCasa.setLngLat(yo);localStorage.setItem('rt_casa_ultimo',String(Date.now()));btn.textContent='🏠 En casa · salir';btn.style.background='#b91c1c';
 window._seguirCamara=true;if(window.map)map.flyTo({center:yo,zoom:17});if(typeof markerYo!=='undefined'&&markerYo)markerYo.setLngLat(yo);
    if(typeof nuevaMision==='function')nuevaMision();
    if(typeof actualizarPosicion==='function')actualizarPosicion(yo);
@@ -503,7 +517,7 @@ window._seguirCamara=true;if(window.map)map.flyTo({center:yo,zoom:17});if(typeof
  };
  document.body.appendChild(btn);
  setInterval(function(){
-  if(!window._modoCasa||!window.yo||typeof mision==='undefined'||!mision||!mision.entrega)return;while(window._rutaGPScoords&&window._rutaGPScoords.length>1){var _w=window._rutaGPScoords[0];var _dw=Math.hypot((_w[0]-yo[0])*111320*Math.cos(yo[1]*Math.PI/180),(_w[1]-yo[1])*110540);if(_dw<3)window._rutaGPScoords.shift();else break;}var destino=(window._rutaGPScoords&&window._rutaGPScoords[0])||mision.entrega;
+  if(!window._modoCasa||!window.yo||typeof mision==='undefined'||!mision||!mision.entrega)return;while(window._rutaGPScoords&&window._rutaGPScoords.length>1){var _w=window._rutaGPScoords[0];var _dw=Math.hypot((_w[0]-yo[0])*111320*Math.cos(yo[1]*Math.PI/180),(_w[1]-yo[1])*110540);if(_dw<3)window._rutaGPScoords.shift();else break;}if(!window._rutaGPScoords||!window._rutaGPScoords.length){if(window.dibujarRutaGPS&&!window._pidiendoRuta){window._pidiendoRuta=true;dibujarRutaGPS(yo,mision.entrega).then(function(){window._pidiendoRuta=false;});}return;}var destino=window._rutaGPScoords[0];
   var dx=(destino[0]-yo[0])*111320*Math.cos(yo[1]*Math.PI/180);
   var dy=(destino[1]-yo[1])*110540;
   var d=Math.hypot(dx,dy);if(d<2)return;
