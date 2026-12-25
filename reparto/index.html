@@ -189,7 +189,7 @@ window.dibujarRutaGPS=async function(desde,hasta){
   document.getElementById('fijarEmp').onclick=function(){
    saldo-=35000;localStorage.setItem('rt_reparto_saldo',saldo);pintarSaldo();
    var nom=document.getElementById('nomEmp').textContent;
-   localStorage.setItem('rt_reparto_empresa',JSON.stringify({nombre:nom,pos:yo,fecha:Date.now()}));
+   localStorage.setItem('rt_reparto_empresa',JSON.stringify({nombre:nom,pos:yo,fecha:Date.now()}));if(window.rtGuardarEmpresa)rtGuardarEmpresa(nom,yo);
    var elE=document.createElement('div');elE.textContent='🏢';elE.style.fontSize='34px';new maplibregl.Marker({element:elE}).setLngLat(yo).addTo(map);ficha.innerHTML='<h2>🎉 '+nom+'</h2><p>Empresa fundada donde estás ahora, marcada con 🏢 en el mapa. Recibirás 20% de comisión de los repartos cercanos.</p><button onclick="this.parentNode.remove()" style="background:#0284c7;width:100%">Cerrar</button>';
   };
  };
