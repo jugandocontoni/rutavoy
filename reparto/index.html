@@ -218,9 +218,23 @@ document.body.appendChild(b);})();
 (function(){
  var b=document.createElement('button');b.textContent='📋 Mi ficha';
  b.style.cssText='position:fixed;top:56px;right:10px;z-index:8;width:auto;background:#7c3aed;padding:8px 12px;font-size:13px';
- b.onclick=function(){
-  var emp=localStorage.getItem('rt_reparto_empresa')||'Sin empresa guardada aún';
-  alert('🎒 Repartidor\nSaldo: '+saldo+' R$\nNivel: 1 · Caminando\n\n🏢 Mis empresas\n'+emp);
+ b.onclick=async function(){
+  var ap=localStorage.getItem('rt_reparto_usuario')||'sin usuario';
+  var admin='',emps='<p>Sin empresa guardada en Supabase aún</p>';
+  try{
+   var u=await window.rtSb.from('rt_reparto_usuarios').select('id,es_admin').eq('apodo',ap).single();
+   if(u.data&&u.data.es_admin)admin=' · administrador';
+   var e=await window.rtSb.from('rt_reparto_empresas').select('nombre,coste,comision_pct').eq('dueno_id',u.data.id);
+   if(e.data&&e.data.length)emps=e.data.map(function(x){return '<p>🏢 <b>'+x.nombre+'</b><br>'+Number(x.coste).toLocaleString('es-ES')+' R$ · comisión '+x.comision_pct+'%</p>';}).join('');
+  }catch(err){}
+  var f=document.createElement('div');
+  f.style.cssText='position:fixed;left:12px;right:12px;top:70px;background:#0f172a;color:#f8fafc;border:2px solid #7c3aed;border-radius:18px;padding:18px;z-index:11;text-align:center;font-size:17px;box-shadow:0 10px 30px rgba(0,0,0,.5)';
+  f.innerHTML='<h2 style="margin:4px;color:#fff">🎒 '+ap+admin+'</h2>'
+   +'<p>Saldo: <b>'+Number(saldo).toLocaleString('es-ES')+' R$</b></p>'
+   +'<p>Nivel 1 · Caminando</p><hr style="border-color:#334155">'
+   +'<h3 style="color:#fff">Mis empresas</h3>'+emps
+   +'<button onclick="this.parentNode.remove()" style="background:#16a34a;color:#fff;width:100%;padding:12px;border-radius:12px;font-size:16px">Cerrar</button>';
+  document.body.appendChild(f);
  };
  document.body.appendChild(b);
 })();
