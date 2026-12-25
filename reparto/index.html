@@ -484,4 +484,32 @@ document.body.appendChild(b);})();
  },30000);
 })();
 </script>
+
+<script>
+(function(){
+ var btn=document.createElement('button');btn.textContent='🏠 Modo casa';
+ btn.style.cssText='position:fixed;top:132px;left:10px;z-index:20;width:auto;background:#0369a1;color:#fff;border:0;border-radius:999px;padding:8px 12px;font-weight:700';
+ btn.onclick=function(){
+  if(window._modoCasa){window._modoCasa=false;btn.textContent='🏠 Modo casa';btn.style.background='#0369a1';if(typeof hablar==='function')hablar('Modo casa apagado, Toni.');return;}
+  alert('Modo casa: pincha en el mapa el sitio del mundo donde quieres jugar. Cobrarás 10 veces menos que de verdad.');
+  if(window.map)map.once('click',function(e){
+   window._modoCasa=true;btn.textContent='🏠 En casa · salir';btn.style.background='#b91c1c';
+   window.yo=[e.lngLat.lng,e.lngLat.lat];
+   if(typeof nuevaMision==='function')nuevaMision();
+   if(typeof actualizarPosicion==='function')actualizarPosicion(yo);
+   if(typeof hablar==='function')hablar('Modo casa activado, Toni. Tu muñeco camina solo a velocidad real.');
+  });
+ };
+ document.body.appendChild(btn);
+ setInterval(function(){
+  if(!window._modoCasa||!window.yo||typeof destino==='undefined'||!destino)return;
+  var dx=(destino[0]-yo[0])*111320*Math.cos(yo[1]*Math.PI/180);
+  var dy=(destino[1]-yo[1])*110540;
+  var d=Math.hypot(dx,dy);if(d<2)return;
+  var paso=Math.min(1.4,d);
+  yo=[yo[0]+(dx/d*paso)/(111320*Math.cos(yo[1]*Math.PI/180)),yo[1]+(dy/d*paso)/110540];
+  if(typeof actualizarPosicion==='function')actualizarPosicion(yo);
+ },1000);
+})();
+</script>
 </body></html>
